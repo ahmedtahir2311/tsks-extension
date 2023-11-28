@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Cross Check",
+  "version": "1.0.0",
+  "description": "Cross Check Extension",
+  "icons": {
+    "16": "icon.png",
+    "32": "icon.png",
+    "64": "icon.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "Cross Check",
+    "default_icon": "icon.png"
+  },
+  "host_permissions": ["<all_urls>"],
+
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "storage",
+    "scripting",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "webRequest",
+    "geolocation",
+    "unlimitedStorage",
+    "debugger",
+    "geolocation"
+  ],
+
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["src/content-scripts/scripts.ts"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content-scripts/content-script.tsx"]
+    }
+  ]
+}
