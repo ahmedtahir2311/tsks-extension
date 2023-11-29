@@ -34,13 +34,6 @@
     "service_worker": "src/background/index.ts",
     "type": "module"
   },
-  "web_accessible_resources": [
-    {
-      "resources": ["src/content-scripts/scripts.ts"],
-      "matches": ["<all_urls>"]
-    }
-  ],
-
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self';"
   },
