@@ -1,16 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import CaptureScreenshot from './components/capture-screenshot';
-import ScreenRecording from './components/screen-recording';
-import Logo from '../assets/icons/logo';
-import InstantReplay from './components/instant-replay';
-import SettingIcon from '../assets/icons/setting-icon';
-import Modal from './components/modal';
+import React, { useEffect, useState } from "react";
+import CaptureScreenshot from "./components/capture-screenshot";
+import ScreenRecording from "./components/screen-recording";
+import Logo from "../assets/icons/logo";
+import InstantReplay from "./components/instant-replay";
+import SettingIcon from "../assets/icons/setting-icon";
 
 const App = () => {
-  const [modal, setModal] = useState<{ open: boolean; type?: string }>({
-    open: false,
-  });
-
   return (
     <>
       {/* {JSON.stringify(location)} */}
@@ -19,21 +14,9 @@ const App = () => {
           <Logo />
         </div>
         <div className="flex flex-col gap-5 justify-center mb-4">
-          <CaptureScreenshot
-            setModal={() => {
-              setModal({ open: true, type: 'screenshot' });
-            }}
-          />
-          <ScreenRecording
-            setModal={() => {
-              setModal({ open: true, type: 'recording' });
-            }}
-          />
-          <InstantReplay
-            setModal={() => {
-              setModal({ open: true, type: 'instantReplay' });
-            }}
-          />
+          <CaptureScreenshot />
+          <ScreenRecording />
+          <InstantReplay />
         </div>
 
         <div className="flex justify-between items-center">
@@ -46,16 +29,6 @@ const App = () => {
           </p>
         </div>
       </div>
-      {modal?.open && (
-        <Modal
-          open={modal?.open}
-          handleClose={() => {
-            setModal({ open: false });
-          }}
-        >
-          <p>This is Modal Body</p>
-        </Modal>
-      )}
     </>
   );
 };

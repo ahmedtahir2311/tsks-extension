@@ -6,20 +6,30 @@ import CloseIcon from "../../assets/icons/close-icon";
 import userIcon from "../../assets/images/user.svg";
 
 import { formatDate } from "../../utils/formated-date";
-import { sendMessageToBackground } from "../../common/communication";
+import { sendMessageToBackground } from "../../common/communicationWithBackground";
 
-const Index = () => {
-  const [isOpen, setisOpen] = useState(true);
-
+const Index = ({ isModalOpen, setIsModalOpen }) => {
+  const [generalInfo, setGeneralInfo] = useState({});
   const handleClose = () => {
-    setisOpen(false);
+    setIsModalOpen(false);
   };
+
+  const getGeneralDetailsHandler = () => {
+    sendMessageToBackground("GET_GENERAL_DETAILS", (responce) => {
+      console.log("got Responce from background", responce);
+      // setGeneralInfo(responce.data);
+    });
+  };
+
+  useEffect(() => {
+    getGeneralDetailsHandler();
+  }, []);
 
   return (
     <div
       id="popup-modal"
       className={`${
-        isOpen ? "block" : "hidden"
+        isModalOpen ? "block" : "hidden"
       } fixed z-99999 top-0 right-0 bottom-0 left-0 flex items-center justify-center bg-[#00000040]`}
     >
       <div className="relative bg-white rounded-lg shadow p-6">
@@ -43,9 +53,7 @@ const Index = () => {
                   type="button"
                   className="bg-transparent hover:bg-[#00000020] rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center"
                   data-modal-hide="popup-modal"
-                  onClick={() => {
-                    sendMessageToBackground("GET_GENERAL_DETAILS");
-                  }}
+                  onClick={handleClose}
                 >
                   <CloseIcon />
                   <span className="sr-only">Close modal</span>

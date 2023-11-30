@@ -20,6 +20,7 @@ function getOSVersion() {
   }
   return osVersion.replace(/_/g, ".");
 }
+
 export const platformInfoHandler = async () => {
   const platformInfo = await chrome.runtime.getPlatformInfo();
   const platformNameMap = {
@@ -154,27 +155,4 @@ export const filterOutOldData = (existingData) => {
   });
 
   return filteredData.length ? filteredData : [];
-};
-
-// #todo :  remove this Function
-const deleteOldRecords = async (currentTime, existingTabData) => {
-  const threshold = 2 * 60 * 1000; // 2 minutes in milliseconds
-
-  function filterOldRecords(records) {
-    return records.filter((record) => {
-      const recordTime = new Date(record.timestamp).getTime();
-      return currentTime - recordTime <= threshold;
-    });
-  }
-
-  const updatedTabData = {
-    ...existingTabData,
-    consoles: {
-      logs: filterOldRecords(existingTabData?.consoles?.logs || []),
-      errors: filterOldRecords(existingTabData?.consoles?.errors || []),
-      warns: filterOldRecords(existingTabData?.consoles?.warns || []),
-    },
-  };
-
-  return updatedTabData;
 };

@@ -11,9 +11,9 @@ document.body.appendChild(index);
 createRoot(
   document.getElementById("cross-check-content-script") as HTMLElement
 ).render(
-  <React.StrictMode>
-    <InjectedApp />
-  </React.StrictMode>
+  // <React.StrictMode>
+  <InjectedApp />
+  // </React.StrictMode>
 );
 
 // Listen for messages from the inject.js script
