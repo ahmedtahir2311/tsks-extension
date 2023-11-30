@@ -1,15 +1,15 @@
-import React from 'react';
-import '../assets/tailwind.css';
-import { createRoot } from 'react-dom/client';
-import InjectedApp from '../injected-ui';
-import { allScripts } from './scripts';
+import React from "react";
+import "../assets/tailwind.css";
+import { createRoot } from "react-dom/client";
+import InjectedApp from "../injected-ui";
+import { allScripts } from "./scripts";
 
-const index = document.createElement('div');
-index.id = 'cross-check-content-script';
+const index = document.createElement("div");
+index.id = "cross-check-content-script";
 document.body.appendChild(index);
 
 createRoot(
-  document.getElementById('cross-check-content-script') as HTMLElement
+  document.getElementById("cross-check-content-script") as HTMLElement
 ).render(
   // <React.StrictMode>
   <InjectedApp />
@@ -17,8 +17,7 @@ createRoot(
 );
 
 // Listen for messages from the inject.js script
-window.addEventListener('message', async (event) => {
-  console.log(event);
+window.addEventListener("message", async (event) => {
   // Only accept messages from the same frame
   if (event.source === window && event.data.type) {
     // Ensure that the message sending is wrapped in a try-catch block
@@ -26,7 +25,7 @@ window.addEventListener('message', async (event) => {
       // Relay the message to the background script
       await chrome.runtime.sendMessage(event.data);
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error("Error sending message:", error);
     }
   }
 });
