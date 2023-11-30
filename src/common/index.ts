@@ -16,4 +16,36 @@ const showModal = () => {
   });
 };
 
-export { showModal };
+const axios = {
+  get: (url, body?: {}) => {
+    return callBackgroundService(url, body);
+  },
+};
+
+function sendMessageToBackground(message) {
+  return new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage(message, (response) => {
+      if (chrome.runtime.lastError) {
+        reject(chrome.runtime.lastError);
+      } else {
+        resolve(response);
+      }
+    });
+  });
+}
+
+const callBackgroundService = async (url, body?: {}) => {
+  return sendMessageToBackground({ action: url, data: body });
+};
+
+const getDeviceInfo = async () => {
+  const resp = await axios.get("getDeviceInfo");
+  console.log({ resp });
+};
+
+const showModalByType = async (type) => {
+  const resp = await axios.get("showModalByType", { type });
+  console.log({ resp });
+};
+
+export { showModal, getDeviceInfo };

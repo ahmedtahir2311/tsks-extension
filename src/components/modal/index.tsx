@@ -1,17 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 
-import { EllipsisText } from '..';
+import { EllipsisText } from "..";
 
-import CloseIcon from '../../assets/icons/close-icon';
-import userIcon from '../../assets/images/user.svg';
+import CloseIcon from "../../assets/icons/close-icon";
+import userIcon from "../../assets/images/user.svg";
 
-import { formatDate } from '../../utils/formated-date';
-import {
-  // sendMessageToBackground,
-  // sendMessageToTheBackground,
-  // apiLayer,
-  getDeviceInfo,
-} from '../../common/communicationWithBackground';
+import { formatDate } from "../../utils/formated-date";
+import { getDeviceInfo } from "../../common";
 
 const Index = ({ isModalOpen, setIsModalOpen }) => {
   const [generalInfo, setGeneralInfo] = useState({});
@@ -40,7 +35,7 @@ const Index = ({ isModalOpen, setIsModalOpen }) => {
     <div
       id="popup-modal"
       className={`${
-        isModalOpen ? 'block' : 'hidden'
+        isModalOpen ? "block" : "hidden"
       } fixed z-99999 top-0 right-0 bottom-0 left-0 flex items-center justify-center bg-[#00000040]`}
     >
       <div className="relative bg-white rounded-lg shadow p-6">
@@ -78,7 +73,7 @@ const Index = ({ isModalOpen, setIsModalOpen }) => {
                     <EllipsisText
                       backClass="text-sm"
                       text={
-                        'https://www.app-dev.crosscheck.cloud/projects/6524ee22cf185c1fef8026ff?active=3'
+                        "https://www.app-dev.crosscheck.cloud/projects/6524ee22cf185c1fef8026ff?active=3"
                       }
                       maxWords={40}
                     />
