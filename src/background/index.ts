@@ -1,21 +1,21 @@
 // import { getUserLocation } from './helper';
 
-import { filterOutOldData, platformInfoHandler } from "./helperfunctions";
+import { filterOutOldData, platformInfoHandler } from './helperfunctions';
 
 let db = null;
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("CrossCheck-Installed ");
+  console.log('CrossCheck-Installed ');
 
-  const dbName = "crosscheck-testDB";
+  const dbName = 'crosscheck-testDB';
   const dbVersion = 1;
 
   const dbOpenRequest = indexedDB.open(dbName, dbVersion);
   dbOpenRequest.onupgradeneeded = (e) => {
     //Making a Table
     db = dbOpenRequest.result;
-    db.createObjectStore("tabs_records", {
-      keyPath: "tabId",
+    db.createObjectStore('tabs_records', {
+      keyPath: 'tabId',
       // autoIncrement: true,
     });
   };
@@ -23,15 +23,15 @@ chrome.runtime.onInstalled.addListener(() => {
     db = dbOpenRequest.result;
 
     //Opening a Tranction
-    const transaction = db.transaction(["tabs_records"], "readwrite");
-    const tabs_records = transaction.objectStore("tabs_records");
+    const transaction = db.transaction(['tabs_records'], 'readwrite');
+    const tabs_records = transaction.objectStore('tabs_records');
     db.tabs_records = tabs_records;
 
     //making a Generic Add Function
     db.add = (
       payload,
-      tableName = "tabs_records",
-      permission = "readwrite"
+      tableName = 'tabs_records',
+      permission = 'readwrite'
     ) => {
       const transaction = db.transaction([tableName], permission);
       const tx = transaction.objectStore(tableName);
@@ -55,8 +55,8 @@ chrome.runtime.onInstalled.addListener(() => {
     //making a Generic Put Function
     db.put = async (
       payload,
-      tableName = "tabs_records",
-      permission = "readwrite"
+      tableName = 'tabs_records',
+      permission = 'readwrite'
     ) => {
       const transaction = db.transaction([tableName], permission);
       const tx = transaction.objectStore(tableName);
@@ -80,8 +80,8 @@ chrome.runtime.onInstalled.addListener(() => {
     //making a Generic for getById #tabId passed
     db.getById = (
       tabId,
-      tableName = "tabs_records",
-      permission = "readwrite"
+      tableName = 'tabs_records',
+      permission = 'readwrite'
     ) => {
       try {
         //Opening a Tranction
@@ -108,7 +108,7 @@ chrome.runtime.onInstalled.addListener(() => {
     };
 
     //making a Generic for GetAll Function  #tabId not passed
-    db.getAll = (tableName = "tabs_records", permission = "readwrite") => {
+    db.getAll = (tableName = 'tabs_records', permission = 'readwrite') => {
       try {
         const transaction = db.transaction([tableName], permission);
         const tx = transaction.objectStore(tableName);
@@ -122,7 +122,7 @@ chrome.runtime.onInstalled.addListener(() => {
           };
           //onFailed
           getAllRequest.onerror = (event) => {
-            console.error("Record Fetching Failed : ", event.target.error);
+            console.error('Record Fetching Failed : ', event.target.error);
             reject(event.target.error);
           };
         });
@@ -134,7 +134,7 @@ chrome.runtime.onInstalled.addListener(() => {
 
   dbOpenRequest.onerror = (e) => {
     db = null;
-    console.error("Error Creating Index Db ", dbOpenRequest);
+    console.error('Error Creating Index Db ', dbOpenRequest);
   };
 });
 
@@ -173,8 +173,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestBody"]
+    { urls: ['<all_urls>'] },
+    ['requestBody']
   );
   chrome.webRequest.onBeforeSendHeaders.addListener(
     (requestDetails) => {
@@ -192,8 +192,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestHeaders"]
+    { urls: ['<all_urls>'] },
+    ['requestHeaders']
   );
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
@@ -227,8 +227,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["responseHeaders"]
+    { urls: ['<all_urls>'] },
+    ['responseHeaders']
   );
 };
 
@@ -318,28 +318,56 @@ captureNetworkData();
 //   return "Nice message";
 // };
 
-chrome.runtime.onMessage.addListener(async function (
-  request,
-  sender,
-  sendResponse
-) {
-  if (request.type === "GET_GENERAL_DETAILS") {
-    try {
-      const res = await platformInfoHandler();
-      sendResponse(res);
-    } catch (error) {
-      console.error("Error in platformInfoHandler:", error);
-      sendResponse(undefined); // Handle errors appropriately
-    }
+// chrome.runtime.onMessage.addListener(async function (
+//   request,
+//   sender,
+//   sendResponse
+// ) {
+//   // if (request.type === "GET_GENERAL_DETAILS") {
+//   //   try {
+//   //     const res = await platformInfoHandler();
+//   //     sendResponse(res);
+//   //   } catch (error) {
+//   //     console.error("Error in platformInfoHandler:", error);
+//   //     sendResponse(undefined); // Handle errors appropriately
+//   //   }
 
-    return true;
-  }
+//   //   return true;
+//   // }
+
+//   console.log(request, sender, sendResponse);
+
+//   if (request.type === 'GET_GENERAL_DETAILS') {
+//     // Process request and prepare response
+//     await sleep(3000);
+//     const response = { data: 'Data from Background Service' };
+
+//     // Send response back to the content script
+//     sendResponse(response);
+//   }
+//   return true; // Keep the message channel open for asynchronous response
+// });
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  handleAsyncLogic(request).then((a) => {
+    sendResponse(a);
+  });
+  return true; // indicate that you wish to send a response asynchronously
 });
 
-// function timeout(ms) {
-//   return new Promise((resolve) => setTimeout(resolve, ms));
-// }
-// async function sleep(fn, ...args) {
-//   await timeout(3000);
-//   return fn(...args);
-// }
+const handleAsyncLogic = async (request) => {
+  return new Promise(async (resolve) => {
+    const res = await allServices[request.action]();
+    const response = { data: res };
+    resolve(response);
+  });
+};
+
+const allServices = {
+  getDeviceInfo: platformInfoHandler,
+  getAllDataFromModal: async () => {},
+};
