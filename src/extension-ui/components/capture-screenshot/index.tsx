@@ -1,6 +1,6 @@
 import React from "react";
 import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot-icon";
-import { showModal } from "../../../common";
+import { showModalByType } from "../../../common";
 
 import style from "./capture-screenshot.module.scss";
 
@@ -8,11 +8,12 @@ const Index = () => {
   //screen capture function
 
   return (
-    <div className={style.customContainer} onClick={showModal}>
+    <div
+      className={style.customContainer}
+      onClick={() => showModalByType("screenCapture")}
+    >
       <CaptureScreenshotIcon />
-      <p className={style.containerText}>
-        Capture Screenshot
-      </p>
+      <p className={style.containerText}>Capture Screenshot</p>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 //get current Tab URL
-const getCurrentTabURL = async () => {
+export const getCurrentTabURL = async () => {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   const currentTabURL = tabs[0].url;
   return currentTabURL;
@@ -84,35 +84,39 @@ export function getScreenDimensions() {
 }
 
 //get GeoLocation Details
-export const getGeolocationDetails = () => {
-  if ("geolocation" in navigator) {
-    // Check if geolocation is supported
-    navigator.geolocation.getCurrentPosition(
-      function (position) {
-        console.log("Latitude: " + position.coords.latitude);
-        console.log("Longitude: " + position.coords.longitude);
-        // Hitting an Open GeoLocation API to get the Location details
-        fetch(
-          `https://api.opencagedata.com/geocode/v1/json?q=${position.coords.latitude}+${position.coords.longitude}&key=898e0105618f47279980ce9dde234108`
-        )
-          .then((res) => res.json())
-          .then((res) => {
-            // #todo: storage of location
-            console.log(res.results.components);
-          });
-      },
-      function (error) {
-        console.error(
-          "Error occurred while Getting Geolocation: " + error.message
-        );
-      }
-    );
-  } else {
-    console.log("Geolocation is not supported by this browser.");
-    // Handle case where geolocation is not supported
-  }
-};
+export const getGeolocationDetails = async () => {
+  return new Promise((resolve, reject) => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const locationDetails = await fetch(
+              `https://api.opencagedata.com/geocode/v1/json?q=${position.coords.latitude}+${position.coords.longitude}&key=898e0105618f47279980ce9dde234108`
+            ).then((res) => res.json());
+            const area =
+              locationDetails?.results?.[0]?.components?.neighbourhood;
+            const city = locationDetails?.results?.[0]?.components?.city;
+            const country = locationDetails?.results?.[0]?.components?.country;
+            const postalCode =
+              locationDetails?.results?.[0]?.components?.postcode;
+            const location = `${area}, ${city}, ${country} , ${postalCode}`;
 
+            resolve(location);
+          } catch (error) {
+            console.error(error);
+            reject("Error fetching location details");
+          }
+        },
+        (error) => {
+          console.error(error);
+          reject("Error getting geolocation");
+        }
+      );
+    } else {
+      reject("Geolocation API not supported");
+    }
+  });
+};
 interface NetworkInformation {
   type: string; // e.g., "wifi", "cellular", "ethernet"
   downlink: number; // estimated effective bandwidth in megabits per second
@@ -137,7 +141,7 @@ export function getInternetSpeedCategory() {
     }
     return `${connectionSpeed} (${effectiveType}) `;
   } else {
-    return `Connection API not supported by Browser`;
+    return `Connection API not supported `;
   }
 }
 
@@ -155,4 +159,17 @@ export const filterOutOldData = (existingData) => {
   });
 
   return filteredData.length ? filteredData : [];
+};
+
+//
+export const showModalByType = async (request) => {
+  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    const activeTab = tabs[0];
+    // Send a message to the content script (injected UI)
+    chrome.tabs.sendMessage(
+      activeTab.id,
+      { action: "SHOW_MODAL", data: { type: request.type } },
+      function (response) {}
+    );
+  });
 };

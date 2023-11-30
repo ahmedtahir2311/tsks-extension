@@ -9,9 +9,8 @@ function InjectedApp() {
     sender,
     sendResponse
   ) {
-    // Handle the message from the extension UI
     if (request.action === "SHOW_MODAL") {
-      // Do something in the injected UI (e.g., set state to open the modal)
+      //#todo resquest has a data property init ,you will be needing type to specify which type of modals should be opened
       setIsModalOpen(true);
     }
   });

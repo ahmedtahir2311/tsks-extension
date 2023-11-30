@@ -1,41 +1,40 @@
 export function allScripts() {
-  postMessage({ type: 'SCRIPT_INJECTED' }, '*');
+  postMessage({ type: "SCRIPT_INJECTED" }, "*");
 
   const originalConsoleLog = console.log;
   console.log = function (...args) {
     originalConsoleLog(...args);
-    postMessage({ type: 'CONSOLE_LOG', args }, '*');
+    postMessage({ type: "CONSOLE_LOG", args }, "*");
   };
 
   const OriginalConsoleError = console.error;
   console.error = function (...args) {
     OriginalConsoleError(...args);
-    postMessage({ type: 'CONSOLE_ERROR', args }, '*');
+    postMessage({ type: "CONSOLE_ERROR", args }, "*");
   };
   const OriginalConsoleWarn = console.warn;
   console.warn = function (...args) {
     OriginalConsoleWarn(...args);
-    postMessage({ type: 'CONSOLE_WARN', args }, '*');
+    postMessage({ type: "CONSOLE_WARN", args }, "*");
   };
 
   const originalXHROpen = window.XMLHttpRequest.prototype.open;
   window.XMLHttpRequest.prototype.open = function (method, url) {
-    this.addEventListener('load', function () {
+    this.addEventListener("load", function () {
       window.postMessage(
         {
-          type: 'RESPONSE_TEXT',
+          type: "RESPONSE_TEXT",
           url: url,
           responseText: JSON.parse(this.responseText),
-          method: 'XMLHttpRequest',
+          method: "XMLHttpRequest",
         },
-        '*'
+        "*"
       );
     });
     return originalXHROpen.apply(this, arguments);
   };
 
   const actionHandler = (event) => {
-    console.log('nice');
     const targetElement = event.target;
     let elementDetails = {
       // @ts-ignore
@@ -48,10 +47,10 @@ export function allScripts() {
     };
 
     window.postMessage(
-      { type: 'USER_ACTION', action: 'click', details: elementDetails },
-      '*'
+      { type: "USER_ACTION", action: "click", details: elementDetails },
+      "*"
     );
   };
 
-  document.addEventListener('click', actionHandler, false);
+  document.addEventListener("click", actionHandler, false);
 }
