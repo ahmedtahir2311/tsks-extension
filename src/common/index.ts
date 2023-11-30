@@ -4,7 +4,7 @@
 import {
   getGeolocationDetails,
   getScreenDimensions,
-} from "../background/helperfunctions";
+} from "../background/helper-functions";
 
 const showModal = () => {
   // Get the active tab to send the message to the content script (injected UI)
