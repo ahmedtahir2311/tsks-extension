@@ -4,29 +4,28 @@ import ScreenRecording from "./components/screen-recording";
 import Logo from "../assets/icons/logo";
 import InstantReplay from "./components/instant-replay";
 import SettingIcon from "../assets/icons/setting-icon";
+import style from "./extension-menu.module.scss";
 
 const App = () => {
   return (
     <>
       {/* {JSON.stringify(location)} */}
-      <div className="data-body p-5">
-        <div className="mb-5">
+      <div className={style.body}>
+        <div className={style.logo}>
           <Logo />
         </div>
-        <div className="flex flex-col gap-5 justify-center mb-4">
+        <div className={style.customFlexContainer}>
           <CaptureScreenshot />
           <ScreenRecording />
           <InstantReplay />
         </div>
 
-        <div className="flex justify-between items-center">
-          <div className="flex gap-2.5 cursor-pointer">
+        <div className={style.lowerDiv}>
+          <div className={style.settingContainer}>
             <SettingIcon />
-            <p className="text-base font-semibold	text-neutral-700"> Settings</p>
+            <p> Settings</p>
           </div>
-          <p className="text-base font-semibold	text-neutral-700 cursor-pointer	">
-            Go to App
-          </p>
+          <p>Go to App</p>
         </div>
       </div>
     </>

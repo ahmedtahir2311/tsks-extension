@@ -1,11 +1,11 @@
 import React from "react";
 import InstantReplayIcon from "../../../assets/icons/instant-replay-icon";
-
+import style from "./instant-replay.module.scss";
 const InstantReplay = () => {
   return (
-    <div className="p-2.5 flex gap-2.5 border border-black rounded-xl cursor-pointer">
+    <div className={style.customContainer}>
       <InstantReplayIcon />
-      <p className="text-base font-semibold	text-neutral-700">Instant Replay</p>
+      <p className={style.containerText}>Instant Replay</p>
     </div>
   );
 };
