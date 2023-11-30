@@ -2,8 +2,13 @@
 
 import {
   filterOutOldData,
+  getBrowserInfo,
+  getCurrentTabURL,
+  getGeolocationDetails,
+  getInternetSpeedCategory,
+  getScreenDimensions,
   platformInfoHandler,
-  // showModalByType,
+  showModalByType,
 } from "./helperfunctions";
 
 let db = null;
@@ -319,8 +324,19 @@ const handleAsyncLogic = async (request) => {
 };
 
 const allServices = {
-  getDeviceInfo: platformInfoHandler,
-
-  getAllDataFromModal: async () => {},
-  // showModalByType,
+  getAllDataFromModal: async (request) => {
+    const deviceInfo = await platformInfoHandler();
+    const internetSpeedInfo = getInternetSpeedCategory();
+    const browserInfo = getBrowserInfo();
+    const url = await getCurrentTabURL();
+    // const locationDetails = await getGeolocationDetails(request);
+    return {
+      deviceInfo,
+      internetSpeedInfo,
+      browserInfo,
+      url,
+      // locationDetails,
+    };
+  },
+  showModalByType,
 };

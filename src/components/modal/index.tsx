@@ -6,7 +6,7 @@ import CloseIcon from "../../assets/icons/close-icon";
 import userIcon from "../../assets/images/user.svg";
 
 import { formatDate } from "../../utils/formated-date";
-import { getDeviceInfo } from "../../common";
+import { getAllDataFromModal } from "../../common";
 
 const Index = ({ isModalOpen, setIsModalOpen }) => {
   const [generalInfo, setGeneralInfo] = useState({});
@@ -14,21 +14,11 @@ const Index = ({ isModalOpen, setIsModalOpen }) => {
     setIsModalOpen(false);
   };
 
-  const getGeneralDetailsHandler = async () => {
-    await getDeviceInfo();
-
-    // apiLayer('GET_GENERAL_DETAILS');
-    // sendMessageToTheBackground(
-    //   { type: 'GET_GENERAL_DETAILS' },
-    //   (responce: any) => {
-    //     console.log('got Responce from background', responce);
-    //     // setGeneralInfo(responce.data);
-    //   }
-    // );
-  };
-
   useEffect(() => {
-    getGeneralDetailsHandler();
+    (async () => {
+      const data = await getAllDataFromModal();
+      setGeneralInfo(data);
+    })();
   }, []);
 
   return (
@@ -37,12 +27,13 @@ const Index = ({ isModalOpen, setIsModalOpen }) => {
       className={`${
         isModalOpen ? "block" : "hidden"
       } fixed z-99999 top-0 right-0 bottom-0 left-0 flex items-center justify-center bg-[#00000040]`}
+      onClick={() => {}}
     >
       <div className="relative bg-white rounded-lg shadow p-6">
         <div className="w-[80vw] h-[48rem] ">
           <div className="w-full h-full flex items-start gap-2.5	">
             <div className="flex-initial h-full xl:w-[70%]  sm:w-[60%] border-2">
-              Player
+              {JSON.stringify(generalInfo)}
             </div>
             <div className="flex-none h-full border-[1px]"></div>
             <div className="flex-initial  xl:w-[30%] sm:w-[40%] ">

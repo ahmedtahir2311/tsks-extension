@@ -1,6 +1,11 @@
 // ALl scripts or functions to be used for both extension and injected scripts etc
 //all the functions that send Data from ExtensionUI to MainWindowTab would be written here
 
+import {
+  getGeolocationDetails,
+  getScreenDimensions,
+} from "../background/helperfunctions";
+
 const showModal = () => {
   // Get the active tab to send the message to the content script (injected UI)
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
@@ -16,8 +21,11 @@ const showModal = () => {
   });
 };
 
-const axios = {
-  get: (url, body?: {}) => {
+const query = {
+  get: (url) => {
+    return callBackgroundService(url);
+  },
+  post: (url, body) => {
     return callBackgroundService(url, body);
   },
 };
@@ -38,14 +46,21 @@ const callBackgroundService = async (url, body?: {}) => {
   return sendMessageToBackground({ action: url, data: body });
 };
 
-const getDeviceInfo = async () => {
-  const resp = await axios.get("getDeviceInfo");
-  console.log({ resp });
+const getAllDataFromModal = async () => {
+  const screenDimension = getScreenDimensions();
+  const geoLocation = await getGeolocationDetails();
+
+  const resp: any = await query.post("getAllDataFromModal", { navigator });
+  const responseData = {
+    ...resp.data,
+    screenDimension,
+    geoLocation,
+  };
+  return responseData;
 };
 
 const showModalByType = async (type) => {
-  const resp = await axios.get("showModalByType", { type });
-  console.log({ resp });
+  const resp = await query.post("showModalByType", { type });
 };
 
-export { showModal, getDeviceInfo };
+export { showModalByType, getAllDataFromModal };
