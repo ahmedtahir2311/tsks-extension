@@ -20,7 +20,7 @@ function getOSVersion() {
   }
   return osVersion.replace(/_/g, ".");
 }
-const platformInfoHandler = async () => {
+export const platformInfoHandler = async () => {
   const platformInfo = await chrome.runtime.getPlatformInfo();
   const platformNameMap = {
     mac: "Mac OS",
@@ -37,7 +37,7 @@ const platformInfoHandler = async () => {
 };
 
 //get BrowserInfo
-function getBrowserInfo() {
+export function getBrowserInfo() {
   const userAgent = navigator.userAgent;
   let browserName = navigator.appName;
   let fullVersion = navigator.appVersion;
@@ -75,7 +75,7 @@ function getBrowserInfo() {
 }
 
 //ScreenDimensions
-function getScreenDimensions() {
+export function getScreenDimensions() {
   const screenWidth = window.screen.width;
   const screenHeight = window.screen.height;
 
@@ -83,7 +83,7 @@ function getScreenDimensions() {
 }
 
 //get GeoLocation Details
-const getGeolocationDetails = () => {
+export const getGeolocationDetails = () => {
   if ("geolocation" in navigator) {
     // Check if geolocation is supported
     navigator.geolocation.getCurrentPosition(
@@ -120,7 +120,7 @@ interface NetworkInformation {
 }
 
 //get Connection Speed and Type
-function getInternetSpeedCategory() {
+export function getInternetSpeedCategory() {
   if (navigator && "connection" in navigator) {
     const { downlink, effectiveType } =
       navigator.connection as NetworkInformation;

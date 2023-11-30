@@ -1,21 +1,21 @@
 // import { getUserLocation } from './helper';
 
-import { filterOutOldData } from './helper';
+import { filterOutOldData } from "./helperfunctions";
 
 let db = null;
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('CrossCheck-Installed ');
+  console.log("CrossCheck-Installed ");
 
-  const dbName = 'crosscheck-testDB';
+  const dbName = "crosscheck-testDB";
   const dbVersion = 1;
 
   const dbOpenRequest = indexedDB.open(dbName, dbVersion);
   dbOpenRequest.onupgradeneeded = (e) => {
     //Making a Table
     db = dbOpenRequest.result;
-    db.createObjectStore('tabs_records', {
-      keyPath: 'tabId',
+    db.createObjectStore("tabs_records", {
+      keyPath: "tabId",
       // autoIncrement: true,
     });
   };
@@ -23,15 +23,15 @@ chrome.runtime.onInstalled.addListener(() => {
     db = dbOpenRequest.result;
 
     //Opening a Tranction
-    const transaction = db.transaction(['tabs_records'], 'readwrite');
-    const tabs_records = transaction.objectStore('tabs_records');
+    const transaction = db.transaction(["tabs_records"], "readwrite");
+    const tabs_records = transaction.objectStore("tabs_records");
     db.tabs_records = tabs_records;
 
     //making a Generic Add Function
     db.add = (
       payload,
-      tableName = 'tabs_records',
-      permission = 'readwrite'
+      tableName = "tabs_records",
+      permission = "readwrite"
     ) => {
       const transaction = db.transaction([tableName], permission);
       const tx = transaction.objectStore(tableName);
@@ -55,8 +55,8 @@ chrome.runtime.onInstalled.addListener(() => {
     //making a Generic Put Function
     db.put = async (
       payload,
-      tableName = 'tabs_records',
-      permission = 'readwrite'
+      tableName = "tabs_records",
+      permission = "readwrite"
     ) => {
       const transaction = db.transaction([tableName], permission);
       const tx = transaction.objectStore(tableName);
@@ -80,8 +80,8 @@ chrome.runtime.onInstalled.addListener(() => {
     //making a Generic for getById #tabId passed
     db.getById = (
       tabId,
-      tableName = 'tabs_records',
-      permission = 'readwrite'
+      tableName = "tabs_records",
+      permission = "readwrite"
     ) => {
       try {
         //Opening a Tranction
@@ -108,7 +108,7 @@ chrome.runtime.onInstalled.addListener(() => {
     };
 
     //making a Generic for GetAll Function  #tabId not passed
-    db.getAll = (tableName = 'tabs_records', permission = 'readwrite') => {
+    db.getAll = (tableName = "tabs_records", permission = "readwrite") => {
       try {
         const transaction = db.transaction([tableName], permission);
         const tx = transaction.objectStore(tableName);
@@ -122,7 +122,7 @@ chrome.runtime.onInstalled.addListener(() => {
           };
           //onFailed
           getAllRequest.onerror = (event) => {
-            console.error('Record Fetching Failed : ', event.target.error);
+            console.error("Record Fetching Failed : ", event.target.error);
             reject(event.target.error);
           };
         });
@@ -134,7 +134,7 @@ chrome.runtime.onInstalled.addListener(() => {
 
   dbOpenRequest.onerror = (e) => {
     db = null;
-    console.error('Error Creating Index Db ', dbOpenRequest);
+    console.error("Error Creating Index Db ", dbOpenRequest);
   };
 });
 
@@ -173,8 +173,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ['<all_urls>'] },
-    ['requestBody']
+    { urls: ["<all_urls>"] },
+    ["requestBody"]
   );
   chrome.webRequest.onBeforeSendHeaders.addListener(
     (requestDetails) => {
@@ -192,8 +192,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ['<all_urls>'] },
-    ['requestHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestHeaders"]
   );
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
@@ -227,8 +227,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
+    { urls: ["<all_urls>"] },
+    ["responseHeaders"]
   );
 };
 
@@ -236,65 +236,98 @@ const captureNetworkData = () => {
 captureNetworkData();
 
 //Reading Out Consoles
-chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
-  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
-  const timestamp = new Date().toISOString();
+// chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+//   console.log(message);
+//   sleep(5000).then(() =>
+//     sendResponse({
+//       status: 200,
+//     })
+//   );
+//   // const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+//   // const timestamp = new Date().toISOString();
+//   // sendResponse({
+//   //   // message: "Hello from background script to React component!",
+//   //   status: "OK",
+//   // });
+//   // Assuming message.type is 'CONSOLE_LOG'
+//   // if (message.type === "SCRIPT_INJECTED") {
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     ...sender,
+//   //   });
+//   // } else if (message.type === "CONSOLE_LOG") {
+//   //   // Storage of Console Log will be happen here
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     consoles: {
+//   //       ...(existingTabData?.consoles || {}),
+//   //       logs: [
+//   //         ...filterOutOldData(existingTabData?.consoles?.logs || []),
+//   //         { createdAt: timestamp, message: message.args },
+//   //       ],
+//   //     },
+//   //   });
+//   // } else if (message.type === "CONSOLE_ERROR") {
+//   //   // Storage of Console Log will be happen here
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     consoles: {
+//   //       ...(existingTabData?.consoles || {}),
+//   //       errors: [
+//   //         ...filterOutOldData(existingTabData?.consoles?.errors || []),
+//   //         { createdAt: timestamp, message: message.args },
+//   //       ],
+//   //     },
+//   //   });
+//   // } else if (message.type === "CONSOLE_WARN") {
+//   //   // Storage of Console Log will be happen here
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     consoles: {
+//   //       ...(existingTabData?.consoles || {}),
+//   //       warns: [
+//   //         ...filterOutOldData(existingTabData?.consoles?.warns || []),
+//   //         { createdAt: timestamp, message: message.args },
+//   //       ],
+//   //     },
+//   //   });
+//   // } else if (message.type === "USER_ACTION") {
+//   //   console.log("User action detected:", message);
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     actions: [
+//   //       ...filterOutOldData(existingTabData?.actions || []),
+//   //       { createdAt: timestamp, ...message },
+//   //     ],
+//   //   });
+//   // } else if (message.type === "GET_GENERAL_DETAILS") {
+//   //   // Perform any logic you need here and prepare the response data
+//   //   const responseData = {};
+//   //   // Send the response back to the content script or popup
+//   //   // return sendResponse(responseData);
+//   // }
+// });
 
-  // Assuming message.type is 'CONSOLE_LOG'
-  if (message.type === 'SCRIPT_INJECTED') {
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      ...sender,
-    });
-  } else if (message.type === 'CONSOLE_LOG') {
-    // Storage of Console Log will be happen here
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      consoles: {
-        ...(existingTabData?.consoles || {}),
-        logs: [
-          ...filterOutOldData(existingTabData?.consoles?.logs || []),
-          { createdAt: timestamp, message: message.args },
-        ],
-      },
-    });
-  } else if (message.type === 'CONSOLE_ERROR') {
-    // Storage of Console Log will be happen here
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      consoles: {
-        ...(existingTabData?.consoles || {}),
-        errors: [
-          ...filterOutOldData(existingTabData?.consoles?.errors || []),
-          { createdAt: timestamp, message: message.args },
-        ],
-      },
-    });
-  } else if (message.type === 'CONSOLE_WARN') {
-    // Storage of Console Log will be happen here
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      consoles: {
-        ...(existingTabData?.consoles || {}),
-        warns: [
-          ...filterOutOldData(existingTabData?.consoles?.warns || []),
-          { createdAt: timestamp, message: message.args },
-        ],
-      },
-    });
-  } else if (message.type === 'USER_ACTION') {
-    console.log('User action detected:', message);
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      actions: [
-        ...filterOutOldData(existingTabData?.actions || []),
-        { createdAt: timestamp, ...message },
-      ],
-    });
-  }
+const allAsyncLogic = async () => {
+  await sleep(1000);
+  return "Nice message";
+};
+
+chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+  console.log(request); // Send a response back to the React component
+  allAsyncLogic().then((respppp) => sendResponse(respppp));
+  return true;
 });
+
+function timeout(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+async function sleep(fn, ...args) {
+  await timeout(3000);
+  return fn(...args);
+}
