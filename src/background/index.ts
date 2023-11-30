@@ -3,7 +3,7 @@
 import {
   filterOutOldData,
   platformInfoHandler,
-  showModalByType,
+  // showModalByType,
 } from "./helperfunctions";
 
 let db = null;
@@ -322,5 +322,5 @@ const allServices = {
   getDeviceInfo: platformInfoHandler,
 
   getAllDataFromModal: async () => {},
-  showModalByType,
+  // showModalByType,
 };
