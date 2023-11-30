@@ -2,6 +2,7 @@ import React from "react";
 import "../assets/tailwind.css";
 import { createRoot } from "react-dom/client";
 import InjectedApp from "../injected-ui";
+import { allScripts } from "./scripts";
 
 const index = document.createElement("div");
 index.id = "cross-check-content-script";
@@ -29,3 +30,5 @@ window.addEventListener("message", async (event) => {
     }
   }
 });
+
+allScripts();
