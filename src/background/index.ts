@@ -1,6 +1,6 @@
 // import { getUserLocation } from './helper';
 
-import { filterOutOldData } from "./helperfunctions";
+import { filterOutOldData, platformInfoHandler } from "./helperfunctions";
 
 let db = null;
 
@@ -313,21 +313,33 @@ captureNetworkData();
 //   // }
 // });
 
-const allAsyncLogic = async () => {
-  await sleep(1000);
-  return "Nice message";
-};
+// const allAsyncLogic = async () => {
+//   await sleep(1000);
+//   return "Nice message";
+// };
 
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  console.log(request); // Send a response back to the React component
-  allAsyncLogic().then((respppp) => sendResponse(respppp));
-  return true;
+chrome.runtime.onMessage.addListener(async function (
+  request,
+  sender,
+  sendResponse
+) {
+  if (request.type === "GET_GENERAL_DETAILS") {
+    try {
+      const res = await platformInfoHandler();
+      sendResponse(res);
+    } catch (error) {
+      console.error("Error in platformInfoHandler:", error);
+      sendResponse(undefined); // Handle errors appropriately
+    }
+
+    return true;
+  }
 });
 
-function timeout(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-async function sleep(fn, ...args) {
-  await timeout(3000);
-  return fn(...args);
-}
+// function timeout(ms) {
+//   return new Promise((resolve) => setTimeout(resolve, ms));
+// }
+// async function sleep(fn, ...args) {
+//   await timeout(3000);
+//   return fn(...args);
+// }

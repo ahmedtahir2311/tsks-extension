@@ -1,13 +1,12 @@
-const universalCallBack = (res) => {
-  console.log(res);
+const fallBackCallBack = (res) => {
+  console.log("This is the Responce I get from backend", res);
 };
 
 const sendMessageToBackground = (
   type,
-  data?: any,
-  callBack = universalCallBack
+  callBack = fallBackCallBack,
+  data?: any
 ) => {
-  console.log("I am here ");
   chrome.runtime.sendMessage({ type, data }, callBack);
 };
 
