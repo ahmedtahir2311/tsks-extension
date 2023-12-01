@@ -1,11 +1,67 @@
+import { useRef, useState } from "react";
 import { record } from "rrweb";
+import rrwebPlayer from "rrweb-player";
+
+import "rrweb-player/dist/style.css";
 
 export const useInstantRecord = () => {
-  const startRecording = () => {};
+  const isMounted = useRef(true);
+  const playerRef = useRef(null);
+  const playerContainerRef = useRef(null);
 
-  const stopRecording = () => {};
+  const dataRef = useRef([]);
+  const [isRecording, setIsRecording] = useState(false);
 
-  const getRecording = () => {};
+  const [trimStart, setTrimStart] = useState(0);
+  const [trimEnd, setTrimEnd] = useState(120000);
 
-  return { startRecording, stopRecording, getRecording };
+  const startRecording = () => {
+    setIsRecording(true);
+    const stopRecording = record({
+      emit(event) {
+        if (isMounted.current) {
+          //   console.log(event);
+          dataRef.current.push(event);
+        }
+      },
+    });
+
+    return () => {
+      isMounted.current = false;
+      stopRecording();
+    };
+  };
+
+  const playTrimmedVideo = (containerRef, props = {}) => {
+    if (dataRef.current.length >= 2) {
+      const trimmedEvents = dataRef.current.filter((event) => {
+        const eventTime =
+          (event.timestamp - dataRef.current[0].timestamp) / 1000;
+        return eventTime >= trimStart && eventTime <= trimEnd;
+      });
+
+      // Clear the container before creating a new player
+      const container = playerContainerRef.current;
+      if (container) {
+        while (container.firstChild) {
+          container.removeChild(container.firstChild);
+        }
+      }
+
+      new rrwebPlayer({
+        target: containerRef,
+        props: {
+          width: 400,
+          height: 400,
+          events: trimmedEvents,
+          //   showController: false,
+          ...props,
+        },
+      });
+    } else {
+      console.error("Not enough data to replay.");
+    }
+  };
+
+  return { startRecording, playTrimmedVideo, dataRef };
 };

@@ -6,7 +6,7 @@ import { useInstantRecord } from "../hooks/useInstantRecord.hook";
 function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { startRecording, stopRecording } = useInstantRecord();
+  const { startRecording } = useInstantRecord();
 
   useEffect(() => {
     chrome.runtime.onMessage.addListener(function (
@@ -19,6 +19,8 @@ function InjectedApp() {
         setIsModalOpen(true);
       } else if (request.action === "START_RECORDING") {
         console.log("Injection Successfully And Ask for Recordings");
+        // this function is going to initialize the Recording
+        // startRecording();
       }
     });
   }, []);
