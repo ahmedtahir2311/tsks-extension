@@ -4,12 +4,16 @@ import { createRoot } from "react-dom/client";
 import InjectedApp from "../injected-ui";
 
 function injectScript(file, node) {
-  const th = document.getElementsByTagName(node)[0];
-  const s = document.createElement("script");
-  s.setAttribute("type", "module");
-  s.setAttribute("src", file);
-  th.appendChild(s);
-  console.log("injection Running inserted file");
+  try {
+    const th = document.getElementsByTagName(node)[0];
+    const s = document.createElement("script");
+    s.setAttribute("type", "module");
+    s.setAttribute("src", file);
+    th.appendChild(s);
+    console.log("injection File SuccessFully Inserted");
+  } catch (e) {
+    console.error("Injection File Error: " + e.message);
+  }
 }
 
 injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");

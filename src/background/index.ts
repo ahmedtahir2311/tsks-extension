@@ -9,6 +9,7 @@ import {
   getScreenDimensions,
   platformInfoHandler,
   showModalByType,
+  startInstantReplay,
 } from "./helper-functions";
 import {
   consolingErrors,
@@ -310,9 +311,10 @@ const allServices = {
     };
   },
   scriptInjection: async (request, sender) => {
-    return await scriptInjection(request, sender, db);
+    const injection = await scriptInjection(request, sender, db);
+    await startInstantReplay();
+    return injection;
   },
-
   consolingLogs: async (request, sender) => {
     return await consolingLogs(request, sender, db);
   },
@@ -325,7 +327,6 @@ const allServices = {
   userActions: async (request, sender) => {
     return await userActions(request, sender, db);
   },
-
   showModalByType,
   irregularEvents,
 };

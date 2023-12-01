@@ -94,4 +94,7 @@ const actionHandler = (event) => {
   );
 };
 
-document.addEventListener("click", actionHandler, false);
+// document.addEventListener("click", actionHandler, false);
+// document.addEventListener("dblclick", actionHandler, false);
+// document.addEventListener("keypress", actionHandler, false);
+// document.addEventListener("popstate ", actionHandler, false);
