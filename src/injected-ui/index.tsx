@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { record } from "rrweb";
 import { Modal } from "../components";
 import Recording from "./recording";
+import { useInstantRecord } from "../hooks/useInstantRecord.hook";
 
 function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const { startRecording, stopRecording } = useInstantRecord();
 
   useEffect(() => {
     chrome.runtime.onMessage.addListener(function (
