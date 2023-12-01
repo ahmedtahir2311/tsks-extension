@@ -9,7 +9,8 @@ import {
   getScreenDimensions,
   platformInfoHandler,
   showModalByType,
-} from "./helperfunctions";
+} from "./helper-functions";
+import { consolingLogs, irregularEvents, scriptInjection } from "./dbServices";
 
 let db = null;
 
@@ -163,9 +164,10 @@ const captureNetworkData = () => {
           const rawBytes = requestDetails.requestBody.raw[0].bytes;
           const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
 
-          const indexToUpdate = tabRequests[tabId].findIndex(
-            (x) => x.requestId === requestDetails.requestId
-          );
+          const indexToUpdate =
+            tabRequests[tabId].findIndex(
+              (x) => x.requestId === requestDetails.requestId
+            ) || -1;
 
           if (indexToUpdate !== -1) {
             // If the object with the requestId is found, update it
@@ -190,9 +192,10 @@ const captureNetworkData = () => {
       const { tabId } = requestDetails;
 
       if (tabId !== -1) {
-        const indexToUpdate = tabRequests[tabId].findIndex(
-          (x) => x.requestId === requestDetails.requestId
-        );
+        const indexToUpdate =
+          tabRequests[tabId].findIndex(
+            (x) => x.requestId === requestDetails.requestId
+          ) || -1;
 
         if (indexToUpdate !== -1) {
           // If the object with the requestId is found, update its headers
@@ -210,9 +213,10 @@ const captureNetworkData = () => {
       const existingTabRecords = await db.getById(tabId);
 
       if (tabId !== -1) {
-        const indexToUpdate = tabRequests[tabId].findIndex(
-          (x) => x.requestId === responseDetails.requestId
-        );
+        const indexToUpdate =
+          tabRequests[tabId].findIndex(
+            (x) => x.requestId === responseDetails.requestId
+          ) || -1;
 
         if (indexToUpdate !== -1) {
           // If the object with the requestId is found, update its response details
@@ -242,89 +246,103 @@ const captureNetworkData = () => {
 };
 
 // Call the function to start capturing network data
-captureNetworkData();
+// captureNetworkData();
 
 //Reading Out Consoles
-chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
-  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
-  const timestamp = new Date().toISOString();
+// chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
+//   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+//   const timestamp = new Date().toISOString();
 
-  // Assuming message.type is 'CONSOLE_LO G'
-  if (message.type === "SCRIPT_INJECTED") {
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      ...sender,
-    });
-  } else if (message.type === "CONSOLE_LOG") {
-    // Storage of Console Log will be happen here
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      consoles: {
-        ...(existingTabData?.consoles || {}),
-        logs: [
-          ...filterOutOldData(existingTabData?.consoles?.logs || []),
-          { createdAt: timestamp, message: message.args },
-        ],
-      },
-    });
-  } else if (message.type === "CONSOLE_ERROR") {
-    // Storage of Console Log will be happen here
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      consoles: {
-        ...(existingTabData?.consoles || {}),
-        errors: [
-          ...filterOutOldData(existingTabData?.consoles?.errors || []),
-          { createdAt: timestamp, message: message.args },
-        ],
-      },
-    });
-  } else if (message.type === "CONSOLE_WARN") {
-    // Storage of Console Log will be happen here
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      consoles: {
-        ...(existingTabData?.consoles || {}),
-        warns: [
-          ...filterOutOldData(existingTabData?.consoles?.warns || []),
-          { createdAt: timestamp, message: message.args },
-        ],
-      },
-    });
-  } else if (message.type === "USER_ACTION") {
-    console.log("User action detected:", message);
-    db.put({
-      tabId: sender.tab.id,
-      ...existingTabData,
-      actions: [
-        ...filterOutOldData(existingTabData?.actions || []),
-        { createdAt: timestamp, ...message },
-      ],
-    });
-  }
-});
+//   // Assuming message.type is 'CONSOLE_LO G'
+//   if (message.type === "SCRIPT_INJECTED") {
+//     console.log(message.type);
+//     db.put({
+//       tabId: sender.tab.id,
+//       ...existingTabData,
+//       ...sender,
+//     });
+//   } else if (message.type === "CONSOLE_LOG") {
+//     console.log(message.type);
+
+//     // Storage of Console Log will be happen here
+//     db.put({
+//       tabId: sender.tab.id,
+//       ...existingTabData,
+//       consoles: {
+//         ...(existingTabData?.consoles || {}),
+//         logs: [
+//           ...filterOutOldData(existingTabData?.consoles?.logs || []),
+//           { createdAt: timestamp, message: message.args },
+//         ],
+//       },
+//     });
+//   }
+//   // else if (message.type === "CONSOLE_ERROR") {
+//   //   // Storage of Console Log will be happen here
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     consoles: {
+//   //       ...(existingTabData?.consoles || {}),
+//   //       errors: [
+//   //         ...filterOutOldData(existingTabData?.consoles?.errors || []),
+//   //         { createdAt: timestamp, message: message.args },
+//   //       ],
+//   //     },
+//   //   });
+//   // } else if (message.type === "CONSOLE_WARN") {
+//   //   // Storage of Console Log will be happen here
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     consoles: {
+//   //       ...(existingTabData?.consoles || {}),
+//   //       warns: [
+//   //         ...filterOutOldData(existingTabData?.consoles?.warns || []),
+//   //         { createdAt: timestamp, message: message.args },
+//   //       ],
+//   //     },
+//   //   });
+//   // } else if (message.type === "USER_ACTION") {
+//   //   console.log("User action detected:", message);
+//   //   db.put({
+//   //     tabId: sender.tab.id,
+//   //     ...existingTabData,
+//   //     actions: [
+//   //       ...filterOutOldData(existingTabData?.actions || []),
+//   //       { createdAt: timestamp, ...message },
+//   //     ],
+//   //   });
+//   // }
+// });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  handleAsyncLogic(request).then((a) => {
-    sendResponse(a);
-  });
+  console.log(request);
+  handleAsyncLogic(request, sender)
+    .then((a) => {
+      sendResponse(a);
+    })
+    .catch((error) => {
+      console.log(request);
+    });
   return true; // indicate that you wish to send a response asynchronously
 });
 
-const handleAsyncLogic = async (request) => {
+const handleAsyncLogic = async (request, sender) => {
   return new Promise(async (resolve) => {
-    const res = await allServices[request.action](request);
-    const response = { data: res };
-    resolve(response);
+    if (allServices[request.action]) {
+      const res = await allServices[request.action](request, sender);
+      const response = { data: res };
+      resolve(response);
+    } else {
+      const res = await allServices.irregularEvents(request, sender);
+      resolve({ error: `Action '${request.action}' ${res}` });
+    }
   });
 };
 
 const allServices = {
-  getAllDataFromModal: async (request) => {
+  getAllDataFromModal: async () => {
     const deviceInfo = await platformInfoHandler();
     const internetSpeedInfo = getInternetSpeedCategory();
     const browserInfo = getBrowserInfo();
@@ -338,5 +356,14 @@ const allServices = {
       // locationDetails,
     };
   },
+  scriptInjection: async (request, sender) => {
+    return await scriptInjection(request, sender, db);
+  },
+
+  consolingLogs: async (request, sender) => {
+    return await consolingLogs(request, sender, db);
+  },
+
   showModalByType,
+  irregularEvents,
 };

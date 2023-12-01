@@ -4,7 +4,7 @@
 import {
   getGeolocationDetails,
   getScreenDimensions,
-} from "../background/helperfunctions";
+} from "../background/helper-functions";
 
 const showModal = () => {
   // Get the active tab to send the message to the content script (injected UI)
@@ -50,7 +50,7 @@ const getAllDataFromModal = async () => {
   const screenDimension = getScreenDimensions();
   const geoLocation = await getGeolocationDetails();
 
-  const resp: any = await query.post("getAllDataFromModal", { navigator });
+  const resp: any = await query.get("getAllDataFromModal");
   const responseData = {
     ...resp.data,
     screenDimension,

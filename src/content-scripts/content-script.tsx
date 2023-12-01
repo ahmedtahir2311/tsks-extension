@@ -3,7 +3,6 @@ import "../assets/tailwind.css";
 import { createRoot } from "react-dom/client";
 import InjectedApp from "../injected-ui";
 import { allScripts } from "./scripts";
-
 const index = document.createElement("div");
 index.id = "cross-check-content-script";
 document.body.appendChild(index);
@@ -18,6 +17,8 @@ createRoot(
 
 // Listen for messages from the inject.js script
 window.addEventListener("message", async (event) => {
+  //Do not Log any Console messages in this Function as it will the file loop and you can get Stuck Errors
+  // console.log(event);
   // Only accept messages from the same frame
   if (event.source === window && event.data.type) {
     // Ensure that the message sending is wrapped in a try-catch block
@@ -29,5 +30,4 @@ window.addEventListener("message", async (event) => {
     }
   }
 });
-
-allScripts();
+// allScripts();
