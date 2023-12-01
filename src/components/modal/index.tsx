@@ -8,32 +8,44 @@ import userIcon from "../../assets/images/user.svg";
 import { formatDate } from "../../utils/formated-date";
 import { getAllDataFromModal } from "../../common";
 
+import style from "./modal.module.scss";
+
 const Index = ({ isModalOpen, setIsModalOpen }) => {
   const [generalInfo, setGeneralInfo] = useState({});
+  const [loading, setLoading] = useState(false);
   const handleClose = () => {
     setIsModalOpen(false);
   };
 
-  useEffect(() => {
-    (async () => {
-      const data = await getAllDataFromModal();
-      setGeneralInfo(data);
-    })();
-  }, []);
-
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       setLoading(true);
+  //       const data = await getAllDataFromModal();
+  //       setGeneralInfo(data);
+  //     } catch (error) {
+  //       console.error("Error fetching data:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchData();
+  // }, []); // Empty
   return (
     <div
       id="popup-modal"
-      className={`${
-        isModalOpen ? "block" : "hidden"
-      } fixed z-99999 top-0 right-0 bottom-0 left-0 flex items-center justify-center bg-[#00000040]`}
+      // className={`${
+      //   isModalOpen ? "block" : "hidden"
+      // } fixed z-99999 top-0 right-0 bottom-0 left-0 flex items-center justify-center bg-[#00000040]`}
+      className={style.modal}
+      style={{ display: isModalOpen ? "block" : "none" }}
       onClick={() => {}}
     >
-      <div className="relative bg-white rounded-lg shadow p-6">
-        <div className="w-[80vw] h-[48rem] ">
+      <div className={style.innerContainer}>
+        <div className={style.myElement}>
           <div className="w-full h-full flex items-start gap-2.5	">
             <div className="flex-initial h-full xl:w-[70%]  sm:w-[60%] border-2">
-              {JSON.stringify(generalInfo)}
+              {loading ? "is loading data..." : JSON.stringify(generalInfo)}
             </div>
             <div className="flex-none h-full border-[1px]"></div>
             <div className="flex-initial  xl:w-[30%] sm:w-[40%] ">

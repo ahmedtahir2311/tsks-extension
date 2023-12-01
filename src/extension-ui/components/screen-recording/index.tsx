@@ -1,10 +1,14 @@
 import React from "react";
 import ScreenRecordingIcon from "../../../assets/icons/screen-recording-icon";
 import style from "./screen-recording.module.scss";
+import { showModalByType } from "../../../common";
 
 const Index = () => {
   return (
-    <div className={style.customContainer}>
+    <div
+      className={style.customContainer}
+      onClick={() => showModalByType("screenRecording")}
+    >
       <ScreenRecordingIcon />
       <p className={style.containerText}>Screen Recording</p>
     </div>
