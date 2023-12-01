@@ -1,13 +1,12 @@
 import React from "react";
 import ScreenRecordingIcon from "../../../assets/icons/screen-recording-icon";
+import style from "./screen-recording.module.scss";
 
 const Index = () => {
   return (
-    <div className="p-2.5 flex gap-2.5 border border-black rounded-xl cursor-pointer">
+    <div className={style.customContainer}>
       <ScreenRecordingIcon />
-      <p className="text-base font-semibold	text-neutral-700">
-        Screen Recording
-      </p>
+      <p className={style.containerText}>Screen Recording</p>
     </div>
   );
 };

@@ -1,0 +1,13 @@
+.customContainer {
+    padding: 0.625rem;  
+    display: flex;
+    gap: 0.625rem;  
+    border: 1px solid black;  
+    border-radius: 0.75rem;  
+    cursor: pointer;
+}
+.containerText{
+    font-size: 1rem;  
+  font-weight: 600;
+  color: #333; 
+}
