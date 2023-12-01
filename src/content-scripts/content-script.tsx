@@ -2,7 +2,17 @@ import React from "react";
 import "../assets/tailwind.css";
 import { createRoot } from "react-dom/client";
 import InjectedApp from "../injected-ui";
-import { allScripts } from "./scripts";
+
+function injectScript(file, node) {
+  const th = document.getElementsByTagName(node)[0];
+  const s = document.createElement("script");
+  s.setAttribute("type", "module");
+  s.setAttribute("src", file);
+  th.appendChild(s);
+  console.log("injection Running inserted file");
+}
+
+injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");
 const index = document.createElement("div");
 index.id = "cross-check-content-script";
 document.body.appendChild(index);
@@ -30,4 +40,3 @@ window.addEventListener("message", async (event) => {
     }
   }
 });
-// allScripts();
