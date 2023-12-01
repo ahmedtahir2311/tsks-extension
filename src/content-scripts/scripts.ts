@@ -1,14 +1,25 @@
 export function allScripts() {
-  postMessage({ type: "SCRIPT_INJECTED" }, "*");
+  postMessage({ type: "SCRIPT_INJECTION", action: "scriptInjection" }, "*");
 
-  // const originalConsoleLog = console.log;
-  // console.log = function (...args) {
-  //   originalConsoleLog(...args);
-  //   postMessage({ type: "CONSOLE_LOG", args }, "*");
-  // };
-
-  // console.log("injection", window.console);
-
+  const originalConsoleLog = console.log;
+  console.log = function (...args) {
+    originalConsoleLog(...args);
+    // Convert args to a format that can be safely cloned
+    const clonedArgs = args.map((arg) => {
+      try {
+        // Use JSON.stringify to serialize the argument
+        return JSON.stringify(arg);
+      } catch (error) {
+        // If serialization fails, handle the error
+        return `Error serializing argument: ${error.message}`;
+      }
+    });
+    // Send the clonedArgs to the background script
+    postMessage(
+      { type: "CONSOLE_LOG", action: "consolingLogs", args: clonedArgs },
+      "*"
+    );
+  };
   // const OriginalConsoleError = console.error;
   // console.error = function (...args) {
   //   OriginalConsoleError(...args);

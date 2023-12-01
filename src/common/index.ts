@@ -50,7 +50,7 @@ const getAllDataFromModal = async () => {
   const screenDimension = getScreenDimensions();
   const geoLocation = await getGeolocationDetails();
 
-  const resp: any = await query.post("getAllDataFromModal", { navigator });
+  const resp: any = await query.get("getAllDataFromModal");
   const responseData = {
     ...resp.data,
     screenDimension,

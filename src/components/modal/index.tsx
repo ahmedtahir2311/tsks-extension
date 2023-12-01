@@ -32,7 +32,12 @@ const Index = ({ isModalOpen, setIsModalOpen }) => {
       <div className="relative bg-white rounded-lg shadow p-6">
         <div className="w-[80vw] h-[48rem] ">
           <div className="w-full h-full flex items-start gap-2.5	">
-            <div className="flex-initial h-full xl:w-[70%]  sm:w-[60%] border-2">
+            <div
+              className="flex-initial h-full xl:w-[70%]  sm:w-[60%] border-2"
+              onClick={() => {
+                console.log("abc");
+              }}
+            >
               {JSON.stringify(generalInfo)}
             </div>
             <div className="flex-none h-full border-[1px]"></div>
