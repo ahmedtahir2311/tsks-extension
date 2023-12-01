@@ -24,7 +24,6 @@
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",
     "webRequest",
-    "geolocation",
     "unlimitedStorage",
     "debugger",
     "geolocation"
@@ -34,13 +33,19 @@
     "service_worker": "src/background/index.ts",
     "type": "module"
   },
+
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self';"
   },
+
   "content_scripts": [
     {
       "matches": ["http://localhost:3000/*"],
       "js": ["src/content-scripts/content-script.tsx"]
+    },
+    {
+      "matches": ["http://localhost:3000/*"],
+      "js": ["src/content-scripts/inject.ts"]
     }
   ]
 }

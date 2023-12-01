@@ -161,7 +161,7 @@ export const filterOutOldData = (existingData) => {
   return filteredData.length ? filteredData : [];
 };
 
-//
+//showing of Modal
 export const showModalByType = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     const activeTab = tabs[0];
@@ -169,6 +169,19 @@ export const showModalByType = async (request) => {
     chrome.tabs.sendMessage(
       activeTab.id,
       { action: "SHOW_MODAL", data: { type: request.type } },
+      function (response) {}
+    );
+  });
+};
+
+//Staring Instant Record
+export const startInstantReplay = async () => {
+  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    const activeTab = tabs[0];
+    // Send a message to the content script (injected UI)
+    chrome.tabs.sendMessage(
+      activeTab.id,
+      { action: "START_RECORDING" },
       function (response) {}
     );
   });
