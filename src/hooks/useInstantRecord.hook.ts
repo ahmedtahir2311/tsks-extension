@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { record } from "rrweb";
 import rrwebPlayer from "rrweb-player";
 
 import "rrweb-player/dist/style.css";
+import { sendInstantRecordEvent } from "../common";
 
 export const useInstantRecord = () => {
   const isMounted = useRef(true);
@@ -16,12 +17,18 @@ export const useInstantRecord = () => {
   const [trimEnd, setTrimEnd] = useState(120000);
 
   const startRecording = () => {
+    console.log("recording Initialized");
     setIsRecording(true);
+
     const stopRecording = record({
       emit(event) {
         if (isMounted.current) {
           //   console.log(event);
-          dataRef.current.push(event);
+          dataRef.current.push({
+            ...event,
+            createdAt: new Date().toISOString(),
+          });
+          sendInstantRecordEvent(dataRef.current);
         }
       },
     });

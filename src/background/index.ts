@@ -17,6 +17,7 @@ import {
   consolingWarns,
   irregularEvents,
   scriptInjection,
+  sendInstantRecordEvent,
   userActions,
 } from "./dbServices";
 
@@ -271,7 +272,6 @@ const captureNetworkData = () => {
 // });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log(request);
   handleAsyncLogic(request, sender)
     .then((a) => {
       sendResponse(a);
@@ -327,6 +327,7 @@ const allServices = {
   userActions: async (request, sender) => {
     return await userActions(request, sender, db);
   },
+  sendInstantRecordEvent,
   showModalByType,
   irregularEvents,
 };

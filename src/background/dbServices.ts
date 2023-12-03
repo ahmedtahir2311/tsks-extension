@@ -72,6 +72,11 @@ const userActions = async (request, sender, db) => {
   });
 };
 
+const sendInstantRecordEvent = async (request, sender) => {
+  //write a service to save the Data of Recording coming from webpage
+  console.log(request);
+};
+
 export {
   irregularEvents,
   scriptInjection,
@@ -79,4 +84,5 @@ export {
   consolingErrors,
   consolingWarns,
   userActions,
+  sendInstantRecordEvent,
 };

@@ -18,7 +18,6 @@ function InjectedApp() {
         //#todo request has a data property init ,you will be needing type to specify which type of modals should be opened
         setIsModalOpen(true);
       } else if (request.action === "START_RECORDING") {
-        console.log("Injection Successfully And Ask for Recordings");
         // this function is going to initialize the Recording
         // startRecording();
       }
