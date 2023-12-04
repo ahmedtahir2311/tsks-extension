@@ -2,3 +2,8 @@
 export { default as Button } from "./button";
 export { default as Modal } from "./modal";
 export { default as EllipsisText } from "./ellipsis-text/index";
+export { default as Tabs } from "./tabs/index";
+export { default as TextField } from "./textfield/";
+export { default as FilterTag } from "./filter-tags";
+export { default as ButtonCustom } from "./button-custom";
+export { default as ResizableTable } from "./table";

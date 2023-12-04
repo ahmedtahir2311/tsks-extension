@@ -11,15 +11,106 @@
   background-color: rgba(0, 0, 0, 0.4);
 }
 .innerContainer {
-  width: 80vw;
-  height: 48rem;
   position: relative;
-  background-color: white;
-  border-radius: 0.375rem;
+  border-radius: 20px;
+  background: var(--Background, #fff);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  padding: 1.5rem;
+  padding: 30px;
 }
 .myElement {
   width: 80vw;
   height: 48rem;
+}
+.myInnerDiv {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.leftDiv {
+  flex: initial;
+  height: 100%;
+  width: 70%;
+}
+
+.middleBorder {
+  flex: none;
+  height: 100%;
+  border: 1px solid var(--Stroke-A, #d6d6d6);
+}
+.rightDiv {
+  flex: initial;
+  justify-content: space-between;
+  height: 100%;
+  width: 30%;
+  display: flex;
+  flex-direction: column;
+
+  .topDiv {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    .nameDiv {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+  .generalDiv {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    h6 {
+      color: var(--Font-A, #2d2d32);
+      font-feature-settings: "clig" off, "liga" off;
+      font-family: Public Sans;
+      font-size: 15px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+    .generalInfo {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      .infoFlex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .innerP {
+        color: var(--Font-A, #2d2d32);
+        font-family: Public Sans;
+        font-size: 13px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+      }
+    }
+  }
+  .tabsDiv {
+    margin-top: 10px;
+  }
+}
+.strokeBtn {
+  border: 1px solid var(--Secondary, #e25e3e) !important;
+  background-color: transparent !important;
+  span {
+    color: #e25e3e !important;
+  }
+}
+.btnDiv {
+  padding: 0px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  img {
+    cursor: pointer;
+  }
+}
+.resizableTable{
+ 
 }
