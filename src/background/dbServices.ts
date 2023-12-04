@@ -24,10 +24,59 @@ const consolingLogs = async (request, sender, db) => {
       ...(existingTabData?.consoles || {}),
       logs: [
         ...filterOutOldData(existingTabData?.consoles?.logs || []),
-        { createdAt: timestamp, message: request.args },
+        { createdAt: timestamp, request: request.args },
       ],
     },
   });
 };
+const consolingErrors = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  const timestamp = new Date().toISOString();
+  return db.put({
+    tabId: sender.tab.id,
+    ...existingTabData,
+    consoles: {
+      ...(existingTabData?.consoles || {}),
+      errors: [
+        ...filterOutOldData(existingTabData?.consoles?.errors || []),
+        { createdAt: timestamp, request: request.args },
+      ],
+    },
+  });
+};
+const consolingWarns = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  const timestamp = new Date().toISOString();
+  return db.put({
+    tabId: sender.tab.id,
+    ...existingTabData,
+    consoles: {
+      ...(existingTabData?.consoles || {}),
+      warns: [
+        ...filterOutOldData(existingTabData?.consoles?.warns || []),
+        { createdAt: timestamp, request: request.args },
+      ],
+    },
+  });
+};
+const userActions = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  const timestamp = new Date().toISOString();
+  return db.put({
+    tabId: sender.tab.id,
+    ...existingTabData,
+    actions: [
+      ...filterOutOldData(existingTabData?.actions || []),
+      { createdAt: timestamp, ...request.details },
+    ],
+  });
+};
 
-export { irregularEvents, scriptInjection, consolingLogs };
+export {
+  irregularEvents,
+  scriptInjection,
+  consolingLogs,
+  consolingErrors,
+  consolingWarns,
+  userActions,
+};

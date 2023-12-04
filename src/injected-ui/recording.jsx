@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { record } from 'rrweb';
-import rrwebPlayer from 'rrweb-player';
-import 'rrweb-player/dist/style.css';
+import React, { useState, useEffect, useRef } from "react";
+import { record } from "rrweb";
+import rrwebPlayer from "rrweb-player";
+import "rrweb-player/dist/style.css";
 
 function Recording() {
   const isMounted = useRef(true);
@@ -55,7 +55,7 @@ function Recording() {
         },
       });
     } else {
-      console.error('Not enough data to replay.');
+      console.error("Not enough data to replay.");
     }
   };
 
@@ -66,10 +66,10 @@ function Recording() {
   }, [isRecording]);
 
   return (
-    <div className="App" style={{ width: '100vw', height: '100vh' }}>
+    <div className="App" style={{ width: "100vw", height: "100vh" }}>
       <h1>Session Replay Extension</h1>
       <button onClick={() => setIsRecording(!isRecording)}>
-        {isRecording ? 'Stop Recording' : 'Start Recording'}
+        {isRecording ? "Stop Recording" : "Start Recording"}
       </button>
       <div>
         <label>
@@ -100,7 +100,7 @@ function Recording() {
       <button onClick={playTrimmedVideo}>Play Trimmed Video</button>
       <div
         ref={playerContainerRef}
-        style={{ width: '400px', height: '400px' }}
+        style={{ width: "400px", height: "400px", marginLeft: "300px" }}
       ></div>
     </div>
   );

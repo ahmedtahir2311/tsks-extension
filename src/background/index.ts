@@ -9,8 +9,16 @@ import {
   getScreenDimensions,
   platformInfoHandler,
   showModalByType,
+  startInstantReplay,
 } from "./helper-functions";
-import { consolingLogs, irregularEvents, scriptInjection } from "./dbServices";
+import {
+  consolingErrors,
+  consolingLogs,
+  consolingWarns,
+  irregularEvents,
+  scriptInjection,
+  userActions,
+} from "./dbServices";
 
 let db = null;
 
@@ -253,66 +261,12 @@ const captureNetworkData = () => {
 //   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
 //   const timestamp = new Date().toISOString();
 
-//   // Assuming message.type is 'CONSOLE_LO G'
-//   if (message.type === "SCRIPT_INJECTED") {
-//     console.log(message.type);
-//     db.put({
-//       tabId: sender.tab.id,
-//       ...existingTabData,
-//       ...sender,
-//     });
-//   } else if (message.type === "CONSOLE_LOG") {
-//     console.log(message.type);
-
-//     // Storage of Console Log will be happen here
-//     db.put({
-//       tabId: sender.tab.id,
-//       ...existingTabData,
-//       consoles: {
-//         ...(existingTabData?.consoles || {}),
-//         logs: [
-//           ...filterOutOldData(existingTabData?.consoles?.logs || []),
-//           { createdAt: timestamp, message: message.args },
-//         ],
-//       },
-//     });
-//   }
-//   // else if (message.type === "CONSOLE_ERROR") {
-//   //   // Storage of Console Log will be happen here
-//   //   db.put({
-//   //     tabId: sender.tab.id,
-//   //     ...existingTabData,
-//   //     consoles: {
-//   //       ...(existingTabData?.consoles || {}),
-//   //       errors: [
-//   //         ...filterOutOldData(existingTabData?.consoles?.errors || []),
-//   //         { createdAt: timestamp, message: message.args },
-//   //       ],
-//   //     },
-//   //   });
 //   // } else if (message.type === "CONSOLE_WARN") {
 //   //   // Storage of Console Log will be happen here
-//   //   db.put({
-//   //     tabId: sender.tab.id,
-//   //     ...existingTabData,
-//   //     consoles: {
-//   //       ...(existingTabData?.consoles || {}),
-//   //       warns: [
-//   //         ...filterOutOldData(existingTabData?.consoles?.warns || []),
-//   //         { createdAt: timestamp, message: message.args },
-//   //       ],
-//   //     },
-//   //   });
+
 //   // } else if (message.type === "USER_ACTION") {
 //   //   console.log("User action detected:", message);
-//   //   db.put({
-//   //     tabId: sender.tab.id,
-//   //     ...existingTabData,
-//   //     actions: [
-//   //       ...filterOutOldData(existingTabData?.actions || []),
-//   //       { createdAt: timestamp, ...message },
-//   //     ],
-//   //   });
+
 //   // }
 // });
 
@@ -357,13 +311,22 @@ const allServices = {
     };
   },
   scriptInjection: async (request, sender) => {
-    return await scriptInjection(request, sender, db);
+    const injection = await scriptInjection(request, sender, db);
+    await startInstantReplay();
+    return injection;
   },
-
   consolingLogs: async (request, sender) => {
     return await consolingLogs(request, sender, db);
   },
-
+  consolingErrors: async (request, sender) => {
+    return await consolingErrors(request, sender, db);
+  },
+  consolingWarns: async (request, sender) => {
+    return await consolingWarns(request, sender, db);
+  },
+  userActions: async (request, sender) => {
+    return await userActions(request, sender, db);
+  },
   showModalByType,
   irregularEvents,
 };

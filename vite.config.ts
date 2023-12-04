@@ -3,11 +3,26 @@ import react from "@vitejs/plugin-react";
 import { crx, ManifestV3Export } from "@crxjs/vite-plugin";
 import manifest from "./manifest.json";
 import svgr from "vite-plugin-svgr";
+import { resolve } from "path";
 
 export default defineConfig({
-	plugins: [
-		svgr(),
-		react(),
-		crx({ manifest: manifest as unknown as ManifestV3Export }),
-	],
+  build: {
+    rollupOptions: {
+      input: {
+        inject: "src/content-scripts/inject.ts",
+      },
+      output: {
+        entryFileNames: "assets/[name].js",
+        chunkFileNames: "assets/[name].js",
+        assetFileNames: "assets/[name].[ext]",
+      },
+    },
+  },
+
+  plugins: [
+    svgr(),
+    react(),
+
+    crx({ manifest: manifest as unknown as ManifestV3Export }),
+  ],
 });
