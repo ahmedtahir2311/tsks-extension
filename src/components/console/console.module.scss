@@ -1,0 +1,39 @@
+.mainWrapper {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0px 10px;
+  .time {
+    color: var(--Font-A, #2d2d32);
+    font-feature-settings: "cv11" on, "cv01" on, "ss01" on;
+    font-family: Public Sans;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+  .desc {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    span {
+      width: 95%;
+      color: var(--Blocked, #f80101);
+      font-feature-settings: "cv11" on, "cv01" on, "ss01" on;
+      font-family: Public Sans;
+      font-size: 10px;
+      font-style: normal;
+      font-weight: 400;
+    }
+    .iconDiv {
+      width: 5%;
+      cursor: pointer;
+    }
+  }
+}
+.descExpanded {
+  padding: 0px 10px;
+}

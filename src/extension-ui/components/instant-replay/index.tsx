@@ -1,9 +1,13 @@
 import React from "react";
 import InstantReplayIcon from "../../../assets/icons/instant-replay-icon";
 import style from "./instant-replay.module.scss";
+import { showModalByType } from "../../../common";
 const InstantReplay = () => {
   return (
-    <div className={style.customContainer}>
+    <div
+      className={style.customContainer}
+      onClick={() => showModalByType("instantReply")}
+    >
       <InstantReplayIcon />
       <p className={style.containerText}>Instant Replay</p>
     </div>
