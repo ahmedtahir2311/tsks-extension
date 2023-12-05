@@ -49,7 +49,7 @@ const showModalByType = async (type) => {
   const resp = await query.post("showModalByType", { type });
 };
 const sendInstantRecordEvent = async (data) => {
-  const resp = await query.post("sendInstantRecordEvent", { data });
+  const resp = await query.post("sendInstantRecordEvent", data);
   return resp;
 };
 
@@ -62,6 +62,10 @@ const getUserActions = async (type) => {
   const resp = await query.post("getUserActions", { type });
   return resp;
 };
+const getNetworkRequestByType = async (type) => {
+  const resp = await query.post("getNetworkRequestByType", { type });
+  return resp;
+};
 
 export {
   showModalByType,
@@ -69,4 +73,5 @@ export {
   sendInstantRecordEvent,
   getConsolesByType,
   getUserActions,
+  getNetworkRequestByType,
 };

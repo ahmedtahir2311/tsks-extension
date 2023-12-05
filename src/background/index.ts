@@ -16,6 +16,7 @@ import {
   consolingLogs,
   consolingWarns,
   getConsolesByType,
+  getNetworkRequestByType,
   getUserActions,
   irregularEvents,
   receivingRequest,
@@ -314,19 +315,25 @@ const allServices = {
   userActions: async (request, sender) => {
     return await userActions(request, sender, db);
   },
-  getConsolesByType: async (request, sender) => {
-    return await getConsolesByType(request, sender, db);
+  receivingResponseBody: async (request, sender) => {
+    return await receivingResponseBody(request, sender, db);
   },
   sendInstantRecordEvent: async (request, sender) => {
     return await sendInstantRecordEvent(request, sender, db);
   },
+
+  //gettingRequests
+  getConsolesByType: async (request, sender) => {
+    return await getConsolesByType(request, sender, db);
+  },
+
   getUserActions: async (request, sender) => {
     return await getUserActions(request, sender, db);
   },
-  receivingResponseBody: async (request, sender) => {
-    return await receivingResponseBody(request, sender, db);
-  },
 
+  getNetworkRequestByType: async (request, sender) => {
+    return await getNetworkRequestByType(request, sender, db);
+  },
   showModalByType,
   irregularEvents,
 };

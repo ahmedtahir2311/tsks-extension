@@ -73,14 +73,14 @@ const userActions = async (request, sender, db) => {
 };
 
 const sendInstantRecordEvent = async (request, sender, db) => {
-  //write a service to save the Data of Recording coming from webpage
+  // write a service to save the Data of Recording coming from webpage
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
   return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,
     instantReplayEvents: [
-      ...filterOutOldData(existingTabData?.instantReplay || []),
+      ...filterOutOldData(existingTabData?.instantReplayEvents || []),
       { createdAt: timestamp, ...request.data },
     ],
   });
@@ -127,6 +127,12 @@ const getUserActions = async (request, sender, db) => {
     : existingTabData.actions;
 };
 
+const getNetworkRequestByType = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  return request.data.type
+    ? existingTabData.network.filter((x) => x.type === request.data.type)
+    : existingTabData.network;
+};
 export {
   irregularEvents,
   scriptInjection,
@@ -135,8 +141,9 @@ export {
   consolingWarns,
   userActions,
   sendInstantRecordEvent,
-  getConsolesByType,
-  getUserActions,
   receivingResponseBody,
   receivingRequest,
+  getConsolesByType,
+  getUserActions,
+  getNetworkRequestByType,
 };

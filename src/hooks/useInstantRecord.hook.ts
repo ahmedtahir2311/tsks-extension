@@ -17,9 +17,7 @@ export const useInstantRecord = () => {
   const [trimEnd, setTrimEnd] = useState(120000);
 
   const startRecording = () => {
-    console.log("recording Initialized");
     setIsRecording(true);
-
     const stopRecording = record({
       emit(event) {
         if (isMounted.current) {
