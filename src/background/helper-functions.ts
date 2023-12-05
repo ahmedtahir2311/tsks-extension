@@ -170,15 +170,22 @@ export const filterOutOldData = (existingData) => {
 
 //showing of Modal
 export const showModalByType = async (request) => {
-  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    const activeTab = tabs[0];
-    // Send a message to the content script (injected UI)
-    chrome.tabs.sendMessage(
-      activeTab.id,
-      { action: "SHOW_MODAL", data: { type: request.type } },
-      function (response) {}
-    );
-  });
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      const activeTab = tabs[0];
+      // Send a message to the content script (injected UI)
+      if (request.data.type === "captureScreenShot") {
+        const url = await chrome.tabs.captureVisibleTab(activeTab.windowId, {
+          format: "png",
+        });
+        chrome.tabs.sendMessage(activeTab.id, {
+          action: request.data.type,
+          data: { type: request.type, captureUrl: url },
+        });
+      }
+    }
+  );
 };
 
 //Staring Instant Record

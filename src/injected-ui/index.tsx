@@ -7,7 +7,6 @@ import {
   ResizableTable,
 } from "../components";
 import ConsoleText from "../components/console";
-import Recording from "./recording";
 import { useInstantRecord } from "../hooks/useInstantRecord.hook";
 
 import downloadIcon from "../assets/icons/download.svg";
@@ -15,9 +14,19 @@ import bugIcon from "../assets/icons/bug.svg";
 import shareIcon from "../assets/icons/share.svg";
 
 import style from "./injected.module.scss";
-import { getNetworkRequestByType } from "../common";
+import GeneralInfo from "./general-info";
+
+interface ModalState {
+  isOpen: boolean;
+  type: string;
+  data?: any; // Optional property for data
+}
+
 function InjectedApp() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState<ModalState>({
+    isOpen: false,
+    type: "",
+  });
   const [activeTab, setActiveTab] = useState(0);
   const [activeTag, setActiveTag] = useState(0);
   const [activeMultiTag, setActiveMultiTag] = useState(0);
@@ -29,9 +38,13 @@ function InjectedApp() {
       sender,
       sendResponse
     ) {
-      if (request.action === "SHOW_MODAL") {
+      if (request.action === "captureScreenShot") {
         //#todo request has a data property init ,you will be needing type to specify which type of modals should be opened
-        setIsModalOpen(true);
+        setIsModalOpen({
+          isOpen: true,
+          type: request.action,
+          data: request.data,
+        });
       } else if (request.action === "START_RECORDING") {
         // this function is going to initialize the Recording
         // startRecording();
@@ -174,9 +187,12 @@ function InjectedApp() {
 
   return (
     <div className="crosscheck-root">
-      {isModalOpen && (
-        <Modal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen}>
-          <div className={style.modalChild}>
+      {isModalOpen.isOpen && (
+        <Modal
+          isModalOpen={isModalOpen.isOpen}
+          handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
+        >
+          {/* <div className={style.modalChild}>
             <div className={style.tabsDiv}>
               <Tabs
                 searchMode
@@ -227,7 +243,7 @@ function InjectedApp() {
                 />
               )}
             </div>
-          </div>
+          </div> */}
         </Modal>
       )}
       {/* #todo: initialize Recording */}

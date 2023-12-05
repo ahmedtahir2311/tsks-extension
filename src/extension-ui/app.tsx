@@ -23,7 +23,7 @@ const App = () => {
         <div className={style.logo}>
           <Logo />
         </div>
-        <div className={style.signUpSection}>
+        {/* <div className={style.signUpSection}>
           <TextField
             label={"Email"}
             placeholder={"email@address.com"}
@@ -147,12 +147,12 @@ const App = () => {
             progress={undefined}
             startCompo={undefined}
           />
-        </div>
-        {/* <div className={style.customFlexContainer}>
+        </div> */}
+        <div className={style.customFlexContainer}>
           <CaptureScreenshot />
           <ScreenRecording />
           <InstantReplay />
-        </div> */}
+        </div>
 
         <div className={style.lowerDiv}>
           <div className={style.settingContainer}>

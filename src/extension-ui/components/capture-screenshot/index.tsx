@@ -10,7 +10,9 @@ const Index = () => {
   return (
     <div
       className={style.customContainer}
-      onClick={() => showModalByType("screenCapture")}
+      onClick={() => {
+        showModalByType("captureScreenShot");
+      }}
     >
       <CaptureScreenshotIcon />
       <p className={style.containerText}>Capture Screenshot</p>

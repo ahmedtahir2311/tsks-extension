@@ -1,10 +1,8 @@
 // import { getUserLocation } from './helper';
 
 import {
-  filterOutOldData,
   getBrowserInfo,
   getCurrentTabURL,
-  getGeolocationDetails,
   getInternetSpeedCategory,
   getScreenDimensions,
   platformInfoHandler,
@@ -259,6 +257,7 @@ captureNetworkData();
 // Call the function to start capturing network data
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  console.log([request]);
   handleAsyncLogic(request, sender)
     .then((a) => {
       sendResponse(a);
