@@ -10,13 +10,12 @@ function injectScript(file, node) {
     s.setAttribute("type", "module");
     s.setAttribute("src", file);
     th.appendChild(s);
-    console.log("injection File SuccessFully Inserted");
   } catch (e) {
     console.error("Injection File Error: " + e.message);
   }
 }
 
-injectScript(chrome.runtime.getURL("assets/inject.js"), "body");
+injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");
 const index = document.createElement("div");
 index.id = "cross-check-content-script";
 document.body.appendChild(index);

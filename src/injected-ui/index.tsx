@@ -15,6 +15,7 @@ import bugIcon from "../assets/icons/bug.svg";
 import shareIcon from "../assets/icons/share.svg";
 
 import style from "./injected.module.scss";
+import { getNetworkRequestByType } from "../common";
 function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(0);

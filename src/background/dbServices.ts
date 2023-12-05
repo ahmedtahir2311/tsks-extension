@@ -8,7 +8,7 @@ const irregularEvents = async (request, sender) => {
 const scriptInjection = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   //   const timestamp = new Date().toISOString();
-  return db.put({
+  return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,
     ...sender,
@@ -17,7 +17,7 @@ const scriptInjection = async (request, sender, db) => {
 const consolingLogs = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
-  return db.put({
+  return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,
     consoles: {
@@ -47,7 +47,7 @@ const consolingErrors = async (request, sender, db) => {
 const consolingWarns = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
-  return db.put({
+  return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,
     consoles: {
@@ -62,7 +62,7 @@ const consolingWarns = async (request, sender, db) => {
 const userActions = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
-  return db.put({
+  return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,
     actions: [
@@ -73,16 +73,44 @@ const userActions = async (request, sender, db) => {
 };
 
 const sendInstantRecordEvent = async (request, sender, db) => {
-  //write a service to save the Data of Recording coming from webpage
+  // write a service to save the Data of Recording coming from webpage
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
-  return db.put({
+  return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,
-    instantReplay: [
-      ...filterOutOldData(existingTabData?.instantReplay || []),
+    instantReplayEvents: [
+      ...filterOutOldData(existingTabData?.instantReplayEvents || []),
       { createdAt: timestamp, ...request.data },
     ],
+  });
+};
+
+const receivingRequest = async (request, db) => {
+  const existingTabData = request.tabId ? await db.getById(request.tabId) : {};
+
+  return await db.put({
+    tabId: request.tabId,
+    ...existingTabData,
+    network: filterOutOldData(request.data),
+  });
+};
+const receivingResponseBody = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+
+  const recordIndexToUpdate = existingTabData.network.findIndex(
+    (x) => x.method === request.method && x.url === request.url
+  );
+
+  // If the record exists, update it with the responseText
+  if (recordIndexToUpdate !== -1) {
+    existingTabData.network[recordIndexToUpdate].response =
+      request.responseText;
+  }
+
+  return await db.put({
+    tabId: request.tabId,
+    ...existingTabData,
   });
 };
 
@@ -99,22 +127,12 @@ const getUserActions = async (request, sender, db) => {
     : existingTabData.actions;
 };
 
-const receivingRequest = async (request, db) => {
-  console.log(request);
-  const existingTabData = request.data.tabId
-    ? await db.getById(request.data.tabId)
-    : {};
-
-  db.put({
-    tabId: request.data.tabId,
-    ...existingTabData,
-    network: filterOutOldData(request.data.tabRequests[request.data.tabId]),
-  });
+const getNetworkRequestByType = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  return request.data.type
+    ? existingTabData.network.filter((x) => x.type === request.data.type)
+    : existingTabData.network;
 };
-const receivingResponseBody = async (request, sender, db) => {
-  console.log(request);
-};
-
 export {
   irregularEvents,
   scriptInjection,
@@ -123,8 +141,9 @@ export {
   consolingWarns,
   userActions,
   sendInstantRecordEvent,
-  getConsolesByType,
-  getUserActions,
   receivingResponseBody,
   receivingRequest,
+  getConsolesByType,
+  getUserActions,
+  getNetworkRequestByType,
 };
