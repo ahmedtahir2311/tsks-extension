@@ -15,8 +15,13 @@ import {
   consolingErrors,
   consolingLogs,
   consolingWarns,
+  getConsolesByType,
+  getUserActions,
   irregularEvents,
+  receivingRequest,
+  receivingResponseBody,
   scriptInjection,
+  sendInstantRecordEvent,
   userActions,
 } from "./dbServices";
 
@@ -240,11 +245,7 @@ const captureNetworkData = () => {
           };
 
           //storing Network Request in DB
-          db.put({
-            tabId: tabId,
-            ...existingTabRecords,
-            network: filterOutOldData(tabRequests[tabId]),
-          });
+          receivingRequest({ data: tabRequests, tabId }, db);
         }
       }
     },
@@ -253,25 +254,11 @@ const captureNetworkData = () => {
   );
 };
 
-// Call the function to start capturing network data
 // captureNetworkData();
 
-//Reading Out Consoles
-// chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
-//   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
-//   const timestamp = new Date().toISOString();
-
-//   // } else if (message.type === "CONSOLE_WARN") {
-//   //   // Storage of Console Log will be happen here
-
-//   // } else if (message.type === "USER_ACTION") {
-//   //   console.log("User action detected:", message);
-
-//   // }
-// });
+// Call the function to start capturing network data
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log(request);
   handleAsyncLogic(request, sender)
     .then((a) => {
       sendResponse(a);
@@ -312,6 +299,7 @@ const allServices = {
   },
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
+
     await startInstantReplay();
     return injection;
   },
@@ -327,6 +315,19 @@ const allServices = {
   userActions: async (request, sender) => {
     return await userActions(request, sender, db);
   },
+  getConsolesByType: async (request, sender) => {
+    return await getConsolesByType(request, sender, db);
+  },
+  sendInstantRecordEvent: async (request, sender) => {
+    return await sendInstantRecordEvent(request, sender, db);
+  },
+  getUserActions: async (request, sender) => {
+    return await getUserActions(request, sender, db);
+  },
+  receivingResponseBody: async (request, sender) => {
+    return await receivingResponseBody(request, sender, db);
+  },
+
   showModalByType,
   irregularEvents,
 };

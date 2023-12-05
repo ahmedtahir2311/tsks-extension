@@ -87,31 +87,38 @@ export function getScreenDimensions() {
 export const getGeolocationDetails = async () => {
   return new Promise((resolve, reject) => {
     if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            const locationDetails = await fetch(
-              `https://api.opencagedata.com/geocode/v1/json?q=${position.coords.latitude}+${position.coords.longitude}&key=898e0105618f47279980ce9dde234108`
-            ).then((res) => res.json());
-            const area =
-              locationDetails?.results?.[0]?.components?.neighbourhood;
-            const city = locationDetails?.results?.[0]?.components?.city;
-            const country = locationDetails?.results?.[0]?.components?.country;
-            const postalCode =
-              locationDetails?.results?.[0]?.components?.postcode;
-            const location = `${area}, ${city}, ${country} , ${postalCode}`;
+      navigator.permissions.query({ name: "geolocation" }).then((status) => {
+        if (status.state === "granted") {
+          navigator.geolocation.getCurrentPosition(
+            async (position) => {
+              try {
+                const locationDetails = await fetch(
+                  `https://api.opencagedata.com/geocode/v1/json?q=${position.coords.latitude}+${position.coords.longitude}&key=898e0105618f47279980ce9dde234108`
+                ).then((res) => res.json());
+                const area =
+                  locationDetails?.results?.[0]?.components?.neighbourhood;
+                const city = locationDetails?.results?.[0]?.components?.city;
+                const country =
+                  locationDetails?.results?.[0]?.components?.country;
+                const postalCode =
+                  locationDetails?.results?.[0]?.components?.postcode;
+                const location = `${area}, ${city}, ${country} , ${postalCode}`;
 
-            resolve(location);
-          } catch (error) {
-            console.error(error);
-            reject("Error fetching location details");
-          }
-        },
-        (error) => {
-          console.error(error);
-          reject("Error getting geolocation");
+                resolve(location);
+              } catch (error) {
+                console.error(error);
+                reject("Error fetching location details");
+              }
+            },
+            (error) => {
+              console.error(error);
+              reject("Error getting geolocation");
+            }
+          );
+        } else {
+          resolve("Geolocation not enabled");
         }
-      );
+      });
     } else {
       reject("Geolocation API not supported");
     }

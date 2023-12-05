@@ -72,6 +72,49 @@ const userActions = async (request, sender, db) => {
   });
 };
 
+const sendInstantRecordEvent = async (request, sender, db) => {
+  //write a service to save the Data of Recording coming from webpage
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  const timestamp = new Date().toISOString();
+  return db.put({
+    tabId: sender.tab.id,
+    ...existingTabData,
+    instantReplay: [
+      ...filterOutOldData(existingTabData?.instantReplay || []),
+      { createdAt: timestamp, ...request.data },
+    ],
+  });
+};
+
+const getConsolesByType = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  return request.data.type
+    ? existingTabData.consoles[request.data.type]
+    : existingTabData.consoles;
+};
+const getUserActions = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  return request.data.type
+    ? existingTabData.actions.filter((x) => x.event === request.data.type)
+    : existingTabData.actions;
+};
+
+const receivingRequest = async (request, db) => {
+  console.log(request);
+  const existingTabData = request.data.tabId
+    ? await db.getById(request.data.tabId)
+    : {};
+
+  db.put({
+    tabId: request.data.tabId,
+    ...existingTabData,
+    network: filterOutOldData(request.data.tabRequests[request.data.tabId]),
+  });
+};
+const receivingResponseBody = async (request, sender, db) => {
+  console.log(request);
+};
+
 export {
   irregularEvents,
   scriptInjection,
@@ -79,4 +122,9 @@ export {
   consolingErrors,
   consolingWarns,
   userActions,
+  sendInstantRecordEvent,
+  getConsolesByType,
+  getUserActions,
+  receivingResponseBody,
+  receivingRequest,
 };

@@ -60,7 +60,7 @@ console.warn = function (...args) {
 };
 
 const originalXHROpen = window.XMLHttpRequest.prototype.open;
-window.XMLHttpRequest.prototype.open = function (method, url) {
+window.XMLHttpRequest.prototype.open = function (method, url, ...args) {
   this.addEventListener("load", function () {
     postMessage(
       {
@@ -68,7 +68,7 @@ window.XMLHttpRequest.prototype.open = function (method, url) {
         action: "receivingResponseBody",
         url: url,
         responseText: JSON.parse(this.responseText),
-        method: "XMLHttpRequest",
+        method,
       },
       "*"
     );
