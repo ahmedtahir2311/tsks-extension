@@ -16,15 +16,14 @@ interface ResizableHeaderCellProps {
   column: Column;
   onResize: (columnId: string, width: number) => void;
   width: number;
-  onRowClick;
-  isLastColumn?: boolean; // Allow isLastColumn to be optional
+  isLastColumn?: boolean;
+  children?: React.ReactNode; //
 }
 
 const ResizableHeaderCell: React.FC<ResizableHeaderCellProps> = ({
   column,
   onResize,
   width,
-  onRowClick,
   isLastColumn,
   ...rest
 }) => {
@@ -61,14 +60,9 @@ const ResizableHeaderCell: React.FC<ResizableHeaderCellProps> = ({
 interface ResizableTableProps {
   columns: Column[];
   data: Data[];
-  onRowClick;
 }
 
-const ResizableTable: React.FC<ResizableTableProps> = ({
-  columns,
-  data,
-  onRowClick,
-}) => {
+const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
   const [openGeneralInfo, setOpenGeneralInfo] = useState(false);
 
   const [columnWidths, setColumnWidths] = useState<{ [key: string]: number }>(
