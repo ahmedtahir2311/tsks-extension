@@ -223,7 +223,6 @@ const captureNetworkData = () => {
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
       const { tabId } = responseDetails;
-      const existingTabRecords = await db.getById(tabId);
 
       if (tabId !== -1) {
         const indexToUpdate =
@@ -245,7 +244,7 @@ const captureNetworkData = () => {
           };
 
           //storing Network Request in DB
-          receivingRequest({ data: tabRequests, tabId }, db);
+          await receivingRequest({ data: tabRequests[tabId], tabId }, db);
         }
       }
     },
@@ -254,7 +253,7 @@ const captureNetworkData = () => {
   );
 };
 
-// captureNetworkData();
+captureNetworkData();
 
 // Call the function to start capturing network data
 
