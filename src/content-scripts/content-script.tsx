@@ -16,7 +16,7 @@ function injectScript(file, node) {
   }
 }
 
-injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");
+injectScript(chrome.runtime.getURL("assets/inject.js"), "body");
 const index = document.createElement("div");
 index.id = "cross-check-content-script";
 document.body.appendChild(index);

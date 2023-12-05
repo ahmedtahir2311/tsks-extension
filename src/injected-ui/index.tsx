@@ -16,11 +16,11 @@ import shareIcon from "../assets/icons/share.svg";
 
 import style from "./injected.module.scss";
 function InjectedApp() {
-  const [isModalOpen, setIsModalOpen] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [activeTag, setActiveTag] = useState(0);
   const [activeMultiTag, setActiveMultiTag] = useState(0);
-  const { startRecording, stopRecording } = useInstantRecord();
+  const { startRecording } = useInstantRecord();
 
   useEffect(() => {
     chrome.runtime?.onMessage?.addListener(function (
@@ -32,6 +32,8 @@ function InjectedApp() {
         //#todo request has a data property init ,you will be needing type to specify which type of modals should be opened
         setIsModalOpen(true);
       } else if (request.action === "START_RECORDING") {
+        // this function is going to initialize the Recording
+        // startRecording();
         // console.log("Injection Successfully And Ask for Recordings");
       }
     });
@@ -153,10 +155,7 @@ function InjectedApp() {
             />
           </div>
           <div className={style.resizableTable}>
-            <ResizableTable
-              columns={columns}
-              data={data}
-            />
+            <ResizableTable columns={columns} data={data} />
           </div>
         </div>
       ),

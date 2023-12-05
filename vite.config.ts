@@ -22,7 +22,6 @@ export default defineConfig({
   plugins: [
     svgr(),
     react(),
-
     crx({ manifest: manifest as unknown as ManifestV3Export }),
   ],
 });
