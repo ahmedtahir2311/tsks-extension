@@ -15,6 +15,8 @@ import {
   consolingErrors,
   consolingLogs,
   consolingWarns,
+  getConsolesByType,
+  getUserActions,
   irregularEvents,
   scriptInjection,
   sendInstantRecordEvent,
@@ -327,9 +329,16 @@ const allServices = {
   userActions: async (request, sender) => {
     return await userActions(request, sender, db);
   },
+  getConsolesByType: async (request, sender) => {
+    return await getConsolesByType(request, sender, db);
+  },
   sendInstantRecordEvent: async (request, sender) => {
     return await sendInstantRecordEvent(request, sender, db);
   },
+  getUserActions: async (request, sender) => {
+    return await getUserActions(request, sender, db);
+  },
+
   showModalByType,
   irregularEvents,
 };

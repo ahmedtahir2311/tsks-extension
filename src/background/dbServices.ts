@@ -86,6 +86,19 @@ const sendInstantRecordEvent = async (request, sender, db) => {
   });
 };
 
+const getConsolesByType = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  return request.data.type
+    ? existingTabData.consoles[request.data.type]
+    : existingTabData.consoles;
+};
+const getUserActions = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  return request.data.type
+    ? existingTabData.actions.filter((x) => x.event === request.data.type)
+    : existingTabData.actions;
+};
+
 export {
   irregularEvents,
   scriptInjection,
@@ -94,4 +107,6 @@ export {
   consolingWarns,
   userActions,
   sendInstantRecordEvent,
+  getConsolesByType,
+  getUserActions,
 };

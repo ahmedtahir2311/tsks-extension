@@ -53,4 +53,20 @@ const sendInstantRecordEvent = async (data) => {
   return resp;
 };
 
-export { showModalByType, getAllDataFromModal, sendInstantRecordEvent };
+const getConsolesByType = async (type) => {
+  const resp = await query.post("getConsolesByType", { type });
+  return resp;
+};
+
+const getUserActions = async (type) => {
+  const resp = await query.post("getUserActions", { type });
+  return resp;
+};
+
+export {
+  showModalByType,
+  getAllDataFromModal,
+  sendInstantRecordEvent,
+  getConsolesByType,
+  getUserActions,
+};
