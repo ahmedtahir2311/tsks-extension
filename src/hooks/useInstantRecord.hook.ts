@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { record } from "rrweb";
 import rrwebPlayer from "rrweb-player";
-
 import "rrweb-player/dist/style.css";
+
 import { sendInstantRecordEvent } from "../common";
 
 export const useInstantRecord = () => {
@@ -28,7 +28,9 @@ export const useInstantRecord = () => {
             ...event,
             createdAt: new Date().toISOString(),
           });
-          sendInstantRecordEvent(dataRef.current);
+          sendInstantRecordEvent({
+            ...event,
+          });
         }
       },
     });

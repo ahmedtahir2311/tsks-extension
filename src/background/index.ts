@@ -327,7 +327,9 @@ const allServices = {
   userActions: async (request, sender) => {
     return await userActions(request, sender, db);
   },
-  sendInstantRecordEvent,
+  sendInstantRecordEvent: async (request, sender) => {
+    return await sendInstantRecordEvent(request, sender, db);
+  },
   showModalByType,
   irregularEvents,
 };
