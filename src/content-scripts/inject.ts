@@ -77,6 +77,7 @@ window.XMLHttpRequest.prototype.open = function (method, url, ...args) {
 };
 
 const actionHandler = (event) => {
+  event.stopImmediatePropagation();
   const targetElement = event.target;
   let elementDetails = {
     // @ts-ignore
@@ -94,7 +95,7 @@ const actionHandler = (event) => {
   );
 };
 
-// document.addEventListener("click", actionHandler, false);
-// document.addEventListener("dblclick", actionHandler, false);
-// document.addEventListener("keypress", actionHandler, false);
-// document.addEventListener("popstate ", actionHandler, false);
+document.addEventListener("click", actionHandler, false);
+document.addEventListener("dblclick", actionHandler, false);
+document.addEventListener("keypress", actionHandler, false);
+document.addEventListener("popstate ", actionHandler, false);

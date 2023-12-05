@@ -16,6 +16,7 @@ import {
   consolingLogs,
   consolingWarns,
   getConsolesByType,
+  getNetworkRequestByType,
   getUserActions,
   irregularEvents,
   receivingRequest,
@@ -223,7 +224,6 @@ const captureNetworkData = () => {
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
       const { tabId } = responseDetails;
-      const existingTabRecords = await db.getById(tabId);
 
       if (tabId !== -1) {
         const indexToUpdate =
@@ -245,7 +245,7 @@ const captureNetworkData = () => {
           };
 
           //storing Network Request in DB
-          receivingRequest({ data: tabRequests, tabId }, db);
+          await receivingRequest({ data: tabRequests[tabId], tabId }, db);
         }
       }
     },
@@ -254,7 +254,7 @@ const captureNetworkData = () => {
   );
 };
 
-// captureNetworkData();
+captureNetworkData();
 
 // Call the function to start capturing network data
 
@@ -315,19 +315,25 @@ const allServices = {
   userActions: async (request, sender) => {
     return await userActions(request, sender, db);
   },
-  getConsolesByType: async (request, sender) => {
-    return await getConsolesByType(request, sender, db);
+  receivingResponseBody: async (request, sender) => {
+    return await receivingResponseBody(request, sender, db);
   },
   sendInstantRecordEvent: async (request, sender) => {
     return await sendInstantRecordEvent(request, sender, db);
   },
+
+  //gettingRequests
+  getConsolesByType: async (request, sender) => {
+    return await getConsolesByType(request, sender, db);
+  },
+
   getUserActions: async (request, sender) => {
     return await getUserActions(request, sender, db);
   },
-  receivingResponseBody: async (request, sender) => {
-    return await receivingResponseBody(request, sender, db);
-  },
 
+  getNetworkRequestByType: async (request, sender) => {
+    return await getNetworkRequestByType(request, sender, db);
+  },
   showModalByType,
   irregularEvents,
 };

@@ -1,16 +1,52 @@
 .body {
+  border: 1px solid red;
   display: inline-flex;
   padding: 20px;
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
   width: 340px;
-  height: 323px;
+  height: fit-content;
   .logo {
     // margin-bottom: 5rem;
   }
 }
-
+.signUpSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  .textFieldWrapper {
+    label {
+      color: black !important;
+      font-family: Poppins;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+    }
+  }
+  .textFieldClass {
+    width: 300px !important;
+    max-width: 300px !important;
+    input {
+      height: 44px;
+    }
+  }
+  .btnClass {
+    border-radius: 5px;
+    background: var(--Secondary, #e25e3e);
+    max-width: 300px !important;
+  }
+  .btnClassStroke {
+    border-radius: 5px;
+    span {
+      color: black !important;
+    }
+    border: 1px solid black !important;
+    background: transparent;
+    max-width: 300px !important;
+  }
+}
 .customFlexContainer {
   width: 100%;
   display: flex;

@@ -8,3 +8,4 @@ export { default as FilterTag } from "./filter-tags";
 export { default as ButtonCustom } from "./button-custom";
 export { default as ResizableTable } from "./table";
 export { default as CollapsibleData } from "./collapsible-data";
+export { default as Checkbox } from "./checkbox";

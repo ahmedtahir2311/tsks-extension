@@ -15,6 +15,7 @@ import bugIcon from "../assets/icons/bug.svg";
 import shareIcon from "../assets/icons/share.svg";
 
 import style from "./injected.module.scss";
+import { getNetworkRequestByType } from "../common";
 function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
@@ -182,6 +183,8 @@ function InjectedApp() {
                 pages={pages}
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
+                customClass={undefined}
+                customActive={undefined}
               />
             </div>
             <div className={style.btnDiv}>
