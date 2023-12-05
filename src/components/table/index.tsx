@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { Resizable } from "react-resizable";
 import "react-resizable/css/styles.css";
+import Tabs from "../tabs";
+
+import cross from '../../assets/icons/crossIcon.svg'
+
 import style from "./table.module.scss";
 
 interface Column {
@@ -64,7 +68,7 @@ interface ResizableTableProps {
 
 const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
   const [openGeneralInfo, setOpenGeneralInfo] = useState(false);
-
+  const [isResizing, setIsResizing] = useState(false);
   const [columnWidths, setColumnWidths] = useState<{ [key: string]: number }>(
     {}
   );
@@ -72,10 +76,13 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
   const handleResize = (columnId: string, width: number) => {
     const minWidth = -10;
     const maxWidth = 300;
-
     width = Math.max(minWidth, Math.min(width, maxWidth));
-
     setColumnWidths((prev) => ({ ...prev, [columnId]: width }));
+    setIsResizing(true);
+    // Delay setting isResizing back to false by 300 milliseconds
+    setTimeout(() => {
+      setIsResizing(false);
+    }, 300);
   };
 
   return (
@@ -100,14 +107,17 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
           {data?.map((row, rowIndex) => (
             <tr key={rowIndex}>
               {columns?.map((column, colIndex) => (
-                <td key={column?.id} onClick={() => setOpenGeneralInfo(true)}>
+                <td
+                  key={column?.id}
+                  onClick={() => !isResizing && setOpenGeneralInfo(true)}
+                >
                   <Resizable
                     width={columnWidths[column?.id] || 70}
                     height={0}
                     handle={<div className={style.resizeHandle} />}
-                    onResize={(e, { size }) =>
-                      handleResize(column?.id, size?.width)
-                    }
+                    onResize={(e, { size }) => {
+                      handleResize(column?.id, size?.width);
+                    }}
                     draggableOpts={{ enableUserSelectHack: false }}
                     style={{
                       width: columnWidths[column?.id] || 70,
@@ -131,8 +141,15 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
       </table>
       {openGeneralInfo && (
         <div className={style.generalInfo}>
-          <div onClick={() => setOpenGeneralInfo(false)}>x</div>
-          general data of api
+          <div onClick={() => setOpenGeneralInfo(false)}>
+            <img src={cross}/>
+            {/* <Tabs
+              pages={undefined}
+              activeTab={undefined}
+              searchMode={undefined}
+              setActiveTab={undefined}
+            /> */}
+          </div>
         </div>
       )}
     </div>
