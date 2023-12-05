@@ -99,6 +99,22 @@ const getUserActions = async (request, sender, db) => {
     : existingTabData.actions;
 };
 
+const receivingRequest = async (request, db) => {
+  console.log(request);
+  const existingTabData = request.data.tabId
+    ? await db.getById(request.data.tabId)
+    : {};
+
+  db.put({
+    tabId: request.data.tabId,
+    ...existingTabData,
+    network: filterOutOldData(request.data.tabRequests[request.data.tabId]),
+  });
+};
+const receivingResponseBody = async (request, sender, db) => {
+  console.log(request);
+};
+
 export {
   irregularEvents,
   scriptInjection,
@@ -109,4 +125,6 @@ export {
   sendInstantRecordEvent,
   getConsolesByType,
   getUserActions,
+  receivingResponseBody,
+  receivingRequest,
 };

@@ -18,6 +18,8 @@ import {
   getConsolesByType,
   getUserActions,
   irregularEvents,
+  receivingRequest,
+  receivingResponseBody,
   scriptInjection,
   sendInstantRecordEvent,
   userActions,
@@ -243,11 +245,7 @@ const captureNetworkData = () => {
           };
 
           //storing Network Request in DB
-          db.put({
-            tabId: tabId,
-            ...existingTabRecords,
-            network: filterOutOldData(tabRequests[tabId]),
-          });
+          receivingRequest({ data: tabRequests, tabId }, db);
         }
       }
     },
@@ -256,22 +254,9 @@ const captureNetworkData = () => {
   );
 };
 
-// Call the function to start capturing network data
 // captureNetworkData();
 
-//Reading Out Consoles
-// chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
-//   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
-//   const timestamp = new Date().toISOString();
-
-//   // } else if (message.type === "CONSOLE_WARN") {
-//   //   // Storage of Console Log will be happen here
-
-//   // } else if (message.type === "USER_ACTION") {
-//   //   console.log("User action detected:", message);
-
-//   // }
-// });
+// Call the function to start capturing network data
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   handleAsyncLogic(request, sender)
@@ -337,6 +322,9 @@ const allServices = {
   },
   getUserActions: async (request, sender) => {
     return await getUserActions(request, sender, db);
+  },
+  receivingResponseBody: async (request, sender) => {
+    return await receivingResponseBody(request, sender, db);
   },
 
   showModalByType,
