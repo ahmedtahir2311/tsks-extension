@@ -16,7 +16,7 @@ import shareIcon from "../assets/icons/share.svg";
 
 import style from "./injected.module.scss";
 function InjectedApp() {
-  const [isModalOpen, setIsModalOpen] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [activeTag, setActiveTag] = useState(0);
   const [activeMultiTag, setActiveMultiTag] = useState(0);

@@ -299,6 +299,7 @@ const allServices = {
   },
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
+
     await startInstantReplay();
     return injection;
   },

@@ -116,7 +116,7 @@ export const getGeolocationDetails = async () => {
             }
           );
         } else {
-          reject("location is not enabled");
+          resolve("Geolocation not enabled");
         }
       });
     } else {
