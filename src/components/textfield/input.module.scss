@@ -1,0 +1,92 @@
+// @import 'styles/_breakpoints.scss';
+// @import 'styles/_colors.scss';
+// @import 'styles/_mixin.scss';
+
+.inputContainer {
+  position: relative;
+  label {
+    font-weight: 500;
+    // @include font16;
+    @media (max-width: 490px) {
+      // @include font10;
+    }
+    line-height: 27px;
+    color: #d6d6d6;
+    text-transform: capitalize;
+    margin-left: 7px;
+    margin-bottom: 5px;
+  }
+  input[type="range"] {
+    padding: 0 !important;
+  }
+
+  input {
+    height: 30px;
+    background-color: var(--background-color1);
+    border: 1px solid #d6d6d6;
+    border-radius: 5.06897px;
+    padding: 10px 35px 10px 10px;
+    // @include font13;
+    color: black;
+    font-weight: 500;
+    width: 100%;
+
+    &::-webkit-credentials-auto-fill-button {
+      visibility: hidden !important;
+      position: absolute !important;
+      right: 0 !important;
+    }
+    &:focus {
+      outline: none;
+      border: 1px solid black;
+    }
+    &:active {
+      border: 1px solid #d6d6d6;
+    }
+    &::placeholder {
+      font-weight: 400;
+      // @include font13;
+      color: #d6d6d6;
+    }
+  }
+
+  .icon {
+    position: absolute;
+    right: 13px;
+    top: 8px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+  .iconStart {
+    position: absolute;
+    left: 13px;
+    top: 8px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+  .crossIcon {
+    position: absolute;
+    right: 38px;
+    top: 12px;
+    width: 12px;
+    height: 12px;
+    cursor: pointer;
+  }
+
+  .errorMessage {
+    // position: absolute;
+    display: block;
+    // @include font13;
+    margin-left: 5px;
+    color: #ff5050;
+  }
+}
+
+input[type="password"] {
+  &::placeholder {
+    position: relative;
+    top: 5px !important;
+  }
+}

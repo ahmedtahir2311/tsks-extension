@@ -1,0 +1,80 @@
+.resizableTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th,
+  td {
+    border: 1px solid black;
+    padding: 0px;
+    text-align: left;
+    overflow: hidden;
+    padding: 0px 5px;
+    cursor: pointer;
+    .resizeHandle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: auto;
+      bottom: 0;
+      width: 10px;
+      cursor: ew-resize;
+      transition: background-color 0.3s;
+    }
+  }
+
+  th {
+    background-color: transparent;
+    position: relative;
+    overflow: hidden;
+    padding: 0px 5px;
+    cursor: default;
+    .resizeHandle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: auto;
+      bottom: 0;
+      width: 10px;
+      cursor: ew-resize;
+      background-color: transparent;
+      transition: background-color 0.3s;
+    }
+  }
+}
+.dataHeader {
+  overflow: hidden;
+  color: var(--Font-A, #2d2d32);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+.dataText {
+  max-width: 30px;
+  color: var(--Font-A, #2d2d32);
+  white-space: nowrap; /* Ensure no wrapping */
+  text-overflow: ellipsis; /* Apply ellipsis for overflow */
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+.mainWrapper{
+  height: 100%;
+  min-height: 350px;
+  position: relative;
+  overflow-y: scroll;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  .generalInfo{
+    top: 0;
+    right: 0;
+    position: absolute;
+    height: 100%;
+    width: 83%;
+    background-color: white;
+    border: 1px solid black;
+  }
+}
