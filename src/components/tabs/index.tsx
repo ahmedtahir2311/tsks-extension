@@ -28,8 +28,7 @@ const Tabs = ({ pages, activeTab, searchMode, setActiveTab }) => {
           <TextField
             searchField={true}
             placeholder={"Search"}
-            iconStart={SearchIcon}
-          />
+            iconStart={SearchIcon} id={undefined} ref={undefined} type={undefined} icon={undefined} name={undefined} label={undefined} value={undefined} onClick={undefined} clearIcon={undefined} onClear={undefined} register={undefined} readOnly={undefined} onChange={undefined} className={undefined} isDisable={undefined} iconClass={undefined} wraperClass={undefined} errorMessage={undefined} onClickHandle={undefined} searchClearToggle={undefined} defaultValue={undefined} backCompo={undefined} onEnter={undefined}          />
         )}
         {pages[activeTab].content}
       </div>
