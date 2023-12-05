@@ -9,7 +9,7 @@
     padding: 0px;
     text-align: left;
     overflow: hidden;
-    padding: 0px 5px;
+    padding: 2px 5px;
     cursor: pointer;
     .resizeHandle {
       position: absolute;
@@ -59,8 +59,11 @@
   font-style: normal;
   font-weight: 400;
   line-height: normal;
+  &:hover{
+    text-decoration: underline;
+  }
 }
-.mainWrapper{
+.mainWrapper {
   height: 100%;
   min-height: 350px;
   position: relative;
@@ -68,7 +71,7 @@
   &::-webkit-scrollbar {
     display: none;
   }
-  .generalInfo{
+  .generalInfo {
     top: 0;
     right: 0;
     position: absolute;
@@ -76,5 +79,35 @@
     width: 83%;
     background-color: white;
     border: 1px solid black;
+    overflow-x: scroll;
+    overflow-y: scroll;
+
+    .tabsSection {
+      padding: 0px;
+      display: flex;
+      align-items: flex-start;
+      img {
+        background-color: #f3f3f3;
+        padding: 4px !important;
+        border-bottom: 1px solid rgba(214, 214, 214, 1);
+      }
+      .customTabs {
+        padding: 5px !important;
+        background-color: #f3f3f3;
+        color: var(--fonts-font-a, #2d2d32);
+        text-align: center;
+        text-overflow: ellipsis;
+        /* Desktop/Headings/Heading 4 */
+        font-family: Public Sans;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: normal;
+      }
+      .customActive {
+        border-bottom: 2px solid #E25E3E !important;
+        color: #E25E3E !important;
+      }
+    }
   }
 }
