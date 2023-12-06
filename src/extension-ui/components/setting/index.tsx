@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import backArrow from "../../../assets/icons/backArrow.svg";
 import cross from "../../../assets/icons/crossIcon.svg";
@@ -6,18 +6,41 @@ import arrowDownStroke from "../../../assets/icons/arrowStroke.svg";
 
 import style from "./setting.module.scss";
 import { ButtonCustom, Switch, TextField } from "../../../components";
+import { getExtensionData } from "../../../api/v1/myApi";
 
-const Setting = () => {
+const Setting = ({ setSetting }) => {
   const [openMenu, setOpenMenu] = useState(false);
   const [selectedValue, setSelectedValue] = useState("");
+
+  const [testCase, setTestCase] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const handleSwitchChange = (isChecked) => {
     console.log(`Switch is ${isChecked ? "on" : "off"}`);
   };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await getExtensionData();
+        setTestCase(response.data); // Assuming the API response contains the data
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  console.log(testCase);
+
   return (
     <div className={style.body}>
       <div className={style.topDiv}>
-        <img src={backArrow} />
+        <img src={backArrow} onClick={() => setSetting(false)} />
         <span>Setting</span>
       </div>
       <div>

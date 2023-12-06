@@ -15,7 +15,6 @@ const App = () => {
   return (
     <>
       <Home />  
-      {/* <Setting /> */}
     </>
   );
 };

@@ -44,7 +44,7 @@
 }
 .fieldDiv {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   gap: 10px;
 }
 .textFieldWrapper {
@@ -52,8 +52,8 @@
   input {
     max-height: 35px !important;
     height: 35px !important;
-    width: 277px;
-    max-width: 277px;
+    width: 227px !important;
+    max-width: 227px;
   }
   label {
     color: #2d2d32 !important;
