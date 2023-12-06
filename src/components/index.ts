@@ -9,3 +9,4 @@ export { default as ButtonCustom } from "./button-custom";
 export { default as ResizableTable } from "./table";
 export { default as CollapsibleData } from "./collapsible-data";
 export { default as Checkbox } from "./checkbox";
+export { default as Switch } from "./switch";
