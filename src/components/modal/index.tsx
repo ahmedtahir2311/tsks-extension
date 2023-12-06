@@ -3,6 +3,7 @@ import CloseIcon from "../../assets/icons/close-icon";
 import style from "./modal.module.scss";
 
 const Index = ({ isModalOpen, handleClose, children }) => {
+  console.log(children);
   return (
     <div
       id="popup-modal"
@@ -16,7 +17,7 @@ const Index = ({ isModalOpen, handleClose, children }) => {
           {/* <div className="w-full h-full flex items-start gap-2.5"> */}
           <div className={style.myInnerDiv}>
             <div className={style.leftDiv}>
-              {/* {children[0]} */}
+              {children[0]}
               {/* {loading ? "is loading data..." : JSON.stringify(generalInfo)} */}
             </div>
             <div className={style.middleBorder}></div>
@@ -43,13 +44,11 @@ const Index = ({ isModalOpen, handleClose, children }) => {
                     <span className="sr-only">Close modal</span>
                   </button>
                 </div>
-                {/* {children[1]} */}
+                {children[1]}
               </div>
-              <div className={style.childrenDiv}>{/* {children[2]} */}</div>
+              <div className={style.childrenDiv}>{children[2]}</div>
             </div>
           </div>
-
-          {/* <div className="p-4 md:p-5 text-center">This is Data Box</div> */}
         </div>
       </div>
     </div>
