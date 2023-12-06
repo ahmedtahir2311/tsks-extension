@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 
-import style from "./generalInfo.module.scss";
 import { EllipsisText } from "../../components";
 import { formatDate } from "../../utils/formated-date";
 import { getAllDataFromModal } from "../../common";
+
+import style from "./generalInfo.module.scss";
 
 const GeneralInfo = () => {
   const [generalInfo, setGeneralInfo] = useState({

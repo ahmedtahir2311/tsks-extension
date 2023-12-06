@@ -1,7 +1,23 @@
-import React from "react";
+import React, { useEffect } from "react";
 
-const ViewInfo = () => {
-  return <div>ViewInfo</div>;
+import style from "./style.module.scss";
+import { ImageEditor, VideoPlayer } from "../../components";
+const ViewInfo = ({ type, data }) => {
+  return (
+    <>
+      <div className={style.mainContainer}>
+        <div className={style.flexDiv}>
+          {type === "captureScreenShot" ? (
+            <ImageEditor data={data} />
+          ) : type === "screenRecording" ? (
+            <VideoPlayer data={data} />
+          ) : (
+            <>Undefined</>
+          )}
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default ViewInfo;

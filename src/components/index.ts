@@ -10,3 +10,5 @@ export { default as ResizableTable } from "./table";
 export { default as CollapsibleData } from "./collapsible-data";
 export { default as Checkbox } from "./checkbox";
 export { default as ConsoleText } from "./console";
+export { default as ImageEditor } from "./image-editor";
+export { default as VideoPlayer } from "./video-player";

@@ -257,7 +257,7 @@ captureNetworkData();
 // Call the function to start capturing network data
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log([request]);
+  console.log([request], sender);
   handleAsyncLogic(request, sender)
     .then((a) => {
       sendResponse(a);

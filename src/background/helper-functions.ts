@@ -183,6 +183,16 @@ export const showModalByType = async (request) => {
           action: request.data.type,
           data: { type: request.type, captureUrl: url },
         });
+      } else if (request.data.type === "screenRecording") {
+        chrome.tabs.sendMessage(
+          activeTab.id,
+          {
+            action: `${request.data.type}Start`,
+          },
+          function (response) {
+            console.log({ response });
+          }
+        );
       }
     }
   );
