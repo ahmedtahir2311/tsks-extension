@@ -256,13 +256,15 @@ const captureNetworkData = () => {
 captureNetworkData();
 
 let tabCapturing = false;
-let tabIds = [];
+let tabsCaptured = [];
 
 // Call the function to start capturing network data
 chrome.tabs.onActivated.addListener((tab) => {
-  if (tabCapturing) {
-    tabIds.push(tab.tabId);
-  }
+  chrome.tabs.get(tab.tabId, (openedTab) => {
+    if (tabCapturing) {
+      tabsCaptured.push(openedTab);
+    }
+  });
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -346,9 +348,18 @@ const allServices = {
       tabCapturing = true;
     } else if (request.data.type === "stopScreenRecording") {
       tabCapturing = false;
+      const uniqueTabsMap = {};
+      const uniqueTabsObjects = [];
+      tabsCaptured.forEach((tab) => {
+        // Use the 'id' as a key in the map to track unique tabs
+        if (!uniqueTabsMap.hasOwnProperty(tab.id)) {
+          uniqueTabsMap[tab.id] = true;
+          uniqueTabsObjects.push(tab);
+        }
+      });
 
-      request.data.otherData = [...new Set([...tabIds])];
-      tabIds = [];
+      request.data.otherData = uniqueTabsObjects;
+      tabsCaptured = [];
     }
     return await showModalByType(request, sender, db);
   },
