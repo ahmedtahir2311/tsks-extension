@@ -7,7 +7,7 @@ const Index = () => {
   return (
     <div
       className={style.customContainer}
-      onClick={() => showModalByType("screenRecording")}
+      onClick={() => showModalByType("startScreenRecording")}
     >
       <ScreenRecordingIcon />
       <p className={style.containerText}>Screen Recording</p>

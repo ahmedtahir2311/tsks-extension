@@ -7,6 +7,7 @@ import DevtoolsInfo from "./devtools-info";
 import { useInstantRecord } from "../hooks/useInstantRecord.hook";
 import { useReactMediaRecorder } from "react-media-recorder-2";
 import { checkMicrophonePermission } from "../utils/permissions";
+import { showModalByType } from "../common";
 
 interface ModalState {
   isOpen: boolean;
@@ -31,14 +32,14 @@ function InjectedApp() {
     getMicrophonePermission();
   }, []);
 
-  // const { startRecording } = useInstantRecord();
+  const { startInstantReplayRecording, dataRef } = useInstantRecord();
   const { startRecording, mediaBlobUrl } = useReactMediaRecorder({
     video: true,
     screen: true,
     audio: audioPermission, // Set audio based on microphone permission
-    onStop(blobUrl, blob) {
-      setIsModalOpen({ isOpen: true, type: "screenRecording", data: blobUrl });
-      console.log(blob, blobUrl);
+    onStop: async (blobUrl, blob) => {
+      setIsModalOpen((pre) => ({ ...pre, data: { url: blobUrl } }));
+      await showModalByType("stopScreenRecording");
     },
   });
 
@@ -49,19 +50,29 @@ function InjectedApp() {
       sendResponse
     ) {
       if (request.action === "captureScreenShot") {
-        console.log(request);
         //#todo request has a data property init ,you will be needing type to specify which type of modals should be opened
         setIsModalOpen({
           isOpen: true,
           type: request.action,
           data: request.data.captureUrl,
         });
-      } else if (request.action === "screenRecordingStart") {
+      } else if (request.action === "startScreenRecording") {
         startRecording();
-      } else if (request.action === "START_RECORDING") {
-        // this function is going to initialize the Recording
-        // startRecording();
-        // console.log("Injection Successfully And Ask for Recordings");
+      } else if (request.action === "stopScreenRecording") {
+        setIsModalOpen((pre) => ({
+          isOpen: true,
+          type: "screenRecording",
+          data: { tabs: request.data.tabIds, ...pre.data },
+        }));
+      } else if (request.action === "playInstantReplays") {
+        setIsModalOpen({
+          isOpen: true,
+          type: request.action,
+          data: dataRef.current,
+        });
+      } else if (request.action === "startInstantRecording") {
+        // this function is going to initialize the instant Replay Recording
+        startInstantReplayRecording();
       }
     });
   }, []);

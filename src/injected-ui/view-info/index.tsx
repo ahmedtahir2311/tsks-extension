@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 
 import style from "./style.module.scss";
-import { ImageEditor, VideoPlayer } from "../../components";
+import { ImageEditor, RrWebVideoPlayer, VideoPlayer } from "../../components";
 const ViewInfo = ({ type, data }) => {
   return (
     <>
@@ -11,8 +11,10 @@ const ViewInfo = ({ type, data }) => {
             <ImageEditor data={data} />
           ) : type === "screenRecording" ? (
             <VideoPlayer data={data} />
+          ) : type === "playInstantReplays" ? (
+            <RrWebVideoPlayer data={data} />
           ) : (
-            <>Undefined</>
+            <></>
           )}
         </div>
       </div>

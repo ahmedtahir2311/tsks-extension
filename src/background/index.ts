@@ -251,19 +251,27 @@ const captureNetworkData = () => {
     ["responseHeaders"]
   );
 };
+// Call the function to start capturing network data
 
 captureNetworkData();
 
+let tabCapturing = false;
+let tabIds = [];
+
 // Call the function to start capturing network data
+chrome.tabs.onActivated.addListener((tab) => {
+  if (tabCapturing) {
+    tabIds.push(tab.tabId);
+  }
+});
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log([request], sender);
   handleAsyncLogic(request, sender)
     .then((a) => {
       sendResponse(a);
     })
     .catch((error) => {
-      console.log(request);
+      console.error(request);
     });
   return true; // indicate that you wish to send a response asynchronously
 });
@@ -333,6 +341,16 @@ const allServices = {
   getNetworkRequestByType: async (request, sender) => {
     return await getNetworkRequestByType(request, sender, db);
   },
-  showModalByType,
+  showModalByType: async (request, sender) => {
+    if (request.data.type === "startScreenRecording") {
+      tabCapturing = true;
+    } else if (request.data.type === "stopScreenRecording") {
+      tabCapturing = false;
+
+      request.data.otherData = [...new Set([...tabIds])];
+      tabIds = [];
+    }
+    return await showModalByType(request, sender, db);
+  },
   irregularEvents,
 };

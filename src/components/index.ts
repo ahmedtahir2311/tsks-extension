@@ -12,3 +12,4 @@ export { default as Checkbox } from "./checkbox";
 export { default as ConsoleText } from "./console";
 export { default as ImageEditor } from "./image-editor";
 export { default as VideoPlayer } from "./video-player";
+export { default as RrWebVideoPlayer } from "./rrweb-video-player";
