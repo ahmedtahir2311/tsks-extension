@@ -6,13 +6,22 @@ import arrowDownStroke from "../../../assets/icons/arrowStroke.svg";
 
 import style from "./setting.module.scss";
 import { ButtonCustom, Switch, TextField } from "../../../components";
-import { getExtensionData } from "../../../api/v1/myApi";
+import {
+  addUrl,
+  getExtensionData,
+  removeUrl,
+  updateExtension,
+} from "../../../api/v1/myApi";
+import { useForm } from "react-hook-form";
 
 const Setting = ({ setSetting }) => {
+  const { watch } = useForm();
   const [openMenu, setOpenMenu] = useState(false);
+  const [newUrl, setNewUrl] = useState("");
+  const [newUrlError, setNewUrlError] = useState("");
   const [selectedValue, setSelectedValue] = useState("");
 
-  const [testCase, setTestCase] = useState(null);
+  const [extensionData, setExtensionData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -20,25 +29,53 @@ const Setting = ({ setSetting }) => {
     console.log(`Switch is ${isChecked ? "on" : "off"}`);
   };
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await getExtensionData();
-        setTestCase(response.data); // Assuming the API response contains the data
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchData = async () => {
+    try {
+      const response = await getExtensionData();
+      setExtensionData(response?.data?.extension);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchData();
   }, []);
 
-  console.log(testCase);
+  const addUrlFunc = async (body) => {
+    try {
+      const url = { newUrl: body };
+      const res = await addUrl(url);
+      if (res?.status === 200) {
+        setNewUrl("");
+        setNewUrlError("");
+        fetchData();
+      }
+    } catch (error) {
+      console.error(error);
+      setNewUrlError(error?.response?.data?.msg);
+    }
+  };
 
+  const removeUrlFunc = async (body) => {
+    try {
+      if (!body || typeof body !== "string") {
+        console.error("Invalid URL");
+        return;
+      }
+      const url = { newUrl: body };
+      const res = await removeUrl(url);
+      if (res?.status === 200) {
+        fetchData();
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
   return (
-    <div className={style.body}>
+    <form className={style.body}>
       <div className={style.topDiv}>
         <img src={backArrow} onClick={() => setSetting(false)} />
         <span>Setting</span>
@@ -151,23 +188,23 @@ const Setting = ({ setSetting }) => {
             placeholder={"Enter URL to enable"}
             className={style.textFieldClass}
             wraperClass={style.textFieldWrapper}
+            name={"newUrl"}
+            value={newUrl}
+            onChange={(e) => setNewUrl(e.target.value)}
+            errorMessage={newUrlError && newUrlError}
             searchField={undefined}
             id={undefined}
             ref={undefined}
             type={undefined}
             icon={undefined}
-            name={undefined}
-            value={undefined}
             onClick={undefined}
             clearIcon={undefined}
             onClear={undefined}
             register={undefined}
             readOnly={undefined}
-            onChange={undefined}
             iconStart={undefined}
             isDisable={undefined}
             iconClass={undefined}
-            errorMessage={undefined}
             onClickHandle={undefined}
             searchClearToggle={undefined}
             defaultValue={undefined}
@@ -177,10 +214,10 @@ const Setting = ({ setSetting }) => {
           <ButtonCustom
             text={"Enable"}
             btnClass={style.btnClassStroke}
+            handleClick={() => addUrlFunc(newUrl)}
+            type={"button"}
             iconStart={undefined}
             iconEnd={undefined}
-            handleClick={undefined}
-            type={undefined}
             className={undefined}
             isLoading={undefined}
             disabled={undefined}
@@ -193,34 +230,17 @@ const Setting = ({ setSetting }) => {
           />
         </div>
         <div className={style.urlsDiv}>
-          <div className={style.urlRow}>
-            <span>crosscheck.cloud</span>
-            <img src={cross} height={18} width={18} />
-          </div>
-          <div className={style.urlRow}>
-            <span>crosscheck.cloud</span>
-            <img src={cross} height={18} width={18} />
-          </div>
-          <div className={style.urlRow}>
-            <span>crosscheck.cloud</span>
-            <img src={cross} height={18} width={18} />
-          </div>
-          <div className={style.urlRow}>
-            <span>crosscheck.cloud</span>
-            <img src={cross} height={18} width={18} />
-          </div>
-          <div className={style.urlRow}>
-            <span>crosscheck.cloud</span>
-            <img src={cross} height={18} width={18} />
-          </div>
-          <div className={style.urlRow}>
-            <span>crosscheck.cloud</span>
-            <img src={cross} height={18} width={18} />
-          </div>
-          <div className={style.urlRow}>
-            <span>crosscheck.cloud</span>
-            <img src={cross} height={18} width={18} />
-          </div>
+          {extensionData?.alwaysEnableUrls?.map((page, index) => (
+            <div className={style.urlRow}>
+              <span>{page}</span>
+              <img
+                src={cross}
+                height={18}
+                width={18}
+                onClick={() => removeUrlFunc(page)}
+              />
+            </div>
+          ))}
         </div>
       </div>
       {openMenu && (
@@ -231,7 +251,7 @@ const Setting = ({ setSetting }) => {
           }}
         ></div>
       )}
-    </div>
+    </form>
   );
 };
 
