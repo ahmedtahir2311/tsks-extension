@@ -1,5 +1,6 @@
 // Generic Components
 export { default as Button } from "./button";
+export { default as CustomButton } from "./button-custom";
 export { default as Modal } from "./modal";
 export { default as EllipsisText } from "./ellipsis-text/index";
 export { default as Tabs } from "./tabs/index";
@@ -13,3 +14,4 @@ export { default as ConsoleText } from "./console";
 export { default as ImageEditor } from "./image-editor";
 export { default as VideoPlayer } from "./video-player";
 export { default as RrWebVideoPlayer } from "./rrweb-video-player";
+export { default as Switch } from "./switch";

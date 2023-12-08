@@ -176,6 +176,7 @@ export const showModalByType = async (request, sender, db) => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const activeTab = tabs[0];
+      console.log(activeTab);
       if (request.data.type === "captureScreenShot") {
         const url = await chrome.tabs.captureVisibleTab(activeTab.windowId, {
           format: "png",

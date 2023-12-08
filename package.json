@@ -13,10 +13,12 @@
   },
   "dependencies": {
     "autoprefixer": "^10.4.16",
+    "axios": "^1.6.2",
     "date-fns": "^2.30.0",
     "global": "^4.4.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-hook-form": "^7.48.2",
     "react-json-view": "^1.21.3",
     "react-media-recorder-2": "^1.6.23",
     "react-resizable": "^3.0.5",
