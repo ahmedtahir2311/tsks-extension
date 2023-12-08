@@ -41,7 +41,11 @@ const TextField = ({
           className={className}
           onClick={onClickHandle}
         >
-          {iconStart && iconStart}
+          {iconStart && (
+            <div style={{ position: "absolute", top: "5px", left: "12px" }}>
+              {iconStart}{" "}
+            </div>
+          )}
           <input
             id={searchField ? "searchField" : id}
             ref={
