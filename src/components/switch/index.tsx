@@ -1,3 +1,4 @@
+// Switch.js
 import React, { useState } from "react";
 import PropTypes from "prop-types";
 import style from "./switch.module.scss";
@@ -13,17 +14,13 @@ const Switch = ({
   handleSwitchChange,
   id,
   disabled,
-  defaultChecked,
+  checked,
   ...restOfProps
 }) => {
-  const [isChecked, setIsChecked] = useState(defaultChecked || false);
-
   const handleChange = (e) => {
     const newValue = e.target.checked;
-    setIsChecked(newValue);
-    handleSwitchChange?.(newValue);
+    handleSwitchChange?.(name, newValue);
   };
-
   return (
     <div>
       {label && <p className={style.titleClass}>{label}</p>}
@@ -36,7 +33,7 @@ const Switch = ({
           <input
             id={id || ""}
             type="checkbox"
-            checked={isChecked}
+            checked={checked}
             disabled={disabled || false}
             onChange={handleChange}
             {...restOfProps}

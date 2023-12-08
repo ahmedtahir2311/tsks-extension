@@ -13,8 +13,6 @@ import { login } from "../../../api/v1/myApi";
 import { setAuthHeader } from "../../../api/axios-config";
 import Setting from "../setting";
 
-
-
 const Home = () => {
   const {
     register,
@@ -35,46 +33,26 @@ const Home = () => {
     return emailRegex.test(email) ? true : "Invalid Email";
   };
 
-  // useEffect(() => {
-  //   const checkAccessToken = () => {
-  //     chrome.storage.local.get("accessToken", (result) => {
-  //       if (chrome.runtime.lastError) {
-  //         console.error(
-  //           "Error retrieving access token:",
-  //           chrome.runtime.lastError
-  //         );
-  //         return;
-  //       }
-  //       const storedAccessToken = result.accessToken;
-  //       if (storedAccessToken) {
-  //         console.log(storedAccessToken, "stored token");
-  //       }
-  //     });
-  //   };
-
-  //   checkAccessToken();
-  // }, []);
-
   const onSubmit = async (data) => {
     try {
-      console.log('---',import.meta.env.VITE_IN_DEVELOPMENT)
       const res = await login({ ...data });
 
       const accessToken = res?.headers?.authorization;
 
       if (accessToken) {
         // Store the access token in Chrome local storage
-        if(import.meta.env.VITE_IN_DEVELOPMENT){
-          localStorage.setItem('accessToken', accessToken);
+        if (import.meta.env.VITE_IN_DEVELOPMENT) {
+          localStorage.setItem("accessToken", accessToken);
           setAuthHeader(accessToken);
-        setLoggedIn(true);
-      }
-      else {console.log(chrome);
-      chrome.storage.local.set({ accessToken }, () => {
-        // Set the Authorization header in Axios
-        setAuthHeader(accessToken);
-        setLoggedIn(true);
-      });}
+          setLoggedIn(true);
+        } else {
+          console.log(chrome);
+          chrome.storage.local.set({ accessToken }, () => {
+            // Set the Authorization header in Axios
+            setAuthHeader(accessToken);
+            setLoggedIn(true);
+          });
+        }
       } else {
         console.error("Access token not found in the response headers.");
       }

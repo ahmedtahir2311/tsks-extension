@@ -15,7 +15,6 @@ import {
 import { useForm } from "react-hook-form";
 
 const Setting = ({ setSetting }) => {
-  const { watch } = useForm();
   const [openMenu, setOpenMenu] = useState(false);
   const [newUrl, setNewUrl] = useState("");
   const [newUrlError, setNewUrlError] = useState("");
@@ -24,10 +23,6 @@ const Setting = ({ setSetting }) => {
   const [extensionData, setExtensionData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const handleSwitchChange = (isChecked) => {
-    console.log(`Switch is ${isChecked ? "on" : "off"}`);
-  };
 
   const fetchData = async () => {
     try {
@@ -43,6 +38,37 @@ const Setting = ({ setSetting }) => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Function to handle switch changes
+  const handleSwitchChange = async (switchName, isChecked) => {
+    if (!extensionData) {
+      return;
+    }
+    setExtensionData((prevData) => ({
+      ...prevData,
+      [switchName]: isChecked,
+    }));
+    await updateExtensionData({ ...extensionData, [switchName]: isChecked });
+  };
+
+  const handleSelect = (value) => {
+    setSelectedValue(value);
+
+    // Update the extension data with the new selected value
+    const updatedData = { ...extensionData, replayDuration: value };
+    updateExtensionData(updatedData);
+  };
+
+  const updateExtensionData = async (body) => {
+    try {
+      const res = await updateExtension({ ...body });
+      if (res?.status === 200) {
+        fetchData();
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const addUrlFunc = async (body) => {
     try {
@@ -86,11 +112,11 @@ const Setting = ({ setSetting }) => {
             <span className={style.rowSpan}>Open captures in new tab</span>
             <div>
               <Switch
-                name="mySwitch"
-                handleClick={() => console.log("1st Switch clicked")}
+                name="openInNewTab"
+                handleClick={undefined}
                 handleSwitchChange={handleSwitchChange}
+                checked={extensionData?.openInNewTab || false}
                 disabled={false}
-                defaultChecked={false}
                 label={undefined}
                 title={undefined}
                 className={undefined}
@@ -107,11 +133,11 @@ const Setting = ({ setSetting }) => {
             <div>
               {" "}
               <Switch
-                name="mySwitch"
-                handleClick={() => console.log("2nd Switch clicked")}
+                name="sendDiagnosticData"
+                handleClick={undefined}
                 handleSwitchChange={handleSwitchChange}
+                checked={extensionData?.sendDiagnosticData || false}
                 disabled={false}
-                defaultChecked={false}
                 label={undefined}
                 title={undefined}
                 className={undefined}
@@ -126,11 +152,11 @@ const Setting = ({ setSetting }) => {
             <div>
               {" "}
               <Switch
-                name="mySwitch"
-                handleClick={() => console.log("3rd Switch clicked")}
+                name="instantReplay"
+                handleClick={undefined}
                 handleSwitchChange={handleSwitchChange}
+                checked={extensionData?.instantReplay || false}
                 disabled={false}
-                defaultChecked={false}
                 label={undefined}
                 title={undefined}
                 className={undefined}
@@ -146,7 +172,10 @@ const Setting = ({ setSetting }) => {
               className={style.menuDiv}
               onClick={() => setOpenMenu(!openMenu)}
             >
-              <span>{selectedValue}</span>
+              <span>
+                {extensionData?.replayDuration &&
+                  `${extensionData?.replayDuration} minutes`}{" "}
+              </span>
               <img
                 src={arrowDownStroke}
                 style={{ rotate: openMenu ? "180deg" : "" }}
@@ -154,8 +183,11 @@ const Setting = ({ setSetting }) => {
               {openMenu && (
                 <div className={style.menu}>
                   {options?.map((ele) => (
-                    <span onClick={() => setSelectedValue(ele?.value)}>
-                      {ele?.label}
+                    <span
+                      key={ele.value}
+                      onClick={() => handleSelect(ele.value)}
+                    >
+                      {ele.label}
                     </span>
                   ))}
                 </div>
@@ -167,11 +199,11 @@ const Setting = ({ setSetting }) => {
             <div>
               {" "}
               <Switch
-                name="mySwitch"
-                handleClick={() => console.log(" 4th Switch clicked")}
+                name="captureInactiveEvents"
+                handleClick={undefined}
                 handleSwitchChange={handleSwitchChange}
+                checked={extensionData?.captureInactiveEvents || false}
                 disabled={false}
-                defaultChecked={false}
                 label={undefined}
                 title={undefined}
                 className={undefined}
@@ -258,9 +290,9 @@ const Setting = ({ setSetting }) => {
 export default Setting;
 
 const options = [
-  { label: "1 minute", value: "1 minute" },
-  { label: "2 minutes", value: "2 minutes" },
-  { label: "3 minutes", value: "3 minutes" },
-  { label: "4 minutes", value: "4 minutes" },
-  { label: "5 minutes", value: "5 minutes" },
+  { label: "1 minute", value: 1 },
+  { label: "2 minutes", value: 2 },
+  { label: "3 minutes", value: 3 },
+  { label: "4 minutes", value: 4 },
+  { label: "5 minutes", value: 5 },
 ];
