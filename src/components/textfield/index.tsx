@@ -41,14 +41,7 @@ const TextField = ({
           className={className}
           onClick={onClickHandle}
         >
-          {iconStart && (
-            <img
-              className={`${style.iconStart} `}
-              style={{ cursor: "pointer" }}
-              src={iconStart}
-              alt=""
-            />
-          )}
+          {iconStart && iconStart}
           <input
             id={searchField ? "searchField" : id}
             ref={

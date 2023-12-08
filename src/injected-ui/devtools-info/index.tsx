@@ -6,11 +6,12 @@ import {
   FilterTag,
   ResizableTable,
 } from "../../components";
-import downloadIcon from "../../assets/icons/download.svg";
-import bugIcon from "../../assets/icons/bug.svg";
 import shareIcon from "../../assets/icons/share.svg";
 
 import style from "./style.module.scss";
+import DownloadIcon from "../../assets/icons/download-icon";
+import BugIcon from "../../assets/icons/bug-icon";
+import ShareIcon from "../../assets/icons/share-icon";
 
 const DevtoolsInfo = () => {
   const [activeTab, setActiveTab] = useState(0);
@@ -20,16 +21,18 @@ const DevtoolsInfo = () => {
     {
       id: 0,
       text: "Errors",
-      type: "errors",
+      type: "error",
       count: 3,
       content: (
         <div>
           <div
             style={{ display: "flex", flexDirection: "column", gap: "10px" }}
           >
-            {console?.map((ele, index) => (
-              <ConsoleText data={ele} type={ele?.type} />
-            ))}
+            {console
+              .filter((x) => x.type === "error")
+              ?.map((ele, index) => (
+                <ConsoleText data={ele} type={ele?.type} />
+              ))}
           </div>
         </div>
       ),
@@ -41,7 +44,15 @@ const DevtoolsInfo = () => {
       count: 3,
       content: (
         <div>
-          <div>Warning</div>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+          >
+            {console
+              .filter((x) => x.type === "warning")
+              ?.map((ele, index) => (
+                <ConsoleText data={ele} type={ele?.type} />
+              ))}
+          </div>
         </div>
       ),
     },
@@ -52,7 +63,15 @@ const DevtoolsInfo = () => {
       count: 3,
       content: (
         <div>
-          <div>Info</div>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+          >
+            {console
+              .filter((x) => x.type === "info")
+              ?.map((ele, index) => (
+                <ConsoleText data={ele} type={ele?.type} />
+              ))}
+          </div>{" "}
         </div>
       ),
     },
@@ -161,10 +180,10 @@ const DevtoolsInfo = () => {
         />
       </div>
       <div className={style.btnDiv}>
-        <img src={downloadIcon} />
-        {activeTab === 2 && <img src={shareIcon} />}
+        <DownloadIcon />
+        {activeTab === 2 && <ShareIcon />}
         <ButtonCustom
-          iconStart={bugIcon}
+          iconStart={<BugIcon />}
           text={"Report bug to Cross Check App  "}
           btnClass={style.strokeBtn}
           iconEnd={undefined}

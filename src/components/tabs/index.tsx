@@ -1,7 +1,7 @@
 import style from "./tabs.module.scss";
 import { TextField } from "../../components";
 import CloseIcon from "../../assets/icons/close-icon";
-import SearchIcon from "../../assets/icons/search.svg";
+import SearchIcon from "../../assets/icons/serach-icon";
 
 const Tabs = ({
   pages,
@@ -35,7 +35,7 @@ const Tabs = ({
           <TextField
             searchField={true}
             placeholder={"Search"}
-            iconStart={SearchIcon}
+            iconStart={<SearchIcon />}
             id={undefined}
             ref={undefined}
             type={undefined}
