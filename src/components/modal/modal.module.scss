@@ -11,15 +11,21 @@
   background-color: rgba(0, 0, 0, 0.4);
 }
 .innerContainer {
-  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+.myElement {
+  width: 90vw;
+  height: 50rem;
+  border-radius: 20px;
   border-radius: 20px;
   background: var(--Background, #fff);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   padding: 30px;
-}
-.myElement {
-  width: 80vw;
-  height: 48rem;
+  overflow: auto;
 }
 .myInnerDiv {
   width: 100%;
@@ -91,7 +97,7 @@
       }
     }
   }
-  .childrenDiv{
+  .childrenDiv {
     height: 100%;
   }
 }

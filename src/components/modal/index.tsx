@@ -7,9 +7,8 @@ const Index = ({ isModalOpen, handleClose, children }) => {
   return (
     <div
       id="popup-modal"
-      className={`${
-        isModalOpen ? "block" : "hidden"
-      } fixed z-99999 top-0 right-0 bottom-0 left-0 flex items-center justify-center bg-[#00000040]`}
+      style={{ display: isModalOpen ? "block" : "none" }}
+      className={style.modal}
       onClick={() => {}}
     >
       <div className={style.innerContainer}>
