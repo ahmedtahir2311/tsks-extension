@@ -133,6 +133,12 @@ const getNetworkRequestByType = async (request, sender, db) => {
     ? existingTabData.network.filter((x) => x.type === request.data.type)
     : existingTabData.network;
 };
+
+const getInstantReplays = async (request, sender, db) => {
+  const existingTabData = sender ? await db.getById(sender) : {};
+  return existingTabData.instantReplayEvents;
+};
+
 export {
   irregularEvents,
   scriptInjection,
@@ -146,4 +152,5 @@ export {
   getConsolesByType,
   getUserActions,
   getNetworkRequestByType,
+  getInstantReplays,
 };

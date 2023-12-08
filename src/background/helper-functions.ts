@@ -1,3 +1,5 @@
+import { getInstantReplays } from "./dbServices";
+
 //get current Tab URL
 export const getCurrentTabURL = async () => {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -95,16 +97,16 @@ export const getGeolocationDetails = async () => {
                 const locationDetails = await fetch(
                   `https://api.opencagedata.com/geocode/v1/json?q=${position.coords.latitude}+${position.coords.longitude}&key=898e0105618f47279980ce9dde234108`
                 ).then((res) => res.json());
-                const area =
-                  locationDetails?.results?.[0]?.components?.neighbourhood;
-                const city = locationDetails?.results?.[0]?.components?.city;
-                const country =
-                  locationDetails?.results?.[0]?.components?.country;
-                const postalCode =
-                  locationDetails?.results?.[0]?.components?.postcode;
-                const location = `${area}, ${city}, ${country} , ${postalCode}`;
-
-                resolve(location);
+                // const area =
+                //   locationDetails?.results?.[0]?.components?.neighbourhood;
+                // const city = locationDetails?.results?.[0]?.components?.city;
+                // const country =
+                //   locationDetails?.results?.[0]?.components?.country;
+                // const postalCode =
+                //   locationDetails?.results?.[0]?.components?.postcode;
+                // const location = `${area}, ${city}, ${country} , ${postalCode}`;
+                // console.log(locationDetails?.results?.[0].formatted);
+                resolve(locationDetails?.results?.[0].formatted);
               } catch (error) {
                 console.error(error);
                 reject("Error fetching location details");
@@ -168,17 +170,44 @@ export const filterOutOldData = (existingData) => {
   return filteredData.length ? filteredData : [];
 };
 
-//showing of Modal
-export const showModalByType = async (request) => {
-  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    const activeTab = tabs[0];
-    // Send a message to the content script (injected UI)
-    chrome.tabs.sendMessage(
-      activeTab.id,
-      { action: "SHOW_MODAL", data: { type: request.type } },
-      function (response) {}
-    );
-  });
+//showing of Modal on the Base of Types
+export const showModalByType = async (request, sender, db) => {
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      const activeTab = tabs[0];
+      console.log(activeTab);
+      if (request.data.type === "captureScreenShot") {
+        const url = await chrome.tabs.captureVisibleTab(activeTab.windowId, {
+          format: "png",
+        });
+        chrome.tabs.sendMessage(activeTab.id, {
+          action: request.data.type,
+          data: { type: request.type, captureUrl: url },
+        });
+      } else if (request.data.type === "startScreenRecording") {
+        chrome.tabs.sendMessage(activeTab.id, {
+          action: request.data.type,
+        });
+      } else if (request.data.type === "stopScreenRecording") {
+        //Function for Stopping video recording
+        chrome.tabs.sendMessage(activeTab.id, {
+          action: request.data.type,
+          data: { tabIds: request.data.otherData },
+        });
+      } else if (request.data.type === "playInstantReplays") {
+        const instantReplayEvents = await getInstantReplays(
+          request,
+          activeTab.id,
+          db
+        );
+        chrome.tabs.sendMessage(activeTab.id, {
+          action: request.data.type,
+          data: instantReplayEvents,
+        });
+      }
+    }
+  );
 };
 
 //Staring Instant Record
@@ -188,7 +217,7 @@ export const startInstantReplay = async () => {
     // Send a message to the content script (injected UI)
     chrome.tabs.sendMessage(
       activeTab.id,
-      { action: "START_RECORDING" },
+      { action: "startInstantRecording" },
       function (response) {}
     );
   });

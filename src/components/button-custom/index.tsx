@@ -1,6 +1,6 @@
-import React from 'react';
+import React from "react";
 
-import style from './button.module.scss';
+import style from "./button.module.scss";
 
 const Button = ({
   text,
@@ -30,20 +30,16 @@ const Button = ({
         onClick={handleClick}
         disabled={disabled}
         style={{
-          pointerEvents: disabled ? 'none' : 'auto',
+          pointerEvents: disabled ? "none" : "auto",
           width,
-          position: 'relative',
+          position: "relative",
         }}
         {...restOfProps}
       >
-        {iconStart ? (
-          <img src={iconStart} alt="" className={style.img} />
-        ) : startCompo ? (
-          startCompo
-        ) : (
-          ''
+        {iconStart ? iconStart : startCompo ? startCompo : ""}
+        {text && (
+          <span className={`${style.btnTitle} ${className}`}>{text}</span>
         )}
-        {text && <span className={`${style.btnTitle} ${className}`}>{text}</span>}
       </button>
     </>
   );

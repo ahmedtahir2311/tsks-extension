@@ -42,12 +42,9 @@ const TextField = ({
           onClick={onClickHandle}
         >
           {iconStart && (
-            <img
-              className={`${style.iconStart} `}
-              style={{ cursor: "pointer" }}
-              src={iconStart}
-              alt=""
-            />
+            <div style={{ position: "absolute", top: "5px", left: "12px" }}>
+              {iconStart}{" "}
+            </div>
           )}
           <input
             id={searchField ? "searchField" : id}

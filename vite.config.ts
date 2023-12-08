@@ -5,8 +5,11 @@ import manifest from "./manifest.json";
 import svgr from "vite-plugin-svgr";
 import { resolve } from "path";
 
+import hotReloadExtension from "hot-reload-extension-vite";
+
 export default defineConfig({
   build: {
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       input: {
         inject: "src/content-scripts/inject.ts",
@@ -23,5 +26,9 @@ export default defineConfig({
     svgr(),
     react(),
     crx({ manifest: manifest as unknown as ManifestV3Export }),
+    hotReloadExtension({
+      log: true,
+      backgroundPath: "assets/[name].js", // relative path to background script file
+    }),
   ],
 });

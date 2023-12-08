@@ -1,8 +1,7 @@
 import { useState } from "react";
 
-import arrow from "../../assets/icons/arrowDown.svg";
-
 import style from "./collapsible.module.scss";
+import ArrowDownIcon from "../../assets/icons/arrow-down-icon";
 
 const CollapsibleData = () => {
   const [show, setShow] = useState(true);
@@ -12,14 +11,7 @@ const CollapsibleData = () => {
     <>
       <div className={style.main} style={{ marginTop: "-11px" }}>
         <div className={style.title} onClick={() => setShow(!show)}>
-          <img
-            src={arrow}
-            style={{
-              rotate: show ? "" : " 270deg",
-              background: "none",
-              border: "none",
-            }}
-          />
+          <ArrowDownIcon />
           <span>General</span>
         </div>
         {show && (
@@ -55,14 +47,16 @@ const CollapsibleData = () => {
       </div>
       <div className={style.main}>
         <div className={style.title} onClick={() => setShow2(!show2)}>
-          <img
-            src={arrow}
+          <div
             style={{
               rotate: show2 ? "" : " 270deg",
               background: "none",
               border: "none",
             }}
-          />
+          >
+            <ArrowDownIcon />
+          </div>
+
           <span>Response Headers</span>
         </div>
         {show2 && (
@@ -122,14 +116,16 @@ const CollapsibleData = () => {
       </div>
       <div className={style.main}>
         <div className={style.title} onClick={() => setShow3(!show3)}>
-          <img
-            src={arrow}
+          <div
             style={{
               rotate: show3 ? "" : " 270deg",
               background: "none",
               border: "none",
             }}
-          />
+          >
+            <ArrowDownIcon />
+          </div>
+
           <span>Request Headers</span>
         </div>
         {show3 && (

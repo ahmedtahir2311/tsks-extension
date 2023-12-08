@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 
-import warning from "../../assets/icons/warnings.svg";
-import errors from "../../assets/icons/errors.svg";
-import arrow from "../../assets/icons/arrowDown.svg";
-import info from "../../assets/icons/info.svg";
-
 import style from "./console.module.scss";
+import WarningIcon from "../../assets/icons/warning-icon";
+import ErrorIcon from "../../assets/icons/errors-icon";
+import ArrowDownIcon from "../../assets/icons/arrow-down-icon";
+import LogsIcon from "../../assets/icons/logs-icon";
 
 const ConsoleText = ({ type, data }) => {
   const [expand, setExpand] = useState(false);
@@ -15,17 +14,15 @@ const ConsoleText = ({ type, data }) => {
       <div className={style.mainWrapper}>
         <div className={style.time}>{data?.time}</div>
         <div>
-          <img
-            src={
-              type === "error"
-                ? errors
-                : type === "warning"
-                ? warning
-                : type === "info"
-                ? info
-                : ""
-            }
-          />
+          {type === "warning" ? (
+            <WarningIcon />
+          ) : type === "error" ? (
+            <ErrorIcon />
+          ) : type === "info" ? (
+            <LogsIcon />
+          ) : (
+            ""
+          )}
         </div>
         <div className={style.desc}>
           <span
@@ -43,7 +40,9 @@ const ConsoleText = ({ type, data }) => {
             {data?.text}
           </span>
           <div className={style.iconDiv} onClick={() => setExpand(!expand)}>
-            <img src={arrow} style={{ rotate: expand ? "180deg" : "" }} />
+            <div style={{ rotate: expand ? "180deg" : "" }}>
+              <ArrowDownIcon />
+            </div>
           </div>
         </div>
       </div>

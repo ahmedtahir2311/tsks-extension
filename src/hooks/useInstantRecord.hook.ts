@@ -16,7 +16,7 @@ export const useInstantRecord = () => {
   const [trimStart, setTrimStart] = useState(0);
   const [trimEnd, setTrimEnd] = useState(120000);
 
-  const startRecording = () => {
+  const startInstantReplayRecording = () => {
     setIsRecording(true);
     const stopRecording = record({
       emit(event) {
@@ -70,5 +70,10 @@ export const useInstantRecord = () => {
     }
   };
 
-  return { startRecording, playTrimmedVideo, dataRef };
+  return {
+    startInstantReplayRecording,
+    playTrimmedVideo,
+    dataRef,
+    isRecording,
+  };
 };

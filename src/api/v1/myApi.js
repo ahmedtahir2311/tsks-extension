@@ -1,0 +1,23 @@
+import client from "../axios-config";
+
+export function login(body) {
+  return client.post(`/api/auth/login`, body);
+}
+
+export function updateExtension(body) {
+  return client.put(`/api/extension/update-extension`, body);
+}
+
+export function addUrl(body) {
+  return client.put(`/api/extension/update-extension-always-allow-urls`, body);
+}
+
+export function removeUrl(body) {
+  return client.delete(`/api/extension/remove-url-from-extension`, {
+    data: body,
+  });
+}
+
+export const getExtensionData = () => {
+  return client.get(`/api/extension/get-extension-data`);
+};

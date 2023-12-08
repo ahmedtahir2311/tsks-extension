@@ -4,8 +4,7 @@ import "react-resizable/css/styles.css";
 import ReactJson from "react-json-view";
 import Tabs from "../tabs";
 
-import cross from "../../assets/icons/crossIcon.svg";
-
+import CrossIcon from "../../assets/icons/cross-icon";
 import style from "./table.module.scss";
 import CollapsibleData from "../collapsible-data";
 
@@ -272,11 +271,13 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
       {openGeneralInfo && !isResizing && (
         <div className={style.generalInfo}>
           <div className={style.tabsSection}>
-            <img
-              src={cross}
+            <div
               onClick={() => setOpenGeneralInfo(false)}
               style={{ cursor: "pointer" }}
-            />
+            >
+              <CrossIcon />
+            </div>
+
             <Tabs
               customActive={style.customActive}
               customClass={style.customTabs}

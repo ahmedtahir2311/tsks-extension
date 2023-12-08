@@ -1,9 +1,9 @@
 import React from "react";
 import style from "./filter-tags.module.scss";
-import warning from "../../assets/icons/warnings.svg";
-import errors from "../../assets/icons/errors.svg";
-import info from "../../assets/icons/info.svg";
 
+import WarningIcon from "../../assets/icons/warning-icon";
+import ErrorIcon from "../../assets/icons/errors-icon";
+import LogsIcon from "../../assets/icons/logs-icon";
 const FilterTag = ({ pages, activeTab, multiMode, icons, setActiveTab }) => {
   const handleTabClick = (tagIndex) => {
     setActiveTab(tagIndex);
@@ -26,32 +26,28 @@ const FilterTag = ({ pages, activeTab, multiMode, icons, setActiveTab }) => {
               }`}
               style={{
                 background:
-                  page?.type === "errors" &&
+                  page?.type === "error" &&
                   !multiMode &&
                   "rgba(226, 94, 62, 0.10)",
                 boxShadow:
-                  page?.type === "errors" && !multiMode && activeTab === index
+                  page?.type === "error" && !multiMode && activeTab === index
                     ? " 2px 2px 2px 0px rgba(226, 94, 62, 0.25)"
                     : "",
               }}
               key={index}
               onClick={() => handleTabClick(index)}
             >
-              {icons && !multiMode && (
-                <img
-                  height={15}
-                  width={15}
-                  src={
-                    page?.type === "warning"
-                      ? warning
-                      : page?.type === "errors"
-                      ? errors
-                      : page?.type === "info"
-                      ? info
-                      : ""
-                  }
-                />
-              )}
+              {icons &&
+                !multiMode &&
+                (page?.type === "warning" ? (
+                  <WarningIcon />
+                ) : page?.type === "error" ? (
+                  <ErrorIcon />
+                ) : page?.type === "info" ? (
+                  <LogsIcon />
+                ) : (
+                  ""
+                ))}
               {!multiMode && (
                 <span className={style.tagText}>{page?.count}</span>
               )}

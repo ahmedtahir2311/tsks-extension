@@ -6,7 +6,9 @@ const InstantReplay = () => {
   return (
     <div
       className={style.customContainer}
-      onClick={() => showModalByType("instantReply")}
+      onClick={() => {
+        showModalByType("playInstantReplays");
+      }}
     >
       <InstantReplayIcon />
       <p className={style.containerText}>Instant Replay</p>

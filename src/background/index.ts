@@ -1,10 +1,8 @@
 // import { getUserLocation } from './helper';
 
 import {
-  filterOutOldData,
   getBrowserInfo,
   getCurrentTabURL,
-  getGeolocationDetails,
   getInternetSpeedCategory,
   getScreenDimensions,
   platformInfoHandler,
@@ -253,10 +251,21 @@ const captureNetworkData = () => {
     ["responseHeaders"]
   );
 };
+// Call the function to start capturing network data
 
 captureNetworkData();
 
+let tabCapturing = false;
+let tabsCaptured = [];
+
 // Call the function to start capturing network data
+chrome.tabs.onActivated.addListener((tab) => {
+  chrome.tabs.get(tab.tabId, (openedTab) => {
+    if (tabCapturing) {
+      tabsCaptured.push(openedTab);
+    }
+  });
+});
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   handleAsyncLogic(request, sender)
@@ -264,7 +273,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       sendResponse(a);
     })
     .catch((error) => {
-      console.log(request);
+      console.error(request);
     });
   return true; // indicate that you wish to send a response asynchronously
 });
@@ -334,6 +343,25 @@ const allServices = {
   getNetworkRequestByType: async (request, sender) => {
     return await getNetworkRequestByType(request, sender, db);
   },
-  showModalByType,
+  showModalByType: async (request, sender) => {
+    if (request.data.type === "startScreenRecording") {
+      tabCapturing = true;
+    } else if (request.data.type === "stopScreenRecording") {
+      tabCapturing = false;
+      const uniqueTabsMap = {};
+      const uniqueTabsObjects = [];
+      tabsCaptured.forEach((tab) => {
+        // Use the 'id' as a key in the map to track unique tabs
+        if (!uniqueTabsMap.hasOwnProperty(tab.id)) {
+          uniqueTabsMap[tab.id] = true;
+          uniqueTabsObjects.push(tab);
+        }
+      });
+
+      request.data.otherData = uniqueTabsObjects;
+      tabsCaptured = [];
+    }
+    return await showModalByType(request, sender, db);
+  },
   irregularEvents,
 };

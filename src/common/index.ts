@@ -47,7 +47,9 @@ const getAllDataFromModal = async () => {
 
 const showModalByType = async (type) => {
   const resp = await query.post("showModalByType", { type });
+  // return resp;
 };
+
 const sendInstantRecordEvent = async (data) => {
   const resp = await query.post("sendInstantRecordEvent", data);
   return resp;
