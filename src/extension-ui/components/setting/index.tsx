@@ -39,7 +39,6 @@ const Setting = ({ setSetting }) => {
     fetchData();
   }, []);
 
-  // Function to handle switch changes
   const handleSwitchChange = async (switchName, isChecked) => {
     if (!extensionData) {
       return;
