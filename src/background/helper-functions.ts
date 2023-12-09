@@ -1,4 +1,4 @@
-import { getInstantReplays } from "./dbServices";
+import { getInstantReplays } from './dbServices';
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -10,28 +10,28 @@ export const getCurrentTabURL = async () => {
 //get platformInfo
 function getOSVersion() {
   const userAgent = navigator.userAgent;
-  let osVersion = "";
-  if (userAgent.includes("Windows NT")) {
-    osVersion = userAgent.split("Windows NT")[1].split(";")[0];
-  } else if (userAgent.includes("Mac OS X")) {
-    osVersion = userAgent.split("Mac OS X")[1].split(")")[0];
-  } else if (userAgent.includes("Linux")) {
-    osVersion = "Linux";
+  let osVersion = '';
+  if (userAgent.includes('Windows NT')) {
+    osVersion = userAgent.split('Windows NT')[1].split(';')[0];
+  } else if (userAgent.includes('Mac OS X')) {
+    osVersion = userAgent.split('Mac OS X')[1].split(')')[0];
+  } else if (userAgent.includes('Linux')) {
+    osVersion = 'Linux';
   } else {
-    osVersion = "";
+    osVersion = '';
   }
-  return osVersion.replace(/_/g, ".");
+  return osVersion.replace(/_/g, '.');
 }
 
 export const platformInfoHandler = async () => {
   const platformInfo = await chrome.runtime.getPlatformInfo();
   const platformNameMap = {
-    mac: "Mac OS",
-    win: "Windows",
-    android: "Android",
-    cros: "Chrome OS",
-    linux: "Linux",
-    openbsd: "OpenBSD",
+    mac: 'Mac OS',
+    win: 'Windows',
+    android: 'Android',
+    cros: 'Chrome OS',
+    linux: 'Linux',
+    openbsd: 'OpenBSD',
   };
   const formattedDeviceInfo = `${
     platformNameMap[platformInfo.os] || platformInfo.os
@@ -46,33 +46,33 @@ export function getBrowserInfo() {
   let fullVersion = navigator.appVersion;
   let versionOffset;
 
-  if ((versionOffset = userAgent.indexOf("OPR")) !== -1) {
-    browserName = "Opera";
+  if ((versionOffset = userAgent.indexOf('OPR')) !== -1) {
+    browserName = 'Opera';
     fullVersion = userAgent.substring(versionOffset + 4);
-  } else if ((versionOffset = userAgent.indexOf("Edg")) !== -1) {
-    browserName = "Microsoft Edge";
+  } else if ((versionOffset = userAgent.indexOf('Edg')) !== -1) {
+    browserName = 'Microsoft Edge';
     fullVersion = userAgent.substring(versionOffset + 4);
   } else if (
-    (versionOffset = userAgent.indexOf("MSIE")) !== -1 ||
-    (versionOffset = userAgent.indexOf("Trident")) !== -1
+    (versionOffset = userAgent.indexOf('MSIE')) !== -1 ||
+    (versionOffset = userAgent.indexOf('Trident')) !== -1
   ) {
-    browserName = "Internet Explorer";
+    browserName = 'Internet Explorer';
     fullVersion = userAgent.substring(
-      versionOffset + (userAgent.indexOf("Trident") !== -1 ? 11 : 5)
+      versionOffset + (userAgent.indexOf('Trident') !== -1 ? 11 : 5)
     );
-  } else if ((versionOffset = userAgent.indexOf("Chrome")) !== -1) {
-    browserName = "Chrome";
+  } else if ((versionOffset = userAgent.indexOf('Chrome')) !== -1) {
+    browserName = 'Chrome';
     fullVersion = userAgent.substring(versionOffset + 7);
-  } else if ((versionOffset = userAgent.indexOf("Safari")) !== -1) {
-    browserName = "Safari";
+  } else if ((versionOffset = userAgent.indexOf('Safari')) !== -1) {
+    browserName = 'Safari';
     fullVersion = userAgent.substring(versionOffset + 7);
-  } else if ((versionOffset = userAgent.indexOf("Firefox")) !== -1) {
-    browserName = "Firefox";
+  } else if ((versionOffset = userAgent.indexOf('Firefox')) !== -1) {
+    browserName = 'Firefox';
     fullVersion = userAgent.substring(versionOffset + 8);
-  } else if ((versionOffset = userAgent.indexOf("Version")) !== -1) {
+  } else if ((versionOffset = userAgent.indexOf('Version')) !== -1) {
     fullVersion = userAgent.substring(versionOffset + 8);
   } else {
-    fullVersion = userAgent.substring(userAgent.lastIndexOf("/") + 1);
+    fullVersion = userAgent.substring(userAgent.lastIndexOf('/') + 1);
   }
   return `${browserName} ${fullVersion}`;
 }
@@ -88,9 +88,9 @@ export function getScreenDimensions() {
 //get GeoLocation Details
 export const getGeolocationDetails = async () => {
   return new Promise((resolve, reject) => {
-    if ("geolocation" in navigator) {
-      navigator.permissions.query({ name: "geolocation" }).then((status) => {
-        if (status.state === "granted") {
+    if ('geolocation' in navigator) {
+      navigator.permissions.query({ name: 'geolocation' }).then((status) => {
+        if (status.state === 'granted') {
           navigator.geolocation.getCurrentPosition(
             async (position) => {
               try {
@@ -109,20 +109,20 @@ export const getGeolocationDetails = async () => {
                 resolve(locationDetails?.results?.[0].formatted);
               } catch (error) {
                 console.error(error);
-                reject("Error fetching location details");
+                reject('Error fetching location details');
               }
             },
             (error) => {
               console.error(error);
-              reject("Error getting geolocation");
+              reject('Error getting geolocation');
             }
           );
         } else {
-          resolve("Geolocation not enabled");
+          resolve('Geolocation not enabled');
         }
       });
     } else {
-      reject("Geolocation API not supported");
+      reject('Geolocation API not supported');
     }
   });
 };
@@ -135,18 +135,18 @@ interface NetworkInformation {
 
 //get Connection Speed and Type
 export function getInternetSpeedCategory() {
-  if (navigator && "connection" in navigator) {
+  if (navigator && 'connection' in navigator) {
     const { downlink, effectiveType } =
       navigator.connection as NetworkInformation;
-    let connectionSpeed = "";
+    let connectionSpeed = '';
     if (downlink <= 0 || !downlink) {
-      connectionSpeed = "No Internet";
+      connectionSpeed = 'No Internet';
     } else if (downlink <= 10) {
-      connectionSpeed = "Slow";
+      connectionSpeed = 'Slow';
     } else if (downlink >= 10 && downlink <= 100) {
-      connectionSpeed = "Medium";
+      connectionSpeed = 'Medium';
     } else if (downlink >= 100) {
-      connectionSpeed = "Fast";
+      connectionSpeed = 'Fast';
     }
     return `${connectionSpeed} (${effectiveType}) `;
   } else {
@@ -176,26 +176,26 @@ export const showModalByType = async (request, sender, db) => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const activeTab = tabs[0];
-      console.log(activeTab);
-      if (request.data.type === "captureScreenShot") {
+      console.log('activeTab', activeTab);
+      if (request.data.type === 'captureScreenShot') {
         const url = await chrome.tabs.captureVisibleTab(activeTab.windowId, {
-          format: "png",
+          format: 'png',
         });
         chrome.tabs.sendMessage(activeTab.id, {
           action: request.data.type,
           data: { type: request.type, captureUrl: url },
         });
-      } else if (request.data.type === "startScreenRecording") {
+      } else if (request.data.type === 'startScreenRecording') {
         chrome.tabs.sendMessage(activeTab.id, {
           action: request.data.type,
         });
-      } else if (request.data.type === "stopScreenRecording") {
+      } else if (request.data.type === 'stopScreenRecording') {
         //Function for Stopping video recording
         chrome.tabs.sendMessage(activeTab.id, {
           action: request.data.type,
           data: { tabIds: request.data.otherData },
         });
-      } else if (request.data.type === "playInstantReplays") {
+      } else if (request.data.type === 'playInstantReplays') {
         const instantReplayEvents = await getInstantReplays(
           request,
           activeTab.id,
@@ -217,7 +217,7 @@ export const startInstantReplay = async () => {
     // Send a message to the content script (injected UI)
     chrome.tabs.sendMessage(
       activeTab.id,
-      { action: "startInstantRecording" },
+      { action: 'startInstantRecording' },
       function (response) {}
     );
   });

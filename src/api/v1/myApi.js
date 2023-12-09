@@ -1,7 +1,7 @@
-import client from "../axios-config";
+import client from '../axios-config';
 
 export function login(body) {
-  return client.post(`/api/auth/login`, body);
+  return client.post(`/api/extension-auth/login`, body);
 }
 
 export function updateExtension(body) {

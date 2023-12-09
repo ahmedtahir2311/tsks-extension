@@ -8,7 +8,7 @@ import {
   platformInfoHandler,
   showModalByType,
   startInstantReplay,
-} from "./helper-functions";
+} from './helper-functions';
 import {
   consolingErrors,
   consolingLogs,
@@ -22,22 +22,22 @@ import {
   scriptInjection,
   sendInstantRecordEvent,
   userActions,
-} from "./dbServices";
+} from './dbServices';
 
 let db = null;
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("CrossCheck-Installed ");
+  console.log('CrossCheck-Installed ');
 
-  const dbName = "crosscheck-testDB";
+  const dbName = 'crosscheck-testDB';
   const dbVersion = 1;
 
   const dbOpenRequest = indexedDB.open(dbName, dbVersion);
   dbOpenRequest.onupgradeneeded = (e) => {
     //Making a Table
     db = dbOpenRequest.result;
-    db.createObjectStore("tabs_records", {
-      keyPath: "tabId",
+    db.createObjectStore('tabs_records', {
+      keyPath: 'tabId',
       // autoIncrement: true,
     });
   };
@@ -45,15 +45,15 @@ chrome.runtime.onInstalled.addListener(() => {
     db = dbOpenRequest.result;
 
     //Opening a Tranction
-    const transaction = db.transaction(["tabs_records"], "readwrite");
-    const tabs_records = transaction.objectStore("tabs_records");
+    const transaction = db.transaction(['tabs_records'], 'readwrite');
+    const tabs_records = transaction.objectStore('tabs_records');
     db.tabs_records = tabs_records;
 
     //making a Generic Add Function
     db.add = (
       payload,
-      tableName = "tabs_records",
-      permission = "readwrite"
+      tableName = 'tabs_records',
+      permission = 'readwrite'
     ) => {
       const transaction = db.transaction([tableName], permission);
       const tx = transaction.objectStore(tableName);
@@ -77,8 +77,8 @@ chrome.runtime.onInstalled.addListener(() => {
     //making a Generic Put Function
     db.put = async (
       payload,
-      tableName = "tabs_records",
-      permission = "readwrite"
+      tableName = 'tabs_records',
+      permission = 'readwrite'
     ) => {
       const transaction = db.transaction([tableName], permission);
       const tx = transaction.objectStore(tableName);
@@ -102,8 +102,8 @@ chrome.runtime.onInstalled.addListener(() => {
     //making a Generic for getById #tabId passed
     db.getById = (
       tabId,
-      tableName = "tabs_records",
-      permission = "readwrite"
+      tableName = 'tabs_records',
+      permission = 'readwrite'
     ) => {
       try {
         //Opening a Tranction
@@ -130,7 +130,7 @@ chrome.runtime.onInstalled.addListener(() => {
     };
 
     //making a Generic for GetAll Function  #tabId not passed
-    db.getAll = (tableName = "tabs_records", permission = "readwrite") => {
+    db.getAll = (tableName = 'tabs_records', permission = 'readwrite') => {
       try {
         const transaction = db.transaction([tableName], permission);
         const tx = transaction.objectStore(tableName);
@@ -144,7 +144,7 @@ chrome.runtime.onInstalled.addListener(() => {
           };
           //onFailed
           getAllRequest.onerror = (event) => {
-            console.error("Record Fetching Failed : ", event.target.error);
+            console.error('Record Fetching Failed : ', event.target.error);
             reject(event.target.error);
           };
         });
@@ -156,7 +156,7 @@ chrome.runtime.onInstalled.addListener(() => {
 
   dbOpenRequest.onerror = (e) => {
     db = null;
-    console.error("Error Creating Index Db ", dbOpenRequest);
+    console.error('Error Creating Index Db ', dbOpenRequest);
   };
 });
 
@@ -196,8 +196,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestBody"]
+    { urls: ['<all_urls>'] },
+    ['requestBody']
   );
   chrome.webRequest.onBeforeSendHeaders.addListener(
     (requestDetails) => {
@@ -216,11 +216,12 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestHeaders"]
+    { urls: ['<all_urls>'] },
+    ['requestHeaders']
   );
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
+      console.log('responseDetails', responseDetails);
       const { tabId } = responseDetails;
 
       if (tabId !== -1) {
@@ -228,6 +229,8 @@ const captureNetworkData = () => {
           tabRequests[tabId].findIndex(
             (x) => x.requestId === responseDetails.requestId
           ) || -1;
+
+        console.log('indexToUpdate', indexToUpdate);
 
         if (indexToUpdate !== -1) {
           // If the object with the requestId is found, update its response details
@@ -247,8 +250,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["responseHeaders"]
+    { urls: ['<all_urls>'] },
+    ['responseHeaders']
   );
 };
 // Call the function to start capturing network data
@@ -344,9 +347,9 @@ const allServices = {
     return await getNetworkRequestByType(request, sender, db);
   },
   showModalByType: async (request, sender) => {
-    if (request.data.type === "startScreenRecording") {
+    if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;
-    } else if (request.data.type === "stopScreenRecording") {
+    } else if (request.data.type === 'stopScreenRecording') {
       tabCapturing = false;
       const uniqueTabsMap = {};
       const uniqueTabsObjects = [];

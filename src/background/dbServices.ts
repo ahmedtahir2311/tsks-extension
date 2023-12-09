@@ -1,11 +1,12 @@
-import { filterOutOldData } from "./helper-functions";
+import { filterOutOldData } from './helper-functions';
 
 const irregularEvents = async (request, sender) => {
-  console.log("Irregular Event received", { request, sender });
-  return "Irregular Event received";
+  console.log('Irregular Event received', { request, sender });
+  return 'Irregular Event received';
 };
 
 const scriptInjection = async (request, sender, db) => {
+  console.log('scriptInjection', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   //   const timestamp = new Date().toISOString();
   return await db.put({
@@ -15,6 +16,8 @@ const scriptInjection = async (request, sender, db) => {
   });
 };
 const consolingLogs = async (request, sender, db) => {
+  console.log('consolingLogs', { request, sender, db });
+
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
   return await db.put({
@@ -30,6 +33,7 @@ const consolingLogs = async (request, sender, db) => {
   });
 };
 const consolingErrors = async (request, sender, db) => {
+  console.log('consolingErrors', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
   return db.put({
@@ -45,6 +49,7 @@ const consolingErrors = async (request, sender, db) => {
   });
 };
 const consolingWarns = async (request, sender, db) => {
+  console.log('consolingWarns', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
   return await db.put({
@@ -60,6 +65,7 @@ const consolingWarns = async (request, sender, db) => {
   });
 };
 const userActions = async (request, sender, db) => {
+  console.log('userActions', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
   return await db.put({
@@ -73,6 +79,7 @@ const userActions = async (request, sender, db) => {
 };
 
 const sendInstantRecordEvent = async (request, sender, db) => {
+  console.log('sendInstantRecordEvent', { request, sender, db });
   // write a service to save the Data of Recording coming from webpage
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   const timestamp = new Date().toISOString();
@@ -87,6 +94,7 @@ const sendInstantRecordEvent = async (request, sender, db) => {
 };
 
 const receivingRequest = async (request, db) => {
+  console.log('receivingRequest', { request, db });
   const existingTabData = request.tabId ? await db.getById(request.tabId) : {};
 
   return await db.put({
@@ -96,6 +104,7 @@ const receivingRequest = async (request, db) => {
   });
 };
 const receivingResponseBody = async (request, sender, db) => {
+  console.log('receivingResponseBody', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
 
   const recordIndexToUpdate = existingTabData.network.findIndex(
@@ -115,12 +124,14 @@ const receivingResponseBody = async (request, sender, db) => {
 };
 
 const getConsolesByType = async (request, sender, db) => {
+  console.log('getConsolesByType', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   return request.data.type
     ? existingTabData.consoles[request.data.type]
     : existingTabData.consoles;
 };
 const getUserActions = async (request, sender, db) => {
+  console.log('getUserActions', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   return request.data.type
     ? existingTabData.actions.filter((x) => x.event === request.data.type)
@@ -128,6 +139,7 @@ const getUserActions = async (request, sender, db) => {
 };
 
 const getNetworkRequestByType = async (request, sender, db) => {
+  console.log('getNetworkRequestByType', { request, sender, db });
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   return request.data.type
     ? existingTabData.network.filter((x) => x.type === request.data.type)
@@ -135,6 +147,7 @@ const getNetworkRequestByType = async (request, sender, db) => {
 };
 
 const getInstantReplays = async (request, sender, db) => {
+  console.log('getInstantReplays', { request, sender, db });
   const existingTabData = sender ? await db.getById(sender) : {};
   return existingTabData.instantReplayEvents;
 };
