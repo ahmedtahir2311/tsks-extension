@@ -1,5 +1,5 @@
 import React from "react";
-import "../assets/tailwind.css";
+import "../assets/injection-main.css";
 import { createRoot } from "react-dom/client";
 import InjectedApp from "../injected-ui";
 

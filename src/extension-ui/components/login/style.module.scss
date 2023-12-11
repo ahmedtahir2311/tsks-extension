@@ -13,16 +13,17 @@
     }
   }
   .textFieldClass {
-    width: 300px !important;
-    max-width: 300px !important;
+    // width: 300px !important;
+    // max-width: 300px !important;
     input {
       height: 44px;
+      padding-left: 3px;
     }
   }
   .btnClass {
     border-radius: 5px;
     background: var(--Secondary, #e25e3e);
-    max-width: 300px !important;
+    max-width: 100%;
   }
   .btnClassStroke {
     border-radius: 5px;
@@ -31,6 +32,6 @@
     }
     border: 1px solid black !important;
     background: transparent;
-    max-width: 300px !important;
+    max-width: 100%;
   }
 }

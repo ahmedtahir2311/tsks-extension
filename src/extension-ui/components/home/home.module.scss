@@ -2,7 +2,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 15px;
   justify-content: center;
   margin-bottom: 1rem;
 }
@@ -10,16 +10,17 @@
   width: 100%;
   display: flex;
   justify-content: space-between;
-  padding-bottom: 1rem;
   align-items: center;
   p {
     font-size: 1rem;
     font-weight: 600;
+    line-height: 18px;
     color: #333;
   }
 }
 .settingContainer {
   display: flex;
-  gap: 0.625rem;
+  align-items: center;
+  gap: 6px;
   cursor: pointer;
 }

@@ -86,7 +86,7 @@ function InjectedApp() {
         >
           <ViewInfo type={isModalOpen.type} data={isModalOpen.data} />
           <GeneralInfo />
-          <DevtoolsInfo />
+          <DevtoolsInfo type={isModalOpen.type} />
         </Modal>
       )}
       {/* #todo: initialize Recording */}
