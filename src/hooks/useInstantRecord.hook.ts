@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { record } from "rrweb";
-import rrwebPlayer from "rrweb-player";
-import "rrweb-player/dist/style.css";
+import { useEffect, useRef, useState } from 'react';
+import { record } from 'rrweb';
+import rrwebPlayer from 'rrweb-player';
+import 'rrweb-player/dist/style.css';
 
-import { sendInstantRecordEvent } from "../common";
+import { sendInstantRecordEvent } from '../common';
 
 export const useInstantRecord = () => {
   const isMounted = useRef(true);
@@ -21,7 +21,6 @@ export const useInstantRecord = () => {
     const stopRecording = record({
       emit(event) {
         if (isMounted.current) {
-          //   console.log(event);
           dataRef.current.push({
             ...event,
             createdAt: new Date().toISOString(),
@@ -66,7 +65,7 @@ export const useInstantRecord = () => {
         },
       });
     } else {
-      console.error("Not enough data to replay.");
+      console.error('Not enough data to replay.');
     }
   };
 

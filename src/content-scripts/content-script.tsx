@@ -1,45 +1,44 @@
-import React from "react";
-import "../assets/injection-main.css";
-import { createRoot } from "react-dom/client";
-import InjectedApp from "../injected-ui";
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import '../assets/injection-main.css';
+import InjectedApp from '../injected-ui/app';
 
-function injectScript(file, node) {
-  try {
-    const th = document.getElementsByTagName(node)[0];
-    const s = document.createElement("script");
-    s.setAttribute("type", "module");
-    s.setAttribute("src", file);
-    th.appendChild(s);
-  } catch (e) {
-    console.error("Injection File Error: " + e.message);
-  }
-}
+// This function injects a script into the page
+const injectScript = (file, node) => {
+  const th = document.getElementsByTagName(node)[0];
+  const s = document.createElement('script');
+  s.setAttribute('type', 'module');
+  s.setAttribute('src', file);
+  th.appendChild(s);
 
-injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");
-const index = document.createElement("div");
-index.id = "cross-check-content-script";
-document.body.appendChild(index);
-
-createRoot(
-  document.getElementById("cross-check-content-script") as HTMLElement
-).render(
-  // <React.StrictMode>
-  <InjectedApp />
-  // </React.StrictMode>
-);
-
-// Listen for messages from the inject.js script
-window.addEventListener("message", async (event) => {
-  //Do not Log any Console messages in this Function as it will the file loop and you can get Stuck Errors
-  // console.log(event);
-  // Only accept messages from the same frame
-  if (event.source === window && event.data.type) {
-    // Ensure that the message sending is wrapped in a try-catch block
-    try {
-      // Relay the message to the background script
-      await chrome.runtime.sendMessage(event.data);
-    } catch (error) {
-      console.error("Error sending message:", error);
+  // Listen for messages from the inject.js script
+  window.addEventListener('message', async (event) => {
+    //Do not Log any Console messages in this Function as it will the file loop and you can get Stuck Errors
+    // Only accept messages from the same frame
+    if (event.source === window && event.data.type) {
+      // Ensure that the message sending is wrapped in a try-catch block
+      try {
+        // Relay the message to the background script
+        await chrome.runtime.sendMessage(event.data);
+      } catch (error) {
+        console.error('Error sending message:', error);
+      }
     }
-  }
+  });
+};
+
+// Inject your custom script
+injectScript(chrome.runtime.getURL('assets/inject.js'), 'body');
+
+// Ensure the DOM is fully loaded before injecting the React app
+document.addEventListener('DOMContentLoaded', () => {
+  const rootElement = document.createElement('div');
+  rootElement.id = 'cross-check-content-script';
+  document.body.appendChild(rootElement);
+
+  createRoot(document.getElementById('rootElement.id')).render(
+    <React.StrictMode>
+      <InjectedApp />
+    </React.StrictMode>
+  );
 });

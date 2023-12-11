@@ -221,7 +221,6 @@ const captureNetworkData = () => {
   );
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
-      console.log('responseDetails', responseDetails);
       const { tabId } = responseDetails;
 
       if (tabId !== -1) {
@@ -282,6 +281,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 const handleAsyncLogic = async (request, sender) => {
+  console.log(request);
   return new Promise(async (resolve) => {
     if (allServices[request.action]) {
       const res = await allServices[request.action](request, sender);
