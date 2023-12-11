@@ -54,7 +54,7 @@ const Login = ({ setLoggedIn }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
       <div className={style.signUpSection}>
         <TextField
           label="Email"

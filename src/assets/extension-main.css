@@ -5,6 +5,9 @@
 .extension-root * {
     font-family:  'Public Sans' , sans-serif;
   }
+.extension-root input {
+   padding: 0px;
+  }
 .data-body  {
     height: 323px;
     width: 340px;
