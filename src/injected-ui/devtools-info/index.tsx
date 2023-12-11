@@ -6,14 +6,14 @@ import {
   FilterTag,
   ResizableTable,
 } from "../../components";
-import shareIcon from "../../assets/icons/share.svg";
 
 import style from "./style.module.scss";
 import DownloadIcon from "../../assets/icons/download-icon";
 import BugIcon from "../../assets/icons/bug-icon";
 import ShareIcon from "../../assets/icons/share-icon";
+import NoDataIcon from "../../assets/icons/no-data-icon";
 
-const DevtoolsInfo = () => {
+const DevtoolsInfo = ({ type }) => {
   const [activeTab, setActiveTab] = useState(0);
   const [activeTag, setActiveTag] = useState(0);
   const [activeMultiTag, setActiveMultiTag] = useState(0);
@@ -122,48 +122,84 @@ const DevtoolsInfo = () => {
     {
       id: 0,
       tabTitle: "Console",
-      content: (
-        <div>
-          <div style={{ marginTop: "10px" }}>
-            <FilterTag
-              icons
-              pages={tagsPages}
-              activeTab={activeTag}
-              setActiveTab={setActiveTag}
-              multiMode={undefined}
-            />
+      content:
+        type === "captureScreenShot" ? (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {" "}
+            <NoDataIcon />
           </div>
-        </div>
-      ),
+        ) : (
+          <div>
+            <div style={{ marginTop: "10px" }}>
+              <FilterTag
+                icons
+                pages={tagsPages}
+                activeTab={activeTag}
+                setActiveTab={setActiveTag}
+                multiMode={undefined}
+              />
+            </div>
+          </div>
+        ),
     },
     {
       id: 1,
       tabTitle: "Network",
-      content: (
-        <div>
-          <div style={{ marginTop: "10px" }}>
-            <FilterTag
-              multiMode
-              pages={multiTagsPages}
-              activeTab={activeMultiTag}
-              setActiveTab={setActiveMultiTag}
-              icons={undefined}
-            />
+      content:
+        type === "captureScreenShot" ? (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {" "}
+            <NoDataIcon />
           </div>
-          <div className={style.resizableTable}>
-            <ResizableTable columns={columns} data={data} />
+        ) : (
+          <div>
+            <div style={{ marginTop: "10px" }}>
+              <FilterTag
+                multiMode
+                pages={multiTagsPages}
+                activeTab={activeMultiTag}
+                setActiveTab={setActiveMultiTag}
+                icons={undefined}
+              />
+            </div>
+            <div className={style.resizableTable}>
+              <ResizableTable columns={columns} data={data} />
+            </div>
           </div>
-        </div>
-      ),
+        ),
     },
     {
       id: 2,
       tabTitle: "Actions",
-      content: (
-        <div>
-          <div>blue</div>
-        </div>
-      ),
+      content:
+        type === "captureScreenShot" ? (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {" "}
+            <NoDataIcon />
+          </div>
+        ) : (
+          <div>
+            <div>blue</div>
+          </div>
+        ),
     },
   ];
 
@@ -171,7 +207,7 @@ const DevtoolsInfo = () => {
     <div className={style.modalChild}>
       <div className={style.tabsDiv}>
         <Tabs
-          searchMode
+          searchMode={type !== "captureScreenShot"}
           pages={pages}
           activeTab={activeTab}
           setActiveTab={setActiveTab}

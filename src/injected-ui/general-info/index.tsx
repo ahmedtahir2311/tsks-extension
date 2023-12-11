@@ -35,10 +35,10 @@ const GeneralInfo = () => {
     <div className={style.generalDiv}>
       <h6>General Info</h6>
       <div className={style.generalInfo}>
-        <div className="url flex items-center justify-between">
+        <div className={style.infoFlex}>
           <p className={style.innerP}>URL</p>
           <EllipsisText
-            backClass="text-sm"
+            backClass={style.textSm}
             text={
               "https://www.app-dev.crosscheck.cloud/projects/6524ee22cf185c1fef8026ff?active=3"
             }
@@ -47,12 +47,15 @@ const GeneralInfo = () => {
         </div>
         <div className={style.infoFlex}>
           <p className={style.innerP}>Timestamp</p>
-          <EllipsisText backClass="text-sm" text={formatDate(new Date())} />
+          <EllipsisText
+            backClass={style.textSm}
+            text={formatDate(new Date())}
+          />
         </div>
         <div className={style.infoFlex}>
           <p className={style.innerP}>Device</p>
           <EllipsisText
-            backClass="text-sm"
+            backClass={style.textSm}
             text={generalInfo?.deviceInfo}
             maxWords={50}
           />
@@ -60,7 +63,7 @@ const GeneralInfo = () => {
         <div className={style.infoFlex}>
           <p className={style.innerP}>Browser</p>
           <EllipsisText
-            backClass="text-sm"
+            backClass={style.textSm}
             text={generalInfo?.browserInfo}
             maxWords={50}
           />
@@ -68,7 +71,7 @@ const GeneralInfo = () => {
         <div className={style.infoFlex}>
           <p className={style.innerP}>View-port Size</p>
           <EllipsisText
-            backClass="text-sm"
+            backClass={style.textSm}
             text={generalInfo?.screenDimension}
             maxWords={50}
           />
@@ -76,7 +79,7 @@ const GeneralInfo = () => {
         <div className={style.infoFlex}>
           <p className={style.innerP}>Country</p>
           <EllipsisText
-            backClass="text-sm"
+            backClass={style.textSm}
             text={generalInfo?.geoLocation}
             maxWords={50}
           />
