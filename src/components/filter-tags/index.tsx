@@ -14,7 +14,12 @@ const FilterTag = ({ pages, activeTab, multiMode, icons, setActiveTab }) => {
         {pages?.map((page, index) => (
           <div
             key={index}
-            style={{ display: "flex", alignItems: "center", gap: "10px" }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              cursor: "pointer",
+            }}
           >
             <div
               className={`${style.tag} ${

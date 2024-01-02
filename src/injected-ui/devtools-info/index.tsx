@@ -12,70 +12,12 @@ import DownloadIcon from "../../assets/icons/download-icon";
 import BugIcon from "../../assets/icons/bug-icon";
 import ShareIcon from "../../assets/icons/share-icon";
 import NoDataIcon from "../../assets/icons/no-data-icon";
+import Consoles from "./consoles";
 
 const DevtoolsInfo = ({ type }) => {
   const [activeTab, setActiveTab] = useState(0);
-  const [activeTag, setActiveTag] = useState(0);
   const [activeMultiTag, setActiveMultiTag] = useState(0);
-  const tagsPages = [
-    {
-      id: 0,
-      text: "Errors",
-      type: "error",
-      count: 3,
-      content: (
-        <div>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-          >
-            {console
-              .filter((x) => x.type === "error")
-              ?.map((ele, index) => (
-                <ConsoleText data={ele} type={ele?.type} />
-              ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 1,
-      text: "Warnings",
-      type: "warning",
-      count: 3,
-      content: (
-        <div>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-          >
-            {console
-              .filter((x) => x.type === "warning")
-              ?.map((ele, index) => (
-                <ConsoleText data={ele} type={ele?.type} />
-              ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 2,
-      text: "Info",
-      type: "info",
-      count: 3,
-      content: (
-        <div>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-          >
-            {console
-              .filter((x) => x.type === "info")
-              ?.map((ele, index) => (
-                <ConsoleText data={ele} type={ele?.type} />
-              ))}
-          </div>{" "}
-        </div>
-      ),
-    },
-  ];
+
   const multiTagsPages = [
     {
       id: 0,
@@ -122,31 +64,7 @@ const DevtoolsInfo = ({ type }) => {
     {
       id: 0,
       tabTitle: "Console",
-      content:
-        type === "captureScreenShot" ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            {" "}
-            <NoDataIcon />
-          </div>
-        ) : (
-          <div>
-            <div style={{ marginTop: "10px" }}>
-              <FilterTag
-                icons
-                pages={tagsPages}
-                activeTab={activeTag}
-                setActiveTab={setActiveTag}
-                multiMode={undefined}
-              />
-            </div>
-          </div>
-        ),
+      content: <Consoles />,
     },
     {
       id: 1,
