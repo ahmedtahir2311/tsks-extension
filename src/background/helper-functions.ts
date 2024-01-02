@@ -158,7 +158,7 @@ export function getInternetSpeedCategory() {
 export const filterOutOldData = (existingData) => {
   // Convert current time to milliseconds
   const currentTimeInMilliSeconds = new Date().getTime();
-  const thresholdMilliSeconds = 2 * 60 * 1000; // 2 minutes in milliseconds #threshold
+  const thresholdMilliSeconds = 5 * 60 * 1000; // 5 minutes in milliseconds #threshold
 
   // Filter out records where the time difference is less than or equal to 2 minutes (120,000 milliseconds)
   const filteredData = existingData.filter((record) => {

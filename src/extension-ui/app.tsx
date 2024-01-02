@@ -11,7 +11,7 @@ import Setting from "./components/setting";
 const App = () => {
   const [loading, setLoading] = useState(true);
 
-  const [LoggedIn, setLoggedIn] = useState(false);
+  const [LoggedIn, setLoggedIn] = useState(true);
   const [setting, setSetting] = useState(false);
 
   const checkForLoggedIn = async () => {

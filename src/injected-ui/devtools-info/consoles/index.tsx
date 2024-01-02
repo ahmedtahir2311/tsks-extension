@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import NoDataIcon from "../../../assets/icons/no-data-icon";
 import { ConsoleText, FilterTag } from "../../../components";
 import { getConsolesByType } from "../../../common";
+import { formattedToSecond } from "../../../utils/formated-date";
 
 const ConsolesTab = ({}) => {
   const [consoles, setConsoles] = useState({});
@@ -15,7 +16,10 @@ const ConsolesTab = ({}) => {
         setLoading(true);
         // #todo: here will be the function of getting the consoles
         const data: any = await getConsolesByType("");
-        data?.data && setConsoles(data);
+        console.log(JSON.parse(data.data));
+        data?.data &&
+          JSON.parse(data.data) &&
+          setConsoles(JSON.parse(data.data));
       } catch (error) {
         console.error("Error fetching Consoles data:", error);
       } finally {
@@ -29,16 +33,25 @@ const ConsolesTab = ({}) => {
     return [
       {
         id: 0,
-        text: "Errors",
-        type: "error",
-        count: consoles["errors"]?.length || 0,
+        text: "Info",
+        type: "info",
+        count: consoles["logs"]?.length || 0,
         content: (
-          <div>
+          <div style={{ height: "340px", overflowY: "auto" }}>
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
-              {consoles["errors"]?.length ? (
-                consoles["errors"]?.map((ele, index) => <>{ele.createdAt}</>)
+              {consoles["logs"]?.length ? (
+                consoles["logs"]?.map((ele, index) => (
+                  <ConsoleText
+                    type={ele.type}
+                    data={{
+                      time: formattedToSecond(ele.createdAt),
+                      text: ele.data,
+                      desc: ele.data,
+                    }}
+                  />
+                ))
               ) : (
                 <div
                   style={{
@@ -50,22 +63,32 @@ const ConsolesTab = ({}) => {
                   <NoDataIcon />
                 </div>
               )}
-            </div>
+            </div>{" "}
           </div>
         ),
       },
+
       {
         id: 1,
         text: "Warnings",
         type: "warning",
         count: consoles["warns"]?.length || 0,
         content: (
-          <div>
+          <div style={{ height: "340px", overflowY: "auto" }}>
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
               {consoles["warns"]?.length ? (
-                consoles["warns"]?.map((ele, index) => <>{ele.createdAt}</>)
+                consoles["warns"]?.map((ele, index) => (
+                  <ConsoleText
+                    type={ele.type}
+                    data={{
+                      time: formattedToSecond(ele.createdAt),
+                      text: ele.data,
+                      desc: ele.data,
+                    }}
+                  />
+                ))
               ) : (
                 <div
                   style={{
@@ -83,16 +106,25 @@ const ConsolesTab = ({}) => {
       },
       {
         id: 2,
-        text: "Info",
-        type: "info",
-        count: consoles["logs"]?.length || 0,
+        text: "Errors",
+        type: "error",
+        count: consoles["errors"]?.length || 0,
         content: (
-          <div>
+          <div style={{ height: "340px", overflowY: "auto" }}>
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
-              {consoles["logs"]?.length ? (
-                consoles["logs"]?.map((ele, index) => <>{ele.createdAt}</>)
+              {consoles["errors"]?.length ? (
+                consoles["errors"]?.map((ele, index) => (
+                  <ConsoleText
+                    type={ele.type}
+                    data={{
+                      time: formattedToSecond(ele.createdAt),
+                      text: ele.data,
+                      desc: ele.data,
+                    }}
+                  />
+                ))
               ) : (
                 <div
                   style={{
@@ -104,7 +136,7 @@ const ConsolesTab = ({}) => {
                   <NoDataIcon />
                 </div>
               )}
-            </div>{" "}
+            </div>
           </div>
         ),
       },

@@ -1,18 +1,18 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import '../assets/injection-main.css';
-import InjectedApp from '../injected-ui/app';
+import React from "react";
+import { createRoot } from "react-dom/client";
+import "../assets/injection-main.css";
+import InjectedApp from "../injected-ui/app";
 
 // This function injects a script into the page
 const injectScript = (file, node) => {
   const th = document.getElementsByTagName(node)[0];
-  const s = document.createElement('script');
-  s.setAttribute('type', 'module');
-  s.setAttribute('src', file);
+  const s = document.createElement("script");
+  s.setAttribute("type", "module");
+  s.setAttribute("src", file);
   th.appendChild(s);
 
   // Listen for messages from the inject.js script
-  window.addEventListener('message', async (event) => {
+  window.addEventListener("message", async (event) => {
     //Do not Log any Console messages in this Function as it will the file loop and you can get Stuck Errors
     // Only accept messages from the same frame
     if (event.source === window && event.data.type) {
@@ -21,24 +21,23 @@ const injectScript = (file, node) => {
         // Relay the message to the background script
         await chrome.runtime.sendMessage(event.data);
       } catch (error) {
-        console.error('Error sending message:', error);
+        console.error("Error sending message:", error);
       }
     }
   });
 };
 
-// Inject your custom script
-injectScript(chrome.runtime.getURL('assets/inject.js'), 'body');
-
 // Ensure the DOM is fully loaded before injecting the React app
-document.addEventListener('DOMContentLoaded', () => {
-  const rootElement = document.createElement('div');
-  rootElement.id = 'cross-check-content-script';
-  document.body.appendChild(rootElement);
+// Injection is only run when the dom is fully loaded
+const rootElement = document.createElement("div");
+rootElement.id = "cross-check-content-script";
+document.body.appendChild(rootElement);
 
-  createRoot(document.getElementById('rootElement.id')).render(
-    <React.StrictMode>
-      <InjectedApp />
-    </React.StrictMode>
-  );
-});
+createRoot(document.getElementById("cross-check-content-script")).render(
+  <React.StrictMode>
+    <InjectedApp />
+  </React.StrictMode>
+);
+
+// Inject your custom script
+injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");

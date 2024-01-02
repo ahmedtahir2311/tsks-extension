@@ -1,19 +1,19 @@
 const originalConsoleLog = console.log;
 console.log = function (...args) {
   originalConsoleLog(...args);
-  sendLog('CONSOLE_LOG', args);
+  sendLog("logs", args);
 };
 
 const OriginalConsoleError = console.error;
 console.error = function (...args) {
   OriginalConsoleError(...args);
-  sendLog('CONSOLE_ERROR', args);
+  sendLog("errors", args);
 };
 
 const OriginalConsoleWarn = console.warn;
 console.warn = function (...args) {
   OriginalConsoleWarn(...args);
-  sendLog('CONSOLE_WARN', args);
+  sendLog("warns", args);
 };
 
 function sendLog(type, args) {
@@ -28,9 +28,9 @@ function sendLog(type, args) {
   postMessage(
     {
       type,
-      action: 'consolingLogs',
+      action: "consolingLogs",
       args: clonedArgs,
     },
-    '*'
+    "*"
   );
 }
