@@ -316,6 +316,7 @@ const allServices = {
     return injection;
   },
   consolingLogs: async (request, sender) => {
+    console.log({ request, sender });
     return await consolingLogs(request, sender, db);
   },
 

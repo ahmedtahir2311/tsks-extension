@@ -13,6 +13,7 @@ dist-ssr
 *.local
 .tsbuildinfo
 .env
+tsconfig.tsbuildinfo
 
 # Editor directories and files
 .vscode/*
