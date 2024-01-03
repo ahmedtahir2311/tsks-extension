@@ -10,18 +10,19 @@ const actionHandler = (event) => {
     // @ts-ignore
     classNames: targetElement.className,
     timeStamp: event.timeStamp,
+    ...(event.type === "keypress" ? { keyPressed: event.key } : {}),
   };
   postMessage(
     {
-      type: 'USER_ACTION',
-      action: 'userActions',
+      type: "USER_ACTION",
+      action: "userActions",
       details: elementDetails,
     },
-    '*'
+    "*"
   );
 };
 
-document.addEventListener('click', actionHandler, false);
-document.addEventListener('dblclick', actionHandler, false);
-document.addEventListener('keypress', actionHandler, false);
-document.addEventListener('popstate', actionHandler, false);
+document.addEventListener("click", actionHandler, false);
+document.addEventListener("dblclick", actionHandler, false);
+document.addEventListener("keypress", actionHandler, false);
+// document.addEventListener("popstate", actionHandler, false);

@@ -13,6 +13,7 @@ import BugIcon from "../../assets/icons/bug-icon";
 import ShareIcon from "../../assets/icons/share-icon";
 import NoDataIcon from "../../assets/icons/no-data-icon";
 import Consoles from "./consoles";
+import Actions from "./actions";
 
 const DevtoolsInfo = ({ type }) => {
   const [activeTab, setActiveTab] = useState(0);
@@ -101,23 +102,7 @@ const DevtoolsInfo = ({ type }) => {
     {
       id: 2,
       tabTitle: "Actions",
-      content:
-        type === "captureScreenShot" ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            {" "}
-            <NoDataIcon />
-          </div>
-        ) : (
-          <div>
-            <div>blue</div>
-          </div>
-        ),
+      content: <Actions />,
     },
   ];
 
