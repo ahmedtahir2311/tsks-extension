@@ -8,7 +8,7 @@ import {
   platformInfoHandler,
   showModalByType,
   startInstantReplay,
-} from "./helper-functions";
+} from './helper-functions';
 import {
   consolingLogs,
   getConsolesByType,
@@ -20,143 +20,13 @@ import {
   scriptInjection,
   sendInstantRecordEvent,
   userActions,
-} from "./dbServices";
+} from './dbServices';
 
-let db = null;
+import { db, initializeDatabase } from './database';
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("CrossCheck-Installed ");
-
-  const dbName = "crosscheck-testDB";
-  const dbVersion = 1;
-
-  const dbOpenRequest = indexedDB.open(dbName, dbVersion);
-  dbOpenRequest.onupgradeneeded = (e) => {
-    //Making a Table
-    db = dbOpenRequest.result;
-    db.createObjectStore("tabs_records", {
-      keyPath: "tabId",
-      // autoIncrement: true,
-    });
-  };
-  dbOpenRequest.onsuccess = () => {
-    db = dbOpenRequest.result;
-
-    //Opening a Tranction
-    const transaction = db.transaction(["tabs_records"], "readwrite");
-    const tabs_records = transaction.objectStore("tabs_records");
-    db.tabs_records = tabs_records;
-
-    //making a Generic Add Function
-    db.add = (
-      payload,
-      tableName = "tabs_records",
-      permission = "readwrite"
-    ) => {
-      const transaction = db.transaction([tableName], permission);
-      const tx = transaction.objectStore(tableName);
-
-      // Adding Results
-      return new Promise((resolve, reject) => {
-        const addRequest = tx.add({ ...payload });
-
-        // On Success
-        addRequest.onsuccess = (event) => {
-          resolve(event.target.result);
-        };
-
-        // On Error
-        addRequest.onerror = (event) => {
-          reject(event.target.error);
-        };
-      });
-    };
-
-    //making a Generic Put Function
-    db.put = async (
-      payload,
-      tableName = "tabs_records",
-      permission = "readwrite"
-    ) => {
-      const transaction = db.transaction([tableName], permission);
-      const tx = transaction.objectStore(tableName);
-
-      return new Promise((resolve, reject) => {
-        // Adding Results
-        const putRequest = tx.put({ ...payload });
-
-        // On Success
-        putRequest.onsuccess = (event) => {
-          resolve(event.target.result);
-        };
-
-        // On Error
-        putRequest.onerror = (event) => {
-          console.log("failed", event);
-          reject(event.target.error);
-        };
-      });
-    };
-
-    //making a Generic for getById #tabId passed
-    db.getById = (
-      tabId,
-      tableName = "tabs_records",
-      permission = "readwrite"
-    ) => {
-      try {
-        //Opening a Tranction
-        const transaction = db.transaction([tableName], permission);
-        const tx = transaction.objectStore(tableName);
-        //onSuccess
-        return new Promise((resolve, reject) => {
-          const getByIdRequest = tx.get(tabId);
-
-          // onSuccess
-          getByIdRequest.onsuccess = (event) => {
-            const result = event.target.result || {};
-            resolve(result);
-          };
-
-          // onError
-          getByIdRequest.onerror = (event) => {
-            reject(event.target.error);
-          };
-        });
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    //making a Generic for GetAll Function  #tabId not passed
-    db.getAll = (tableName = "tabs_records", permission = "readwrite") => {
-      try {
-        const transaction = db.transaction([tableName], permission);
-        const tx = transaction.objectStore(tableName);
-
-        return new Promise((resolve, reject) => {
-          const getAllRequest = tx.getAll();
-          //onSuccess
-          getAllRequest.onsuccess = (event) => {
-            const result = event.target.result || {};
-            resolve(result);
-          };
-          //onFailed
-          getAllRequest.onerror = (event) => {
-            console.error("Record Fetching Failed : ", event.target.error);
-            reject(event.target.error);
-          };
-        });
-      } catch (error) {
-        console.error(error);
-      }
-    };
-  };
-
-  dbOpenRequest.onerror = (e) => {
-    db = null;
-    console.error("Error Creating Index Db ", dbOpenRequest);
-  };
+  console.log('CrossCheck-Installed ');
+  initializeDatabase();
 });
 
 const captureNetworkData = () => {
@@ -195,8 +65,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestBody"]
+    { urls: ['<all_urls>'] },
+    ['requestBody']
   );
   chrome.webRequest.onBeforeSendHeaders.addListener(
     (requestDetails) => {
@@ -215,8 +85,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestHeaders"]
+    { urls: ['<all_urls>'] },
+    ['requestHeaders']
   );
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
@@ -228,7 +98,7 @@ const captureNetworkData = () => {
             (x) => x.requestId === responseDetails.requestId
           ) || -1;
 
-        console.log("indexToUpdate", indexToUpdate);
+        console.log('indexToUpdate', indexToUpdate);
 
         if (indexToUpdate !== -1) {
           // If the object with the requestId is found, update its response details
@@ -248,8 +118,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["responseHeaders"]
+    { urls: ['<all_urls>'] },
+    ['responseHeaders']
   );
 };
 // Call the function to start capturing network data
@@ -342,9 +212,9 @@ const allServices = {
     return await getNetworkRequestByType(request, sender, db);
   },
   showModalByType: async (request, sender) => {
-    if (request.data.type === "startScreenRecording") {
+    if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;
-    } else if (request.data.type === "stopScreenRecording") {
+    } else if (request.data.type === 'stopScreenRecording') {
       tabCapturing = false;
       const uniqueTabsMap = {};
       const uniqueTabsObjects = [];
