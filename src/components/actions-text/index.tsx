@@ -16,7 +16,7 @@ const ConsoleText = ({ data }) => {
         <div className={style.icon}>
           {data?.event === "click" ? (
             <ClickIcon />
-          ) : data?.event === "dbclick" ? (
+          ) : data?.event === "dblclick" ? (
             <ClickIcon />
           ) : data?.event === "keypress" ? (
             <KeyBoardIcon />
