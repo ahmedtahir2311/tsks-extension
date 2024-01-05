@@ -59,13 +59,13 @@
   font-style: normal;
   font-weight: 400;
   line-height: normal;
-  &:hover{
+  &:hover {
     text-decoration: underline;
   }
 }
 .mainWrapper {
   height: 100%;
-  min-height: 350px;
+  max-height: 350px;
   position: relative;
   overflow-y: scroll;
   &::-webkit-scrollbar {
@@ -105,8 +105,8 @@
         line-height: normal;
       }
       .customActive {
-        border-bottom: 2px solid #E25E3E !important;
-        color: #E25E3E !important;
+        border-bottom: 2px solid #e25e3e !important;
+        color: #e25e3e !important;
       }
     }
   }

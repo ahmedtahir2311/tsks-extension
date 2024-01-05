@@ -2,11 +2,14 @@ import { useState } from "react";
 
 import style from "./collapsible.module.scss";
 import ArrowDownIcon from "../../assets/icons/arrow-down-icon";
+import { statusCodes, statusColors } from "../../constants";
 
-const CollapsibleData = () => {
+const CollapsibleData = ({ data }) => {
   const [show, setShow] = useState(true);
   const [show2, setShow2] = useState(true);
   const [show3, setShow3] = useState(true);
+
+  console.log(data);
   return (
     <>
       <div className={style.main} style={{ marginTop: "-11px" }}>
@@ -17,24 +20,43 @@ const CollapsibleData = () => {
         {show && (
           <>
             <div className={style.child}>
-              <div className={style.row}>
-                <div className={style.left}>Request Url</div>
-                <div className={style.right}>
-                  https://api-dev.crosscheck.cloud/api/widgets/admin-analytics-widget/
+              {data.url && (
+                <div className={style.row}>
+                  <div className={style.left}>Request Url</div>
+                  <div className={style.right}>{data.url}</div>
                 </div>
-              </div>
-              <div className={style.row}>
-                <div className={style.left}>Request Method:</div>
-                <div className={style.right}>GET</div>
-              </div>
-              <div className={style.row}>
-                <div className={style.left}>Status Code:</div>
-                <div className={style.right}>200 OK</div>
-              </div>
-              <div className={style.row}>
-                <div className={style.left}>Remote Address:</div>
-                <div className={style.right}>3.17.104.144:443</div>
-              </div>
+              )}
+              {data.method && (
+                <div className={style.row}>
+                  <div className={style.left}>Request Method:</div>
+                  <div className={style.right}>{data.method}</div>
+                </div>
+              )}
+              {data.statusCode && (
+                <div className={style.row}>
+                  <div className={style.left}>Status Code:</div>
+                  <div className={style.right}>
+                    <span
+                      style={{
+                        display: "inline-block",
+                        width: "10px",
+                        height: "10px",
+                        background: statusColors[data.statusCode],
+                        borderRadius: "50%",
+
+                        marginRight: "10px",
+                      }}
+                    />
+                    {`${data.statusCode} ${statusCodes[data.statusCode]}`}
+                  </div>
+                </div>
+              )}
+              {data.ip && (
+                <div className={style.row}>
+                  <div className={style.left}>Remote Address:</div>
+                  <div className={style.right}>{data.ip}</div>
+                </div>
+              )}
               <div className={style.row}>
                 <div className={style.left}>Referrer Policy:</div>
                 <div className={style.right}>
@@ -61,56 +83,14 @@ const CollapsibleData = () => {
         </div>
         {show2 && (
           <div className={style.child}>
-            <div className={style.row}>
-              <div className={style.left}>
-                Access-Control-Allow-Credentials:
-              </div>
-              <div className={style.right}>true</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Access-Control-Allow-Origin:</div>
-              <div className={style.right}>
-                https://www.app-dev.crosscheck.cloud
-              </div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Access-Control-Expose-Headers:</div>
-              <div className={style.right}>authorization</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Content-Length:</div>
-              <div className={style.right}>277</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Content-Type:</div>
-              <div className={style.right}>application/json; charset=utf-8</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Date:</div>
-              <div className={style.right}>Thu, 23 Nov 2023 17:05:26 GMT</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Etag:</div>
-              <div className={style.right}>
-                W/"115-GKIBosG3c2qZtAJN45bjfQCgko0"
-              </div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Server:</div>
-              <div className={style.right}>nginx/1.18.0 (Ubuntu)</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Timing-Allow-Origin:</div>
-              <div className={style.right}>*</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Vary:</div>
-              <div className={style.right}>Origin</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>X-Powered-By:</div>
-              <div className={style.right}>Express</div>
-            </div>
+            {data.responseHeaders.length
+              ? data.responseHeaders.map((x) => (
+                  <div className={style.row}>
+                    <div className={style.left}>{x.name}:</div>
+                    <div className={style.right}>{x.value}</div>
+                  </div>
+                ))
+              : "No Data"}
           </div>
         )}
       </div>
@@ -136,88 +116,14 @@ const CollapsibleData = () => {
                 application/json, text/plain, */*
               </div>
             </div>
-            <div className={style.row}>
-              <div className={style.left}>Accept-Encoding:</div>
-              <div className={style.right}>gzip, deflate, br</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Accept-Language:</div>
-              <div className={style.right}>en-GB,en-US;q=0.9,en;q=0.8</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Content-Length:</div>
-              <div className={style.right}>277</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Authorization:</div>
-              <div className={style.right}>
-                eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTI2YTUwOTI2YzdiZTNjNWQyOTU2OTgiLCJpYXQiOjE3MDA2NjAzNzEsImV4cCI6MTcwMDkxOTU3MX0.zH8yryaFbDxbN2rFTrWYosMzN0i4RX5XFKdEr99-P2Q
-              </div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Connection:</div>
-              <div className={style.right}>keep-alive</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Host</div>
-              <div className={style.right}>api-dev.crosscheck.cloud</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>If-None-Match:</div>
-              <div className={style.right}>
-                W/"115-GKIBosG3c2qZtAJN45bjfQCgko0"
-              </div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Last-Accessed-Workspace:</div>
-              <div className={style.right}>6527b9d5927c226c8c0c4f23</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Origin:</div>
-              <div className={style.right}>
-                https://www.app-dev.crosscheck.cloud
-              </div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Referer:</div>
-              <div className={style.right}>
-                https://www.app-dev.crosscheck.cloud/
-              </div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Sec-Ch-Ua:</div>
-              <div className={style.right}>
-                "Google Chrome";v="119", "Chromium";v="119",
-                "Not?A_Brand";v="24"
-              </div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Sec-Ch-Ua-Mobile:</div>
-              <div className={style.right}>?0</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Sec-Ch-Ua-Platform:</div>
-              <div className={style.right}>"Windows"</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Sec-Fetch-Dest:</div>
-              <div className={style.right}>empty</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Sec-Fetch-Mode:</div>
-              <div className={style.right}>cors</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>Sec-Fetch-Site:</div>
-              <div className={style.right}>same-site</div>
-            </div>
-            <div className={style.row}>
-              <div className={style.left}>User-Agent:</div>
-              <div className={style.right}>
-                Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
-                (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36
-              </div>
-            </div>
+            {data.requestHeaders.length
+              ? data.requestHeaders.map((x) => (
+                  <div className={style.row}>
+                    <div className={style.left}>{x.name}:</div>
+                    <div className={style.right}>{x.value}</div>
+                  </div>
+                ))
+              : "No Data"}
           </div>
         )}
       </div>

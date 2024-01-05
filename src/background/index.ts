@@ -8,7 +8,7 @@ import {
   platformInfoHandler,
   showModalByType,
   startInstantReplay,
-} from './helper-functions';
+} from "./helper-functions";
 import {
   consolingLogs,
   getConsolesByType,
@@ -20,12 +20,12 @@ import {
   scriptInjection,
   sendInstantRecordEvent,
   userActions,
-} from './dbServices';
+} from "./dbServices";
 
-import { db, initializeDatabase } from './database';
+import { db, initializeDatabase } from "./database";
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('CrossCheck-Installed ');
+  console.log("CrossCheck-Installed ");
   initializeDatabase();
 });
 
@@ -34,6 +34,7 @@ const captureNetworkData = () => {
 
   chrome.webRequest.onBeforeRequest.addListener(
     (requestDetails) => {
+      console.log(requestDetails);
       const { tabId } = requestDetails;
 
       if (tabId !== -1) {
@@ -65,8 +66,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ['<all_urls>'] },
-    ['requestBody']
+    { urls: ["<all_urls>"] },
+    ["requestBody", "extraHeaders"]
   );
   chrome.webRequest.onBeforeSendHeaders.addListener(
     (requestDetails) => {
@@ -85,8 +86,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ['<all_urls>'] },
-    ['requestHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestHeaders", "extraHeaders"]
   );
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
@@ -98,19 +99,14 @@ const captureNetworkData = () => {
             (x) => x.requestId === responseDetails.requestId
           ) || -1;
 
-        console.log('indexToUpdate', indexToUpdate);
+        console.log("indexToUpdate", indexToUpdate);
 
         if (indexToUpdate !== -1) {
-          // If the object with the requestId is found, update its response details
-          // const rawBytes = responseDetails.responseBody.raw[0].bytes;
-          // const responseBody = JSON.parse(new TextDecoder().decode(rawBytes));
-
           const timestamp = new Date().toISOString();
           tabRequests[tabId][indexToUpdate] = {
             ...tabRequests[tabId][indexToUpdate],
-            responseHeaders: responseDetails.responseHeaders,
+            ...responseDetails,
             createdAt: timestamp,
-            // responseBody,
           };
 
           //storing Network Request in DB
@@ -118,8 +114,8 @@ const captureNetworkData = () => {
         }
       }
     },
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
+    { urls: ["<all_urls>"] },
+    ["responseHeaders"]
   );
 };
 // Call the function to start capturing network data
@@ -212,9 +208,9 @@ const allServices = {
     return await getNetworkRequestByType(request, sender, db);
   },
   showModalByType: async (request, sender) => {
-    if (request.data.type === 'startScreenRecording') {
+    if (request.data.type === "startScreenRecording") {
       tabCapturing = true;
-    } else if (request.data.type === 'stopScreenRecording') {
+    } else if (request.data.type === "stopScreenRecording") {
       tabCapturing = false;
       const uniqueTabsMap = {};
       const uniqueTabsObjects = [];

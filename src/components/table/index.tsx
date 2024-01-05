@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Resizable } from "react-resizable";
 import "react-resizable/css/styles.css";
 import ReactJson from "react-json-view";
@@ -7,6 +7,8 @@ import Tabs from "../tabs";
 import CrossIcon from "../../assets/icons/cross-icon";
 import style from "./table.module.scss";
 import CollapsibleData from "../collapsible-data";
+import { isErrorStatusCode } from "../../utils/helper";
+import ObjectViewer from "../objectViewer";
 
 interface Column {
   id: string;
@@ -66,9 +68,20 @@ interface ResizableTableProps {
   columns: Column[];
   data: Data[];
 }
+interface OpenGeneralInfo {
+  open: boolean;
+  data: {
+    [key: string]: any;
+    requestBody?: any; // Add this line to include requestBody in the type
+    response?: any; // Add this line to include requestBody in the type
+  };
+}
 
 const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
-  const [openGeneralInfo, setOpenGeneralInfo] = useState(false);
+  const [openGeneralInfo, setOpenGeneralInfo] = useState<OpenGeneralInfo>({
+    open: false,
+    data: {},
+  });
   const [activeGeneralTab, setActiveGeneralTab] = useState(0);
   const [isResizing, setIsResizing] = useState(false);
   const [columnWidths, setColumnWidths] = useState<{ [key: string]: number }>(
@@ -87,132 +100,80 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
     }, 500);
   };
 
-  const generalPages = [
-    {
-      id: 0,
-      tabTitle: "Headers",
-      content: (
-        <div>
-          <CollapsibleData />
-        </div>
-      ),
-    },
-    {
-      id: 1,
-      tabTitle: "Payload",
-      content: (
-        <div>
-          <ReactJson
-            src={{
-              id: 10,
-              title: "HP Pavilion 15-DK1056WM",
-              description: "HP Pavilion 15-DK1056WM Gaming...",
-              price: 1099,
-              discountPercentage: 6.18,
-              rating: 4.43,
-              stock: 89,
-              brand: "HP Pavilion",
-              category: "laptops",
-              thumbnail:
-                "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-              images: [
-                "https://i.dummyjson.com/data/products/10/1.jpg",
-                "https://i.dummyjson.com/data/products/10/2.jpg",
-                "https://i.dummyjson.com/data/products/10/3.jpg",
-                "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-              ],
-            }}
-            theme="rjv-default"
-            iconStyle="triangle"
-            displayObjectSize={false}
-            displayDataTypes={false}
-            collapsed={true}
-            enableClipboard={false}
-          />
-        </div>
-      ),
-    },
-    {
-      id: 2,
-      tabTitle: "Preview",
-      content: (
-        <div>
-          <ReactJson
-            src={{
-              id: 10,
-              title: "HP Pavilion 15-DK1056WM",
-              description: "HP Pavilion 15-DK1056WM Gaming...",
-              price: 1099,
-              discountPercentage: 6.18,
-              rating: 4.43,
-              stock: 89,
-              brand: "HP Pavilion",
-              category: "laptops",
-              thumbnail:
-                "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-              images: [
-                "https://i.dummyjson.com/data/products/10/1.jpg",
-                "https://i.dummyjson.com/data/products/10/2.jpg",
-                "https://i.dummyjson.com/data/products/10/3.jpg",
-                "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-              ],
-            }}
-            theme="rjv-default"
-            iconStyle="triangle"
-            displayObjectSize={false}
-            displayDataTypes={false}
-            collapsed={true}
-            enableClipboard={false}
-          />
-        </div>
-      ),
-    },
-    {
-      id: 3,
-      tabTitle: "Response",
-      content: (
-        <div>
-          <ReactJson
-            src={{
-              id: 10,
-              title: "HP Pavilion 15-DK1056WM",
-              description: "HP Pavilion 15-DK1056WM Gaming...",
-              price: 1099,
-              discountPercentage: 6.18,
-              rating: 4.43,
-              stock: 89,
-              brand: "HP Pavilion",
-              category: "laptops",
-              thumbnail:
-                "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-              images: [
-                "https://i.dummyjson.com/data/products/10/1.jpg",
-                "https://i.dummyjson.com/data/products/10/2.jpg",
-                "https://i.dummyjson.com/data/products/10/3.jpg",
-                "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-              ],
-            }}
-            theme="rjv-default"
-            iconStyle="triangle"
-            displayObjectSize={false}
-            displayDataTypes={false}
-            collapsed={true}
-            enableClipboard={false}
-          />
-        </div>
-      ),
-    },
-    {
-      id: 4,
-      tabTitle: "Timing",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-    {
-      id: 5,
-      tabTitle: "Initiator",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-  ];
+  const generalPages = useMemo(() => {
+    return [
+      {
+        id: 0,
+        tabTitle: "Headers",
+        content: (
+          <div>
+            <CollapsibleData data={openGeneralInfo.data || {}} />
+          </div>
+        ),
+      },
+      openGeneralInfo?.data?.requestBody && {
+        id: 1,
+        tabTitle: "Payload",
+        content: (
+          <ObjectViewer data={openGeneralInfo?.data?.requestBody || {}} />
+        ),
+      },
+      openGeneralInfo?.data?.response && {
+        id: 2,
+        tabTitle: "Response",
+        content: (
+          <div>
+            <ObjectViewer data={openGeneralInfo?.data?.response || {}} />
+          </div>
+        ),
+      },
+      // {
+      //   id: 3,
+      //   tabTitle: "Response",
+      //   content: (
+      //     <div>
+      //       <ReactJson
+      //         src={{
+      //           id: 10,
+      //           title: "HP Pavilion 15-DK1056WM",
+      //           description: "HP Pavilion 15-DK1056WM Gaming...",
+      //           price: 1099,
+      //           discountPercentage: 6.18,
+      //           rating: 4.43,
+      //           stock: 89,
+      //           brand: "HP Pavilion",
+      //           category: "laptops",
+      //           thumbnail:
+      //             "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
+      //           images: [
+      //             "https://i.dummyjson.com/data/products/10/1.jpg",
+      //             "https://i.dummyjson.com/data/products/10/2.jpg",
+      //             "https://i.dummyjson.com/data/products/10/3.jpg",
+      //             "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
+      //           ],
+      //         }}
+      //         theme="rjv-default"
+      //         iconStyle="triangle"
+      //         displayObjectSize={false}
+      //         displayDataTypes={false}
+      //         collapsed={true}
+      //         enableClipboard={false}
+      //       />
+      //     </div>
+      //   ),
+      // },
+      // {
+      //   id: 4,
+      //   tabTitle: "Timing",
+      //   content: <div>{/* <div>Info</div> */}</div>,
+      // },
+      // {
+      //   id: 5,
+      //   tabTitle: "Initiator",
+      //   content: <div>{/* <div>Info</div> */}</div>,
+      // },
+    ];
+  }, [openGeneralInfo]);
 
   return (
     <div className={style.mainWrapper}>
@@ -238,7 +199,10 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
               {columns?.map((column, colIndex) => (
                 <td
                   key={column?.id}
-                  onClick={() => !isResizing && setOpenGeneralInfo(true)}
+                  onClick={() =>
+                    !isResizing &&
+                    setOpenGeneralInfo({ open: true, data: row.item })
+                  }
                 >
                   <Resizable
                     width={columnWidths[column?.id] || 70}
@@ -257,7 +221,9 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
                   >
                     <div
                       className={style.dataText}
-                      style={{ color: row?.type === "error" ? "red" : "" }}
+                      style={{
+                        color: isErrorStatusCode(row?.status) ? "red" : "",
+                      }}
                     >
                       {row[column?.id]}
                     </div>
@@ -268,11 +234,14 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
           ))}
         </tbody>
       </table>
-      {openGeneralInfo && !isResizing && (
+      {openGeneralInfo.open && !isResizing && (
         <div className={style.generalInfo}>
           <div className={style.tabsSection}>
             <div
-              onClick={() => setOpenGeneralInfo(false)}
+              onClick={() => {
+                setOpenGeneralInfo({ open: false, data: {} });
+                setActiveGeneralTab(0);
+              }}
               style={{ cursor: "pointer" }}
             >
               <CrossIcon />
@@ -281,7 +250,7 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
             <Tabs
               customActive={style.customActive}
               customClass={style.customTabs}
-              pages={generalPages}
+              pages={generalPages.filter((x) => !!x?.tabTitle)}
               activeTab={activeGeneralTab}
               setActiveTab={setActiveGeneralTab}
               searchMode={false}

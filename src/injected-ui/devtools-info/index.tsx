@@ -1,66 +1,17 @@
 import React, { useState } from "react";
-import {
-  ConsoleText,
-  Tabs,
-  ButtonCustom,
-  FilterTag,
-  ResizableTable,
-} from "../../components";
+import { Tabs, ButtonCustom } from "../../components";
 
 import style from "./style.module.scss";
 import DownloadIcon from "../../assets/icons/download-icon";
 import BugIcon from "../../assets/icons/bug-icon";
 import ShareIcon from "../../assets/icons/share-icon";
-import NoDataIcon from "../../assets/icons/no-data-icon";
 import Consoles from "./consoles";
 import Actions from "./actions";
+import Networks from "./networks";
 
 const DevtoolsInfo = ({ type }) => {
   const [activeTab, setActiveTab] = useState(0);
-  const [activeMultiTag, setActiveMultiTag] = useState(0);
 
-  const multiTagsPages = [
-    {
-      id: 0,
-      text: "All",
-      content: <div>{/* <div>Errors</div> */}</div>,
-    },
-    {
-      id: 1,
-      text: "Fetch/XHR",
-      content: <div>{/* <div>Warning</div> */}</div>,
-    },
-    {
-      id: 2,
-      text: "Doc",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-    {
-      id: 3,
-      text: "JS",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-    {
-      id: 4,
-      text: "CSS",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-    {
-      id: 5,
-      text: "Font",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-    {
-      id: 6,
-      text: "Img",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-    {
-      id: 7,
-      text: "Media",
-      content: <div>{/* <div>Info</div> */}</div>,
-    },
-  ];
   const pages = [
     {
       id: 0,
@@ -70,34 +21,7 @@ const DevtoolsInfo = ({ type }) => {
     {
       id: 1,
       tabTitle: "Network",
-      content:
-        type === "captureScreenShot" ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            {" "}
-            <NoDataIcon />
-          </div>
-        ) : (
-          <div>
-            <div style={{ marginTop: "10px" }}>
-              <FilterTag
-                multiMode
-                pages={multiTagsPages}
-                activeTab={activeMultiTag}
-                setActiveTab={setActiveMultiTag}
-                icons={undefined}
-              />
-            </div>
-            <div className={style.resizableTable}>
-              <ResizableTable columns={columns} data={data} />
-            </div>
-          </div>
-        ),
+      content: <Networks />,
     },
     {
       id: 2,

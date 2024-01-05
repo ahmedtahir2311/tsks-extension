@@ -26,7 +26,7 @@ const Tabs = ({
             key={index}
             onClick={() => handleTabClick(index)}
           >
-            {page.tabTitle}
+            {page?.tabTitle}
           </p>
         ))}
       </div>

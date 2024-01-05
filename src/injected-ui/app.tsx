@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Modal } from '../components';
-import GeneralInfo from './general-info';
-import ViewInfo from './view-info';
-import DevtoolsInfo from './devtools-info';
+import { useEffect, useMemo, useState } from "react";
+import { Modal } from "../components";
+import GeneralInfo from "./general-info";
+import ViewInfo from "./view-info";
+import DevtoolsInfo from "./devtools-info";
 
-import { useInstantRecord } from '../hooks/useInstantRecord.hook';
-import { useReactMediaRecorder } from 'react-media-recorder-2';
-import { checkMicrophonePermission } from '../utils/permissions';
-import { showModalByType } from '../common';
+import { useInstantRecord } from "../hooks/useInstantRecord.hook";
+import { useReactMediaRecorder } from "react-media-recorder-2";
+import { checkMicrophonePermission } from "../utils/helper";
+import { showModalByType } from "../common";
 
 interface ModalState {
   isOpen: boolean;
@@ -18,7 +18,7 @@ interface ModalState {
 function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState<ModalState>({
     isOpen: false,
-    type: '',
+    type: "",
   });
 
   const [audioPermission, setAudioPermission] = useState<boolean>(false);
@@ -39,7 +39,7 @@ function InjectedApp() {
     audio: audioPermission, // Set audio based on microphone permission
     onStop: async (blobUrl, blob) => {
       setIsModalOpen((pre) => ({ ...pre, data: { url: blobUrl } }));
-      await showModalByType('stopScreenRecording');
+      await showModalByType("stopScreenRecording");
     },
   });
 
@@ -49,28 +49,28 @@ function InjectedApp() {
       sender,
       sendResponse
     ) {
-      if (request.action === 'captureScreenShot') {
+      if (request.action === "captureScreenShot") {
         //#todo request has a data property init ,you will be needing type to specify which type of modals should be opened
         setIsModalOpen({
           isOpen: true,
           type: request.action,
           data: request.data.captureUrl,
         });
-      } else if (request.action === 'startScreenRecording') {
+      } else if (request.action === "startScreenRecording") {
         startRecording();
-      } else if (request.action === 'stopScreenRecording') {
+      } else if (request.action === "stopScreenRecording") {
         setIsModalOpen((pre) => ({
           isOpen: true,
-          type: 'screenRecording',
+          type: "screenRecording",
           data: { tabs: request.data.tabIds, ...pre.data },
         }));
-      } else if (request.action === 'playInstantReplays') {
+      } else if (request.action === "playInstantReplays") {
         setIsModalOpen({
           isOpen: true,
           type: request.action,
           data: dataRef.current,
         });
-      } else if (request.action === 'startInstantRecording') {
+      } else if (request.action === "startInstantRecording") {
         // this function is going to initialize the instant Replay Recording
         startInstantReplayRecording();
       }
@@ -82,7 +82,7 @@ function InjectedApp() {
       {isModalOpen.isOpen && (
         <Modal
           isModalOpen={isModalOpen.isOpen}
-          handleClose={() => setIsModalOpen({ isOpen: false, type: '' })}
+          handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
         >
           <ViewInfo type={isModalOpen.type} data={isModalOpen.data} />
           <GeneralInfo />

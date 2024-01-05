@@ -23,3 +23,12 @@ export async function checkMicrophonePermission() {
     return false;
   }
 }
+
+export function isErrorStatusCode(statusCode) {
+  return (
+    String(statusCode).startsWith("4") || String(statusCode).startsWith("5")
+  );
+}
+export function isRedirectionStatusCode(statusCode) {
+  return String(statusCode).startsWith("3");
+}

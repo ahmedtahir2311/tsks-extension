@@ -1,14 +1,15 @@
 let db = null;
 let dbOperationQueue = [];
 
-const DB_NAME = 'crosscheck-testDB';
+const DB_NAME = "crosscheck-testDB";
 const DB_VERSION = 1;
-const TABLE_NAME = 'tabs_records';
+const TABLE_NAME = "tabs_records";
 
 const enqueueDbOperation = (operation) => {
   dbOperationQueue.push(operation);
   if (dbOperationQueue.length === 1) {
     // If this is the only operation in the queue, execute it immediately
+    console.log(dbOperationQueue);
     executeNextOperation();
   }
 };
@@ -19,19 +20,21 @@ const executeNextOperation = () => {
   }
 
   const currentOperation = dbOperationQueue[0];
-
+  console.log(currentOperation);
   // Execute the operation and wait for it to complete
   currentOperation()
     .then(() => {
       // Remove the completed operation from the queue
       dbOperationQueue.shift();
       // Execute the next operation in the queue
+      console.log(true);
       executeNextOperation();
     })
     .catch((error) => {
-      console.error('Error executing DB operation:', error);
+      console.error("Error executing DB operation:", error);
       // Remove the failed operation and continue with the next
       dbOperationQueue.shift();
+      console.log(false);
       executeNextOperation();
     });
 };
@@ -42,7 +45,7 @@ const initializeDatabase = () => {
     //Making a Table
     db = dbOpenRequest.result;
     db.createObjectStore(TABLE_NAME, {
-      keyPath: 'tabId',
+      keyPath: "tabId",
       // autoIncrement: true,
     });
   };
@@ -50,12 +53,12 @@ const initializeDatabase = () => {
     db = dbOpenRequest.result;
 
     //Opening a Transaction
-    const transaction = db.transaction([TABLE_NAME], 'readwrite');
+    const transaction = db.transaction([TABLE_NAME], "readwrite");
     const tabs_records = transaction.objectStore(TABLE_NAME);
     db.tabs_records = tabs_records;
 
     //making a Generic Add Function
-    db.add = (payload, tableName = TABLE_NAME, permission = 'readwrite') => {
+    db.add = (payload, tableName = TABLE_NAME, permission = "readwrite") => {
       const transaction = db.transaction([tableName], permission);
       const tx = transaction.objectStore(tableName);
 
@@ -76,7 +79,7 @@ const initializeDatabase = () => {
     };
 
     //making a Generic Put Function
-    db.put = (payload, tableName = TABLE_NAME, permission = 'readwrite') => {
+    db.put = (payload, tableName = TABLE_NAME, permission = "readwrite") => {
       // Wrap the operation in a function that returns a promise
       const operation = () => {
         return new Promise((resolve, reject) => {
@@ -89,7 +92,7 @@ const initializeDatabase = () => {
           };
 
           putRequest.onerror = (event) => {
-            console.log('failed', event);
+            console.log("failed", event);
             reject(event.target.error);
           };
         });
@@ -100,7 +103,7 @@ const initializeDatabase = () => {
     };
 
     //making a Generic for getById #tabId passed
-    db.getById = (tabId, tableName = TABLE_NAME, permission = 'readwrite') => {
+    db.getById = (tabId, tableName = TABLE_NAME, permission = "readwrite") => {
       try {
         //Opening a Tranction
         const transaction = db.transaction([tableName], permission);
@@ -126,7 +129,7 @@ const initializeDatabase = () => {
     };
 
     //making a Generic for GetAll Function  #tabId not passed
-    db.getAll = (tableName = TABLE_NAME, permission = 'readwrite') => {
+    db.getAll = (tableName = TABLE_NAME, permission = "readwrite") => {
       try {
         const transaction = db.transaction([tableName], permission);
         const tx = transaction.objectStore(tableName);
@@ -140,7 +143,7 @@ const initializeDatabase = () => {
           };
           //onFailed
           getAllRequest.onerror = (event) => {
-            console.error('Record Fetching Failed : ', event.target.error);
+            console.error("Record Fetching Failed : ", event.target.error);
             reject(event.target.error);
           };
         });
@@ -152,7 +155,7 @@ const initializeDatabase = () => {
 
   dbOpenRequest.onerror = (e) => {
     db = null;
-    console.error('Error Creating Index Db ', dbOpenRequest);
+    console.error("Error Creating Index Db ", dbOpenRequest);
   };
 };
 
