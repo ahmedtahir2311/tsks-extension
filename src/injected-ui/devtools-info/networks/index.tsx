@@ -15,7 +15,7 @@ const Networks = () => {
     Css: [],
     Doc: [],
     Font: [],
-    img: [],
+    Img: [],
     WS: [],
     Other: [],
   });
@@ -48,7 +48,6 @@ const Networks = () => {
           ].includes(x.type)
       ),
     };
-    console.log(networkRequests);
     setNetwork(networkRequests);
   }, []);
   const createTableData = useCallback((data) => {
