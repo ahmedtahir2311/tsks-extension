@@ -1,11 +1,8 @@
-import React, { useState } from "react";
-
 import style from "./console.module.scss";
 import ClickIcon from "../../assets/icons/click-icon";
 import KeyBoardIcon from "../../assets/icons/keyboard-icon";
 import DotIcon from "../../assets/icons/dot-icon";
 
-import ObjectViewer from "../objectViewer";
 import { formattedToSecond } from "../../utils/formated-date";
 
 const ConsoleText = ({ data }) => {
