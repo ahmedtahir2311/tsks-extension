@@ -38,6 +38,7 @@ const ConsoleText = ({ data }) => {
               <DotIcon />
             )}
           </span>
+          {data?.event === "keypress" && <span>{data?.keyPressed} </span>}
           <span>{`<${data?.tagName?.toLowerCase()} class='${
             data.classNames
           }' id='${data.id}'> `}</span>
