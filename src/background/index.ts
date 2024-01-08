@@ -172,15 +172,11 @@ const allServices = {
   },
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
-
     // captureNetworkData();
     // const data = await getSettingData(request, sender);
-
     // if (data.data.instantReplay) {
-
     //   // await startInstantReplay();
     // }
-
     return injection;
   },
   consolingLogs: async (request, sender) => {

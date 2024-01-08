@@ -8,6 +8,8 @@ const irregularEvents = async (request, sender) => {
 const scriptInjection = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   //   const timestamp = new Date().toISOString();
+  console.log("script injected");
+
   return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,

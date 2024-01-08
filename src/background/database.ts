@@ -9,7 +9,6 @@ const enqueueDbOperation = (operation) => {
   dbOperationQueue.push(operation);
   if (dbOperationQueue.length === 1) {
     // If this is the only operation in the queue, execute it immediately
-    console.log(dbOperationQueue);
     executeNextOperation();
   }
 };
@@ -20,21 +19,18 @@ const executeNextOperation = () => {
   }
 
   const currentOperation = dbOperationQueue[0];
-  console.log(currentOperation);
   // Execute the operation and wait for it to complete
   currentOperation()
     .then(() => {
       // Remove the completed operation from the queue
       dbOperationQueue.shift();
       // Execute the next operation in the queue
-      console.log(true);
       executeNextOperation();
     })
     .catch((error) => {
       console.error("Error executing DB operation:", error);
       // Remove the failed operation and continue with the next
       dbOperationQueue.shift();
-      console.log(false);
       executeNextOperation();
     });
 };
@@ -92,7 +88,6 @@ const initializeDatabase = () => {
           };
 
           putRequest.onerror = (event) => {
-            console.log("failed", event);
             reject(event.target.error);
           };
         });

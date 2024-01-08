@@ -151,6 +151,7 @@ let thresHoldTime = 5;
 export const filterOutOldData = (existingData) => {
   // Convert current time to milliseconds
   const currentTimeInMilliSeconds = new Date().getTime();
+  console.log(thresHoldTime);
   const thresholdMilliSeconds = thresHoldTime * 60 * 1000; // 5 minutes in milliseconds #threshold
 
   // Filter out records where the time difference is less than or equal to 2 minutes (120,000 milliseconds)
