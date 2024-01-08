@@ -5,7 +5,9 @@ import {
   getCurrentTabURL,
   getInternetSpeedCategory,
   getScreenDimensions,
+  getSettingData,
   platformInfoHandler,
+  sendSettingData,
   showModalByType,
   startInstantReplay,
 } from "./helper-functions";
@@ -34,7 +36,6 @@ const captureNetworkData = () => {
 
   chrome.webRequest.onBeforeRequest.addListener(
     (requestDetails) => {
-      console.log(requestDetails);
       const { tabId } = requestDetails;
 
       if (tabId !== -1) {
@@ -99,8 +100,6 @@ const captureNetworkData = () => {
             (x) => x.requestId === responseDetails.requestId
           ) || -1;
 
-        console.log("indexToUpdate", indexToUpdate);
-
         if (indexToUpdate !== -1) {
           const timestamp = new Date().toISOString();
           tabRequests[tabId][indexToUpdate] = {
@@ -119,8 +118,6 @@ const captureNetworkData = () => {
   );
 };
 // Call the function to start capturing network data
-
-captureNetworkData();
 
 let tabCapturing = false;
 let tabsCaptured = [];
@@ -146,7 +143,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 const handleAsyncLogic = async (request, sender) => {
-  console.log(request);
   return new Promise(async (resolve) => {
     if (allServices[request.action]) {
       const res = await allServices[request.action](request, sender);
@@ -177,7 +173,13 @@ const allServices = {
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
 
-    // await startInstantReplay();
+    // captureNetworkData();
+    // const data = await getSettingData(request, sender);
+
+    // if (data.data.instantReplay) {
+
+    //   // await startInstantReplay();
+    // }
 
     return injection;
   },
@@ -226,6 +228,13 @@ const allServices = {
       tabsCaptured = [];
     }
     return await showModalByType(request, sender, db);
+  },
+
+  sendSettingData: async (request, sender) => {
+    return await sendSettingData(request, sender);
+  },
+  getSettingData: async (request, sender) => {
+    return await getSettingData(request, sender);
   },
   irregularEvents,
 };

@@ -68,6 +68,15 @@ const getNetworkRequestByType = async (type) => {
   const resp = await query.post("getNetworkRequestByType", { type });
   return resp;
 };
+const sendSettingData = async (data) => {
+  const resp = await query.post("sendSettingData", { ...data });
+
+  return resp;
+};
+const getSettingData = async () => {
+  const resp = await query.get("getSettingData");
+  return resp;
+};
 
 export {
   showModalByType,
@@ -76,4 +85,6 @@ export {
   getConsolesByType,
   getUserActions,
   getNetworkRequestByType,
+  sendSettingData,
+  getSettingData,
 };

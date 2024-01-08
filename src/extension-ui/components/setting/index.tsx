@@ -6,15 +6,11 @@ import CrossIcon from "../../../assets/icons/cross-icon";
 
 import style from "./setting.module.scss";
 import { ButtonCustom, Switch, TextField } from "../../../components";
-import {
-  addUrl,
-  getExtensionData,
-  removeUrl,
-  updateExtension,
-} from "../../../api/v1/myApi";
+import { addUrl, removeUrl, updateExtension } from "../../../api/v1/myApi";
 import { useForm } from "react-hook-form";
+import { getSettingData } from "../../../common";
 
-const Setting = ({ setSetting }) => {
+const Setting = ({ setSetting, refetch, settingLoading }) => {
   const [openMenu, setOpenMenu] = useState(false);
   const [newUrl, setNewUrl] = useState("");
   const [newUrlError, setNewUrlError] = useState("");
@@ -22,22 +18,7 @@ const Setting = ({ setSetting }) => {
 
   const [extensionData, setExtensionData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const fetchData = async () => {
-    try {
-      const response = await getExtensionData();
-      setExtensionData(response?.data?.extension);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
+  // const [error, setError] = useState(null);
 
   const handleSwitchChange = async (switchName, isChecked) => {
     if (!extensionData) {
@@ -62,7 +43,7 @@ const Setting = ({ setSetting }) => {
     try {
       const res = await updateExtension({ ...body });
       if (res?.status === 200) {
-        fetchData();
+        refetch();
       }
     } catch (error) {
       console.error(error);
@@ -76,7 +57,7 @@ const Setting = ({ setSetting }) => {
       if (res?.status === 200) {
         setNewUrl("");
         setNewUrlError("");
-        fetchData();
+        refetch();
       }
     } catch (error) {
       console.error(error);
@@ -93,12 +74,23 @@ const Setting = ({ setSetting }) => {
       const url = { newUrl: body };
       const res = await removeUrl(url);
       if (res?.status === 200) {
-        fetchData();
+        refetch();
       }
     } catch (error) {
       console.error(error);
     }
   };
+
+  useEffect(() => {
+    (async () => {
+      if (!settingLoading) {
+        const settingData: any = await getSettingData();
+
+        setExtensionData(settingData?.data);
+      }
+    })();
+  }, [settingLoading]);
+
   return (
     <form className={style.body}>
       <div className={style.topDiv}>

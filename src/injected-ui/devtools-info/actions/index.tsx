@@ -14,7 +14,6 @@ const index = () => {
         setLoading(true);
         // #todo: here will be the function of getting the consoles
         const data: any = await getUserActions("");
-        console.log(data.data);
         data.data && setActions(data.data);
       } catch (error) {
         console.error("Error fetching Consoles data:", error);

@@ -16,7 +16,6 @@ const ConsolesTab = ({}) => {
         setLoading(true);
         // #todo: here will be the function of getting the consoles
         const data: any = await getConsolesByType("");
-        console.log(JSON.parse(data.data));
         data?.data &&
           JSON.parse(data.data) &&
           setConsoles(JSON.parse(data.data));

@@ -9,7 +9,6 @@ const CollapsibleData = ({ data }) => {
   const [show2, setShow2] = useState(true);
   const [show3, setShow3] = useState(true);
 
-  console.log(data);
   return (
     <>
       <div className={style.main} style={{ marginTop: "-11px" }}>

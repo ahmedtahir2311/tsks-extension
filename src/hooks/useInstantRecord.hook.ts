@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { record } from 'rrweb';
-import rrwebPlayer from 'rrweb-player';
-import 'rrweb-player/dist/style.css';
+import { useEffect, useRef, useState } from "react";
+import { record } from "rrweb";
+import rrwebPlayer from "rrweb-player";
+import "rrweb-player/dist/style.css";
 
-import { sendInstantRecordEvent } from '../common';
+import { sendInstantRecordEvent } from "../common";
 
 export const useInstantRecord = () => {
   const isMounted = useRef(true);
@@ -56,6 +56,7 @@ export const useInstantRecord = () => {
 
       new rrwebPlayer({
         target: containerRef,
+
         props: {
           width: 400,
           height: 400,
@@ -65,7 +66,7 @@ export const useInstantRecord = () => {
         },
       });
     } else {
-      console.error('Not enough data to replay.');
+      console.error("Not enough data to replay.");
     }
   };
 
