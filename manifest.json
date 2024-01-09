@@ -38,14 +38,5 @@
     "extension_pages": "script-src 'self'; object-src 'self';"
   },
 
-  "content_scripts": [
-    {
-      "matches": ["https://www.creative-tim.com/product/material-kit-react"],
-      "js": ["src/content-scripts/content-script.tsx"]
-    },
-    {
-      "matches": ["https://www.creative-tim.com/product/material-kit-react"],
-      "js": ["src/content-scripts/inject.ts"]
-    }
-  ]
+  "content_scripts": []
 }

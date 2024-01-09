@@ -1,5 +1,7 @@
 // import { getUserLocation } from './helper';
 
+import { injectContentScript } from "../content-scripts/dynamic-scripting";
+// import { injectContentScript } from "../content-scripts/content-script";
 import {
   getBrowserInfo,
   getCurrentTabURL,
@@ -29,6 +31,25 @@ import { db, initializeDatabase } from "./database";
 chrome.runtime.onInstalled.addListener(() => {
   console.log("CrossCheck-Installed ");
   initializeDatabase();
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status === "complete") {
+    // Fetch stored URLs from chrome.storage.local
+    chrome.storage.local.get("extensionData", (data) => {
+      const enabledUrls = data?.extensionData?.alwaysEnableUrls || [];
+
+      // Check if the current URL matches any stored URL pattern
+      const isMatchingUrl = enabledUrls.some((urlPattern) =>
+        new RegExp(urlPattern).test(tab.url)
+      );
+
+      // // If there is a match, inject the content script
+      if (isMatchingUrl) {
+        injectContentScript(tab.id);
+      }
+    });
+  }
 });
 
 const captureNetworkData = () => {

@@ -13,6 +13,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         inject: "src/content-scripts/inject.ts",
+        "content-script": resolve("src/content-scripts/content-script.tsx"),
       },
       output: {
         entryFileNames: "assets/[name].js",
