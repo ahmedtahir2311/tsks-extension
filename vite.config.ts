@@ -12,7 +12,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       input: {
-        inject: "src/content-scripts/inject.ts",
+        inject: resolve("src/content-scripts/inject.ts"),
         "content-script": resolve("src/content-scripts/content-script.tsx"),
       },
       output: {

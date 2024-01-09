@@ -4,29 +4,8 @@ import { ConsoleText, FilterTag } from "../../../components";
 import { getConsolesByType } from "../../../common";
 import { formattedToSecond } from "../../../utils/formated-date";
 
-const ConsolesTab = ({}) => {
-  const [consoles, setConsoles] = useState({});
-  const [loading, setLoading] = useState(false);
-
+const ConsolesTab = ({ consoles }) => {
   const [activeTag, setActiveTag] = useState(0);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        // #todo: here will be the function of getting the consoles
-        const data: any = await getConsolesByType("");
-        data?.data &&
-          JSON.parse(data.data) &&
-          setConsoles(JSON.parse(data.data));
-      } catch (error) {
-        console.error("Error fetching Consoles data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
 
   const tagsPages = useMemo(() => {
     return [
@@ -158,36 +137,3 @@ const ConsolesTab = ({}) => {
 };
 
 export default ConsolesTab;
-
-const consoles = [
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-];

@@ -32,3 +32,34 @@ export function isErrorStatusCode(statusCode) {
 export function isRedirectionStatusCode(statusCode) {
   return String(statusCode).startsWith("3");
 }
+
+export const hashingNetworkData = (data) => {
+  const networkRequests = {
+    All: data,
+    "Fetch/Xrh": data.filter(
+      (x) => x.type === "xmlhttprequest" && x.method !== "OPTIONS"
+    ),
+    JS: data.filter((x) => x.type === "script"),
+    Css: data.filter((x) => x.type === "stylesheet"),
+    Doc: data.filter((x) => x.type === "document"),
+    Font: data.filter((x) => x.type === "font"),
+    Img: data.filter((x) => x.type === "image"),
+
+    WS: data.filter((x) => x.type === "websocket"),
+    Other: data.filter(
+      (x) =>
+        x.type === "other" ||
+        x.method === "OPTIONS" ||
+        ![
+          "xmlhttprequest",
+          "script",
+          "stylesheet",
+          "document",
+          "font",
+          "image",
+          "websocket",
+        ].includes(x.type)
+    ),
+  };
+  return networkRequests;
+};

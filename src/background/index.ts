@@ -36,8 +36,9 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === "complete") {
     // Fetch stored URLs from chrome.storage.local
-    chrome.storage.local.get("extensionData", (data) => {
-      const enabledUrls = data?.extensionData?.alwaysEnableUrls || [];
+    chrome.storage.local.get("extensionData", async (data) => {
+      const extensionSetting = data?.extensionData || {};
+      const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
 
       // Check if the current URL matches any stored URL pattern
       const isMatchingUrl = enabledUrls.some((urlPattern) =>
@@ -47,6 +48,13 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       // // If there is a match, inject the content script
       if (isMatchingUrl) {
         injectContentScript(tab.id);
+
+        if (extensionSetting?.enableNetworkCapture) {
+          captureNetworkData();
+        }
+        if (extensionSetting?.instantReplay) {
+          await startInstantReplay();
+        }
       }
     });
   }
@@ -193,11 +201,7 @@ const allServices = {
   },
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
-    // captureNetworkData();
-    // const data = await getSettingData(request, sender);
-    // if (data.data.instantReplay) {
-    //   // await startInstantReplay();
-    // }
+
     return injection;
   },
   consolingLogs: async (request, sender) => {

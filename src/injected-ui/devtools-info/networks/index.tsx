@@ -5,51 +5,10 @@ import { FilterTag, ResizableTable } from "../../../components";
 import style from "../style.module.scss";
 import { getNetworkRequestByType } from "../../../common";
 
-const Networks = () => {
+const Networks = ({ network }) => {
   const [activeMultiTag, setActiveMultiTag] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [network, setNetwork] = useState({
-    All: [],
-    "Fetch/Xrh": [],
-    JS: [],
-    Css: [],
-    Doc: [],
-    Font: [],
-    Img: [],
-    WS: [],
-    Other: [],
-  });
 
-  const hashingNetworkData = useCallback((data) => {
-    const networkRequests = {
-      All: data,
-      "Fetch/Xrh": data.filter(
-        (x) => x.type === "xmlhttprequest" && x.method !== "OPTIONS"
-      ),
-      JS: data.filter((x) => x.type === "script"),
-      Css: data.filter((x) => x.type === "stylesheet"),
-      Doc: data.filter((x) => x.type === "document"),
-      Font: data.filter((x) => x.type === "font"),
-      Img: data.filter((x) => x.type === "image"),
-
-      WS: data.filter((x) => x.type === "websocket"),
-      Other: data.filter(
-        (x) =>
-          x.type === "other" ||
-          x.method === "OPTIONS" ||
-          ![
-            "xmlhttprequest",
-            "script",
-            "stylesheet",
-            "document",
-            "font",
-            "image",
-            "websocket",
-          ].includes(x.type)
-      ),
-    };
-    setNetwork(networkRequests);
-  }, []);
   const createTableData = useCallback((data) => {
     return (
       data?.map((x) => ({
@@ -62,25 +21,6 @@ const Networks = () => {
         item: x,
       })) || []
     );
-  }, []);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        // #todo: here will be the function of getting the consoles
-        const data: any = await getNetworkRequestByType("");
-
-        if (data.data) {
-          hashingNetworkData(data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching Consoles data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
   }, []);
 
   const multiTagsPages = useMemo(() => {

@@ -7,7 +7,7 @@ import DevtoolsInfo from "./devtools-info";
 import { useInstantRecord } from "../hooks/useInstantRecord.hook";
 import { useReactMediaRecorder } from "react-media-recorder-2";
 import { checkMicrophonePermission } from "../utils/helper";
-import { showModalByType } from "../common";
+import { getAllDataFromModal, showModalByType } from "../common";
 
 interface ModalState {
   isOpen: boolean;
@@ -77,6 +77,31 @@ function InjectedApp() {
     });
   }, []);
 
+  const [generalInfo, setGeneralInfo] = useState({
+    deviceInfo: "",
+    browserInfo: "",
+    url: "",
+    screenDimension: "",
+    geoLocation: "",
+  });
+  const [generalLoading, setGeneralLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setGeneralLoading(true);
+        const data = await getAllDataFromModal();
+        setGeneralInfo(data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        setGeneralLoading(false);
+      } finally {
+        setGeneralLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
   return (
     <div className="crosscheck-root">
       {isModalOpen.isOpen && (
@@ -85,12 +110,17 @@ function InjectedApp() {
           handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
         >
           <ViewInfo type={isModalOpen.type} data={isModalOpen.data} />
-          <GeneralInfo />
-          <DevtoolsInfo type={isModalOpen.type} />
+          <GeneralInfo
+            generalInfo={generalInfo}
+            generalLoading={generalLoading}
+          />
+          <DevtoolsInfo
+            type={isModalOpen.type}
+            viewInfo={isModalOpen.data}
+            generalInfo={generalInfo}
+          />
         </Modal>
       )}
-      {/* #todo: initialize Recording */}
-      {/* <Recording /> */}
     </div>
   );
 }

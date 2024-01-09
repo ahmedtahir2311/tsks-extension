@@ -2,35 +2,10 @@ import React, { useEffect, useState } from "react";
 
 import { EllipsisText } from "../../components";
 import { formatDate } from "../../utils/formated-date";
-import { getAllDataFromModal } from "../../common";
 
 import style from "./generalInfo.module.scss";
 
-const GeneralInfo = () => {
-  const [generalInfo, setGeneralInfo] = useState({
-    deviceInfo: "",
-    browserInfo: "",
-    url: "",
-    screenDimension: "",
-    geoLocation: "",
-  });
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const data = await getAllDataFromModal();
-        setGeneralInfo(data);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
+const GeneralInfo = ({ generalInfo, generalLoading }) => {
   return (
     <div className={style.generalDiv}>
       <h6>General Info</h6>
