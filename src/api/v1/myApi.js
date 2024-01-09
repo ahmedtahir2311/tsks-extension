@@ -13,9 +13,7 @@ export function addUrl(body) {
 }
 
 export function removeUrl(body) {
-  return client.delete(`/api/extension/remove-url-from-extension`, {
-    data: body,
-  });
+  return client.put(`/api/extension/remove-url-from-extension`, body);
 }
 
 export const getExtensionData = () => {
