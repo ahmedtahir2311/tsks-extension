@@ -39,6 +39,6 @@ const injectScript = (file, node) => {
         <InjectedApp />
       </React.StrictMode>
     );
-    injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");
+    injectScript(chrome.runtime.getURL("assets/inject.js"), "body");
   }
 })();
