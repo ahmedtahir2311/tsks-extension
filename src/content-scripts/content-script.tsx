@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import "../assets/injection-main.css";
 import InjectedApp from "../injected-ui/app";
+import { checkForInjection } from "../common";
 
 // This function injects a script into the page
 const injectScript = (file, node) => {
@@ -27,17 +28,17 @@ const injectScript = (file, node) => {
   });
 };
 
-// Ensure the DOM is fully loaded before injecting the React app
-// Injection is only run when the dom is fully loaded
-const rootElement = document.createElement("div");
-rootElement.id = "cross-check-content-script";
-document.body.appendChild(rootElement);
-
-createRoot(document.getElementById("cross-check-content-script")).render(
-  <React.StrictMode>
-    <InjectedApp />
-  </React.StrictMode>
-);
-
-// Inject your custom script
-injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");
+(async () => {
+  const injection: { data?: Boolean } = await checkForInjection();
+  if (injection.data) {
+    const rootElement = document.createElement("div");
+    rootElement.id = "cross-check-content-script";
+    document.body.appendChild(rootElement);
+    createRoot(document.getElementById("cross-check-content-script")).render(
+      <React.StrictMode>
+        <InjectedApp />
+      </React.StrictMode>
+    );
+    injectScript(chrome.runtime.getURL("assets/inject.ts.js"), "body");
+  }
+})();

@@ -1,8 +1,7 @@
 // import { getUserLocation } from './helper';
 
-import { injectContentScript } from "../content-scripts/dynamic-scripting";
-// import { injectContentScript } from "../content-scripts/content-script";
 import {
+  checkForInjection,
   getBrowserInfo,
   getCurrentTabURL,
   getInternetSpeedCategory,
@@ -31,33 +30,39 @@ import { db, initializeDatabase } from "./database";
 chrome.runtime.onInstalled.addListener(() => {
   console.log("CrossCheck-Installed ");
   initializeDatabase();
-});
+  //     // Fetch stored URLs from chrome.storage.local
+  //     chrome.storage.local.get("extensionData", async (data) => {
+  //       const extensionSetting = data?.extensionData || {};
+  //       const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (changeInfo.status === "complete") {
-    // Fetch stored URLs from chrome.storage.local
-    chrome.storage.local.get("extensionData", async (data) => {
-      const extensionSetting = data?.extensionData || {};
-      const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
+  //       // Check if the current URL matches any stored URL pattern
+  //       const isMatchingUrl = enabledUrls.some((urlPattern) =>
+  //         new RegExp(urlPattern).test(tab.url)
+  //       );
 
-      // Check if the current URL matches any stored URL pattern
-      const isMatchingUrl = enabledUrls.some((urlPattern) =>
-        new RegExp(urlPattern).test(tab.url)
-      );
+  //       // // If there is a match, inject the content script
+  //       if (isMatchingUrl) {
+  //         registerContentScripting(tab.id, enabledUrls);
+  //         // injectContentScript(tab.id);
 
-      // // If there is a match, inject the content script
-      if (isMatchingUrl) {
-        injectContentScript(tab.id);
+  //         if (extensionSetting?.enableNetworkCapture) {
+  //           captureNetworkData();
+  //         }
+  //         if (extensionSetting?.instantReplay) {
+  //           await startInstantReplay();
+  //         }
+  //       }
+  //     });
+  //   }
+  // });
 
-        if (extensionSetting?.enableNetworkCapture) {
-          captureNetworkData();
-        }
-        if (extensionSetting?.instantReplay) {
-          await startInstantReplay();
-        }
-      }
-    });
-  }
+  // chrome.tabs.onRemoved.addListener((tabId) => {
+  //   chrome.storage.local.get("extensionData", async (data) => {
+  //     const extensionSetting = data?.extensionData || {};
+  //     const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
+  //     unRegisterContentScripting(tabId, enabledUrls);
+  //   });
+  // });
 });
 
 const captureNetworkData = () => {
@@ -201,7 +206,8 @@ const allServices = {
   },
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
-
+    captureNetworkData();
+    await startInstantReplay();
     return injection;
   },
   consolingLogs: async (request, sender) => {
@@ -256,6 +262,9 @@ const allServices = {
   },
   getSettingData: async (request, sender) => {
     return await getSettingData(request, sender);
+  },
+  checkForInjection: async (request, sender) => {
+    return await checkForInjection(request, sender);
   },
   irregularEvents,
 };

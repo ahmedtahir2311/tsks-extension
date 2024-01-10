@@ -151,7 +151,6 @@ let thresHoldTime = 5;
 export const filterOutOldData = (existingData) => {
   // Convert current time to milliseconds
   const currentTimeInMilliSeconds = new Date().getTime();
-  console.log(thresHoldTime);
   const thresholdMilliSeconds = thresHoldTime * 60 * 1000; // 5 minutes in milliseconds #threshold
 
   // Filter out records where the time difference is less than or equal to 2 minutes (120,000 milliseconds)
@@ -223,4 +222,15 @@ export const sendSettingData = async (request, sender) => {
 export const getSettingData = async (request, sender) => {
   const data = await chrome.storage.local.get("extensionData");
   return data.extensionData;
+};
+
+export const checkForInjection = async (request, sender) => {
+  const extensionData = await chrome.storage.local.get("extensionData");
+  const extensionSetting = extensionData?.extensionData || {};
+  const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
+
+  const isMatchingUrl = enabledUrls.some((urlPattern) =>
+    new RegExp(urlPattern).test(sender.tab.url)
+  );
+  return isMatchingUrl ? true : false;
 };

@@ -77,6 +77,10 @@ const getSettingData = async () => {
   const resp = await query.get("getSettingData");
   return resp;
 };
+const checkForInjection = async () => {
+  const resp = await query.get("checkForInjection");
+  return resp;
+};
 
 export {
   showModalByType,
@@ -87,4 +91,5 @@ export {
   getNetworkRequestByType,
   sendSettingData,
   getSettingData,
+  checkForInjection,
 };
