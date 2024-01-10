@@ -37,6 +37,14 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self';"
   },
-
-  "content_scripts": []
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content-scripts/content-script.tsx"]
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content-scripts/inject.ts"]
+    }
+  ]
 }

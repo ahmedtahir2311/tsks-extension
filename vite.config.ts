@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { crx, ManifestV3Export } from "@crxjs/vite-plugin";
 import manifest from "./manifest.json";
 import svgr from "vite-plugin-svgr";
+import ts from "vite-plugin-ts";
+
 import { resolve } from "path";
 
 import hotReloadExtension from "hot-reload-extension-vite";
@@ -12,8 +14,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       input: {
-        inject: resolve("src/content-scripts/inject.ts"),
-        "content-script": resolve("src/content-scripts/content-script.tsx"),
+        inject: resolve(__dirname, "src/content-scripts/inject.ts"),
       },
       output: {
         entryFileNames: "assets/[name].js",
@@ -26,6 +27,7 @@ export default defineConfig({
   plugins: [
     svgr(),
     react(),
+    ts(),
     crx({ manifest: manifest as unknown as ManifestV3Export }),
     hotReloadExtension({
       log: true,
