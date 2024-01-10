@@ -82,10 +82,10 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
         content: <Actions actions={actions} />,
       },
     ];
-  }, [actions, consoles]);
+  }, [actions, network, consoles]);
 
   const onSubmit = async () => {
-    // console.log(viewInfo, generalInfo, actions);
+    console.log(viewInfo, generalInfo, actions, network);
   };
 
   return (
@@ -125,7 +125,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
             text={"Create"}
             iconStart={undefined}
             iconEnd={undefined}
-            handleClick={undefined}
+            handleClick={onSubmit}
             type={undefined}
             className={undefined}
             isLoading={undefined}
@@ -145,104 +145,3 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
 };
 
 export default DevtoolsInfo;
-
-//rawData
-const console = [
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-];
-const columns = [
-  { id: "name", title: "Name" },
-  { id: "status", title: "Status" },
-  { id: "method", title: "Method" },
-  { id: "type", title: "Type" },
-  { id: "initiator", title: "Initiator" },
-  { id: "size", title: "Size" },
-];
-const data = [
-  {
-    name: "JohnJohnJohn",
-    status: 200,
-    method: "New York",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Alice",
-    status: 400,
-    method: "San Francisco",
-
-    type: "error",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-];
