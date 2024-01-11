@@ -111,8 +111,16 @@ const getNetworkRequestByType = async (request, sender, db) => {
 };
 
 const getInstantReplays = async (request, sender, db) => {
-  const existingTabData = sender ? await db.getById(sender) : {};
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   return existingTabData.instantReplayEvents;
+};
+const getMetaInfo = async (request, sender, db) => {
+  const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
+  delete existingTabData.instantReplayEvents;
+  delete existingTabData.network;
+  delete existingTabData.actions;
+  delete existingTabData.consoles;
+  return existingTabData;
 };
 
 export {
@@ -127,4 +135,5 @@ export {
   getUserActions,
   getNetworkRequestByType,
   getInstantReplays,
+  getMetaInfo,
 };

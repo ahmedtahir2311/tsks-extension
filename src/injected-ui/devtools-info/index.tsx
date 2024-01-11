@@ -10,10 +10,13 @@ import Actions from "./actions";
 import Networks from "./networks";
 import {
   getConsolesByType,
+  getMetaInfo,
   getNetworkRequestByType,
   getUserActions,
 } from "../../common";
-import { hashingNetworkData } from "../../utils/helper";
+import { hashingNetworkData, mediaConvertor } from "../../utils/helper";
+import { mediaTypes } from "../../constants";
+import { createChecks } from "../../api/v1/myApi";
 
 // type LoadingState = {
 //   actions?: boolean;
@@ -82,10 +85,47 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
         content: <Actions actions={actions} />,
       },
     ];
-  }, [actions, consoles]);
+  }, [actions, network, consoles]);
 
   const onSubmit = async () => {
-    // console.log(viewInfo, generalInfo, actions);
+    try {
+      const metaInfo = await getMetaInfo();
+
+      console.log({
+        type,
+        viewInfo,
+        generalInfo,
+        actions,
+        consoles,
+        network,
+        metaInfo,
+      });
+      const body = {
+        generalInfo: {
+          browser: generalInfo.browserInfo,
+          device: generalInfo.deviceInfo,
+          country: generalInfo.geoLocation,
+          networkSpeed: generalInfo.internetSpeedInfo,
+          viewPortSize: generalInfo.screenDimension,
+          url: generalInfo.url,
+        },
+        actions,
+        consoles,
+        network,
+        tabs: viewInfo.tabs,
+        metaInfo,
+        mediaType: mediaTypes[type],
+        mediaSource: await mediaConvertor(viewInfo, mediaTypes[type]),
+      };
+      const res: any = createChecks(body);
+      if (res.headers.status === 200) {
+        console.log("API Success ");
+      } else {
+        console.log("API Failed");
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -125,7 +165,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
             text={"Create"}
             iconStart={undefined}
             iconEnd={undefined}
-            handleClick={undefined}
+            handleClick={onSubmit}
             type={undefined}
             className={undefined}
             isLoading={undefined}
@@ -145,104 +185,3 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
 };
 
 export default DevtoolsInfo;
-
-//rawData
-const console = [
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-  {
-    time: "00:07",
-    text: "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)",
-    type: "error",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-  {
-    time: "00:07",
-    text: "Developers: Jam did not find any metadata on this page. Want to capture custom page metadata with every bug? Visit https://jam.dev/docs/product-features/dev-tools/jam.metadata",
-    type: "warning",
-  },
-];
-const columns = [
-  { id: "name", title: "Name" },
-  { id: "status", title: "Status" },
-  { id: "method", title: "Method" },
-  { id: "type", title: "Type" },
-  { id: "initiator", title: "Initiator" },
-  { id: "size", title: "Size" },
-];
-const data = [
-  {
-    name: "JohnJohnJohn",
-    status: 200,
-    method: "New York",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Alice",
-    status: 400,
-    method: "San Francisco",
-
-    type: "error",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-  {
-    name: "Bob",
-    status: 200,
-    method: "Chicago",
-    type: "type",
-    initiator: "ininini",
-    size: "29 KB",
-  },
-];
