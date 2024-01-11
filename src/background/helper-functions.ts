@@ -224,7 +224,7 @@ export const getSettingData = async (request, sender) => {
   return data.extensionData;
 };
 
-export const checkForInjection = async (request, sender) => {
+export const checkForInjection = async (sender) => {
   const extensionData = await chrome.storage.local.get("extensionData");
   const extensionSetting = extensionData?.extensionData || {};
   const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
