@@ -38,7 +38,7 @@ function InjectedApp() {
     screen: true,
     audio: audioPermission, // Set audio based on microphone permission
     onStop: async (blobUrl, blob) => {
-      setIsModalOpen((pre) => ({ ...pre, data: { url: blobUrl } }));
+      setIsModalOpen((pre) => ({ ...pre, data: { url: blobUrl, blob } }));
       await showModalByType("stopScreenRecording");
     },
   });

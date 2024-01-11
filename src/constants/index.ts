@@ -124,4 +124,10 @@ const statusColors = {
   511: "purple",
 };
 
-export { statusCodes, statusColors };
+const mediaTypes = {
+  captureScreenShot: "Screenshot",
+  screenRecording: "Recording",
+  playInstantReplays: " Instant Replay",
+};
+
+export { statusCodes, statusColors, mediaTypes };

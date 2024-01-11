@@ -10,10 +10,13 @@ import Actions from "./actions";
 import Networks from "./networks";
 import {
   getConsolesByType,
+  getMetaInfo,
   getNetworkRequestByType,
   getUserActions,
 } from "../../common";
-import { hashingNetworkData } from "../../utils/helper";
+import { hashingNetworkData, mediaConvertor } from "../../utils/helper";
+import { mediaTypes } from "../../constants";
+import { createChecks } from "../../api/v1/myApi";
 
 // type LoadingState = {
 //   actions?: boolean;
@@ -85,7 +88,40 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
   }, [actions, network, consoles]);
 
   const onSubmit = async () => {
-    console.log(viewInfo, generalInfo, actions, network);
+    try {
+      const metaInfo = await getMetaInfo();
+
+      console.log({
+        type,
+        viewInfo,
+        generalInfo,
+        actions,
+        consoles,
+        network,
+        metaInfo,
+      });
+      const body = {
+        generalInfo: {
+          browser: generalInfo.browserInfo,
+          device: generalInfo.deviceInfo,
+          country: generalInfo.geoLocation,
+          networkSpeed: generalInfo.internetSpeedInfo,
+          viewPortSize: generalInfo.screenDimension,
+          url: generalInfo.url,
+        },
+        actions,
+        consoles,
+        network,
+        tabs: viewInfo.tabs,
+        metaInfo,
+        mediaType: mediaTypes[type],
+        mediaSource: await mediaConvertor(viewInfo, mediaTypes[type]),
+      };
+      const res = createChecks(body);
+      console.log(res);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (

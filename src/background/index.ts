@@ -23,6 +23,7 @@ import {
   scriptInjection,
   sendInstantRecordEvent,
   userActions,
+  getMetaInfo,
 } from "./dbServices";
 
 import { db, initializeDatabase } from "./database";
@@ -143,7 +144,15 @@ const captureNetworkData = () => {
           };
 
           //storing Network Request in DB
-          await receivingRequest({ data: tabRequests[tabId], tabId }, db);
+          const injection = await checkForInjection({
+            tab: {
+              id: tabId,
+            },
+          });
+
+          injection
+            ? await receivingRequest({ data: tabRequests[tabId], tabId }, db)
+            : null;
         }
       }
     },
@@ -229,6 +238,10 @@ const allServices = {
     return await getConsolesByType(request, sender, db);
   },
 
+  getMetaInfo: async (request, sender) => {
+    return await getMetaInfo(request, sender, db);
+  },
+
   getUserActions: async (request, sender) => {
     return await getUserActions(request, sender, db);
   },
@@ -264,7 +277,8 @@ const allServices = {
     return await getSettingData(request, sender);
   },
   checkForInjection: async (request, sender) => {
-    return await checkForInjection(request, sender);
+    return await checkForInjection(sender);
   },
+
   irregularEvents,
 };
