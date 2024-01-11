@@ -117,8 +117,12 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
         mediaType: mediaTypes[type],
         mediaSource: await mediaConvertor(viewInfo, mediaTypes[type]),
       };
-      const res = createChecks(body);
-      console.log(res);
+      const res: any = createChecks(body);
+      if (res.headers.status === 200) {
+        console.log("API Success ");
+      } else {
+        console.log("API Failed");
+      }
     } catch (error) {
       console.error(error);
     }
