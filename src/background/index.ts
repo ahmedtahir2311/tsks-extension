@@ -183,28 +183,22 @@ const enqueueDbOperation = (operation) => {
   }
 };
 
-const executeNextOperation = () => {
+const executeNextOperation = async () => {
   if (dbOperationQueue.length === 0) {
     return; // Queue is empty
   }
 
   const currentOperation = dbOperationQueue[0];
-
-  // Execute the operation and wait for it to complete
-  currentOperation()
-    .then(() => {
-      // Remove the completed operation from the queue
-      dbOperationQueue.shift();
-      // Execute the next operation in the queue
-      executeNextOperation();
-    })
-    .catch((error) => {
-      console.error("Error executing DB operation:", error);
-
-      // Remove the failed operation and continue with the next
-      dbOperationQueue.shift();
-      executeNextOperation();
-    });
+  try {
+    // Execute the operation and wait for it to complete
+    await currentOperation();
+  } catch (error) {
+    console.error("Error executing DB operation:", error);
+  }
+  // Remove the completed operation from the queue
+  dbOperationQueue.shift();
+  // Execute the next operation in the queue
+  executeNextOperation();
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -217,9 +211,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       console.error(request, error);
     }
   };
+  enqueueDbOperation(operation);
 
   // Enqueue the operation
-  enqueueDbOperation(operation);
   return true; // indicate that you wish to send a response asynchronously
 });
 
