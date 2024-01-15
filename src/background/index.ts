@@ -66,7 +66,7 @@ chrome.runtime.onInstalled.addListener(() => {
   // });
 });
 
-const captureNetworkData = () => {
+const captureNetworkData = (url) => {
   const tabRequests = {};
 
   chrome.webRequest.onBeforeRequest.addListener(
@@ -144,13 +144,10 @@ const captureNetworkData = () => {
           };
 
           //storing Network Request in DB
-          const injection = await checkForInjection({
-            tab: {
-              id: tabId,
-            },
-          });
 
-          injection
+          const isMatchingUrl = new RegExp(responseDetails.initiator).test(url);
+
+          isMatchingUrl
             ? await receivingRequest({ data: tabRequests[tabId], tabId }, db)
             : null;
         }
@@ -174,14 +171,53 @@ chrome.tabs.onActivated.addListener((tab) => {
   });
 });
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  handleAsyncLogic(request, sender)
-    .then((a) => {
-      sendResponse(a);
+let dbOperationQueue = [];
+
+const enqueueDbOperation = (operation) => {
+  dbOperationQueue.push(operation);
+  if (dbOperationQueue.length) {
+    // If this is the only operation in the queue, execute it immediately
+    executeNextOperation();
+  }
+};
+
+const executeNextOperation = () => {
+  if (dbOperationQueue.length === 0) {
+    return; // Queue is empty
+  }
+
+  const currentOperation = dbOperationQueue[0];
+
+  // Execute the operation and wait for it to complete
+  currentOperation()
+    .then(() => {
+      // Remove the completed operation from the queue
+      dbOperationQueue.shift();
+      // Execute the next operation in the queue
+      executeNextOperation();
     })
     .catch((error) => {
-      console.error(request);
+      console.error("Error executing DB operation:", error);
+
+      // Remove the failed operation and continue with the next
+      dbOperationQueue.shift();
+      executeNextOperation();
     });
+};
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  const operation = async () => {
+    try {
+      // Your existing logic for handling async logic
+      const result = await handleAsyncLogic(request, sender);
+      sendResponse(result);
+    } catch (error) {
+      console.error(request, error);
+    }
+  };
+
+  // Enqueue the operation
+  enqueueDbOperation(operation);
   return true; // indicate that you wish to send a response asynchronously
 });
 
@@ -215,11 +251,12 @@ const allServices = {
   },
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
-    captureNetworkData();
+    captureNetworkData(sender.tab.url);
     await startInstantReplay();
     return injection;
   },
   consolingLogs: async (request, sender) => {
+    console.log(request.type);
     return await consolingLogs(request, sender, db);
   },
 

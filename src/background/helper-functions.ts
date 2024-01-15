@@ -225,6 +225,8 @@ export const getSettingData = async (request, sender) => {
 };
 
 export const checkForInjection = async (sender) => {
+  console.log("check for injection", sender);
+
   const extensionData = await chrome.storage.local.get("extensionData");
   const extensionSetting = extensionData?.extensionData || {};
   const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
@@ -232,5 +234,6 @@ export const checkForInjection = async (sender) => {
   const isMatchingUrl = enabledUrls.some((urlPattern) =>
     new RegExp(urlPattern).test(sender.tab.url)
   );
+
   return isMatchingUrl ? true : false;
 };
