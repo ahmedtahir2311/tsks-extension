@@ -27,7 +27,7 @@ const consolingLogs = async (request, sender, db) => {
       ...(existingTabData?.consoles || {}),
       [request.type]: [
         ...(existingTabData?.consoles?.[request.type]
-          ? existingTabData?.consoles[request.type]
+          ? filterOutOldData(existingTabData?.consoles[request.type])
           : [] || []),
         { createdAt: timestamp, data: request.args, type: request.type },
       ],

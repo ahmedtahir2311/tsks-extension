@@ -148,18 +148,7 @@ const captureNetworkData = (url) => {
 
           const operation = () => {
             try {
-              const isMatchingUrl = new RegExp(responseDetails.initiator).test(
-                url
-              );
-
-              if (isMatchingUrl) {
-                return receivingRequest(
-                  { data: tabRequests[tabId], tabId },
-                  db
-                );
-              } else {
-                return null;
-              }
+              return receivingRequest({ data: tabRequests[tabId], tabId }, db);
             } catch (error) {
               console.error(error);
             }
