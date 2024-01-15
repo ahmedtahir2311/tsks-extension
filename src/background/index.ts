@@ -65,6 +65,7 @@ chrome.runtime.onInstalled.addListener(() => {
   //   });
   // });
 });
+let dbOperationQueue = [];
 
 const captureNetworkData = (url) => {
   const tabRequests = {};
@@ -145,11 +146,25 @@ const captureNetworkData = (url) => {
 
           //storing Network Request in DB
 
-          const isMatchingUrl = new RegExp(responseDetails.initiator).test(url);
+          const operation = () => {
+            try {
+              const isMatchingUrl = new RegExp(responseDetails.initiator).test(
+                url
+              );
 
-          isMatchingUrl
-            ? await receivingRequest({ data: tabRequests[tabId], tabId }, db)
-            : null;
+              if (isMatchingUrl) {
+                return receivingRequest(
+                  { data: tabRequests[tabId], tabId },
+                  db
+                );
+              } else {
+                return null;
+              }
+            } catch (error) {
+              console.error(error);
+            }
+          };
+          enqueueDbOperation(operation);
         }
       }
     },
@@ -170,8 +185,6 @@ chrome.tabs.onActivated.addListener((tab) => {
     }
   });
 });
-
-let dbOperationQueue = [];
 
 const enqueueDbOperation = (operation) => {
   dbOperationQueue.push(operation);

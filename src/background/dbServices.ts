@@ -1,4 +1,4 @@
-import { filterOutOldData } from "./helper-functions";
+import { checkForInjection, filterOutOldData } from "./helper-functions";
 
 const irregularEvents = async (request, sender) => {
   console.log("Irregular Event received", { request, sender });
@@ -65,11 +65,17 @@ const sendInstantRecordEvent = async (request, sender, db) => {
 const receivingRequest = async (request, db) => {
   const existingTabData = request.tabId ? await db.getById(request.tabId) : {};
 
-  return await db.put({
-    tabId: request.tabId,
-    ...existingTabData,
-    network: filterOutOldData(request.data),
+  const isMatchingURL = await checkForInjection({
+    tab: { url: existingTabData.url },
   });
+
+  return isMatchingURL
+    ? await db.put({
+        tabId: request.tabId,
+        ...existingTabData,
+        network: filterOutOldData(request.data),
+      })
+    : null;
 };
 const receivingResponseBody = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
