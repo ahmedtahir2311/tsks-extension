@@ -10,13 +10,12 @@ import Actions from "./actions";
 import Networks from "./networks";
 import {
   getConsolesByType,
-  getMetaInfo,
+  checkChecks,
   getNetworkRequestByType,
   getUserActions,
 } from "../../common";
 import { hashingNetworkData, mediaConvertor } from "../../utils/helper";
 import { mediaTypes } from "../../constants";
-import { createChecks } from "../../api/v1/myApi";
 
 // type LoadingState = {
 //   actions?: boolean;
@@ -51,7 +50,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
         const networkData: any = await getNetworkRequestByType("");
 
         actionsData.data && setActions(actionsData.data);
-        consolesData.data && setConsoles(consolesData.data);
+        consolesData.data && setConsoles(JSON.parse(consolesData.data));
         if (networkData.data) {
           const networksRequest = hashingNetworkData(networkData.data);
           if (networksRequest["All"].length) {
@@ -89,42 +88,38 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
 
   const onSubmit = async () => {
     try {
-      const metaInfo = await getMetaInfo();
+      // const metaInfo = await getMetaInfo();
 
-      console.log({
-        type,
-        viewInfo,
-        generalInfo,
-        actions,
-        consoles,
-        network,
-        metaInfo,
-      });
       const body = {
         generalInfo: {
-          browser: generalInfo.browserInfo,
-          device: generalInfo.deviceInfo,
-          country: generalInfo.geoLocation,
-          networkSpeed: generalInfo.internetSpeedInfo,
-          viewPortSize: generalInfo.screenDimension,
-          url: generalInfo.url,
+          browser: generalInfo?.browserInfo,
+          device: generalInfo?.deviceInfo,
+          country: generalInfo?.geoLocation,
+          networkSpeed: generalInfo?.internetSpeedInfo,
+          viewPortSize: generalInfo?.screenDimension,
+          url: generalInfo?.url,
         },
         actions,
         consoles,
         network,
-        tabs: viewInfo.tabs,
-        metaInfo,
+        tabs: viewInfo?.tabs || [],
+        preview: viewInfo?.preview,
         mediaType: mediaTypes[type],
-        mediaSource: await mediaConvertor(viewInfo, mediaTypes[type]),
+        mediaSource: await mediaConvertor(viewInfo?.data, mediaTypes[type]),
       };
-      const res: any = createChecks(body);
-      if (res.headers.status === 200) {
-        console.log("API Success ");
-      } else {
-        console.log("API Failed");
-      }
+      // console.log(body);
+      // const res: any = createChecks(body);
+      // if (res.headers.status === 200) {
+      //   console.log("API Success ");
+      // } else {
+      //   console.log("API Failed");
+      // }
+      const res = await checkChecks(body);
+
+      return true;
     } catch (error) {
-      console.error(error);
+      return false;
+      // console.error(error);
     }
   };
 

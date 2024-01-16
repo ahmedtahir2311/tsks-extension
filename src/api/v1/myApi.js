@@ -19,6 +19,6 @@ export function removeUrl(body) {
 export const getExtensionData = () => {
   return client.get(`/api/extension/get-extension-data`);
 };
-export const createChecks = (body) => {
+export const createChecksAPI = (body) => {
   return client.post(`/api/checks/create-check`, body);
 };

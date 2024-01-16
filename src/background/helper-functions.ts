@@ -1,4 +1,5 @@
-import { getInstantReplays } from "./dbServices";
+import { createChecksAPI } from "../api/v1/myApi";
+import { getInstantReplays, getMetaInfo } from "./dbServices";
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -100,12 +101,12 @@ export const getGeolocationDetails = async () => {
 
                 resolve(locationDetails?.results?.[0].formatted);
               } catch (error) {
-                console.error(error);
+                // console.error(error);
                 reject("Error fetching location details");
               }
             },
             (error) => {
-              console.error(error);
+              // console.error(error);
               reject("Error getting geolocation");
             }
           );
@@ -169,10 +170,10 @@ export const showModalByType = async (request, sender, db) => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const activeTab = tabs[0];
+      const url = await chrome.tabs.captureVisibleTab(activeTab.windowId, {
+        format: "png",
+      });
       if (request.data.type === "captureScreenShot") {
-        const url = await chrome.tabs.captureVisibleTab(activeTab.windowId, {
-          format: "png",
-        });
         chrome.tabs.sendMessage(activeTab.id, {
           action: request.data.type,
           data: { type: request.type, captureUrl: url },
@@ -186,15 +187,17 @@ export const showModalByType = async (request, sender, db) => {
         chrome.tabs.sendMessage(activeTab.id, {
           action: request.data.type,
           data: { tabIds: request.data.otherData },
+          preview: url,
         });
       } else if (request.data.type === "playInstantReplays") {
         const instantReplayEvents = await getInstantReplays(
           request,
-          activeTab.id,
+          { tab: { id: activeTab.id } },
           db
         );
         chrome.tabs.sendMessage(activeTab.id, {
           action: request.data.type,
+          preview: url,
           data: instantReplayEvents,
         });
       }
@@ -234,4 +237,42 @@ export const checkForInjection = async (sender) => {
   );
 
   return isMatchingUrl ? true : false;
+};
+export const checkChecks = async (request, sender, db) => {
+  try {
+    const metaInfo = await getMetaInfo(sender, db);
+
+    const token = await chrome.storage.local.get("accessToken");
+    const headers = {
+      "Content-Type": "application/json",
+    };
+
+    if (token?.accessToken) {
+      headers["Authorization"] = token.accessToken;
+    }
+    console.log(request, metaInfo);
+
+    const res = await fetch("http://localhost:8080/api/checks/create-check", {
+      method: "POST",
+      body: JSON.stringify({
+        ...request.data,
+        metaInfo,
+      }),
+      headers: headers,
+    });
+    const responseData = await res.json();
+
+    if (res.ok) {
+      return responseData; // Return the response if the request was successful
+    } else {
+      return "No data ";
+    }
+
+    // const res = await createChecksAPI({
+    //   ...request.data,
+    //   metaInfo,
+    // });
+  } catch (error) {
+    return "No data ";
+  }
 };

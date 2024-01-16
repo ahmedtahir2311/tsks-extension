@@ -1,14 +1,14 @@
 import { checkForInjection, filterOutOldData } from "./helper-functions";
 
 const irregularEvents = async (request, sender) => {
-  console.log("Irregular Event received", { request, sender });
+  // console.log("Irregular Event received", { request, sender });
   return "Irregular Event received";
 };
 
 const scriptInjection = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   //   const timestamp = new Date().toISOString();
-  console.log("script injected");
+  // console.log("script injected");
 
   return await db.put({
     tabId: sender.tab.id,
@@ -120,7 +120,7 @@ const getInstantReplays = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   return existingTabData.instantReplayEvents;
 };
-const getMetaInfo = async (request, sender, db) => {
+const getMetaInfo = async (sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
   delete existingTabData.instantReplayEvents;
   delete existingTabData.network;

@@ -1,6 +1,7 @@
 // import { getUserLocation } from './helper';
 
 import {
+  checkChecks,
   checkForInjection,
   getBrowserInfo,
   getCurrentTabURL,
@@ -248,11 +249,12 @@ const allServices = {
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
     captureNetworkData(sender.tab.url);
-    await startInstantReplay();
+    const extensionData = await chrome.storage.local.get("extensionData");
+    const extensionSetting = extensionData?.extensionData || {};
+    extensionSetting?.instantReplay && (await startInstantReplay());
     return injection;
   },
   consolingLogs: async (request, sender) => {
-    console.log(request.type);
     return await consolingLogs(request, sender, db);
   },
 
@@ -269,10 +271,6 @@ const allServices = {
   //gettingRequests
   getConsolesByType: async (request, sender) => {
     return await getConsolesByType(request, sender, db);
-  },
-
-  getMetaInfo: async (request, sender) => {
-    return await getMetaInfo(request, sender, db);
   },
 
   getUserActions: async (request, sender) => {
@@ -311,6 +309,9 @@ const allServices = {
   },
   checkForInjection: async (request, sender) => {
     return await checkForInjection(sender);
+  },
+  checkChecks: async (request, sender) => {
+    return await checkChecks(request, sender, db);
   },
 
   irregularEvents,
