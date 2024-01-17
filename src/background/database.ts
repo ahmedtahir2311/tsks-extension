@@ -1,39 +1,39 @@
 let db = null;
-let dbOperationQueue = [];
+// let dbOperationQueue = [];
 
 const DB_NAME = "crosscheck-testDB";
 const DB_VERSION = 1;
 const TABLE_NAME = "tabs_records";
 
-const enqueueDbOperation = (operation) => {
-  dbOperationQueue.push(operation);
-  if (dbOperationQueue.length === 1) {
-    // If this is the only operation in the queue, execute it immediately
-    executeNextOperation();
-  }
-};
+// const enqueueDbOperation = (operation) => {
+//   dbOperationQueue.push(operation);
+//   if (dbOperationQueue.length === 1) {
+//     // If this is the only operation in the queue, execute it immediately
+//     executeNextOperation();
+//   }
+// };
 
-const executeNextOperation = () => {
-  if (dbOperationQueue.length === 0) {
-    return; // Queue is empty
-  }
+// const executeNextOperation = () => {
+//   if (dbOperationQueue.length === 0) {
+//     return; // Queue is empty
+//   }
 
-  const currentOperation = dbOperationQueue[0];
-  // Execute the operation and wait for it to complete
-  currentOperation()
-    .then(() => {
-      // Remove the completed operation from the queue
-      dbOperationQueue.shift();
-      // Execute the next operation in the queue
-      executeNextOperation();
-    })
-    .catch((error) => {
-      console.error("Error executing DB operation:", error);
-      // Remove the failed operation and continue with the next
-      dbOperationQueue.shift();
-      executeNextOperation();
-    });
-};
+//   const currentOperation = dbOperationQueue[0];
+//   // Execute the operation and wait for it to complete
+//   currentOperation()
+//     .then(() => {
+//       // Remove the completed operation from the queue
+//       dbOperationQueue.shift();
+//       // Execute the next operation in the queue
+//       executeNextOperation();
+//     })
+//     .catch((error) => {
+//       console.error("Error executing DB operation:", error);
+//       // Remove the failed operation and continue with the next
+//       dbOperationQueue.shift();
+//       executeNextOperation();
+//     });
+// };
 
 const initializeDatabase = () => {
   const dbOpenRequest = indexedDB.open(DB_NAME, DB_VERSION);
@@ -77,24 +77,37 @@ const initializeDatabase = () => {
     //making a Generic Put Function
     db.put = (payload, tableName = TABLE_NAME, permission = "readwrite") => {
       // Wrap the operation in a function that returns a promise
-      const operation = () => {
-        return new Promise((resolve, reject) => {
-          const transaction = db.transaction([tableName], permission);
-          const tx = transaction.objectStore(tableName);
-          const putRequest = tx.put({ ...payload });
+      // const operation = () => {
+      //   return new Promise((resolve, reject) => {
+      //     const transaction = db.transaction([tableName], permission);
+      //     const tx = transaction.objectStore(tableName);
+      //     const putRequest = tx.put({ ...payload });
 
-          putRequest.onsuccess = (event) => {
-            resolve(event.target.result);
-          };
+      //     putRequest.onsuccess = (event) => {
+      //       resolve(event.target.result);
+      //     };
 
-          putRequest.onerror = (event) => {
-            reject(event.target.error);
-          };
-        });
-      };
+      //     putRequest.onerror = (event) => {
+      //       reject(event.target.error);
+      //     };
+      //   });
+      // };
 
-      // Add this operation to the queue instead of executing it directly
-      enqueueDbOperation(operation);
+      // // Add this operation to the queue instead of executing it directly
+      // enqueueDbOperation(operation);
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([tableName], permission);
+        const tx = transaction.objectStore(tableName);
+        const putRequest = tx.put({ ...payload });
+
+        putRequest.onsuccess = (event) => {
+          resolve(event.target.result);
+        };
+
+        putRequest.onerror = (event) => {
+          reject(event.target.error);
+        };
+      });
     };
 
     //making a Generic for getById #tabId passed

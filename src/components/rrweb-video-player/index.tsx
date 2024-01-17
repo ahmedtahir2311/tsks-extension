@@ -40,7 +40,7 @@ const RrWebVideoPlayer = ({ data }) => {
         rrPlayerElement.style.boxShadow = "none";
       }
     } else {
-      console.error("Not enough data to replay.");
+      return "not Enough data";
     }
   };
   useEffect(() => {

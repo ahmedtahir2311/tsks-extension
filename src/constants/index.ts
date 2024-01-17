@@ -127,7 +127,7 @@ const statusColors = {
 const mediaTypes = {
   captureScreenShot: "Screenshot",
   screenRecording: "Recording",
-  playInstantReplays: " Instant Replay",
+  playInstantReplays: "Instant Replay",
 };
 
 export { statusCodes, statusColors, mediaTypes };

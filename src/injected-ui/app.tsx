@@ -13,6 +13,7 @@ interface ModalState {
   isOpen: boolean;
   type: string;
   data?: any; // Optional property for data
+  preview?: string;
 }
 
 function InjectedApp() {
@@ -55,6 +56,7 @@ function InjectedApp() {
           isOpen: true,
           type: request.action,
           data: request.data.captureUrl,
+          preview: request.data.captureUrl,
         });
       } else if (request.action === "startScreenRecording") {
         startRecording();
@@ -63,12 +65,14 @@ function InjectedApp() {
           isOpen: true,
           type: "screenRecording",
           data: { tabs: request.data.tabIds, ...pre.data },
+          preview: request.preview,
         }));
       } else if (request.action === "playInstantReplays") {
         setIsModalOpen({
           isOpen: true,
           type: request.action,
-          data: dataRef.current,
+          data: request.data,
+          preview: request.preview,
         });
       } else if (request.action === "startInstantRecording") {
         // this function is going to initialize the instant Replay Recording
@@ -116,7 +120,7 @@ function InjectedApp() {
           />
           <DevtoolsInfo
             type={isModalOpen.type}
-            viewInfo={isModalOpen.data}
+            viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview }}
             generalInfo={generalInfo}
           />
         </Modal>

@@ -81,13 +81,14 @@ const checkForInjection = async () => {
   const resp = await query.get("checkForInjection");
   return resp;
 };
-const getMetaInfo = async () => {
-  const resp = await query.get("getMetaInfo");
+
+const checkChecks = async (body) => {
+  const resp = await query.post("checkChecks", body);
   return resp;
 };
 
 export {
-  getMetaInfo,
+  checkChecks,
   showModalByType,
   getAllDataFromModal,
   sendInstantRecordEvent,

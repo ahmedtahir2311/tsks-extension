@@ -68,9 +68,7 @@ export const mediaConvertor = async (data, type) => {
   if (type === "Screenshot" || type === "Instant Replay") {
     return data;
   } else if (type === "Recording") {
-    console.log(data, type);
     const videoBase64 = await convertBlobToBase64(data.url, data.blob.type);
-    console.log(videoBase64);
     return videoBase64;
   }
 };

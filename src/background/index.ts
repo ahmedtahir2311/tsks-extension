@@ -1,6 +1,7 @@
 // import { getUserLocation } from './helper';
 
 import {
+  checkChecks,
   checkForInjection,
   getBrowserInfo,
   getCurrentTabURL,
@@ -65,8 +66,9 @@ chrome.runtime.onInstalled.addListener(() => {
   //   });
   // });
 });
+let dbOperationQueue = [];
 
-const captureNetworkData = () => {
+const captureNetworkData = (url) => {
   const tabRequests = {};
 
   chrome.webRequest.onBeforeRequest.addListener(
@@ -144,15 +146,15 @@ const captureNetworkData = () => {
           };
 
           //storing Network Request in DB
-          const injection = await checkForInjection({
-            tab: {
-              id: tabId,
-            },
-          });
 
-          injection
-            ? await receivingRequest({ data: tabRequests[tabId], tabId }, db)
-            : null;
+          const operation = () => {
+            try {
+              return receivingRequest({ data: tabRequests[tabId], tabId }, db);
+            } catch (error) {
+              console.error(error);
+            }
+          };
+          enqueueDbOperation(operation);
         }
       }
     },
@@ -174,14 +176,45 @@ chrome.tabs.onActivated.addListener((tab) => {
   });
 });
 
+const enqueueDbOperation = (operation) => {
+  dbOperationQueue.push(operation);
+  if (dbOperationQueue.length) {
+    // If this is the only operation in the queue, execute it immediately
+    executeNextOperation();
+  }
+};
+
+const executeNextOperation = async () => {
+  if (dbOperationQueue.length === 0) {
+    return; // Queue is empty
+  }
+
+  const currentOperation = dbOperationQueue[0];
+  try {
+    // Execute the operation and wait for it to complete
+    await currentOperation();
+  } catch (error) {
+    console.error("Error executing DB operation:", error);
+  }
+  // Remove the completed operation from the queue
+  dbOperationQueue.shift();
+  // Execute the next operation in the queue
+  executeNextOperation();
+};
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  handleAsyncLogic(request, sender)
-    .then((a) => {
-      sendResponse(a);
-    })
-    .catch((error) => {
-      console.error(request);
-    });
+  const operation = async () => {
+    try {
+      // Your existing logic for handling async logic
+      const result = await handleAsyncLogic(request, sender);
+      sendResponse(result);
+    } catch (error) {
+      console.error(request, error);
+    }
+  };
+  enqueueDbOperation(operation);
+
+  // Enqueue the operation
   return true; // indicate that you wish to send a response asynchronously
 });
 
@@ -215,8 +248,10 @@ const allServices = {
   },
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
-    captureNetworkData();
-    await startInstantReplay();
+    captureNetworkData(sender.tab.url);
+    const extensionData = await chrome.storage.local.get("extensionData");
+    const extensionSetting = extensionData?.extensionData || {};
+    extensionSetting?.instantReplay && (await startInstantReplay());
     return injection;
   },
   consolingLogs: async (request, sender) => {
@@ -236,10 +271,6 @@ const allServices = {
   //gettingRequests
   getConsolesByType: async (request, sender) => {
     return await getConsolesByType(request, sender, db);
-  },
-
-  getMetaInfo: async (request, sender) => {
-    return await getMetaInfo(request, sender, db);
   },
 
   getUserActions: async (request, sender) => {
@@ -278,6 +309,9 @@ const allServices = {
   },
   checkForInjection: async (request, sender) => {
     return await checkForInjection(sender);
+  },
+  checkChecks: async (request, sender) => {
+    return await checkChecks(request, sender, db);
   },
 
   irregularEvents,
