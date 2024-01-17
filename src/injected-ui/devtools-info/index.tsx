@@ -88,8 +88,6 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
 
   const onSubmit = async () => {
     try {
-      // const metaInfo = await getMetaInfo();
-
       const body = {
         generalInfo: {
           browser: generalInfo?.browserInfo,
@@ -99,27 +97,21 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
           viewPortSize: generalInfo?.screenDimension,
           url: generalInfo?.url,
         },
-        actions,
-        consoles,
-        network,
+        actions: actions || [],
+        consoles: Object.values(consoles)?.flatMap((x) => x) || [],
+        network: network?.All || [],
         tabs: viewInfo?.tabs || [],
         preview: viewInfo?.preview,
         mediaType: mediaTypes[type],
         mediaSource: await mediaConvertor(viewInfo?.data, mediaTypes[type]),
       };
-      // console.log(body);
-      // const res: any = createChecks(body);
-      // if (res.headers.status === 200) {
-      //   console.log("API Success ");
-      // } else {
-      //   console.log("API Failed");
-      // }
+      console.log({ body });
+
       const res = await checkChecks(body);
 
       return true;
     } catch (error) {
       return false;
-      // console.error(error);
     }
   };
 
