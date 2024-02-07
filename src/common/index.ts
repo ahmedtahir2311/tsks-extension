@@ -1,11 +1,11 @@
 // ALl scripts or functions to be used for both extension and injected scripts etc
 //all the functions that send Data from ExtensionUI to MainWindowTab would be written here
-import { record } from "rrweb";
+import { record } from 'rrweb';
 
 import {
   getGeolocationDetails,
   getScreenDimensions,
-} from "../background/helper-functions";
+} from '../background/helper-functions';
 
 const query = {
   get: (url) => {
@@ -18,13 +18,14 @@ const query = {
 
 function sendMessageToBackground(message) {
   return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage(message, (response) => {
-      if (chrome.runtime.lastError) {
-        reject(chrome.runtime.lastError);
-      } else {
-        resolve(response);
-      }
-    });
+    if (chrome.runtime?.id)
+      chrome.runtime.sendMessage(message, (response) => {
+        if (chrome.runtime.lastError) {
+          reject(chrome.runtime.lastError);
+        } else {
+          resolve(response);
+        }
+      });
   });
 }
 
@@ -36,7 +37,7 @@ const getAllDataFromModal = async () => {
   const screenDimension = getScreenDimensions();
   const geoLocation = await getGeolocationDetails();
 
-  const resp: any = await query.get("getAllDataFromModal");
+  const resp: any = await query.get('getAllDataFromModal');
   const responseData = {
     ...resp.data,
     screenDimension,
@@ -46,44 +47,44 @@ const getAllDataFromModal = async () => {
 };
 
 const showModalByType = async (type) => {
-  const resp = await query.post("showModalByType", { type });
+  const resp = await query.post('showModalByType', { type });
   // return resp;
 };
 
 const sendInstantRecordEvent = async (data) => {
-  const resp = await query.post("sendInstantRecordEvent", data);
+  const resp = await query.post('sendInstantRecordEvent', data);
   return resp;
 };
 
 const getConsolesByType = async (type) => {
-  const resp = await query.post("getConsolesByType", { type });
+  const resp = await query.post('getConsolesByType', { type });
   return resp;
 };
 
 const getUserActions = async (type) => {
-  const resp = await query.post("getUserActions", { type });
+  const resp = await query.post('getUserActions', { type });
   return resp;
 };
 const getNetworkRequestByType = async (type) => {
-  const resp = await query.post("getNetworkRequestByType", { type });
+  const resp = await query.post('getNetworkRequestByType', { type });
   return resp;
 };
 const sendSettingData = async (data) => {
-  const resp = await query.post("sendSettingData", { ...data });
+  const resp = await query.post('sendSettingData', { ...data });
 
   return resp;
 };
 const getSettingData = async () => {
-  const resp = await query.get("getSettingData");
+  const resp = await query.get('getSettingData');
   return resp;
 };
 const checkForInjection = async () => {
-  const resp = await query.get("checkForInjection");
+  const resp = await query.get('checkForInjection');
   return resp;
 };
 
 const checkChecks = async (body) => {
-  const resp = await query.post("checkChecks", body);
+  const resp = await query.post('checkChecks', body);
   return resp;
 };
 
