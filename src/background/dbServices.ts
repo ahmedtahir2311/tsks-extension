@@ -1,8 +1,8 @@
-import { checkForInjection, filterOutOldData } from "./helper-functions";
+import { checkForInjection, filterOutOldData } from './helper-functions';
 
 const irregularEvents = async (request, sender) => {
   // console.log("Irregular Event received", { request, sender });
-  return "Irregular Event received";
+  return 'Irregular Event received';
 };
 
 const scriptInjection = async (request, sender, db) => {
@@ -80,7 +80,7 @@ const receivingRequest = async (request, db) => {
 const receivingResponseBody = async (request, sender, db) => {
   const existingTabData = sender.tab.id ? await db.getById(sender.tab.id) : {};
 
-  const recordIndexToUpdate = existingTabData.network.findIndex(
+  const recordIndexToUpdate = existingTabData?.network?.findIndex(
     (x) => x.method === request.method && x.url === request.url
   );
 
