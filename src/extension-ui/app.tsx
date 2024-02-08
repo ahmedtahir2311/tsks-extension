@@ -1,75 +1,51 @@
 import { useEffect, useState } from 'react';
+import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
 
 import Home from './components/home/home';
 import Login from './components/login';
 import Setting from './components/setting';
 
-import { getExtensionData } from '../api/v1/myApi';
-import { sendSettingData } from '../common';
+import { setAuthHeader } from '../api/axios-config';
 
-import Logo from '../assets/icons/logo';
 import style from './extension-menu.module.scss';
 
 const App = () => {
-  const [loading, setLoading] = useState(true);
-  const [settingLoading, setSettingLoading] = useState(true);
-
-  const [LoggedIn, setLoggedIn] = useState(false);
-  const [setting, setSetting] = useState(false);
-  const [error, setError] = useState(null);
-
-  const checkForLoggedIn = async () => {
-    setLoading(true);
-    const token = await chrome.storage.local.get('accessToken');
-    if (token.accessToken) {
-      setLoggedIn(true);
-    }
-    setLoading(false);
-  };
-
-  const fetchData = async () => {
-    try {
-      setSettingLoading(true);
-      const response = await getExtensionData();
-      sendSettingData(response?.data?.extension);
-    } catch (error) {
-      setError(error.message);
-      setSettingLoading(false);
-    } finally {
-      setSettingLoading(false);
-    }
-  };
+  const [accessToken, setAccessToken] = useState(
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDkxYjYwNmI1NTFkZjIzZTJjMGM2OGEiLCJpYXQiOjE3MDc0MjAxMDUsImV4cCI6MTcwNzY3OTMwNX0.05lRDNJ2nIP2Wajp_mW1QhZGBPjE5scig8X177KfMvc'
+  );
 
   useEffect(() => {
-    checkForLoggedIn();
+    // chrome.storage.local.get('accessToken').then((extensionData) => {
+    //   setAccessToken(extensionData);
+    // });
+    // const messageListener = (message, sender, sendResponse) => {
+    //   if (message.message === 'AUTH_TOKEN') {
+    //     chrome.storage.local.set({ accessToken: message.token }, () => {
+    //       setAccessToken(message.token);
+    // setAuthHeader(message.token);
+    setAuthHeader(accessToken);
+    //     });
+    //     sendResponse({ reply: 'Login success' });
+    //   }
+    //   return true;
+    // };
+    // chrome.runtime.onMessage.addListener(messageListener);
   }, []);
-
-  useEffect(() => {
-    if (LoggedIn) fetchData();
-  }, [LoggedIn]);
-
-  if (LoggedIn && setting) {
-    return (
-      <Setting
-        setSetting={setSetting}
-        settingLoading={settingLoading}
-        refetch={fetchData}
-      />
-    );
-  }
 
   return (
     <div className={style.body}>
-      <div className={style.logo}>
-        <Logo />
-      </div>
-      {loading ? (
-        <>Loading</>
-      ) : LoggedIn && !setting ? (
-        <Home setSetting={setSetting} />
-      ) : (
-        <Login setLoggedIn={setLoggedIn} />
-      )}
+      <Router>
+        {accessToken ? (
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/settings" element={<Setting />} />
+          </Routes>
+        ) : (
+          <Routes>
+            <Route path="/" element={<Login />} />
+          </Routes>
+        )}
+      </Router>
     </div>
   );
 };

@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from "react";
-import CaptureScreenshot from "../capture-screenshot";
-import ScreenRecording from "../../components/screen-recording";
-import InstantReplay from "../../components/instant-replay";
-import SettingIcon from "../../../assets/icons/setting-icon";
+import React, { useEffect, useState } from 'react';
+import CaptureScreenshot from '../capture-screenshot';
+import ScreenRecording from '../../components/screen-recording';
+import InstantReplay from '../../components/instant-replay';
+import SettingIcon from '../../../assets/icons/setting-icon';
 
-import style from "./home.module.scss";
-import Logo from "../../../assets/icons/logo";
+import style from './home.module.scss';
+import { useNavigate } from 'react-router-dom';
 
-const Home = ({ setSetting }) => {
+const Home = () => {
+  const navigate = useNavigate();
   return (
     <>
       <div className={style.customFlexContainer}>
@@ -18,12 +19,19 @@ const Home = ({ setSetting }) => {
       <div className={style.lowerDiv}>
         <div
           className={style.settingContainer}
-          onClick={() => setSetting(true)}
+          onClick={() => navigate('/settings')}
         >
           <SettingIcon />
           <p> Settings</p>
         </div>
-        <p>Go to App</p>
+        <p
+          style={{
+            cursor: 'pointer',
+          }}
+          onClick={() => window.open('http://localhost:3000', '_blank')}
+        >
+          Go to App
+        </p>
       </div>
     </>
   );

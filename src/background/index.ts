@@ -31,9 +31,27 @@ import { db, initializeDatabase } from './database';
 
 chrome.runtime.onMessageExternal.addListener(
   (request, sender, sendResponse) => {
-    if (request) {
-      console.log('Token ::: ', request);
-      sendResponse({ success: true, message: 'Token has been received' });
+    if (
+      ![
+        'https://app.crosscheck.cloud',
+        'https://app-dev.crosscheck.cloud',
+        'http://localhost:3000',
+      ].includes(sender.origin)
+    )
+      return null;
+    else {
+      if (request) {
+        console.log(request.token, 'request.token');
+        chrome.storage.local.set({ accessToken: request.token }, function () {
+          console.log('Value is set to ' + request.token);
+        });
+        chrome.runtime.sendMessage(
+          { message: 'AUTH_TOKEN', token: request.token },
+          function (response) {
+            sendResponse({ success: true, message: response.reply });
+          }
+        );
+      }
     }
   }
 );
@@ -292,16 +310,3 @@ const allServices = {
 
   irregularEvents,
 };
-
-/* 
-Solutions
-
-1- Change DB to hold the data in this format 
-logsDataTable,
-networkDataTable,
-userActionsDataTable,
-replayDataTable,
-
-3- Use Local forage
-
-*/
