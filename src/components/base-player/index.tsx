@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from 'react';
+import BaseTrimmer from '../base-trimmer/index.js';
+import RRWebPlayer from '../rrweb-player/index.js';
+import { VideoPlayerEnum } from '../../enums/VideoPlayer.enum.js';
+import getBlobDuration from 'get-blob-duration'
+
+
+interface BasePlayerProps {
+    source: any;
+    type: VideoPlayerEnum;
+}
+
+const BasePlayer = ({ source, type }: BasePlayerProps) => {
+    const videoRef = useRef<any>(null);
+
+    const [timestamps, setTimestamps] = useState<number[]>([]);
+    const [startHead, setStartHead] = useState<number | null>(null);
+    const [isPlaying, setIsPlaying] = useState<boolean>(false);
+    const [startTime, setStartTime] = useState<string | number>(0);
+    const [endTime, setEndTime] = useState<string | number>(0);
+    const [videoDuration, setVideoDuration] = useState<number>(0);
+    const [endHead, setEndHead] = useState<number>(0);
+    const [currentTime, setCurrentTime] = useState<number>(0);
+    const [newStartTime, setNewStartTime] = useState<number>(0)
+    const [newEndTime, setNewEndTime] = useState<number>(0)
+
+
+    useEffect(() => {
+        if (type === VideoPlayerEnum.INSTANT_REPLAY) {
+            const timestampsArray: number[] = source.map((item) => item.timestamp);
+            setTimestamps(timestampsArray);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (type === VideoPlayerEnum.INSTANT_REPLAY) {
+            setStartTime(new Date(timestamps[0]) as any);
+            setEndTime(new Date(timestamps[timestamps.length - 1]) as any);
+        }
+    }, [timestamps]);
+
+    const handleChange = (values) => {
+        if (type === VideoPlayerEnum.INSTANT_REPLAY) {
+            setStartHead(values[0] - timestamps[0]);
+        } else if (type === VideoPlayerEnum.VIDEO) {
+            const newStartTime = Math.round(values[0]);
+            const newEndTime = Math.round(values[1]);
+
+            const duration = newEndTime - newStartTime;
+            setNewStartTime(newStartTime)
+            setNewEndTime(newEndTime)
+            setVideoDuration(duration);
+            const video = videoRef.current;
+            video.currentTime = newStartTime;
+        }
+    };
+
+    const togglePlay = () => {
+        const video = videoRef.current;
+        if (type === VideoPlayerEnum.INSTANT_REPLAY) {
+            setIsPlaying(!isPlaying);
+        } else if (type === VideoPlayerEnum.VIDEO) {
+            if (video.paused) {
+                video.play().catch(error => {
+                    console.error('Error playing video:', error);
+                });
+                setIsPlaying(true);
+            } else {
+                video.pause();
+                setIsPlaying(false);
+            }
+        }
+    };
+
+    const handleMetadataLoaded = async () => {
+        const video = videoRef.current;
+        const duration = await getBlobDuration(source?.url)
+        setVideoDuration(duration);
+        if (type === VideoPlayerEnum.VIDEO) {
+            setStartTime(0);
+            setEndTime(duration);
+        }
+    };
+
+    useEffect(() => {
+        if (type === VideoPlayerEnum.VIDEO) {
+
+            const video = videoRef.current;
+            const handleTimeUpdate = () => {
+                setCurrentTime(video.currentTime);
+                if (newEndTime && video.currentTime >= newEndTime) {
+                    video.currentTime = newStartTime
+                    video.pause();
+                }
+            };
+            video.addEventListener('timeupdate', handleTimeUpdate);
+            return () => {
+                video.removeEventListener('timeupdate', handleTimeUpdate);
+            };
+        }
+    }, [newEndTime, isPlaying, newStartTime]);
+
+    const onDurationChange = (val: number) => setEndHead(val * 1000);
+
+
+    return (
+        <div >
+            {Boolean(type === VideoPlayerEnum.INSTANT_REPLAY) ? (
+                <div>
+                    <RRWebPlayer
+                        events={source}
+                        isPlaying={isPlaying}
+                        startHead={startHead ? startHead : new Date(timestamps[0]).getMilliseconds()}
+                        endHead={endHead}
+                    />
+                </div>
+            ) : (
+                <div>
+                    <video
+                        ref={videoRef}
+                        width={600}
+                        height={200}
+                        controls
+                        onLoadedMetadata={handleMetadataLoaded}
+                    >
+                        <source src={source?.url} />
+                    </video>
+                </div>
+            )}
+            <div>
+                <BaseTrimmer
+                    startTime={startTime as any}
+                    endTime={endTime as any}
+                    onChange={handleChange}
+                    playPause={togglePlay}
+                    isPlaying={isPlaying}
+                    videoLength={videoDuration ? videoDuration : null}
+                    onDurationchange={onDurationChange}
+                />
+            </div>
+            {/* <p>{currentTime}</p> */}
+        </div>
+    );
+};
+
+export default BasePlayer;

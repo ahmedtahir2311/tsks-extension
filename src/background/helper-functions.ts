@@ -101,12 +101,10 @@ export const getGeolocationDetails = async () => {
 
                 resolve(locationDetails?.results?.[0].formatted);
               } catch (error) {
-                // console.error(error);
                 reject("Error fetching location details");
               }
             },
             (error) => {
-              // console.error(error);
               reject("Error getting geolocation");
             }
           );
@@ -170,7 +168,8 @@ export const showModalByType = async (request, sender, db) => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const activeTab = tabs[0];
-      const url = await chrome.tabs.captureVisibleTab(activeTab.windowId, {
+      console.log("tabs console",tabs)
+      const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
         format: "png",
       });
       if (request.data.type === "captureScreenShot") {
