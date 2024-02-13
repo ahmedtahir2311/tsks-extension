@@ -12,7 +12,7 @@ import {
   sendSettingData,
   showModalByType,
   startInstantReplay,
-} from "./helper-functions";
+} from './helper-functions';
 import {
   consolingLogs,
   getConsolesByType,
@@ -25,46 +25,22 @@ import {
   sendInstantRecordEvent,
   userActions,
   getMetaInfo,
-} from "./dbServices";
+} from './dbServices';
 
-import { db, initializeDatabase } from "./database";
+import { db, initializeDatabase } from './database';
+
+chrome.runtime.onMessageExternal.addListener(
+  (request, sender, sendResponse) => {
+    if (request) {
+      console.log('Token ::: ', request);
+      sendResponse({ success: true, message: 'Token has been received' });
+    }
+  }
+);
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("CrossCheck-Installed ");
+  console.log('CrossCheck-Installed ');
   initializeDatabase();
-  //     // Fetch stored URLs from chrome.storage.local
-  //     chrome.storage.local.get("extensionData", async (data) => {
-  //       const extensionSetting = data?.extensionData || {};
-  //       const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
-
-  //       // Check if the current URL matches any stored URL pattern
-  //       const isMatchingUrl = enabledUrls.some((urlPattern) =>
-  //         new RegExp(urlPattern).test(tab.url)
-  //       );
-
-  //       // // If there is a match, inject the content script
-  //       if (isMatchingUrl) {
-  //         registerContentScripting(tab.id, enabledUrls);
-  //         // injectContentScript(tab.id);
-
-  //         if (extensionSetting?.enableNetworkCapture) {
-  //           captureNetworkData();
-  //         }
-  //         if (extensionSetting?.instantReplay) {
-  //           await startInstantReplay();
-  //         }
-  //       }
-  //     });
-  //   }
-  // });
-
-  // chrome.tabs.onRemoved.addListener((tabId) => {
-  //   chrome.storage.local.get("extensionData", async (data) => {
-  //     const extensionSetting = data?.extensionData || {};
-  //     const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
-  //     unRegisterContentScripting(tabId, enabledUrls);
-  //   });
-  // });
 });
 let dbOperationQueue = [];
 
@@ -85,7 +61,7 @@ const captureNetworkData = (url) => {
           const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
 
           const indexToUpdate =
-            tabRequests[tabId].findIndex(
+            tabRequests[tabId]?.findIndex(
               (x) => x.requestId === requestDetails.requestId
             ) || -1;
 
@@ -104,8 +80,8 @@ const captureNetworkData = (url) => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestBody", "extraHeaders"]
+    { urls: ['<all_urls>'] },
+    ['requestBody', 'extraHeaders']
   );
   chrome.webRequest.onBeforeSendHeaders.addListener(
     (requestDetails) => {
@@ -113,7 +89,7 @@ const captureNetworkData = (url) => {
 
       if (tabId !== -1) {
         const indexToUpdate =
-          tabRequests[tabId].findIndex(
+          tabRequests[tabId]?.findIndex(
             (x) => x.requestId === requestDetails.requestId
           ) || -1;
 
@@ -124,8 +100,8 @@ const captureNetworkData = (url) => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["requestHeaders", "extraHeaders"]
+    { urls: ['<all_urls>'] },
+    ['requestHeaders', 'extraHeaders']
   );
   chrome.webRequest.onCompleted.addListener(
     async (responseDetails) => {
@@ -133,7 +109,7 @@ const captureNetworkData = (url) => {
 
       if (tabId !== -1) {
         const indexToUpdate =
-          tabRequests[tabId].findIndex(
+          tabRequests[tabId]?.findIndex(
             (x) => x.requestId === responseDetails.requestId
           ) || -1;
 
@@ -158,8 +134,8 @@ const captureNetworkData = (url) => {
         }
       }
     },
-    { urls: ["<all_urls>"] },
-    ["responseHeaders"]
+    { urls: ['<all_urls>'] },
+    ['responseHeaders']
   );
 };
 // Call the function to start capturing network data
@@ -194,7 +170,7 @@ const executeNextOperation = async () => {
     // Execute the operation and wait for it to complete
     await currentOperation();
   } catch (error) {
-    console.error("Error executing DB operation:", error);
+    console.error('Error executing DB operation:', error);
   }
   // Remove the completed operation from the queue
   dbOperationQueue.shift();
@@ -250,7 +226,7 @@ const allServices = {
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender, db);
     captureNetworkData(sender.tab.url);
-    const extensionData = await chrome.storage.local.get("extensionData");
+    const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
     extensionSetting?.instantReplay && (await startInstantReplay());
     return injection;
@@ -283,9 +259,9 @@ const allServices = {
   },
   
   showModalByType: async (request, sender) => {
-    if (request.data.type === "startScreenRecording") {
+    if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;
-    } else if (request.data.type === "stopScreenRecording") {
+    } else if (request.data.type === 'stopScreenRecording') {
       tabCapturing = false;
       const uniqueTabsMap = {};
       const uniqueTabsObjects = [];
@@ -318,3 +294,16 @@ const allServices = {
 
   irregularEvents,
 };
+
+/* 
+Solutions
+
+1- Change DB to hold the data in this format 
+logsDataTable,
+networkDataTable,
+userActionsDataTable,
+replayDataTable,
+
+3- Use Local forage
+
+*/

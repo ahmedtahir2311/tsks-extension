@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import Logo from "../assets/icons/logo";
+import Home from './components/home/home';
+import Login from './components/login';
+import Setting from './components/setting';
 
-import Home from "./components/home/home";
-import Login from "./components/login";
+import { getExtensionData } from '../api/v1/myApi';
+import { sendSettingData } from '../common';
 
-import style from "./extension-menu.module.scss";
-import Setting from "./components/setting";
-import { getExtensionData } from "../api/v1/myApi";
-import { sendSettingData } from "../common";
+import Logo from '../assets/icons/logo';
+import style from './extension-menu.module.scss';
 
 const App = () => {
   const [loading, setLoading] = useState(true);
@@ -20,7 +20,7 @@ const App = () => {
 
   const checkForLoggedIn = async () => {
     setLoading(true);
-    const token = await chrome.storage.local.get("accessToken");
+    const token = await chrome.storage.local.get('accessToken');
     if (token.accessToken) {
       setLoggedIn(true);
     }

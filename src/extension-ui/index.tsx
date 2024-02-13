@@ -1,18 +1,14 @@
-import React from "react";
-import "../assets/extension-main.css";
+import React from 'react';
+import { createRoot } from 'react-dom/client';
 
-import { createRoot } from "react-dom/client";
+import App from './app';
 
-import App from "./app";
-// import Setting from "../extension-ui/components/setting";
-// import InjectedApp from "../injected-ui";
+import '../assets/extension-main.css';
 
-createRoot(document.getElementById("root") as HTMLElement).render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <div className="extension-root">
       <App />
     </div>
-    {/* <Setting /> */}
-    {/* <InjectedApp /> */}
   </React.StrictMode>
 );

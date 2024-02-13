@@ -24,6 +24,7 @@
     "react-json-view": "^1.21.3",
     "react-media-recorder-2": "^1.6.23",
     "react-resizable": "^3.0.5",
+    "react-router-dom": "^6.22.0",
     "rrweb": "^2.0.0-alpha.4",
     "rrweb-player": "^1.0.0-alpha.4",
     "sass": "^1.69.5",

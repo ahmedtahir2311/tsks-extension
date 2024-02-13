@@ -46,5 +46,8 @@
       "matches": ["<all_urls>"],
       "js": ["src/content-scripts/inject.ts"]
     }
-  ]
+  ],
+  "externally_connectable": {
+    "matches": ["http://localhost:3000/*"]
+  }
 }
