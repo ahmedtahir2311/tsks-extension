@@ -1,17 +1,39 @@
 import style from './style.module.scss';
-import Logo from '../../../assets/icons/logo';
+import arrow from '../../../assets/icons/arrow.svg';
 
 const Login = () => {
   return (
-    <div className={style.logo}>
-      <Logo />
-
-      <p>
-        <strong onClick={() => window.open('http://localhost:3000', '_blank')}>
-          Login
-        </strong>
-        to use the extension!
-      </p>
+    <div className={style.login} style={{ width: '340px' }}>
+      <h1>Signup to Crosscheck Now</h1>
+      <div className={style.innerFlex}>
+        <img src={arrow} alt="" />
+        <p>Quick Bugs Reporting and Easy Debugging</p>
+      </div>
+      <div className={style.innerFlex}>
+        <img src={arrow} alt="" />
+        <p>Capture Bugs, Not Just Screenshots or Screen Recording</p>
+      </div>
+      <div className={style.innerFlex}>
+        <img src={arrow} alt="" />
+        <p>Safeguarding Your Data, Respecting Your Privacy.</p>
+      </div>
+      <button
+        className={style.btn}
+        onClick={() => window.open('http://localhost:3000', '_blank')}
+      >
+        Signup
+      </button>
+      <div className={style.flex}>
+        <p>
+          Already have an account?
+          <button
+            className={style.btn1}
+            onClick={() => window.open('http://localhost:3000', '_blank')}
+          >
+            Login
+          </button>
+        </p>
+      </div>
     </div>
   );
 };

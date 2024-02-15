@@ -197,6 +197,7 @@ const executeNextOperation = async () => {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  console.log(request, sender)
   const operation = async () => {
     try {
       // Your existing logic for handling async logic
@@ -274,6 +275,7 @@ const allServices = {
   getNetworkRequestByType: async (request, sender) => {
     return await getNetworkRequestByType(request, sender, db);
   },
+  
   showModalByType: async (request, sender) => {
     if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;

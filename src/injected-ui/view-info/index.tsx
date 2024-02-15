@@ -1,23 +1,25 @@
 import React, { useEffect } from "react";
+import { ImageEditor } from "../../components";
+import BasePlayer from "../../components/base-player";
+import { VideoPlayerEnum } from "../../enums/VideoPlayer.enum";
 
-import style from "./style.module.scss";
-import { ImageEditor, RrWebVideoPlayer, VideoPlayer } from "../../components";
 const ViewInfo = ({ type, data }) => {
   return (
     <>
-      <div className={style.mainContainer}>
-        <div className={style.flexDiv}>
           {type === "captureScreenShot" ? (
             <ImageEditor data={data} />
           ) : type === "screenRecording" ? (
-            <VideoPlayer data={data} />
+              <div style={{
+                flex: 1,
+                height: "100%",
+              }}>
+                <BasePlayer type={VideoPlayerEnum.VIDEO} source={data} />
+              </div>
           ) : type === "playInstantReplays" ? (
-            <RrWebVideoPlayer data={data} />
+            <BasePlayer type={VideoPlayerEnum.INSTANT_REPLAY} source={data} />
           ) : (
             <></>
           )}
-        </div>
-      </div>
     </>
   );
 };
