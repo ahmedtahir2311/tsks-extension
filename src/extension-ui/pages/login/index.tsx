@@ -1,11 +1,10 @@
-import arrow from "../../../assets/icons/arrow.svg";
-import logo from "../../../assets/icons/logo.svg";
-import style from "./login.module.scss";
+import style from './style.module.scss';
+import arrow from '../../../assets/icons/arrow.svg';
+import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
 
-const PreAuthPage = ({ setNavToPreAuth }) => {
+const Login = () => {
   return (
-    <div className={style.login} style={{width:'340px'}}>
-
+    <div className={style.login} style={{ width: '340px' }}>
       <h1>Signup to Crosscheck Now</h1>
       <div className={style.innerFlex}>
         <img src={arrow} alt="" />
@@ -19,15 +18,25 @@ const PreAuthPage = ({ setNavToPreAuth }) => {
         <img src={arrow} alt="" />
         <p>Safeguarding Your Data, Respecting Your Privacy.</p>
       </div>
-      <button className={style.btn}>Signup</button>
+      <button
+        className={style.btn}
+        onClick={() => window.open(CROSSCHECK_WEBSITE, '_blank')}
+      >
+        Signup
+      </button>
       <div className={style.flex}>
         <p>
           Already have an account?
-          <button className={style.btn1} onClick={(() => setNavToPreAuth(false))}>Login</button>
+          <button
+            className={style.btn1}
+            onClick={() => window.open(CROSSCHECK_WEBSITE, '_blank')}
+          >
+            Login
+          </button>
         </p>
       </div>
     </div>
   );
 };
 
-export default PreAuthPage;
+export default Login;
