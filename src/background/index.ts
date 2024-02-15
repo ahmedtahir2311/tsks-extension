@@ -30,7 +30,7 @@ import {
 import { db, initializeDatabase } from './database';
 
 chrome.runtime.onMessageExternal.addListener(
-  (request, sender, sendResponse) => {
+  async (request, sender, sendResponse) => {
     if (
       ![
         'https://app.crosscheck.cloud',
@@ -41,13 +41,10 @@ chrome.runtime.onMessageExternal.addListener(
       return null;
     else {
       if (request) {
-        console.log(request.token, 'request.token');
-        chrome.storage.local.set({ accessToken: request.token }, function () {
-          console.log('Value is set to ' + request.token);
-        });
+        await chrome.storage.local.set({ accessToken: request.token });
         chrome.runtime.sendMessage(
           { message: 'AUTH_TOKEN', token: request.token },
-          function (response) {
+          (response) => {
             sendResponse({ success: true, message: response.reply });
           }
         );
@@ -197,7 +194,7 @@ const executeNextOperation = async () => {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log(request, sender)
+  console.log(request, sender);
   const operation = async () => {
     try {
       // Your existing logic for handling async logic
@@ -275,7 +272,7 @@ const allServices = {
   getNetworkRequestByType: async (request, sender) => {
     return await getNetworkRequestByType(request, sender, db);
   },
-  
+
   showModalByType: async (request, sender) => {
     if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;

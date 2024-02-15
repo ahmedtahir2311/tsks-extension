@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
 
-import Home from './components/home/home';
-import Login from './components/login';
-import Setting from './components/setting';
+import Home from './pages/home/home';
+import Login from './pages/login';
+import Setting from './pages/setting';
 
 import { setAuthHeader } from '../api/axios-config';
 
@@ -14,14 +14,16 @@ const App = () => {
 
   useEffect(() => {
     chrome.storage.local.get('accessToken').then((extensionData: any) => {
-      setAccessToken(extensionData);
+      if (extensionData?.accessToken) {
+        setAccessToken(extensionData?.accessToken);
+        setAuthHeader(extensionData?.accessToken);
+      }
     });
     const messageListener = (message, sender, sendResponse) => {
       if (message.message === 'AUTH_TOKEN') {
         chrome.storage.local.set({ accessToken: message.token }, () => {
           setAccessToken(message.token);
           setAuthHeader(message.token);
-          setAuthHeader(accessToken);
         });
         sendResponse({ reply: 'Login success' });
       }

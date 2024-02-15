@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import ArrowDownStockIcon from '../../../assets/icons/arrow-down-stock-icon';
 import BackArrowIcon from '../../../assets/icons/back-arrow-icon';
@@ -12,8 +12,6 @@ import {
   removeUrl,
   updateExtension,
 } from '../../../api/v1/myApi';
-import { useForm } from 'react-hook-form';
-import { getSettingData } from '../../../common';
 import { useNavigate } from 'react-router-dom';
 
 const Setting = () => {
@@ -22,11 +20,7 @@ const Setting = () => {
   const [openMenu, setOpenMenu] = useState(false);
   const [newUrl, setNewUrl] = useState('');
   const [newUrlError, setNewUrlError] = useState('');
-  const [selectedValue, setSelectedValue] = useState('');
-
   const [extensionData, setExtensionData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  // const [error, setError] = useState(null);
 
   useEffect(() => {
     fetchData();
@@ -34,16 +28,10 @@ const Setting = () => {
 
   const fetchData = async () => {
     try {
-      // setSettingLoading(true);
       const response = await getExtensionData();
-      console.log(response);
       setExtensionData(response?.data?.extension);
-      // sendSettingData(response?.data?.extension);
     } catch (error) {
-      // setError(error.message);
-      // setSettingLoading(false);
-    } finally {
-      // setSettingLoading(false);
+      console.error(error);
     }
   };
 
@@ -59,8 +47,6 @@ const Setting = () => {
   };
 
   const handleSelect = (value) => {
-    setSelectedValue(value);
-
     // Update the extension data with the new selected value
     const updatedData = { ...extensionData, replayDuration: value };
     updateExtensionData(updatedData);
