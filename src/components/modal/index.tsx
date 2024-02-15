@@ -2,22 +2,27 @@ import CloseIcon from '../../assets/icons/close-icon';
 
 import style from './modal.module.scss';
 
-const Index = ({ isModalOpen, handleClose, children }) => {
+const Index = ({ isModalOpen, handleClose, children ,className}) => {
   return (
     <div
       id="popup-modal"
       style={{ display: isModalOpen ? 'block' : 'none' }}
-      className={style.modal}
+      className={`${style.modal}`}
       onClick={() => {}}
     >
       <div className={style.innerContainer}>
-        <div className={style.myElement}>
+        <div 
+        
+        className={`${style.myElement} ${className}`}
+
+        
+        >
           {/* <div className="w-full h-full flex items-start gap-2.5"> */}
           <div className={style.myInnerDiv}>
-            <div className={style.leftDiv}>
+            {/* <div className={style.leftDiv}> */}
               {children[0]}
               {/* {loading ? "is loading data..." : JSON.stringify(generalInfo)} */}
-            </div>
+            {/* </div> */}
             <div className={style.middleBorder}></div>
             <div className={style.rightDiv}>
               <div>

@@ -1,0 +1,48 @@
+
+    
+    .heightClass {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        flex: 1;
+
+    .videoClass {
+            height: 100%;
+
+            video {
+                width: 100%;
+            }
+        }
+    }
+
+
+.playerDiv {
+    height: 100%;
+
+    &>div {
+        height: 100%;
+
+        &>div {
+            height: 100% !important;
+            width: 100% !important;
+
+            &>div {
+                height: 100% !important;
+                width: 100% !important;
+
+                &>div {
+                    transform: none !important;
+                    left:0px !important;
+                    top: 0px !important;
+                    height: 100% !important;
+                    width: 100% !important;
+                    iframe{
+                        height: 100% !important;
+                        width: 100% !important; 
+                    }
+                }
+            }
+        }
+    }
+}

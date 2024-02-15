@@ -7,7 +7,7 @@ import { setAuthHeader } from "../../../api/axios-config";
 import style from "./style.module.scss";
 import Logo from "../../../assets/icons/logo";
 
-const Login = ({ setLoggedIn }) => {
+const Login = ({ setLoggedIn, setNavToPreAuth }) => {
   const {
     register,
     handleSubmit,
@@ -18,7 +18,7 @@ const Login = ({ setLoggedIn }) => {
   const [password, setPassword] = useState(false);
 
   const goToSignUpLink = () => {
-    window.open(import.meta.env.VITE_SIGNUP_URL, "_blank");
+    setNavToPreAuth(() => true)
   };
 
   const emailValidate = (email) => {

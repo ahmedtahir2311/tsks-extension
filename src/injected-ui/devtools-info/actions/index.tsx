@@ -25,7 +25,7 @@ const index = ({ actions }) => {
   // }, []);
 
   return (
-    <div style={{ height: "340px", overflowY: "auto" }}>
+    <div >
       {" "}
       {actions.length ? (
         <div

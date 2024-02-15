@@ -3,7 +3,7 @@ import BaseTrimmer from '../base-trimmer/index.js';
 import RRWebPlayer from '../rrweb-player/index.js';
 import { VideoPlayerEnum } from '../../enums/VideoPlayer.enum.js';
 import getBlobDuration from 'get-blob-duration'
-
+import style from './style.module.scss'
 
 interface BasePlayerProps {
     source: any;
@@ -104,42 +104,39 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
 
 
     return (
-        <div >
-            {Boolean(type === VideoPlayerEnum.INSTANT_REPLAY) ? (
-                <div>
-                    <RRWebPlayer
-                        events={source}
+        <>
+            <div className={style.heightClass}>
+                {Boolean(type === VideoPlayerEnum.INSTANT_REPLAY) ? (
+                    <div className={style.playerDiv}>
+                        <RRWebPlayer
+                            events={source}
+                            isPlaying={isPlaying}
+                            startHead={startHead ? startHead : new Date(timestamps[0]).getMilliseconds()}
+                            endHead={endHead}
+                        />
+                    </div>
+                ) : (
+                    <div className={style.videoClass}>
+                        <video
+                            ref={videoRef}
+                            onLoadedMetadata={handleMetadataLoaded}
+                        >
+                            <source src={source?.url} />
+                        </video>
+                    </div>
+                )}
+                    <BaseTrimmer
+                        startTime={startTime as any}
+                        endTime={endTime as any}
+                        onChange={handleChange}
+                        playPause={togglePlay}
                         isPlaying={isPlaying}
-                        startHead={startHead ? startHead : new Date(timestamps[0]).getMilliseconds()}
-                        endHead={endHead}
+                        videoLength={videoDuration ? videoDuration : null}
+                        onDurationchange={onDurationChange}
                     />
-                </div>
-            ) : (
-                <div>
-                    <video
-                        ref={videoRef}
-                        width={600}
-                        height={200}
-                        controls
-                        onLoadedMetadata={handleMetadataLoaded}
-                    >
-                        <source src={source?.url} />
-                    </video>
-                </div>
-            )}
-            <div>
-                <BaseTrimmer
-                    startTime={startTime as any}
-                    endTime={endTime as any}
-                    onChange={handleChange}
-                    playPause={togglePlay}
-                    isPlaying={isPlaying}
-                    videoLength={videoDuration ? videoDuration : null}
-                    onDurationchange={onDurationChange}
-                />
+                {/* <p>{currentTime}</p> */}
             </div>
-            {/* <p>{currentTime}</p> */}
-        </div>
+        </>
     );
 };
 

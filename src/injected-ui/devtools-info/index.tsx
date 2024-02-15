@@ -166,6 +166,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
             startCompo={undefined}
           />
         )}
+        
       </div>
     </div>
   );

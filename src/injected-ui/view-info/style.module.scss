@@ -7,5 +7,10 @@
   align-items: center;
   .flexDiv {
     height: 90%;
+    width: 100% !important;
   }
+  .leftDiv {
+    flex: 1;
+    height: calc(100vh - 162px);
+}
 }

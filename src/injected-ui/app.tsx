@@ -9,6 +9,8 @@ import { useReactMediaRecorder } from "react-media-recorder-2";
 import { checkMicrophonePermission } from "../utils/helper";
 import { getAllDataFromModal, showModalByType } from "../common";
 
+import style from "./app.module.scss"
+
 interface ModalState {
   isOpen: boolean;
   type: string;
@@ -110,6 +112,7 @@ function InjectedApp() {
     <div className="crosscheck-root">
       {isModalOpen.isOpen && (
         <Modal
+        className={style.modalStyle}
           isModalOpen={isModalOpen.isOpen}
           handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
         >

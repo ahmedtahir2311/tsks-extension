@@ -62,7 +62,7 @@ const FilterTag = ({ pages, activeTab, multiMode, icons, setActiveTab }) => {
           </div>
         ))}
       </div>
-      <div className="tab-content">{pages[activeTab]?.content}</div>
+      <div className="tab-content" style={{height:"calc(100vh - 643px)",overflowY:'auto'}}>{pages[activeTab]?.content}</div>
     </div>
   );
 };

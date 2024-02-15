@@ -1,6 +1,8 @@
 import React, { useRef, useState, useEffect } from "react";
 import PlayIcon from "../../assets/icons/play-icon"
 import PauseIcon from "../../assets/icons/pause-icon"
+import style from './style.module.scss'
+
 interface BaseTrimmerProps {
     startTime: string;
     endTime: string;
@@ -103,88 +105,53 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
     };
     return (
         <div>
-            <p style={{ textAlign: 'center', width: '100%' }}>{totalDurationTime}</p>
-            <div style={{ display: "flex", alignItems: "center" }}>
+            <p className={style.duration}>{totalDurationTime}</p>
+            <div className={style.flexClass}>
                 <button
-                    style={{ background: '#fff', border: 'none', marginRight: '30px', width: '50px' }}
+                    className={style.btnClass} 
                     onClick={playPause}
-                >
-                    {/* <img src={isPlaying ? PauseIcon : PlayIcon} alt="ll" height={50} width={50} /> */}
-                    {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
+                >  {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
                 </button>
-                <div style={{ position: "relative", width: "100%", height: "40px", backgroundColor: "#b3b3b3", border: '1px solid', borderRadius: '6px' }} ref={progressRef}>
+                <div className={style.progress} ref={progressRef}>
                     {startTimestamp >= 0 && (
                         <div
-                            style={{
-                                position: "absolute",
-                                left: `${(startTimestamp / totalDuration) * 100 || 0}%`,
-                                width: `${((endTimestamp - startTimestamp) / totalDuration) * 100 || 0}%`,
-                                height: "100%",
-                            }}
+                        className={style.absoluteDiv}
+                        style={{
+                            left: `${(startTimestamp / totalDuration) * 100 || 0}%`,
+                            width: `${
+                              ((endTimestamp - startTimestamp) / totalDuration) * 100 || 0
+                            }%`,
+                          }}
                         />
                     )}
                     <div
                         ref={dottedLineRef}
+                        className={style.dottedDiv}
                         style={{
-                            position: "absolute",
-                            left: `${leftCirclePosition}%`,
-                            width: `${rightCirclePosition - leftCirclePosition}%`,
-                            height: "100%",
-                            background: '#fff',
+                          left: `${leftCirclePosition}%`,
+                          width: `${rightCirclePosition - leftCirclePosition}%`,
                         }}
                     />
 
                     <div
                         ref={leftCircleRef}
+                        className={style.leftDiv}
                         style={{
-                            position: "absolute",
-                            left: `${leftCirclePosition}%`,
-                            transform: "translate(-50%, -50%)",
-                            top: "50%",
-                            width: "20px",
-                            height: "50px",
-                            borderRadius: "4px",
-                            backgroundColor: "#fff",
-                            border: '1px solid black',
-                            cursor: "pointer",
+                          left: `${leftCirclePosition}%`,
                         }}
                         onMouseDown={handleMouseDownLeft}
                     > <div
-                            style={{
-                                position: "absolute",
-                                left: "50%",
-                                top: "0",
-                                width: "1px",
-                                height: "50px",
-                                borderLeft: "1px dashed black",
-                                transform: "translateX(-50%)",
-                            }}
+                    className={style.leftLine}
                         /></div>
                     <div
-                        ref={rightCircleRef}
-                        style={{
-                            position: "absolute",
+                          className={style.leftDiv}
+                          ref={rightCircleRef}
+                          style={{
                             left: `${rightCirclePosition}%`,
-                            transform: "translate(-50%, -50%)",
-                            top: "50%",
-                            width: "20px",
-                            height: "50px",
-                            borderRadius: "4px",
-                            backgroundColor: "#fff",
-                            border: '1px solid black',
-                            cursor: "pointer",
-                        }}
+                          }}
                         onMouseDown={handleMouseDownRight}
                     ><div
-                            style={{
-                                position: "absolute",
-                                left: "50%",
-                                top: "0",
-                                width: "1px",
-                                height: "50px",
-                                borderLeft: "1px dashed black",
-                                transform: "translateX(-50%)",
-                            }}
+                    className={style.leftLine} 
                         /></div>
 
                 </div>
