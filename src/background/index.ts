@@ -30,10 +30,25 @@ import {
 import { db, initializeDatabase } from './database';
 
 chrome.runtime.onMessageExternal.addListener(
-  (request, sender, sendResponse) => {
-    if (request) {
-      console.log('Token ::: ', request);
-      sendResponse({ success: true, message: 'Token has been received' });
+  async (request, sender, sendResponse) => {
+    if (
+      ![
+        'https://app.crosscheck.cloud',
+        'https://app-dev.crosscheck.cloud',
+        'http://localhost:3000',
+      ].includes(sender.origin)
+    )
+      return null;
+    else {
+      if (request) {
+        await chrome.storage.local.set({ accessToken: request.token });
+        chrome.runtime.sendMessage(
+          { message: 'AUTH_TOKEN', token: request.token },
+          (response) => {
+            sendResponse({ success: true, message: response.reply });
+          }
+        );
+      }
     }
   }
 );
@@ -179,7 +194,7 @@ const executeNextOperation = async () => {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log(request, sender)
+  console.log(request, sender);
   const operation = async () => {
     try {
       // Your existing logic for handling async logic
@@ -257,7 +272,7 @@ const allServices = {
   getNetworkRequestByType: async (request, sender) => {
     return await getNetworkRequestByType(request, sender, db);
   },
-  
+
   showModalByType: async (request, sender) => {
     if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;
@@ -294,16 +309,3 @@ const allServices = {
 
   irregularEvents,
 };
-
-/* 
-Solutions
-
-1- Change DB to hold the data in this format 
-logsDataTable,
-networkDataTable,
-userActionsDataTable,
-replayDataTable,
-
-3- Use Local forage
-
-*/

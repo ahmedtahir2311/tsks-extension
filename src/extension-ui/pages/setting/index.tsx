@@ -1,24 +1,39 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import ArrowDownStockIcon from "../../../assets/icons/arrow-down-stock-icon";
-import BackArrowIcon from "../../../assets/icons/back-arrow-icon";
-import CrossIcon from "../../../assets/icons/cross-icon";
+import ArrowDownStockIcon from '../../../assets/icons/arrow-down-stock-icon';
+import BackArrowIcon from '../../../assets/icons/back-arrow-icon';
+import CrossIcon from '../../../assets/icons/cross-icon';
 
-import style from "./setting.module.scss";
-import { ButtonCustom, Switch, TextField } from "../../../components";
-import { addUrl, removeUrl, updateExtension } from "../../../api/v1/myApi";
-import { useForm } from "react-hook-form";
-import { getSettingData } from "../../../common";
+import style from './setting.module.scss';
+import { ButtonCustom, Switch, TextField } from '../../../components';
+import {
+  addUrl,
+  getExtensionData,
+  removeUrl,
+  updateExtension,
+} from '../../../api/v1/myApi';
+import { useNavigate } from 'react-router-dom';
 
-const Setting = ({ setSetting, refetch, settingLoading }) => {
+const Setting = () => {
+  const navigate = useNavigate();
+
   const [openMenu, setOpenMenu] = useState(false);
-  const [newUrl, setNewUrl] = useState("");
-  const [newUrlError, setNewUrlError] = useState("");
-  const [selectedValue, setSelectedValue] = useState("");
-
+  const [newUrl, setNewUrl] = useState('');
+  const [newUrlError, setNewUrlError] = useState('');
   const [extensionData, setExtensionData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  // const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const response = await getExtensionData();
+      setExtensionData(response?.data?.extension);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const handleSwitchChange = async (switchName, isChecked) => {
     if (!extensionData) {
@@ -32,8 +47,6 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
   };
 
   const handleSelect = (value) => {
-    setSelectedValue(value);
-
     // Update the extension data with the new selected value
     const updatedData = { ...extensionData, replayDuration: value };
     updateExtensionData(updatedData);
@@ -43,7 +56,7 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
     try {
       const res = await updateExtension({ ...body });
       if (res?.status === 200) {
-        refetch();
+        fetchData();
       }
     } catch (error) {
       console.error(error);
@@ -55,9 +68,9 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
       const url = { newUrl: body };
       const res = await addUrl(url);
       if (res?.status === 200) {
-        setNewUrl("");
-        setNewUrlError("");
-        refetch();
+        setNewUrl('');
+        setNewUrlError('');
+        fetchData();
       }
     } catch (error) {
       console.error(error);
@@ -67,34 +80,24 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
 
   const removeUrlFunc = async (body) => {
     try {
-      if (!body || typeof body !== "string") {
-        console.error("Invalid URL");
+      if (!body || typeof body !== 'string') {
+        console.error('Invalid URL');
         return;
       }
       const url = { newUrl: body };
       const res = await removeUrl(url);
       if (res?.status === 200) {
-        refetch();
+        fetchData();
       }
     } catch (error) {
       console.error(error);
     }
   };
 
-  useEffect(() => {
-    (async () => {
-      if (!settingLoading) {
-        const settingData: any = await getSettingData();
-
-        setExtensionData(settingData?.data);
-      }
-    })();
-  }, [settingLoading]);
-
   return (
     <form className={style.body}>
       <div className={style.topDiv}>
-        <div className={style.img} onClick={() => setSetting(false)}>
+        <div className={style.img} onClick={() => navigate('/')}>
           <BackArrowIcon />
         </div>
         <span>Setting</span>
@@ -124,7 +127,7 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
               Send diagnostic logs to cross check
             </span>
             <div>
-              {" "}
+              {' '}
               <Switch
                 name="sendDiagnosticData"
                 handleClick={undefined}
@@ -143,7 +146,7 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
           <div className={style.toggleRow}>
             <span className={style.rowSpan}>Instant Replay</span>
             <div>
-              {" "}
+              {' '}
               <Switch
                 name="instantReplay"
                 handleClick={undefined}
@@ -167,9 +170,9 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
             >
               <span>
                 {extensionData?.replayDuration &&
-                  `${extensionData?.replayDuration} minutes`}{" "}
+                  `${extensionData?.replayDuration} minutes`}{' '}
               </span>
-              <div style={{ rotate: openMenu ? "180deg" : "" }}>
+              <div style={{ rotate: openMenu ? '180deg' : '' }}>
                 <ArrowDownStockIcon />
               </div>
 
@@ -190,7 +193,7 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
           <div className={style.toggleRow}>
             <span className={style.rowSpan}>Capture inactive envents</span>
             <div>
-              {" "}
+              {' '}
               <Switch
                 name="captureInactiveEvents"
                 handleClick={undefined}
@@ -209,11 +212,11 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
         </div>
         <div className={style.fieldDiv}>
           <TextField
-            label={"Always enable Instant Replay"}
-            placeholder={"Enter URL to enable"}
+            label={'Always enable Instant Replay'}
+            placeholder={'Enter URL to enable'}
             className={style.textFieldClass}
             wraperClass={style.textFieldWrapper}
-            name={"newUrl"}
+            name={'newUrl'}
             value={newUrl}
             onChange={(e) => setNewUrl(e.target.value)}
             errorMessage={newUrlError && newUrlError}
@@ -237,10 +240,10 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
             onEnter={undefined}
           />
           <ButtonCustom
-            text={"Enable"}
+            text={'Enable'}
             btnClass={style.btnClassStroke}
             handleClick={() => addUrlFunc(newUrl)}
-            type={"button"}
+            type={'button'}
             iconStart={undefined}
             iconEnd={undefined}
             className={undefined}
@@ -259,10 +262,10 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
             <div className={style.urlRow}>
               <span>{page}</span>
               <div
-                style={{ width: "18px", height: "18px" }}
+                style={{ width: '18px', height: '18px' }}
                 onClick={() => removeUrlFunc(page)}
               >
-                {" "}
+                {' '}
                 <CrossIcon />
               </div>
             </div>
@@ -284,9 +287,9 @@ const Setting = ({ setSetting, refetch, settingLoading }) => {
 export default Setting;
 
 const options = [
-  { label: "1 minute", value: 1 },
-  { label: "2 minutes", value: 2 },
-  { label: "3 minutes", value: 3 },
-  { label: "4 minutes", value: 4 },
-  { label: "5 minutes", value: 5 },
+  { label: '1 minute', value: 1 },
+  { label: '2 minutes', value: 2 },
+  { label: '3 minutes', value: 3 },
+  { label: '4 minutes', value: 4 },
+  { label: '5 minutes', value: 5 },
 ];

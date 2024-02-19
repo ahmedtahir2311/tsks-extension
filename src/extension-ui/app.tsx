@@ -1,85 +1,51 @@
 import { useEffect, useState } from 'react';
+import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
 
-import Home from './components/home/home';
-import Login from './components/login';
-import Setting from './components/setting';
+import Home from './pages/home/home';
+import Login from './pages/login';
+import Setting from './pages/setting';
 
-import { getExtensionData } from '../api/v1/myApi';
-import { sendSettingData } from '../common';
+import { setAuthHeader } from '../api/axios-config';
 
-import Logo from '../assets/icons/logo';
 import style from './extension-menu.module.scss';
-import PreAuthPage from './components/pre-auth-page';
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
 const App = () => {
-  const [loading, setLoading] = useState(true);
-  const [settingLoading, setSettingLoading] = useState(true);
-
-  const [LoggedIn, setLoggedIn] = useState(false);
-  const [setting, setSetting] = useState(false);
-  const [error, setError] = useState(null);
-  const [navToPreAuth, setNavToPreAuth] = useState(false)
-
-  const checkForLoggedIn = async () => {
-    setLoading(true);
-    const token = await chrome.storage.local.get('accessToken');
-    if (token.accessToken) {
-      setLoggedIn(true);
-    }
-    setLoading(false);
-  };
-
-  const fetchData = async () => {
-    try {
-      setSettingLoading(true);
-      const response = await getExtensionData();
-      sendSettingData(response?.data?.extension);
-    } catch (error) {
-      setError(error.message);
-      setSettingLoading(false);
-    } finally {
-      setSettingLoading(false);
-    }
-  };
+  const [accessToken, setAccessToken] = useState();
 
   useEffect(() => {
-    checkForLoggedIn();
+    chrome.storage.local.get('accessToken').then((extensionData: any) => {
+      if (extensionData?.accessToken) {
+        setAccessToken(extensionData?.accessToken);
+        setAuthHeader(extensionData?.accessToken);
+      }
+    });
+    const messageListener = (message, sender, sendResponse) => {
+      if (message.message === 'AUTH_TOKEN') {
+        chrome.storage.local.set({ accessToken: message.token }, () => {
+          setAccessToken(message.token);
+          setAuthHeader(message.token);
+        });
+        sendResponse({ reply: 'Login success' });
+      }
+      return true;
+    };
+    chrome.runtime.onMessage.addListener(messageListener);
   }, []);
-
-  useEffect(() => {
-    if (LoggedIn) fetchData();
-  }, [LoggedIn]);
-
-  if (LoggedIn && setting) {
-    return (
-      <Setting
-        setSetting={setSetting}
-        settingLoading={settingLoading}
-        refetch={fetchData}
-      />
-    );
-  }
-
-  if (!LoggedIn && navToPreAuth) {
-    return (
-      <PreAuthPage setNavToPreAuth={setNavToPreAuth} />
-    );
-  }
 
   return (
     <div className={style.body}>
-      <div className={style.logo}>
-        <Logo />
-      </div>
-      {loading ? (
-        <>Loading</>
-      ) : LoggedIn && !setting ? (
-        <Home setSetting={setSetting} />
-      ) : (
-        <Login setNavToPreAuth={setNavToPreAuth} setLoggedIn={setLoggedIn} />
-
-      )}
+      <Router>
+        {accessToken ? (
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/settings" element={<Setting />} />
+          </Routes>
+        ) : (
+          <Routes>
+            <Route path="/" element={<Login />} />
+          </Routes>
+        )}
+      </Router>
     </div>
   );
 };
