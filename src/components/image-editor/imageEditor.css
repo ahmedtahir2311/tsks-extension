@@ -1,0 +1,76 @@
+.tui-image-editor-help-menu {
+    display: none !important;
+}
+
+/* .tui-image-editor-controls {
+    display: none !important;
+  } */
+
+.IconElemet:hover {
+    background-color: #F3F3F3;
+}
+
+.IconElemet {
+    cursor: pointer;
+    padding: 4px;
+    z-index: 9999;
+}
+
+.tui-image-editor-container .svg_ic-submenu {
+    height: 20px !important;
+}
+
+.color-picker-value {
+    width: 20px !important;
+    height: 20px !important;
+}
+
+/* .tui-image-editor-container .tui-image-editor-controls{
+    position: absolute;
+    top: 0;
+    background: transparent;
+  } */
+
+.tui-image-editor-container .svg_ic-menu {
+    display: none;
+    color: none !important;
+    position: absolute;
+    top: 0 !important;
+    left: 0;
+    transform: translate(100px, -450px);
+}
+
+.pick_color_button {
+    cursor: pointer;
+    border: 1px solid grey;
+    height: 25px;
+    width: 25px;
+    border-radius: 50%;
+    z-index: 99;
+}
+
+.control_wrapper {
+    display: 'flex';
+    justify-content: "center";
+    align-items: 'center';
+    position: 'absolute';
+    top: '0';
+    width: '100%'
+}
+
+/* .tui-image-editor-submenu{
+  top: -20px !important;
+  } */
+.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-submenu-item .tui-image-editor-newline {
+    display: none !important;
+}
+
+.tui-image-editor-container.bottom .tui-image-editor-submenu>div {
+    padding-top: 10px !important;
+    padding: 0 !important;
+}
+
+.tui-image-editor-container .tui-image-editor-submenu {
+    padding-top: 10px !important;
+    height: 60px !important;
+}

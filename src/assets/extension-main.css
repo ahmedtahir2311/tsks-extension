@@ -3,15 +3,108 @@
 .extension-root * {
   font-family: 'Public Sans', sans-serif;
 }
+
 .extension-root input {
   padding: 0px;
 }
+
 .data-body {
   height: 323px;
   width: 340px;
   padding: 10px;
   border-radius: 10px;
 }
+
 .extension-root p {
   margin: 0 !important;
+}
+
+.tui-image-editor-header {
+  display: none !important;
+}
+
+/* 
+.tui-image-editor-help-menu {
+  padding-bottom: 50px !important;
+  background-color: white !important;
+  background: white !important;
+}
+.tui-image-editor-main-container{
+  background: white !important;
+  background-color: white !important;
+}
+.tui-image-editor-container .tui-image-editor-help-menu.top {
+  top: -10px !important;
+  height: 24px !important;
+}
+
+.tui-image-editor-container .tui-image-editor-menu > .tui-image-editor-item, .tui-image-editor-container .tui-image-editor-help-menu > .tui-image-editor-item {
+
+  padding: 0px 8px 0px 0px !important;
+  margin: 0px !important;
+}
+.tui-image-editor-container .svg_ic-menu{
+  width:19px !important;
+  height: 19px !important;
+}
+.tui-image-editor-container .tui-image-editor-controls {
+background-color: #fff !important;}
+
+.tui-image-editor-container .tui-image-editor-help-menu.top > .tui-image-editor-item[tooltip-content]::after {
+z-index: 30 !important;
+
+}
+
+.tui-image-editor {
+  height: 100% !important;
+  width: 100% !important;
+  top: 0px !important; 
+  left: 0px !important;
+}
+.tui-image-editor-canvas-container{
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+.lower-canvas{
+  max-width: 100% !important;
+  max-height: 100% !important;
+  position: relative !important;
+} 
+
+.upper-canvas{
+  max-width: 100% !important;
+  max-height: 100% !important;
+  position: relative !important;
+}
+
+.tui-image-editor-container .tui-image-editor-wrap {
+
+position:  relative !important;
+} */
+
+/* .tui-image-editor-container .tui-image-editor-help-menu.top {
+  background: none !important;
+  top: -8px !important;
+}
+
+.tui-image-editor-container .tui-image-editor-help-menu>.tui-image-editor-item {
+  margin: 0px !important;
+  margin-top: 0px !important;
+  margin-bottom: 0px !important;
+  margin-left: 3px !important;
+  margin-right: 3px !important;
+}
+.tui-image-editor-container .svg_ic-menu {
+  width: 18px !important;
+  height: 18px !important;
+}
+.tui-image-editor-container .tui-image-editor-submenu{
+  max-width: 300px !important;
+  height: 130px !important;
+  width: 100% !important;
+} */
+
+.tui-image-editor-container .tui-image-editor-main-container {
+background-color: white !important;
 }
