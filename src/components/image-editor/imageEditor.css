@@ -74,6 +74,6 @@
     padding-top: 10px !important;
     height: 60px !important;
 }
-.custom_crop_icon{
-    z-index: -999 !important;
+.custom_crop_icon:hover{
+background-color: none !important;
 }

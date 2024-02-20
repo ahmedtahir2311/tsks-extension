@@ -17,7 +17,7 @@ import CropIcon from "../../assets/icons/cropIcon";
 const ImageEditor = ({ base64Image }) => {
     const rootEl = useRef<any>(null);
     const imageEditorInst = useRef<any>(null);
-    const [pickedColor, setPickedColor] = useState("#000")
+    const [pickedColor, setPickedColor] = useState("")
     const [showColorPicker, setShowColorPicker] = useState(false);
 
     const includeUI = {
@@ -96,7 +96,7 @@ const ImageEditor = ({ base64Image }) => {
                 <div className="IconElemet" onClick={() => {
                     imageEditorInst.current?.discardSelection()
                     imageEditorInst.current.startDrawingMode('FREE_DRAWING', {
-                        fill: pickedColor ? `${pickedColor} ` : '#000',
+                        color: pickedColor ? `${pickedColor} ` : '#000',
                     });
 
                 }}>
@@ -143,9 +143,9 @@ const ImageEditor = ({ base64Image }) => {
 
                     imageEditorInst.current.startDrawingMode('LINE_DRAWING', {
                         width: 10,
-                        color: pickedColor ? `${pickedColor} ` : '#000',
+                        color: pickedColor ? `${pickedColor} ` : 'red',
                         arrowType: {
-                            tail: 'chevron' // triangle
+                            tail: 'chevron' // arrow
                         }
                     })
                 }}
@@ -159,6 +159,7 @@ const ImageEditor = ({ base64Image }) => {
                     imageEditorInst.current.startDrawingMode('LINE_DRAWING', {
                         width: 10,
                         color: pickedColor ? `${pickedColor} ` : '#fefefe',
+                        
                         arrowType: {
                             tail: 'none'
                         }
@@ -187,7 +188,7 @@ const ImageEditor = ({ base64Image }) => {
                     <AddTextIcon />
                 </div>
 
-                <div className="IconElemet custom_crop_icon" style={{ marginLeft: '20px' }}>
+                <div className="IconElemet custom_crop_icon" style={{zIndex: 0}} >
                     <CropIcon />
                 </div>
 

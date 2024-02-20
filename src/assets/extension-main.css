@@ -118,7 +118,13 @@ background-color: white !important;
   top: -665% !important;
   left: 64% !important;
   z-index: 70 !important;
-  border: 1px solid red !important;
+  /* border: 1px solid red !important; */
+  background: transparent !important;
+  background-color: transparent !important;
+}
+.tie-btn-crop {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 .tie-btn-resize {
 
@@ -172,6 +178,8 @@ background-color: white !important;
   top: 70px !important;
   justify-self: center !important;
   width: 100% !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 .tui-image-editor-menu-shape{
   z-index: 999 !important;
