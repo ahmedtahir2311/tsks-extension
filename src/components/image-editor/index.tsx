@@ -12,6 +12,7 @@ import RectangleIcon from "../../assets/icons/rectangleIcon";
 import RedoIcon from "../../assets/icons/redoIcon";
 import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
+import CropIcon from "../../assets/icons/cropIcon";
 
 const ImageEditor = ({ base64Image }) => {
     const rootEl = useRef<any>(null);
@@ -186,8 +187,8 @@ const ImageEditor = ({ base64Image }) => {
                     <AddTextIcon />
                 </div>
 
-                <div className="IconElemet" style={{ marginLeft: '20px' }}>
-                    {/* <CropIcon /> */}
+                <div className="IconElemet custom_crop_icon" style={{ marginLeft: '20px' }}>
+                    <CropIcon />
                 </div>
 
                 <div className="IconElemet"

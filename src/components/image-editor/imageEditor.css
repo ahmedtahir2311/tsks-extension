@@ -13,7 +13,7 @@
 .IconElemet {
     cursor: pointer;
     padding: 4px;
-    z-index: 9999;
+    z-index: 50;
 }
 
 .tui-image-editor-container .svg_ic-submenu {
@@ -73,4 +73,7 @@
 .tui-image-editor-container .tui-image-editor-submenu {
     padding-top: 10px !important;
     height: 60px !important;
+}
+.custom_crop_icon{
+    z-index: -999 !important;
 }

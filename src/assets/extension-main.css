@@ -38,7 +38,7 @@
   height: 24px !important;
 }
 
-.tui-image-editor-container .tui-image-editor-menu > .tui-image-editor-item, .tui-image-editor-container .tui-image-editor-help-menu > .tui-image-editor-item {
+.tui-image-editor-container .tui-image-editor-menu > , .tui-image-editor-container .tui-image-editor-help-menu >  {
 
   padding: 0px 8px 0px 0px !important;
   margin: 0px !important;
@@ -50,7 +50,7 @@
 .tui-image-editor-container .tui-image-editor-controls {
 background-color: #fff !important;}
 
-.tui-image-editor-container .tui-image-editor-help-menu.top > .tui-image-editor-item[tooltip-content]::after {
+.tui-image-editor-container .tui-image-editor-help-menu.top > [tooltip-content]::after {
 z-index: 30 !important;
 
 }
@@ -88,7 +88,7 @@ position:  relative !important;
   top: -8px !important;
 }
 
-.tui-image-editor-container .tui-image-editor-help-menu>.tui-image-editor-item {
+.tui-image-editor-container .tui-image-editor-help-menu> {
   margin: 0px !important;
   margin-top: 0px !important;
   margin-bottom: 0px !important;
@@ -107,4 +107,88 @@ position:  relative !important;
 
 .tui-image-editor-container .tui-image-editor-main-container {
 background-color: white !important;
+}
+/* .tui-image-editor-submenu-item{
+  position: absolute;
+  top: 70px;
+  left: 50%;
+} */
+.tui-image-editor-menu{
+  position: absolute !important;
+  top: -665% !important;
+  left: 64% !important;
+  z-index: 70 !important;
+  border: 1px solid red !important;
+}
+.tie-btn-resize {
+
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-flip  {
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-rotate  {
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-draw  {
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-shape  {
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-icon  {
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-text  {
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-mask  {
+  display: none !important;
+  visibility: hidden !important;
+}
+.tie-btn-filter  {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+.tui-image-editor-menu-text{
+  z-index: 999 !important;
+
+  position: absolute !important;
+  top: 70px !important;
+  justify-self: center !important;
+  width: 100% !important;
+}
+.tui-image-editor-menu-crop{
+  z-index: 999 !important;
+  position: absolute !important;
+  top: 70px !important;
+  justify-self: center !important;
+  width: 100% !important;
+}
+.tui-image-editor-menu-shape{
+  z-index: 999 !important;
+
+  position: absolute !important;
+  top: 70px !important;
+  justify-self: center !important;
+  width: 100% !important;
+}
+.tui-image-editor-menu-draw{
+  z-index: 999 !important;
+
+  position: absolute !important;
+  top: 70px !important;
+  justify-self: center !important;
+  width: 100% !important;
+}
+.tui-image-editor-submenu-style{
+  display: none !important;
 }
