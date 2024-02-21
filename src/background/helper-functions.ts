@@ -239,7 +239,6 @@ export const startInstantReplay = async () => {
 };
 
 export const sendSettingData = async (request, sender) => {
-  console.log("hit helper")
   thresHoldTime = request.data.replayDuration;
   return chrome.storage.local.set({ extensionData: request.data });
 };

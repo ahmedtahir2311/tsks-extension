@@ -301,7 +301,6 @@ const allServices = {
   },
 
   sendSettingData: async (request, sender) => {
-    console.log("hit background")
     return await sendSettingData(request, sender);
   },
   getSettingData: async (request, sender) => {
