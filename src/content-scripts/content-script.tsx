@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '../assets/injection-main.css';
 import InjectedApp from '../injected-ui/app';
 import { checkForInjection } from '../common';
+import { createLogger } from 'vite';
 
 // This function injects a script into the page
 const injectScript = (file, node) => {
@@ -28,8 +29,11 @@ const injectScript = (file, node) => {
   });
 };
 
+
 (async () => {
   const injection: { data?: Boolean } = await checkForInjection();
+  console.log("injection====", injection);
+  
   if (injection.data) {
     const rootElement = document.createElement('div');
     rootElement.id = 'cross-check-content-script';

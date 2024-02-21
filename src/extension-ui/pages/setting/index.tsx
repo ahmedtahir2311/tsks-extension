@@ -1,39 +1,18 @@
 import { useEffect, useState } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 import ArrowDownStockIcon from '../../../assets/icons/arrow-down-stock-icon';
 import BackArrowIcon from '../../../assets/icons/back-arrow-icon';
 import CrossIcon from '../../../assets/icons/cross-icon';
-
 import style from './setting.module.scss';
 import { ButtonCustom, Switch, TextField } from '../../../components';
-import {
-  addUrl,
-  getExtensionData,
-  removeUrl,
-  updateExtension,
-} from '../../../api/v1/myApi';
-import { useNavigate } from 'react-router-dom';
+import { addUrl, removeUrl, updateExtension } from '../../../api/v1/myApi';
+import { sendSettingData } from '../../../common';
 
-const Setting = () => {
+const Setting = ({ token, extensionData, fetchData, setExtensionData }) => {
   const navigate = useNavigate();
-
   const [openMenu, setOpenMenu] = useState(false);
   const [newUrl, setNewUrl] = useState('');
   const [newUrlError, setNewUrlError] = useState('');
-  const [extensionData, setExtensionData] = useState(null);
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    try {
-      const response = await getExtensionData();
-      setExtensionData(response?.data?.extension);
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const handleSwitchChange = async (switchName, isChecked) => {
     if (!extensionData) {

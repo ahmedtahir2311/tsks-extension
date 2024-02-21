@@ -10,6 +10,7 @@ const scriptInjection = async (request, sender, db) => {
   //   const timestamp = new Date().toISOString();
   // console.log("script injected");
 
+
   return await db.put({
     tabId: sender.tab.id,
     ...existingTabData,

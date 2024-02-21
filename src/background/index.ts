@@ -31,6 +31,7 @@ import { db, initializeDatabase } from './database';
 
 chrome.runtime.onMessageExternal.addListener(
   async (request, sender, sendResponse) => {
+    console.log("request:", request, sender, sendResponse)
     if (
       ![
         'https://app.crosscheck.cloud',
@@ -45,7 +46,11 @@ chrome.runtime.onMessageExternal.addListener(
         chrome.runtime.sendMessage(
           { message: 'AUTH_TOKEN', token: request.token },
           (response) => {
-            sendResponse({ success: true, message: response.reply });
+
+            if (response.reply) {
+              sendResponse({ success: true, message: response?.reply ?? "" });
+
+            }
           }
         );
       }
@@ -194,7 +199,6 @@ const executeNextOperation = async () => {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log(request, sender);
   const operation = async () => {
     try {
       // Your existing logic for handling async logic
@@ -211,8 +215,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 const handleAsyncLogic = async (request, sender) => {
+  console.log("sender")
   return new Promise(async (resolve) => {
     if (allServices[request.action]) {
+
       const res = await allServices[request.action](request, sender);
       const response = { data: res };
       resolve(response);
@@ -295,6 +301,7 @@ const allServices = {
   },
 
   sendSettingData: async (request, sender) => {
+    console.log("hit background")
     return await sendSettingData(request, sender);
   },
   getSettingData: async (request, sender) => {

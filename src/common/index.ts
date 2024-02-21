@@ -70,6 +70,7 @@ const getNetworkRequestByType = async (type) => {
   return resp;
 };
 const sendSettingData = async (data) => {
+  console.log("hit common")
   const resp = await query.post('sendSettingData', { ...data });
 
   return resp;
@@ -80,6 +81,7 @@ const getSettingData = async () => {
 };
 const checkForInjection = async () => {
   const resp = await query.get('checkForInjection');
+  console.log("checkforINjection:==", resp)
   return resp;
 };
 

@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from "react";
 import TuiImageEditor from "tui-image-editor";
 import "tui-image-editor/dist/tui-image-editor.css";
 import "tui-color-picker/dist/tui-color-picker.css";
-import { CirclePicker } from 'react-color'
+// import { CirclePicker } from 'react-color'
 import './imageEditor.css'
 import ArrowIcon from "../../assets/icons/arrowIcon";
-import CircleIcon from "../../assets/icons/circleIcon";
+// import CircleIcon from "../../assets/icons/circleIcon";
 import DrawIcon from "../../assets/icons/drawIcon";
 import LineIcon from "../../assets/icons/lineIcon";
 import RectangleIcon from "../../assets/icons/rectangleIcon";
@@ -60,7 +60,7 @@ const ImageEditor = ({ base64Image }) => {
             }
         };
     }, [base64Image]);
-    
+
 
     const handleToggleColorPicker = () => {
         setShowColorPicker(prevState => !prevState);
@@ -84,14 +84,14 @@ const ImageEditor = ({ base64Image }) => {
         }}>
 
             <div style={{ display: 'flex', justifyContent: "space-evenly", alignItems: 'center', maxWidth: '450px', width: '100%', boxShadow: "0px 4px 4px 0px #00000040", borderRadius: '10px', padding: '10px, 20px, 10px, 20px' }}>
-                <button className="pick_color_button" onClick={handleToggleColorPicker} style={{ backgroundColor: pickedColor ? pickedColor : '' }} />
+                {/* <button className="pick_color_button" onClick={handleToggleColorPicker} style={{ backgroundColor: pickedColor ? pickedColor : '' }} />
                 <div style={{ position: 'relative' }}>
                     {showColorPicker &&
                         <div style={{ position: 'absolute', top: '100%', left: '-35px', marginTop: 30, zIndex:'999' }}>
                             <CirclePicker onChangeComplete={handleChangeComplete} />
                         </div>
                     }
-                </div>
+                </div> */}
 
                 <div className="IconElemet" onClick={() => {
                     imageEditorInst.current?.discardSelection()
@@ -121,7 +121,7 @@ const ImageEditor = ({ base64Image }) => {
                     <RectangleIcon />
                 </div>
 
-                <div className="IconElemet" onClick={() => {
+                {/* <div className="IconElemet" onClick={() => {
                     imageEditorInst?.current?.stopDrawingMode()
                     imageEditorInst?.current?.discardSelection()
                     imageEditorInst?.current?.addShape('circle', {
@@ -134,7 +134,7 @@ const ImageEditor = ({ base64Image }) => {
                     }).then(objectProps => {
                         console.log(objectProps.id);
                     }).catch((e) => console.log(e));
-                }}><CircleIcon /></div>
+                }}><CircleIcon /></div> */}
 
 
                 <div className="IconElemet" onClick={() => {
@@ -159,7 +159,7 @@ const ImageEditor = ({ base64Image }) => {
                     imageEditorInst.current.startDrawingMode('LINE_DRAWING', {
                         width: 10,
                         color: pickedColor ? `${pickedColor} ` : '#fefefe',
-                        
+
                         arrowType: {
                             tail: 'none'
                         }
@@ -188,7 +188,7 @@ const ImageEditor = ({ base64Image }) => {
                     <AddTextIcon />
                 </div>
 
-                <div className="IconElemet custom_crop_icon" style={{zIndex: 0}} >
+                <div className="IconElemet custom_crop_icon" style={{ zIndex: 0 }} >
                     <CropIcon />
                 </div>
 

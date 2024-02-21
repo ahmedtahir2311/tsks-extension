@@ -164,45 +164,66 @@ export const filterOutOldData = (existingData) => {
 
 //showing of Modal on the Base of Types
 export const showModalByType = async (request, sender, db) => {
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      const activeTab = tabs[0];
-      console.log("tabs console",tabs)
-      const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
-        format: "png",
+  console.log("modalByType", {request, sender, db});
+
+  // Function to capture screenshot and send message
+  const captureAndSendMessage = async (activeTab) => {
+    console.log("tabs console", activeTab);
+    const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
+      format: "png",
+    });
+    if (request.data.type === 'captureScreenShot') {
+      chrome.tabs.sendMessage(activeTab.id, {
+        action: request.data.type,
+        data: { type: request.type, captureUrl: url },
       });
-      if (request.data.type === 'captureScreenShot') {
-        chrome.tabs.sendMessage(activeTab.id, {
-          action: request.data.type,
-          data: { type: request.type, captureUrl: url },
-        });
-      } else if (request.data.type === 'startScreenRecording') {
-        chrome.tabs.sendMessage(activeTab.id, {
-          action: request.data.type,
-        });
-      } else if (request.data.type === 'stopScreenRecording') {
-        //Function for Stopping video recording
-        chrome.tabs.sendMessage(activeTab.id, {
-          action: request.data.type,
-          data: { tabIds: request.data.otherData },
-          preview: url,
-        });
-      } else if (request.data.type === 'playInstantReplays') {
-        const instantReplayEvents = await getInstantReplays(
-          request,
-          { tab: { id: activeTab.id } },
-          db
-        );
-        chrome.tabs.sendMessage(activeTab.id, {
-          action: request.data.type,
-          preview: url,
-          data: instantReplayEvents,
-        });
-      }
+    } else if (request.data.type === 'startScreenRecording') {
+      chrome.tabs.sendMessage(activeTab.id, {
+        action: request.data.type,
+      });
+    } else if (request.data.type === 'stopScreenRecording') {
+      chrome.tabs.sendMessage(activeTab.id, {
+        action: request.data.type,
+        data: { tabIds: request.data.otherData },
+        preview: url,
+      });
+    } else if (request.data.type === 'playInstantReplays') {
+      const instantReplayEvents = await getInstantReplays(
+        request,
+        { tab: { id: activeTab.id } },
+        db
+      );
+      chrome.tabs.sendMessage(activeTab.id, {
+        action: request.data.type,
+        preview: url,
+        data: instantReplayEvents,
+      });
     }
-  );
+  };
+
+  // Event listener for tab update
+  const tabUpdateListener = (tabId, changeInfo, tab) => {
+    if (changeInfo.status === 'complete') {
+      // If the tab is fully loaded, remove listener and capture screenshot
+      chrome.tabs.onUpdated.removeListener(tabUpdateListener);
+      captureAndSendMessage(tab);
+    }
+  };
+
+  // Query for active tab
+  chrome.tabs.query({ active: true, currentWindow: true }, async function (tabs) {
+    const activeTab = tabs[0];
+    console.log("tabs console", tabs)
+    if (activeTab?.status === 'complete') {
+      // If the tab is already loaded, capture screenshot and send message
+      captureAndSendMessage(activeTab);
+    } else {
+      // If the tab is not yet loaded, wait for tab update event
+      chrome.tabs.onUpdated.addListener(tabUpdateListener);
+    }
+  });
 };
+
 
 //Staring Instant Record
 export const startInstantReplay = async () => {
@@ -218,6 +239,7 @@ export const startInstantReplay = async () => {
 };
 
 export const sendSettingData = async (request, sender) => {
+  console.log("hit helper")
   thresHoldTime = request.data.replayDuration;
   return chrome.storage.local.set({ extensionData: request.data });
 };
