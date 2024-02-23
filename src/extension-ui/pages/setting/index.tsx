@@ -6,9 +6,14 @@ import CrossIcon from '../../../assets/icons/cross-icon';
 import style from './setting.module.scss';
 import { ButtonCustom, Switch, TextField } from '../../../components';
 import { addUrl, removeUrl, updateExtension } from '../../../api/v1/myApi';
-import { sendSettingData } from '../../../common';
+import { ModeEnum } from '../../../enums/ModeEnums.enum';
 
 const Setting = ({ token, extensionData, fetchData, setExtensionData }) => {
+  const testUrlsArray = [
+    "www.google.com",
+    "www.youtube.com",
+    "https://www.somethingspecificwithlongurl.com/sas/ddks"
+  ]
   const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState(false);
   const [newUrl, setNewUrl] = useState('');
@@ -72,6 +77,8 @@ const Setting = ({ token, extensionData, fetchData, setExtensionData }) => {
       console.error(error);
     }
   };
+
+  let UrlArray = Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? testUrlsArray : extensionData?.alwaysEnableUrls
 
   return (
     <form className={style.body}>
@@ -237,7 +244,7 @@ const Setting = ({ token, extensionData, fetchData, setExtensionData }) => {
           />
         </div>
         <div className={style.urlsDiv}>
-          {extensionData?.alwaysEnableUrls?.map((page, index) => (
+          {UrlArray?.map((page, index) => (
             <div className={style.urlRow}>
               <span>{page}</span>
               <div

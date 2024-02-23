@@ -3,37 +3,48 @@ import { ImageEditor } from "../../components";
 import BasePlayer from "../../components/base-player";
 import { VideoPlayerEnum } from "../../enums/VideoPlayer.enum";
 import '../../assets/extension-main.css';
+import { ModalActionEnum } from "../../enums/ModalActionEnum.enum";
+import { ModeEnum } from "../../enums/ModeEnums.enum";
+import TestImage from '../../assets/images/dummyImage.png'
+import TestVideo from '../../assets/videos/dummyVideo.mp4'
+import instantReplayArray from "../../InstantReplay";
 
 const ViewInfo = ({ type, data }) => {
-  const [base64Image, setBase64Image] = useState('');
-  useEffect(() => {
-    if (type === "captureScreenShot") {
+  const [base64Image, setBase64Image] = useState<string>('');
 
+  useEffect(() => {
+    if (type === ModalActionEnum.CAPTURE_SCREENSHOT) {
       const timeout = setTimeout(() => {
-        setBase64Image(data);
+        if (import.meta.env.MODE === ModeEnum.INJECTED_UI) {
+          setBase64Image(TestImage)
+        } else {
+          setBase64Image(data);
+        }
       }, 500);
 
       return () => clearTimeout(timeout);
     }
-  }, []);
-  return (
-    <>
-      {type === "captureScreenShot" ? (
-        <ImageEditor base64Image={base64Image} />
-      ) : type === "screenRecording" ? (
-        <div style={{
-          flex: 1,
-          height: "100%",
-        }}>
-          <BasePlayer type={VideoPlayerEnum.VIDEO} source={data} />
-        </div>
-      ) : type === "playInstantReplays" ? (
-        <BasePlayer type={VideoPlayerEnum.INSTANT_REPLAY} source={data} />
-      ) : (
-        <></>
-      )}
-    </>
-  );
+  }, [type, data]);
+
+
+  const renderContent = {
+    [ModalActionEnum.CAPTURE_SCREENSHOT]: <ImageEditor base64Image={base64Image} />,
+    [ModalActionEnum.SCREEN_RECORDING]: (
+      <div style={{ flex: 1, height: "100%" }}>
+        <BasePlayer type={VideoPlayerEnum.VIDEO} source={
+          Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestVideo : data
+        } />
+      </div>
+    ),
+    [ModalActionEnum.PLAY_INSTANT_REPLAYS]: (
+      <BasePlayer type={VideoPlayerEnum.INSTANT_REPLAY} source={
+        Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? instantReplayArray : data
+      } />
+    ),
+    default: <></>
+  };
+
+  return renderContent[type] || renderContent.default;
 };
 
 export default ViewInfo;

@@ -10,28 +10,36 @@ import { checkMicrophonePermission } from "../utils/helper";
 import { getAllDataFromModal, showModalByType } from "../common";
 
 import style from "./app.module.scss"
+import { ModeEnum } from "../enums/ModeEnums.enum";
+import { VideoPlayerEnum } from "../enums/VideoPlayer.enum";
+import { ModalActionEnum } from "../enums/ModalActionEnum.enum";
 
 interface ModalState {
   isOpen: boolean;
-  type: string;
+  type: ModalActionEnum | string;
   data?: any; // Optional property for data
   preview?: string;
 }
 
 function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState<ModalState>({
-    isOpen: false,
-    type: "",
+    isOpen: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? true : false,
+    type: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? ModalActionEnum.CAPTURE_SCREENSHOT : "",
   });
-
+  const [generalLoading, setGeneralLoading] = useState(false);
   const [audioPermission, setAudioPermission] = useState<boolean>(false);
-
+  const [generalInfo, setGeneralInfo] = useState({
+    deviceInfo: "",
+    browserInfo: "",
+    url: "",
+    screenDimension: "",
+    geoLocation: "",
+  });
   useEffect(() => {
     const getMicrophonePermission = async () => {
       const permission = await checkMicrophonePermission();
       setAudioPermission(permission);
     };
-
     getMicrophonePermission();
   }, []);
 
@@ -83,15 +91,6 @@ function InjectedApp() {
     });
   }, []);
 
-  const [generalInfo, setGeneralInfo] = useState({
-    deviceInfo: "",
-    browserInfo: "",
-    url: "",
-    screenDimension: "",
-    geoLocation: "",
-  });
-  const [generalLoading, setGeneralLoading] = useState(false);
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -108,15 +107,40 @@ function InjectedApp() {
     fetchData();
   }, []);
 
+  const handleSelect = ({ target: { value } }) => {
+    if (import.meta.env.MODE === ModeEnum.INJECTED_UI) {
+      setIsModalOpen({
+        isOpen: true,
+        type: value,
+      })
+    }
+  }
+
   return (
     <div className="crosscheck-root">
+      {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
+        <div>
+          <p>Enum Dropdown Example</p>
+          <select onChange={handleSelect}>
+            {Object.keys(ModalActionEnum).map(key => (
+              <option key={key} value={ModalActionEnum[key]}>
+                {ModalActionEnum[key]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {isModalOpen.isOpen && (
         <Modal
-        className={style.modalStyle}
+          className={style.modalStyle}
           isModalOpen={isModalOpen.isOpen}
           handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
         >
-          <ViewInfo type={isModalOpen.type} data={isModalOpen.data} />
+          <ViewInfo
+            type={isModalOpen.type}
+            data={isModalOpen.data}
+          />
           <GeneralInfo
             generalInfo={generalInfo}
             generalLoading={generalLoading}

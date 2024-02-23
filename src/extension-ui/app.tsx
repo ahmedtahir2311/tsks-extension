@@ -10,29 +10,39 @@ import { getExtensionData } from '../api/v1/myApi';
 
 import style from './extension-menu.module.scss';
 import { sendSettingData } from '../common';
+import { ModeEnum } from '../enums/ModeEnums.enum';
+import InjectedApp from '../injected-ui/app';
 
 const App = () => {
-  const [accessToken, setAccessToken] = useState();
+  const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? "dummyAccessToken" : "");
   const [extensionData, setExtensionData] = useState(null);
 
   useEffect(() => {
-    chrome.storage.local.get('accessToken').then((extensionData: any) => {
-      if (extensionData?.accessToken) {
-        setAccessToken(extensionData?.accessToken);
-        setAuthHeader(extensionData?.accessToken);
-      }
-    });
-    const messageListener = (message, sender, sendResponse) => {
-      if (message.message === 'AUTH_TOKEN') {
-        chrome.storage.local.set({ accessToken: message.token }, () => {
-          setAccessToken(message.token);
-          setAuthHeader(message.token);
-        });
-        sendResponse({ reply: 'Login success' });
-      }
-      return true;
-    };
-    chrome.runtime.onMessage.addListener(messageListener);
+    if (import.meta.env.MODE === ModeEnum.EXTENSION_UI || import.meta.env.MODE === ModeEnum.INJECTED_UI) {
+      localStorage.setItem("accessToken", accessToken);
+      setAuthHeader(accessToken);
+      setAccessToken(accessToken)
+    } else {
+
+      chrome.storage.local.get('accessToken').then((extensionData: any) => {
+        if (extensionData?.accessToken) {
+          setAccessToken(extensionData?.accessToken);
+          setAuthHeader(extensionData?.accessToken);
+        }
+      });
+      const messageListener = (message, sender, sendResponse) => {
+        if (message.message === 'AUTH_TOKEN') {
+          chrome.storage.local.set({ accessToken: message.token }, () => {
+            setAccessToken(message.token);
+            setAuthHeader(message.token);
+          });
+          sendResponse({ reply: 'Login success' });
+        }
+        return true;
+      };
+      chrome.runtime.onMessage.addListener(messageListener);
+    }
+
   }, []);
 
   useEffect(() => {
@@ -50,25 +60,31 @@ const App = () => {
       console.error(error);
     }
   };
-
   return (
     <div className={style.body}>
+
       <Router>
-        {accessToken ? (
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route
-              path="/settings"
-              element={<Setting token={accessToken} setExtensionData={setExtensionData} extensionData={extensionData} fetchData={fetchData} />}
-            />
-          </Routes>
+        {import.meta.env.MODE === ModeEnum.INJECTED_UI ? (
+          <InjectedApp />
         ) : (
+
           <Routes>
-            <Route path="/" element={<Login />} />
+            {accessToken ? (
+              <>
+                <Route path="/" element={<Home />} />
+                <Route
+                  path="/settings"
+                  element={<Setting token={accessToken} setExtensionData={setExtensionData} extensionData={extensionData} fetchData={fetchData} />}
+                />
+              </>
+            ) : (
+              <Route path="/" element={<Login />} />
+            )}
           </Routes>
         )}
       </Router>
     </div>
+
   );
 };
 
