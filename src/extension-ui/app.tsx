@@ -12,48 +12,29 @@ import style from './extension-menu.module.scss';
 import { sendSettingData } from '../common';
 import { ModeEnum } from '../enums/ModeEnums.enum';
 import InjectedApp from '../injected-ui/app';
+import { handleAuth } from '../utils/accessTokenUtils';
+import { testAccessToken } from '../utils/testAccessToken';
 
 const App = () => {
-  const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? "dummyAccessToken" : "");
+  const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? testAccessToken : "");
   const [extensionData, setExtensionData] = useState(null);
 
   useEffect(() => {
-    if (import.meta.env.MODE === ModeEnum.EXTENSION_UI || import.meta.env.MODE === ModeEnum.INJECTED_UI) {
-      localStorage.setItem("accessToken", accessToken);
-      setAuthHeader(accessToken);
-      setAccessToken(accessToken)
-    } else {
-
-      chrome.storage.local.get('accessToken').then((extensionData: any) => {
-        if (extensionData?.accessToken) {
-          setAccessToken(extensionData?.accessToken);
-          setAuthHeader(extensionData?.accessToken);
-        }
-      });
-      const messageListener = (message, sender, sendResponse) => {
-        if (message.message === 'AUTH_TOKEN') {
-          chrome.storage.local.set({ accessToken: message.token }, () => {
-            setAccessToken(message.token);
-            setAuthHeader(message.token);
-          });
-          sendResponse({ reply: 'Login success' });
-        }
-        return true;
-      };
-      chrome.runtime.onMessage.addListener(messageListener);
-    }
-
+    handleAuth(accessToken, setAccessToken, setAuthHeader)
   }, []);
 
   useEffect(() => {
     if (accessToken) {
+      console.log("enetere")
       fetchData();
     }
   }, [accessToken]);
 
   const fetchData = async () => {
     try {
+      console.log("response 34343")
       const response = await getExtensionData();
+      console.log("response", response)
       setExtensionData(response?.data?.extension);
       sendSettingData(response?.data?.extension);
     } catch (error) {

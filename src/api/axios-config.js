@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ModeEnum } from '../enums/ModeEnums.enum';
 
 const client = axios.create({
   baseURL:
@@ -18,7 +19,7 @@ export const setAuthHeader = (token) => {
 
 client.interceptors.request.use(async (config) => {
   let token = '';
-  if (import.meta.env.VITE_IN_DEVELOPMENT) {
+  if (import.meta.env.MODE === ModeEnum.EXTENSION_UI) {
     token = localStorage.getItem('accessToken');
   } else {
     token = await chrome.storage.local
