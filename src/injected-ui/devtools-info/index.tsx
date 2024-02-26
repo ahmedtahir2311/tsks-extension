@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Tabs, ButtonCustom } from "../../components";
-
 import style from "./style.module.scss";
 import DownloadIcon from "../../assets/icons/download-icon";
 import BugIcon from "../../assets/icons/bug-icon";
@@ -16,12 +15,9 @@ import {
 } from "../../common";
 import { hashingNetworkData, mediaConvertor } from "../../utils/helper";
 import { mediaTypes } from "../../constants";
-
-// type LoadingState = {
-//   actions?: boolean;
-//   consoles?: boolean;
-//   devtools?: boolean;
-// };
+import { ModeEnum } from "../../enums/ModeEnums.enum";
+import { TestConsoleLogs } from "../../utils/test-data/console-logs-data";
+import { TestNetworkLogs } from "../../utils/test-data/network-logs-data";
 
 const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
   const [activeTab, setActiveTab] = useState(0);
@@ -38,53 +34,60 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
     WS: [],
     Other: [],
   });
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // setLoading(true);
-        // #todo: here will be the function of getting the consoles
         const actionsData: any = await getUserActions("");
         const consolesData: any = await getConsolesByType("");
         const networkData: any = await getNetworkRequestByType("");
 
-        actionsData.data && setActions(actionsData.data);
-        consolesData.data && setConsoles(JSON.parse(consolesData.data));
-        if (networkData.data) {
+        setActions(actionsData?.data || []);
+        setConsoles(JSON.parse(consolesData?.data) || {});
+        if (networkData?.data) {
           const networksRequest = hashingNetworkData(networkData.data);
           if (networksRequest["All"].length) {
             setNetwork(networksRequest);
           }
         }
       } catch (error) {
-        // setLoading(false);
-      } finally {
-        // setLoading(false);
+        console.error("Error fetching data:", error);
       }
     };
     fetchData();
   }, []);
+
+  const consoleData = useMemo(() => {
+    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestConsoleLogs : consoles;
+  }, [consoles]);
+
+  const networkData = useMemo(() => {
+    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestNetworkLogs : network;
+  }, [network]);
+
+  const actionData = useMemo(() => {
+    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? [] : actions;
+  }, [actions]);
 
   const pages = useMemo(() => {
     return [
       {
         id: 0,
         tabTitle: "Console",
-        content: <Consoles consoles={consoles} />,
+        content: <Consoles consoles={consoleData} />,
       },
       {
         id: 1,
         tabTitle: "Network",
-        content: <Networks network={network} />,
+        content: <Networks network={networkData} />,
       },
       {
         id: 2,
         tabTitle: "Actions",
-        content: <Actions actions={actions} />,
+        content: <Actions actions={actionData} />,
       },
     ];
-  }, [actions, network, consoles]);
+  }, [consoleData, networkData, actionData]);
 
   const onSubmit = async () => {
     try {
@@ -97,9 +100,9 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
           viewPortSize: generalInfo?.screenDimension,
           url: generalInfo?.url,
         },
-        actions: actions || [],
-        consoles: Object.values(consoles)?.flatMap((x) => x) || [],
-        network: network?.All || [],
+        actions: actionData,
+        consoles: Object.values(consoleData).flatMap((x) => x),
+        network: networkData.All,
         tabs: viewInfo?.tabs || [],
         preview: viewInfo?.preview,
         mediaType: mediaTypes[type],
@@ -166,7 +169,6 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
             startCompo={undefined}
           />
         )}
-        
       </div>
     </div>
   );

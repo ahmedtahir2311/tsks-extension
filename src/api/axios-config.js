@@ -22,6 +22,7 @@ client.interceptors.request.use(async (config) => {
   if (import.meta.env.MODE === ModeEnum.EXTENSION_UI) {
     token = localStorage.getItem('accessToken');
   } else {
+    
     token = await chrome.storage.local
       .get('accessToken')
       .then((x) => x.accessToken)

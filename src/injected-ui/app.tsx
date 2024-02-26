@@ -96,6 +96,7 @@ function InjectedApp() {
       try {
         setGeneralLoading(true);
         const data = await getAllDataFromModal();
+        console.log("general info", data)
         setGeneralInfo(data);
       } catch (error) {
         console.error("Error fetching data:", error);

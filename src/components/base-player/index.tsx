@@ -4,6 +4,8 @@ import RRWebPlayer from '../rrweb-player/index.js';
 import { VideoPlayerEnum } from '../../enums/VideoPlayer.enum.js';
 import getBlobDuration from 'get-blob-duration'
 import style from './style.module.scss'
+import { ModeEnum } from '../../enums/ModeEnums.enum.js';
+import TestVideo from '../../assets/videos/dummyVideo.mp4'
 
 interface BasePlayerProps {
     source: any;
@@ -121,7 +123,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                             ref={videoRef}
                             onLoadedMetadata={handleMetadataLoaded}
                         >
-                            <source src={source?.url} />
+                            <source src={Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestVideo : source?.url} />
                         </video>
                     </div>
                 )}

@@ -12,15 +12,39 @@ import style from './extension-menu.module.scss';
 import { sendSettingData } from '../common';
 import { ModeEnum } from '../enums/ModeEnums.enum';
 import InjectedApp from '../injected-ui/app';
-import { handleAuth } from '../utils/accessTokenUtils';
-import { testAccessToken } from '../utils/testAccessToken';
+import { testAccessToken } from '../utils/test-access-token';
+import { storeToken } from '../utils/access-token-util';
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? testAccessToken : "");
   const [extensionData, setExtensionData] = useState(null);
-
+ 
   useEffect(() => {
-    handleAuth(accessToken, setAccessToken, setAuthHeader)
+    const handleAuth = async () => {
+      const accessToken: any = await storeToken.get();
+      if (accessToken) {
+        setAccessToken(accessToken);
+        setAuthHeader(accessToken);
+      } else {
+        await handleTokenRetrieval();
+      }
+    };
+  
+    const handleTokenRetrieval = async () => {
+      const messageListener = (message, sender, sendResponse) => {
+        if (message.message === 'AUTH_TOKEN') {
+          const accessToken = message.token;
+          storeToken.set(accessToken);
+          setAccessToken(accessToken);
+          setAuthHeader(accessToken);
+          sendResponse({ reply: 'Login success' });
+        }
+        return true;
+      };
+      chrome.runtime.onMessage.addListener(messageListener);
+    };
+  
+    handleAuth();
   }, []);
 
   useEffect(() => {
