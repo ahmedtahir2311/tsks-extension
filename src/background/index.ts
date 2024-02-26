@@ -145,7 +145,7 @@ const captureNetworkData = (url) => {
 
           const operation = () => {
             try {
-              return receivingRequest({ data: tabRequests[tabId], tabId }, db);
+              return receivingRequest({ data: tabRequests[tabId], tabId });
             } catch (error) {
               console.error(error);
             }
@@ -245,7 +245,7 @@ const allServices = {
     };
   },
   scriptInjection: async (request, sender) => {
-    const injection = await scriptInjection(request, sender, db);
+    const injection = await scriptInjection(request, sender);
     captureNetworkData(sender.tab.url);
     const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
@@ -253,30 +253,31 @@ const allServices = {
     return injection;
   },
   consolingLogs: async (request, sender) => {
-    return await consolingLogs(request, sender, db);
+    return await consolingLogs(request, sender);
   },
 
   userActions: async (request, sender) => {
-    return await userActions(request, sender, db);
+    return await userActions(request, sender);
   },
   receivingResponseBody: async (request, sender) => {
-    return await receivingResponseBody(request, sender, db);
+    return await receivingResponseBody(request, sender);
   },
   sendInstantRecordEvent: async (request, sender) => {
-    return await sendInstantRecordEvent(request, sender, db);
+    return await sendInstantRecordEvent(request, sender);
   },
 
   //gettingRequests
   getConsolesByType: async (request, sender) => {
-    return await getConsolesByType(request, sender, db);
+    console.log("req sender", request, sender)
+    return await getConsolesByType(request, sender);
   },
 
   getUserActions: async (request, sender) => {
-    return await getUserActions(request, sender, db);
+    return await getUserActions(request, sender);
   },
 
   getNetworkRequestByType: async (request, sender) => {
-    return await getNetworkRequestByType(request, sender, db);
+    return await getNetworkRequestByType(request, sender);
   },
 
   showModalByType: async (request, sender) => {

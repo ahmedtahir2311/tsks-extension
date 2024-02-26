@@ -168,11 +168,11 @@ export const showModalByType = async (request, sender, db) => {
 
   // Function to capture screenshot and send message
   const captureAndSendMessage = async (activeTab) => {
-    console.log("tabs console", activeTab);
     const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
       format: "png",
     });
     if (request.data.type === 'captureScreenShot') {
+      console.log("====================", request.data)
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
         data: { type: request.type, captureUrl: url },
@@ -191,7 +191,7 @@ export const showModalByType = async (request, sender, db) => {
       const instantReplayEvents = await getInstantReplays(
         request,
         { tab: { id: activeTab.id } },
-        db
+        // db
       );
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
@@ -260,7 +260,7 @@ export const checkForInjection = async (sender) => {
 };
 export const checkChecks = async (request, sender, db) => {
   try {
-    const metaInfo = await getMetaInfo(sender, db);
+    const metaInfo = await getMetaInfo(sender);
 
     const token = await chrome.storage.local.get('accessToken');
     const headers = {
