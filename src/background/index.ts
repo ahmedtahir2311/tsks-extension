@@ -1,17 +1,16 @@
-// import { getUserLocation } from './helper';
-
+// Import necessary modules and functions
+import { db, initializeDatabase } from './database';
 import {
-  checkChecks,
-  checkForInjection,
+  platformInfoHandler,
+  getInternetSpeedCategory,
   getBrowserInfo,
   getCurrentTabURL,
-  getInternetSpeedCategory,
-  getScreenDimensions,
-  getSettingData,
-  platformInfoHandler,
-  sendSettingData,
   showModalByType,
   startInstantReplay,
+  sendSettingData,
+  getSettingData,
+  checkForInjection,
+  checkChecks,
 } from './helper-functions';
 import {
   consolingLogs,
@@ -24,210 +23,68 @@ import {
   scriptInjection,
   sendInstantRecordEvent,
   userActions,
-  getMetaInfo,
 } from './dbServices';
-
-import { db, initializeDatabase } from './database';
-
-chrome.runtime.onMessageExternal.addListener(
-  async (request, sender, sendResponse) => {
-    console.log("request:", request, sender, sendResponse)
-    if (
-      ![
-        'https://app.crosscheck.cloud',
-        'https://app-dev.crosscheck.cloud',
-        'http://localhost:3000',
-      ].includes(sender.origin)
-    )
-      return null;
-    else {
-      if (request) {
-        await chrome.storage.local.set({ accessToken: request.token });
-        chrome.runtime.sendMessage(
-          { message: 'AUTH_TOKEN', token: request.token },
-          (response) => {
-
-            if (response.reply) {
-              sendResponse({ success: true, message: response?.reply ?? "" });
-
-            }
-          }
-        );
-      }
-    }
-  }
-);
 
 chrome.runtime.onInstalled.addListener(() => {
   console.log('CrossCheck-Installed ');
   initializeDatabase();
 });
-let dbOperationQueue = [];
 
-const captureNetworkData = (url) => {
-  const tabRequests = {};
+const dbOperationQueues = {};
 
-  chrome.webRequest.onBeforeRequest.addListener(
-    (requestDetails) => {
-      const { tabId } = requestDetails;
+const enqueueDbOperation = (queueName, operation) => {
+  if (!dbOperationQueues[queueName]) {
+    dbOperationQueues[queueName] = [];
+  }
 
-      if (tabId !== -1) {
-        if (!tabRequests[tabId]) {
-          tabRequests[tabId] = [];
-        }
+  dbOperationQueues[queueName].push(operation);
 
-        if (requestDetails.requestBody && requestDetails.requestBody.raw) {
-          const rawBytes = requestDetails.requestBody.raw[0].bytes;
-          const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
-
-          const indexToUpdate =
-            tabRequests[tabId]?.findIndex(
-              (x) => x.requestId === requestDetails.requestId
-            ) || -1;
-
-          if (indexToUpdate !== -1) {
-            // If the object with the requestId is found, update it
-            tabRequests[tabId][indexToUpdate] = {
-              ...requestDetails,
-              requestBody,
-            };
-          } else {
-            // If the object with the requestId is not found, add a new one
-            tabRequests[tabId].push({ ...requestDetails, requestBody });
-          }
-        } else {
-          tabRequests[tabId].push({ ...requestDetails });
-        }
-      }
-    },
-    { urls: ['<all_urls>'] },
-    ['requestBody', 'extraHeaders']
-  );
-  chrome.webRequest.onBeforeSendHeaders.addListener(
-    (requestDetails) => {
-      const { tabId } = requestDetails;
-
-      if (tabId !== -1) {
-        const indexToUpdate =
-          tabRequests[tabId]?.findIndex(
-            (x) => x.requestId === requestDetails.requestId
-          ) || -1;
-
-        if (indexToUpdate !== -1) {
-          // If the object with the requestId is found, update its headers
-          tabRequests[tabId][indexToUpdate].requestHeaders =
-            requestDetails.requestHeaders;
-        }
-      }
-    },
-    { urls: ['<all_urls>'] },
-    ['requestHeaders', 'extraHeaders']
-  );
-  chrome.webRequest.onCompleted.addListener(
-    async (responseDetails) => {
-      const { tabId } = responseDetails;
-
-      if (tabId !== -1) {
-        const indexToUpdate =
-          tabRequests[tabId]?.findIndex(
-            (x) => x.requestId === responseDetails.requestId
-          ) || -1;
-
-        if (indexToUpdate !== -1) {
-          const timestamp = new Date().toISOString();
-          tabRequests[tabId][indexToUpdate] = {
-            ...tabRequests[tabId][indexToUpdate],
-            ...responseDetails,
-            createdAt: timestamp,
-          };
-
-          //storing Network Request in DB
-
-          const operation = () => {
-            try {
-              return receivingRequest({ data: tabRequests[tabId], tabId });
-            } catch (error) {
-              console.error(error);
-            }
-          };
-          enqueueDbOperation(operation);
-        }
-      }
-    },
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
-  );
-};
-// Call the function to start capturing network data
-
-let tabCapturing = false;
-let tabsCaptured = [];
-
-// Call the function to start capturing network data
-chrome.tabs.onActivated.addListener((tab) => {
-  chrome.tabs.get(tab.tabId, (openedTab) => {
-    if (tabCapturing) {
-      tabsCaptured.push(openedTab);
-    }
-  });
-});
-
-const enqueueDbOperation = (operation) => {
-  dbOperationQueue.push(operation);
-  if (dbOperationQueue.length) {
-    // If this is the only operation in the queue, execute it immediately
-    executeNextOperation();
+  if (dbOperationQueues[queueName].length === 1) {
+    executeNextOperation(queueName);
   }
 };
 
-const executeNextOperation = async () => {
-  if (dbOperationQueue.length === 0) {
-    return; // Queue is empty
+const executeNextOperation = async (queueName) => {
+  const queue = dbOperationQueues[queueName];
+  if (!queue || queue.length === 0) {
+    return; // Queue is empty or doesn't exist
   }
 
-  const currentOperation = dbOperationQueue[0];
+
+  const currentOperation = queue[0];
   try {
-    // Execute the operation and wait for it to complete
     await currentOperation();
   } catch (error) {
-    console.error('Error executing DB operation:', error);
+    console.error(`Error executing ${queueName} DB operation:`, error);
   }
-  // Remove the completed operation from the queue
-  dbOperationQueue.shift();
-  // Execute the next operation in the queue
-  executeNextOperation();
+  queue.shift();
+  executeNextOperation(queueName);
 };
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  const operation = async () => {
+chrome.runtime.onMessageExternal.addListener(async (request, sender, sendResponse) => {
+  console.log("request:", request, sender, sendResponse);
+  if (!['https://app.crosscheck.cloud', 'https://app-dev.crosscheck.cloud', 'http://localhost:3000'].includes(sender.origin)) {
+    return null; // Unauthorized origin
+  } else {
     try {
-      // Your existing logic for handling async logic
-      const result = await handleAsyncLogic(request, sender);
-      sendResponse(result);
+      if (request && request.token) {
+        await chrome.storage.local.set({ accessToken: request.token });
+        chrome.runtime.sendMessage({ message: 'AUTH_TOKEN', token: request.token }, (response) => {
+          if (response?.reply) {
+            sendResponse({ success: true, message: response.reply });
+          }
+        });
+      }
     } catch (error) {
-      console.error(request, error);
+      console.error('Error handling external message:', error);
+      sendResponse({ success: false, message: 'Error handling message' });
     }
-  };
-  enqueueDbOperation(operation);
-
-  // Enqueue the operation
-  return true; // indicate that you wish to send a response asynchronously
+    return true; // Indicates asynchronous response
+  }
 });
 
-const handleAsyncLogic = async (request, sender) => {
-  console.log("sender")
-  return new Promise(async (resolve) => {
-    if (allServices[request.action]) {
-
-      const res = await allServices[request.action](request, sender);
-      const response = { data: res };
-      resolve(response);
-    } else {
-      const res = await allServices.irregularEvents(request, sender);
-      resolve({ error: `Action '${request.action}' ${res}` });
-    }
-  });
-};
+let tabCapturing = false
+let tabsCaptured = []
 
 const allServices = {
   getAllDataFromModal: async () => {
@@ -235,15 +92,14 @@ const allServices = {
     const internetSpeedInfo = getInternetSpeedCategory();
     const browserInfo = getBrowserInfo();
     const url = await getCurrentTabURL();
-    // const locationDetails = await getGeolocationDetails(request);
     return {
       deviceInfo,
       internetSpeedInfo,
       browserInfo,
       url,
-      // locationDetails,
     };
   },
+
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender);
     captureNetworkData(sender.tab.url);
@@ -252,7 +108,9 @@ const allServices = {
     extensionSetting?.instantReplay && (await startInstantReplay());
     return injection;
   },
+
   consolingLogs: async (request, sender) => {
+    console.log("sdsdssdsdsdsd",new Date().toISOString())
     return await consolingLogs(request, sender);
   },
 
@@ -266,7 +124,6 @@ const allServices = {
     return await sendInstantRecordEvent(request, sender);
   },
 
-  //gettingRequests
   getConsolesByType: async (request, sender) => {
     console.log("req sender", request, sender)
     return await getConsolesByType(request, sender);
@@ -288,7 +145,6 @@ const allServices = {
       const uniqueTabsMap = {};
       const uniqueTabsObjects = [];
       tabsCaptured.forEach((tab) => {
-        // Use the 'id' as a key in the map to track unique tabs
         if (!uniqueTabsMap.hasOwnProperty(tab.id)) {
           uniqueTabsMap[tab.id] = true;
           uniqueTabsObjects.push(tab);
@@ -316,3 +172,136 @@ const allServices = {
 
   irregularEvents,
 };
+
+const dbServices = {
+  consolingLogs,
+  getConsolesByType,
+  getNetworkRequestByType,
+  getUserActions,
+  irregularEvents,
+  receivingResponseBody,
+  sendInstantRecordEvent,
+  userActions,
+};
+
+Object.assign(allServices, dbServices);
+
+const queueNameMapping = {
+  "getAllDataFromModal": "getAllDataFromModal",
+  "scriptInjection": 'scriptInjection',
+  "consolingLogs": 'consolingLogs',
+  "userActions": "userActions",
+  "receivingResponseBody": 'receivingResponseBody',
+  "sendInstantRecordEvent": 'sendInstantRecordEvent',
+  "getConsolesByType": 'getConsolesByType',
+  "getUserActions": 'getUserActions',
+  "getNetworkRequestByType": 'getNetworkRequestByType',
+  "showModalByType": 'showModalByType',
+  "sendSettingData": 'sendSettingData',
+  "getSettingData": 'getSettingData',
+  "checkForInjection": 'checkForInjection',
+  "checkChecks": 'checkChecks',
+  "irregularEvents": 'irregularEvents',
+
+};
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  const operation = async () => {
+    try {
+      let result;
+      if (allServices[request.action]) {
+        result = await allServices[request.action](request, sender);
+      } else {
+        result = await allServices.irregularEvents(request, sender);
+      }
+      sendResponse({ data: result });
+    } catch (error) {
+      console.error('Error handling message:', error);
+      sendResponse({ error: 'Internal server error' });
+    }
+  };
+
+  const queueName = queueNameMapping[request.action] || 'default';
+
+  if(!!(queueName && operation)) enqueueDbOperation(queueName, operation);
+
+  return true;
+});
+
+const captureNetworkData = (url) => {
+  const tabRequests = {};
+
+  chrome.webRequest.onBeforeRequest.addListener((requestDetails) => {
+    const { tabId } = requestDetails;
+
+    if (tabId !== -1) {
+      if (!tabRequests[tabId]) {
+        tabRequests[tabId] = [];
+      }
+
+      processRequestDetails(tabRequests[tabId], requestDetails);
+    }
+  }, { urls: ['<all_urls>'] }, ['requestBody', 'extraHeaders']);
+
+  chrome.webRequest.onBeforeSendHeaders.addListener((requestDetails) => {
+    const { tabId } = requestDetails;
+
+    if (tabId !== -1) {
+      updateRequestHeaders(tabRequests[tabId], requestDetails);
+    }
+  }, { urls: ['<all_urls>'] }, ['requestHeaders', 'extraHeaders']);
+
+  chrome.webRequest.onCompleted.addListener(async (responseDetails) => {
+    const { tabId } = responseDetails;
+
+    if (tabId !== -1) {
+      await processResponseDetails(tabRequests[tabId], responseDetails, url);
+    }
+  }, { urls: ['<all_urls>'] }, ['responseHeaders']);
+};
+
+const processRequestDetails = (tabRequests, requestDetails) => {
+  if (requestDetails.requestBody && requestDetails.requestBody.raw) {
+    const rawBytes = requestDetails.requestBody.raw[0].bytes;
+    const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
+
+    const indexToUpdate = tabRequests?.findIndex(x => x.requestId === requestDetails.requestId);
+    if (indexToUpdate !== -1) {
+      tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
+    } else {
+      tabRequests.push({ ...requestDetails, requestBody });
+    }
+  } else {
+    tabRequests.push({ ...requestDetails });
+  }
+};
+
+const updateRequestHeaders = (tabRequests, requestDetails) => {
+  const indexToUpdate = tabRequests?.findIndex(x => x.requestId === requestDetails.requestId);
+  if (indexToUpdate !== -1) {
+    tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
+  }
+};
+
+const processResponseDetails = async (tabRequests, responseDetails, url) => {
+  const indexToUpdate = tabRequests.findIndex(x => x.requestId === responseDetails.requestId);
+  if (indexToUpdate !== -1) {
+    const timestamp = new Date().toISOString();
+    tabRequests[indexToUpdate] = {
+      ...tabRequests[indexToUpdate],
+      ...responseDetails,
+      createdAt: timestamp,
+    };
+
+    enqueueDbOperation( 'receivingResponseBody', () => receivingRequest({ data: tabRequests, tabId: responseDetails.tabId }));
+  }
+};
+
+// Event listener for tab activation
+chrome.tabs.onActivated.addListener((tab) => {
+  chrome.tabs.get(tab.tabId, (openedTab) => {
+    if (tabCapturing) {
+      tabsCaptured.push(openedTab);
+    }
+  });
+});

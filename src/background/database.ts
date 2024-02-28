@@ -1,25 +1,23 @@
 let db = null;
 
 const DB_NAME = 'crosscheck-testDB';
-const DB_VERSION = 2; // Incremented version number for schema change
+const DB_VERSION = 2; 
 const CONSOLES_TABLE = 'consoles';
 const NETWORK_TABLE = 'network';
 const ACTIONS_TABLE = 'actions';
 const TAB_RECORDS_TABLE = 'tab_records';
-const INSTANT_REPLAYS_TABLE = 'instant_replays'; // New table added
+const INSTANT_REPLAYS_TABLE = 'instant_replays'; 
 
 const initializeDatabase = () => {
   const dbOpenRequest = indexedDB.open(DB_NAME, DB_VERSION);
   dbOpenRequest.onupgradeneeded = (e) => {
-    // Accessing the database
     db = dbOpenRequest.result;
 
-    // Creating tables
     db.createObjectStore(CONSOLES_TABLE, { keyPath: 'tabId' });
     db.createObjectStore(NETWORK_TABLE, { keyPath: 'tabId' });
     db.createObjectStore(ACTIONS_TABLE, { keyPath: 'tabId' });
     db.createObjectStore(TAB_RECORDS_TABLE, { keyPath: 'tabId' });
-    db.createObjectStore(INSTANT_REPLAYS_TABLE, { keyPath: 'tabId' }); // Adding the new table
+    db.createObjectStore(INSTANT_REPLAYS_TABLE, { keyPath: 'tabId' }); 
   };
 
   dbOpenRequest.onsuccess = () => {
@@ -32,7 +30,6 @@ const initializeDatabase = () => {
   };
 };
 
-// Add function
 const add = (tableName, payload, permission = 'readwrite') => {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction([tableName], permission);
@@ -49,7 +46,6 @@ const add = (tableName, payload, permission = 'readwrite') => {
   });
 };
 
-// Put function
 const put = (tableName, payload, permission = 'readwrite') => {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction([tableName], permission);
@@ -66,19 +62,16 @@ const put = (tableName, payload, permission = 'readwrite') => {
   });
 };
 
-// Get by ID function
 const getById = (tableName, tabId, permission = 'readwrite') => {
-  console.log("table name, tab id", tableName, tabId)
   try {
     const transaction = db.transaction([tableName], permission);
     const tx = transaction.objectStore(tableName);
-
+    
     return new Promise((resolve, reject) => {
       const getByIdRequest = tx.get(tabId);
-
+      
       getByIdRequest.onsuccess = (event) => {
         const result = event.target.result || {};
-        console.log("result....", result)
         resolve(result);
       };
 
@@ -91,7 +84,6 @@ const getById = (tableName, tabId, permission = 'readwrite') => {
   }
 };
 
-// Get all function
 const getAll = (tableName, permission = 'readwrite') => {
   try {
     const transaction = db.transaction([tableName], permission);

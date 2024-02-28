@@ -1,19 +1,14 @@
 import { initializeDatabase, add, put, getById, getAll } from './database';
 import { checkForInjection, filterOutOldData } from './helper-functions';
 
-initializeDatabase(); // Initialize the database when the module is loaded
+initializeDatabase();
 
 const irregularEvents = async (request, sender) => {
-  // console.log("Irregular Event received", { request, sender });
   return 'Irregular Event received';
 };
 
 const scriptInjection = async (request, sender) => {
   const existingTabData: any = sender.tab.id ? await getById('tab_records', sender.tab.id) : {};
-  //   const timestamp = new Date().toISOString();
-  // console.log("script injected");
-
-
   return await put('tab_records', {
     tabId: sender.tab.id,
     ...existingTabData,
@@ -21,99 +16,79 @@ const scriptInjection = async (request, sender) => {
   });
 };
 
+
 const consolingLogs = async (request, sender) => {
-  const existingTabData: any = sender.tab.id ? await getById('consoles', sender.tab.id) : {};
-
+  const existingTabData: any = await getById('consoles', sender.tab.id) || {};
   const timestamp = new Date().toISOString();
-  const updatedData = {
-    tabId: sender.tab.id,
-    ...existingTabData,
-    consoles: {
-      ...(existingTabData?.consoles || {}),
-      [request.type]: [
-        ...(existingTabData?.consoles?.[request.type]
-          ? filterOutOldData(existingTabData?.consoles[request.type])
-          : []),
-        { createdAt: timestamp, data: request.args, type: request.type },
-      ],
-    },
-  };
-  const result = await put('consoles', updatedData);
 
-  return result;
+  const updatedConsoles = {
+    ...(existingTabData.consoles || {}),
+    [request.type]: [
+      ...(existingTabData.consoles?.[request.type] ? filterOutOldData(existingTabData.consoles[request.type]) : []),
+      { createdAt: timestamp, data: request.args, type: request.type },
+    ],
+  };
+
+  await put('consoles', { ...existingTabData, tabId: sender.tab.id, consoles: updatedConsoles });
 };
+
 
 const userActions = async (request, sender) => {
-  const existingTabData: any = sender.tab.id ? await getById('actions', sender.tab.id) : {};
+  const existingTabData: any = await getById('actions', sender.tab.id) || {};
   const timestamp = new Date().toISOString();
-  return await put('actions', {
-    tabId: sender.tab.id,
-    ...existingTabData,
-    actions: [
-      ...filterOutOldData(existingTabData?.actions || []),
-      { createdAt: timestamp, ...request.details },
-    ],
-  });
+
+  const updatedActions = [
+    ...filterOutOldData(existingTabData.actions || []),
+    { createdAt: timestamp, ...request.details },
+  ];
+
+  await put('actions', { ...existingTabData, tabId: sender.tab.id, actions: updatedActions });
 };
+
 
 const sendInstantRecordEvent = async (request, sender) => {
-  // write a service to save the Data of Recording coming from webpage
-  const existingTabData: any = sender.tab.id ? await getById('instant_replays', sender.tab.id) : {};
+  const existingTabData: any = await getById('instant_replays', sender.tab.id) || {};
   const timestamp = new Date().toISOString();
-  return await put('instant_replays', {
-    tabId: sender.tab.id,
-    ...existingTabData,
-    instantReplayEvents: [
-      ...filterOutOldData(existingTabData?.instantReplayEvents || []),
-      { createdAt: timestamp, ...request.data },
-    ],
-  });
+
+  const updatedInstantReplays = [
+    ...filterOutOldData(existingTabData.instantReplayEvents || []),
+    { createdAt: timestamp, ...request.data },
+  ];
+
+  await put('instant_replays', { ...existingTabData, tabId: sender.tab.id, instantReplayEvents: updatedInstantReplays });
 };
 
+
 const receivingRequest = async (request) => {
-  const existingTabData: any = request.tabId ? await getById('network', request.tabId) : {};
-  console.log("receivingRequest exist", existingTabData)
-  const isMatchingURL = await checkForInjection({
-    tab: { url: existingTabData?.url },
-  });
-  console.log("receivingRequest is matching", isMatchingURL)
-  
+  const existingTabData: any = await getById('network', request.tabId) || {};
+  const isMatchingURL = checkForInjection({ tab: { url: existingTabData.url } });
   const newData = isMatchingURL ? filterOutOldData(request.data) : null;
-  console.log("receivingRequest is new Data", isMatchingURL)
-  
-  const updatedData = {
-    tabId: request.tabId,
-    ...existingTabData,
-    network: newData, // Assign newData to network
-  };
-  
-  const result = isMatchingURL ? await put('network', updatedData) : null;
-  
-  console.log("receivingRequest is result", isMatchingURL)
-  return result;
+
+  if (isMatchingURL) {
+    await put('network', { ...existingTabData, tabId: request.tabId, network: newData });
+    return "Updated";
+  } else {
+    return "Not Updated";
+  }
 };
 
 const receivingResponseBody = async (request, sender) => {
-  console.log("first receivingResponseBody", request, sender)
-  const existingTabData: any = sender.tab.id ? await getById('network', sender.tab.id) : {};
-  console.log("first receivingResponseBody existing data", existingTabData)
-  const recordIndexToUpdate = existingTabData?.network?.findIndex(
-    (x) => x?.method === request?.method && x?.url === request?.url
-  );
+  const existingTabData: any = await getById('network', sender.tab.id) || {};
+  const recordToUpdate = existingTabData.network?.find(x => x.method === request.method && x.url === request.url);
 
-  if (recordIndexToUpdate !== -1) {
-    existingTabData.network[recordIndexToUpdate].response = request.responseText;
+  if (recordToUpdate) {
+    recordToUpdate.response = request.responseText;
+    await put('network', existingTabData);
+    return "Updated";
   }
 
-  const result = await put('network', existingTabData); // Update existingTabData without creating a new object
-
-  return result;
+  return "Record not found";
 };
 
 
 const getConsolesByType = async (request, sender) => {
   const existingTabData: any = sender.tab.id ? await getById('consoles', sender.tab.id) : {};
- 
+
   return request.data.type
     ? existingTabData.consoles[request.data.type]
     : JSON.stringify(existingTabData.consoles);
