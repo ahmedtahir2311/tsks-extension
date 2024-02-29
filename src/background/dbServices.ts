@@ -17,9 +17,8 @@ const scriptInjection = async (request, sender) => {
 };
 
 
-const consolingLogs = async (request, sender) => {
+const consolingLogs = async (request, sender, timestamp) => {
   const existingTabData: any = await getById('consoles', sender.tab.id) || {};
-  const timestamp = new Date().toISOString();
 
   const updatedConsoles = {
     ...(existingTabData.consoles || {}),
@@ -33,10 +32,9 @@ const consolingLogs = async (request, sender) => {
 };
 
 
-const userActions = async (request, sender) => {
+const userActions = async (request, sender, timestamp) => {
   const existingTabData: any = await getById('actions', sender.tab.id) || {};
-  const timestamp = new Date().toISOString();
-
+ 
   const updatedActions = [
     ...filterOutOldData(existingTabData.actions || []),
     { createdAt: timestamp, ...request.details },
@@ -46,9 +44,9 @@ const userActions = async (request, sender) => {
 };
 
 
-const sendInstantRecordEvent = async (request, sender) => {
+const sendInstantRecordEvent = async (request, sender, timestamp) => {
   const existingTabData: any = await getById('instant_replays', sender.tab.id) || {};
-  const timestamp = new Date().toISOString();
+
 
   const updatedInstantReplays = [
     ...filterOutOldData(existingTabData.instantReplayEvents || []),

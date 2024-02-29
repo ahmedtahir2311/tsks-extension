@@ -26,7 +26,7 @@ import {
 } from './dbServices';
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('CrossCheck-Installed ');
+  // console.log('CrossCheck-Installed ');
   initializeDatabase();
 });
 
@@ -62,7 +62,7 @@ const executeNextOperation = async (queueName) => {
 };
 
 chrome.runtime.onMessageExternal.addListener(async (request, sender, sendResponse) => {
-  console.log("request:", request, sender, sendResponse);
+  // console.log("request:", request, sender, sendResponse);
   if (!['https://app.crosscheck.cloud', 'https://app-dev.crosscheck.cloud', 'http://localhost:3000'].includes(sender.origin)) {
     return null; // Unauthorized origin
   } else {
@@ -85,6 +85,8 @@ chrome.runtime.onMessageExternal.addListener(async (request, sender, sendRespons
 
 let tabCapturing = false
 let tabsCaptured = []
+
+console.log('Initial tabCapturing state:', tabCapturing);
 
 const allServices = {
   getAllDataFromModal: async () => {
@@ -110,22 +112,23 @@ const allServices = {
   },
 
   consolingLogs: async (request, sender) => {
-    console.log("sdsdssdsdsdsd",new Date().toISOString())
-    return await consolingLogs(request, sender);
+    const timestamp = new Date().toISOString();
+    return await consolingLogs(request, sender, timestamp);
   },
 
   userActions: async (request, sender) => {
-    return await userActions(request, sender);
+    const timestamp = new Date().toISOString();
+    return await userActions(request, sender, timestamp);
   },
   receivingResponseBody: async (request, sender) => {
     return await receivingResponseBody(request, sender);
   },
   sendInstantRecordEvent: async (request, sender) => {
-    return await sendInstantRecordEvent(request, sender);
+    const timestamp = new Date().toISOString();
+    return await sendInstantRecordEvent(request, sender, timestamp);
   },
 
   getConsolesByType: async (request, sender) => {
-    console.log("req sender", request, sender)
     return await getConsolesByType(request, sender);
   },
 
@@ -138,6 +141,7 @@ const allServices = {
   },
 
   showModalByType: async (request, sender) => {
+
     if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;
     } else if (request.data.type === 'stopScreenRecording') {
@@ -173,18 +177,18 @@ const allServices = {
   irregularEvents,
 };
 
-const dbServices = {
-  consolingLogs,
-  getConsolesByType,
-  getNetworkRequestByType,
-  getUserActions,
-  irregularEvents,
-  receivingResponseBody,
-  sendInstantRecordEvent,
-  userActions,
-};
+// const dbServices = {
+//   consolingLogs,
+//   getConsolesByType,
+//   getNetworkRequestByType,
+//   getUserActions,
+//   irregularEvents,
+//   receivingResponseBody,
+//   sendInstantRecordEvent,
+//   userActions,
+// };
 
-Object.assign(allServices, dbServices);
+// Object.assign(allServices, dbServices);
 
 const queueNameMapping = {
   "getAllDataFromModal": "getAllDataFromModal",
@@ -223,7 +227,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
   const queueName = queueNameMapping[request.action] || 'default';
 
-  if(!!(queueName && operation)) enqueueDbOperation(queueName, operation);
+  if (!!(queueName && operation)) enqueueDbOperation(queueName, operation);
 
   return true;
 });
@@ -293,7 +297,7 @@ const processResponseDetails = async (tabRequests, responseDetails, url) => {
       createdAt: timestamp,
     };
 
-    enqueueDbOperation( 'receivingResponseBody', () => receivingRequest({ data: tabRequests, tabId: responseDetails.tabId }));
+    enqueueDbOperation('receivingResponseBody', () => receivingRequest({ data: tabRequests, tabId: responseDetails.tabId }));
   }
 };
 
