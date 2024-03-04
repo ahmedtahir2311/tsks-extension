@@ -18,9 +18,10 @@ import { storeToken } from '../utils/access-token-util';
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? testAccessToken : "");
   const [extensionData, setExtensionData] = useState(null);
- 
+ const [isManualAuth, setIsManualAuth] = useState<boolean>(false)
   useEffect(() => {
     const handleAuth = async () => {
+
       const accessToken: any = await storeToken.get();
       if (accessToken) {
         setAccessToken(accessToken);
@@ -45,7 +46,7 @@ const App = () => {
     };
   
     handleAuth();
-  }, []);
+  }, [isManualAuth]);
 
   useEffect(() => {
     if (accessToken) {
@@ -65,6 +66,7 @@ const App = () => {
       console.error(error);
     }
   };
+
   return (
     <div className={style.body}>
 
@@ -83,7 +85,7 @@ const App = () => {
                 />
               </>
             ) : (
-              <Route path="/" element={<Login />} />
+              <Route path="/" element={<Login setIsManualAuth={setIsManualAuth}/>} />
             )}
           </Routes>
         )}
