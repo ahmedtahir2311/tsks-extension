@@ -6,9 +6,10 @@ interface RRWebPlayerProps {
   isPlaying: boolean;
   startHead?: any;
   endHead?: any;
+  instantReplayCurrentTime?: (value: number) => any
 }
 
-const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead, endHead }) => {
+const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead, endHead, instantReplayCurrentTime }) => {
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const [rrwebPlayerInstance, setRRWebPlayerInstance] = useState<rrwebPlayer | null>(null);
 
@@ -30,13 +31,14 @@ const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead,
           showDebug: false,
           blockClass: 'rr-player',
           mouseTail: false,
-          height: 200,
-          width: 600,
+          // height: 500,
+          // // width: 300,
           autoPlay: false,
           showController: false,
 
         },
       });
+      
 
       setTimeout(() => {
        if(isPlaying) playerInstance.pause()
@@ -62,16 +64,22 @@ const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead,
   }, [events, startHead, endHead, isPlaying]);
 
   useEffect(() => {
-    rrwebPlayerInstance?.play();
+
     if (rrwebPlayerInstance && isPlaying) {
+      rrwebPlayerInstance.addEventListener('ui-update-progress', (event) => {
+        const currentTime = (event.payload) * 100 ;
+      instantReplayCurrentTime(currentTime)
+      });
       if (startHead) {
         rrwebPlayerInstance.goto(startHead, true);
       } else {
         rrwebPlayerInstance.goto(0, true);
       }
+      // rrwebPlayerInstance.play()
     } else if (rrwebPlayerInstance && !isPlaying) {
       rrwebPlayerInstance.pause()
     }
+   
   }, [isPlaying, startHead, rrwebPlayerInstance]);
 
   return <div ref={playerContainerRef}></div>;

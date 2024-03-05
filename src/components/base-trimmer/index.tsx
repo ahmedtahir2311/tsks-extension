@@ -10,10 +10,11 @@ interface BaseTrimmerProps {
     playPause: () => void;
     isPlaying: boolean;
     videoLength?: number | null;
-    onDurationchange: (value: number) => void
+    onDurationchange: (value: number) => void;
+    currentTime: number
 }
 
-const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange, playPause, isPlaying, videoLength, onDurationchange }) => {
+const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange, playPause, isPlaying, videoLength, onDurationchange, currentTime }) => {
 
     const progressRef = useRef<HTMLDivElement>(null);
     const leftCircleRef = useRef<HTMLDivElement>(null);
@@ -30,7 +31,6 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
     const [isDraggingRight, setIsDraggingRight] = useState<boolean>(false);
     const [isTimelineDragged, setIsTimelineDragged] = useState<boolean>(false);
 
-    
     useEffect(() => {
         Boolean(isDraggingLeft || isDraggingRight) && setIsTimelineDragged(true);
     }, [isDraggingLeft, isDraggingRight]);
@@ -103,60 +103,72 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
         setIsDraggingLeft(false);
         setIsDraggingRight(false);
     };
+    
     return (
         <div>
-            <p className={style.duration}>{totalDurationTime}</p>
-            <div className={style.flexClass}>
-                <button
-                    className={style.btnClass} 
-                    onClick={playPause}
-                >  {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
-                </button>
-                <div className={style.progress} ref={progressRef}>
-                    {startTimestamp >= 0 && (
-                        <div
+        <p className={style.duration}>{totalDurationTime}</p>
+        <div className={style.flexClass}>
+            <button
+                className={style.btnClass}
+                onClick={playPause}
+            >  {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <div className={style.progress} ref={progressRef}>
+                {/* Circle element at the start of the progress bar */}
+                <div
+                    className={style.circle}
+                    style={{
+                        left: `${currentTime}%`, // Position the circle at the beginning of the progress bar
+                    }}
+                />
+    
+                {startTimestamp >= 0 && (
+                    <div
                         className={style.absoluteDiv}
                         style={{
                             left: `${(startTimestamp / totalDuration) * 100 || 0}%`,
-                            width: `${
-                              ((endTimestamp - startTimestamp) / totalDuration) * 100 || 0
-                            }%`,
-                          }}
-                        />
-                    )}
-                    <div
-                        ref={dottedLineRef}
-                        className={style.dottedDiv}
-                        style={{
-                          left: `${leftCirclePosition}%`,
-                          width: `${rightCirclePosition - leftCirclePosition}%`,
+                            width: `${((endTimestamp - startTimestamp) / totalDuration) * 100 || 0
+                                }%`,
                         }}
                     />
-
+                )}
+                <div
+                    ref={dottedLineRef}
+                    className={style.dottedDiv}
+                    style={{
+                        left: `${leftCirclePosition}%`,
+                        width: `${rightCirclePosition - leftCirclePosition}%`,
+                    }}
+                />
+    
+                <div
+                    ref={leftCircleRef}
+                    className={style.leftDiv}
+                    style={{
+                        left: `${leftCirclePosition}%`,
+                    }}
+                    onMouseDown={handleMouseDownLeft}
+                >
                     <div
-                        ref={leftCircleRef}
-                        className={style.leftDiv}
-                        style={{
-                          left: `${leftCirclePosition}%`,
-                        }}
-                        onMouseDown={handleMouseDownLeft}
-                    > <div
-                    className={style.leftLine}
-                        /></div>
+                        className={style.leftLine}
+                    />
+                </div>
+                <div
+                    className={style.leftDiv}
+                    ref={rightCircleRef}
+                    style={{
+                        left: `${rightCirclePosition}%`,
+                    }}
+                    onMouseDown={handleMouseDownRight}
+                >
                     <div
-                          className={style.leftDiv}
-                          ref={rightCircleRef}
-                          style={{
-                            left: `${rightCirclePosition}%`,
-                          }}
-                        onMouseDown={handleMouseDownRight}
-                    ><div
-                    className={style.leftLine} 
-                        /></div>
-
+                        className={style.leftLine}
+                    />
                 </div>
             </div>
         </div>
+    </div>
+    
     );
 };
 
