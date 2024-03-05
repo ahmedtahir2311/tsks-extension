@@ -7,8 +7,8 @@
   "scripts": {
     "start": "tsc && vite build --watch",
     "dev": "vite",
-    "build": "tsc && vite build",
-    "build:watch": "tsc && vite build --watch",
+    "build": "tsc && vite build --mode=under-development",
+    "build:watch": "tsc && vite build --watch ",
     "preview": "vite preview",
     "extension-ui": "vite --mode=extension-ui",
     "injected-ui": "vite --mode=injected-ui"
