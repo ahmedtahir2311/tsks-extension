@@ -14,11 +14,12 @@ import { ModeEnum } from '../enums/ModeEnums.enum';
 import InjectedApp from '../injected-ui/app';
 import { testAccessToken } from '../utils/test-access-token';
 import { storeToken } from '../utils/access-token-util';
+import InAppLogin from './pages/in-app-login';
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? testAccessToken : "");
   const [extensionData, setExtensionData] = useState(null);
- const [isManualAuth, setIsManualAuth] = useState<boolean>(false)
+  const [isManualAuth, setIsManualAuth] = useState<boolean>(false)
   useEffect(() => {
     const handleAuth = async () => {
 
@@ -30,7 +31,7 @@ const App = () => {
         await handleTokenRetrieval();
       }
     };
-  
+
     const handleTokenRetrieval = async () => {
       const messageListener = (message, sender, sendResponse) => {
         if (message.message === 'AUTH_TOKEN') {
@@ -44,7 +45,7 @@ const App = () => {
       };
       chrome.runtime.onMessage.addListener(messageListener);
     };
-  
+
     handleAuth();
   }, [isManualAuth]);
 
@@ -85,7 +86,11 @@ const App = () => {
                 />
               </>
             ) : (
-              <Route path="/" element={<Login setIsManualAuth={setIsManualAuth}/>} />
+              <>
+                {
+                  import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT ? <Route path="/" element={<InAppLogin setIsManualAuth={setIsManualAuth} />} /> : <Route path="/" element={<Login />} />
+                }
+              </>
             )}
           </Routes>
         )}
