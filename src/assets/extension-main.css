@@ -22,6 +22,32 @@
 .tui-image-editor-header {
   display: none !important;
 }
+::-webkit-scrollbar {
+  width: 20px;
+  /* Remove scrollbar space */
+  background: #D6D6D6
+;
+  /* Optional: just make scrollbar invisible */
+  height: 0px;
+  border-radius: 0px;
+  padding: 3px !important;
+}
+
+/* Optional: show position indicator in red */
+::-webkit-scrollbar-thumb {
+  background: #797979;
+  border-radius: 0px;
+  display: none;
+}
+
+::-webkit-scrollbar:vertical {
+  width: 15px;
+  /* Remove scrollbar space */
+  background: #A1A1A1;
+  /* Optional: just make scrollbar invisible */
+  height: 5px;
+  border-radius: 8px;
+}
 
 /* 
 .tui-image-editor-help-menu {
