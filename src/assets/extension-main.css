@@ -23,7 +23,7 @@
   display: none !important;
 }
 ::-webkit-scrollbar {
-  width: 20px;
+  width: 15px;
   /* Remove scrollbar space */
   background: #D6D6D6
 ;
@@ -41,7 +41,7 @@
 }
 
 ::-webkit-scrollbar:vertical {
-  width: 15px;
+  width: 12px;
   /* Remove scrollbar space */
   background: #A1A1A1;
   /* Optional: just make scrollbar invisible */

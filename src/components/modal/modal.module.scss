@@ -10,6 +10,7 @@
   justify-content: center;
   background-color: rgba(0, 0, 0, 0.4);
 }
+
 .innerContainer {
   display: flex;
   justify-content: center;
@@ -17,6 +18,7 @@
   width: 100%;
   height: 100%;
 }
+
 .myElement {
   width: 90vw;
   height: 50rem;
@@ -27,6 +29,7 @@
   padding: 30px;
   overflow: auto;
 }
+
 .myInnerDiv {
   width: 100%;
   height: 100%;
@@ -34,6 +37,7 @@
   align-items: flex-start;
   gap: 10px;
 }
+
 .leftDiv {
   flex: initial;
   height: 100%;
@@ -45,6 +49,7 @@
   height: 100%;
   border: 1px solid var(--Stroke-A, #d6d6d6);
 }
+
 .rightDiv {
   flex: initial;
   justify-content: space-between;
@@ -58,16 +63,19 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 20px;
+
     .nameDiv {
       display: flex;
       align-items: center;
       justify-content: center;
     }
   }
+
   .generalDiv {
     display: flex;
     flex-direction: column;
     gap: 10px;
+
     h6 {
       color: var(--Font-A, #2d2d32);
       font-feature-settings: "clig" off, "liga" off;
@@ -77,10 +85,12 @@
       font-weight: 600;
       line-height: normal;
     }
+
     .generalInfo {
       display: flex;
       flex-direction: column;
       gap: 10px;
+
       .infoFlex {
         display: flex;
         align-items: center;
@@ -97,10 +107,12 @@
       }
     }
   }
+
   .childrenDiv {
     height: 100%;
   }
 }
+
 .textSm {
   font-family: Public Sans;
   font-size: 13px;
@@ -111,7 +123,7 @@
 }
 
 .cstmBtn {
-  background-color: #00000020;
+  background-color: transparent;
   border-radius: 50%;
   width: 32px;
   height: 32px;
@@ -119,6 +131,14 @@
   justify-content: center;
   align-items: center;
   position: relative;
+  border: none;
+  box-shadow: none;
+
+  svg {
+    height: 24px;
+    width: 24px;
+  }
+
   .srOnly {
     position: absolute;
     width: 1px;

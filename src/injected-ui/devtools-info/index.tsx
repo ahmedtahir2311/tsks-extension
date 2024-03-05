@@ -58,15 +58,21 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
   }, []);
 
   const consoleData = useMemo(() => {
-    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestConsoleLogs : consoles;
+    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
+      ? TestConsoleLogs
+      : consoles;
   }, [consoles]);
 
   const networkData = useMemo(() => {
-    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestNetworkLogs : network;
+    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
+      ? TestNetworkLogs
+      : network;
   }, [network]);
 
   const actionData = useMemo(() => {
-    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? [] : actions;
+    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
+      ? []
+      : actions;
   }, [actions]);
 
   const pages = useMemo(() => {
@@ -133,33 +139,16 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
       <div className={style.btnDiv}>
         <DownloadIcon />
         {activeTab === 2 && <ShareIcon />}
-        <ButtonCustom
-          iconStart={<BugIcon />}
-          text={"Report bug to Cross Check App  "}
-          btnClass={style.strokeBtn}
-          iconEnd={undefined}
-          handleClick={undefined}
-          type={undefined}
-          className={undefined}
-          isLoading={undefined}
-          disabled={undefined}
-          btnLoaderClass={undefined}
-          form={undefined}
-          width={undefined}
-          showProgress={undefined}
-          progress={undefined}
-          startCompo={undefined}
-        />
-        {activeTab !== 2 && (
+        <div className={style.innerBtn}>
           <ButtonCustom
-            text={"Create"}
-            iconStart={undefined}
+            iconStart={<BugIcon />}
+            text={"Report bug to Cross Check App  "}
+            btnClass={style.strokeBtn}
             iconEnd={undefined}
-            handleClick={onSubmit}
+            handleClick={undefined}
             type={undefined}
             className={undefined}
             isLoading={undefined}
-            btnClass={undefined}
             disabled={undefined}
             btnLoaderClass={undefined}
             form={undefined}
@@ -168,7 +157,26 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
             progress={undefined}
             startCompo={undefined}
           />
-        )}
+          {activeTab !== 2 && (
+            <ButtonCustom
+              text={"Create"}
+              iconStart={undefined}
+              iconEnd={undefined}
+              handleClick={onSubmit}
+              type={undefined}
+              className={undefined}
+              isLoading={undefined}
+              btnClass={undefined}
+              disabled={undefined}
+              btnLoaderClass={undefined}
+              form={undefined}
+              width={undefined}
+              showProgress={undefined}
+              progress={undefined}
+              startCompo={undefined}
+            />
+          )}
+        </div>
       </div>
     </div>
   );
