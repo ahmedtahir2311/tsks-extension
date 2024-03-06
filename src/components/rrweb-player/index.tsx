@@ -6,15 +6,15 @@ interface RRWebPlayerProps {
   isPlaying: boolean;
   startHead?: any;
   endHead?: any;
+  playHead?: any;
   instantReplayCurrentTime?: (value: number) => any
   setIsPlaying?: (val) => void
 }
 
-const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead, endHead, instantReplayCurrentTime, setIsPlaying }) => {
+const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead, endHead, instantReplayCurrentTime, setIsPlaying, playHead }) => {
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const [rrwebPlayerInstance, setRRWebPlayerInstance] = useState<rrwebPlayer | null>(null);
   const [tempCurrentTime, setTempCurrentTime] = useState<number>(null)
-
 
   useEffect(() => {
     if (events && events.length > 0) {
@@ -41,14 +41,6 @@ const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead,
         },
       });
 
-
-      setTimeout(() => {
-        if (isPlaying) {
-          setIsPlaying(false)
-          playerInstance.pause()
-        }
-      }, parseInt(endHead))
-
       const element = document.querySelector('.rr-player') as HTMLElement;
 
       if (element) {
@@ -66,7 +58,7 @@ const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead,
       }
       setRRWebPlayerInstance(null);
     };
-  }, [events, startHead, endHead, isPlaying]);
+  }, [events, playHead, isPlaying]);
 
 
   useEffect(() => {
@@ -79,8 +71,8 @@ const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead,
         const currentTime = (event.payload) * 100;
         setTempCurrentTime(currentTime)
       });
-      if (startHead) {
-        rrwebPlayerInstance.goto(startHead, true);
+      if (playHead) {
+        rrwebPlayerInstance.goto(playHead, true);
       } else {
         rrwebPlayerInstance.goto(0, true);
       }
@@ -89,7 +81,7 @@ const RRWebPlayer: React.FC<RRWebPlayerProps> = ({ events, isPlaying, startHead,
       rrwebPlayerInstance.pause()
     }
 
-  }, [isPlaying, startHead, rrwebPlayerInstance]);
+  }, [isPlaying, playHead, rrwebPlayerInstance]);
 
   return <div ref={playerContainerRef}></div>;
 };
