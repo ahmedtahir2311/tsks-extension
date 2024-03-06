@@ -10,6 +10,9 @@ import { resolve } from "path";
 import hotReloadExtension from "hot-reload-extension-vite";
 
 export default defineConfig({
+  server: {
+    port: 3000
+  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {

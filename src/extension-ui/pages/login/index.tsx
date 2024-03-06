@@ -1,10 +1,13 @@
-import style from './style.module.scss';
-import arrow from '../../../assets/icons/arrow.svg';
-import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
+import style from "./style.module.scss";
+import arrow from "../../../assets/icons/arrow.svg";
+import logo from "../../../assets/icons/cross-logo.svg";
+import { CROSSCHECK_WEBSITE } from "../../../constants/secrets";
 
 const Login = () => {
   return (
-    <div className={style.login} style={{ width: '340px' }}>
+    <div className={style.login} style={{ width: "340px" }}>
+      <img src={logo} alt="logo" className={style.logo} />
+
       <h1>Signup to Crosscheck Now</h1>
       <div className={style.innerFlex}>
         <img src={arrow} alt="" />
@@ -20,7 +23,7 @@ const Login = () => {
       </div>
       <button
         className={style.btn}
-        onClick={() => window.open(CROSSCHECK_WEBSITE, '_blank')}
+        onClick={() => window.open(CROSSCHECK_WEBSITE, "_blank")}
       >
         Signup
       </button>
@@ -29,7 +32,7 @@ const Login = () => {
           Already have an account?
           <button
             className={style.btn1}
-            onClick={() => window.open(CROSSCHECK_WEBSITE, '_blank')}
+            onClick={() => window.open(CROSSCHECK_WEBSITE, "_blank")}
           >
             Login
           </button>

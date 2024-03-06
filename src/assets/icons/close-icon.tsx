@@ -1,31 +1,34 @@
-import React from 'react';
+import React from "react";
 
 const CloseIcon = () => {
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="30"
-      height="30"
-      viewBox="0 0 30 30"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
       fill="none"
+      xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M2.8125 15C2.8125 8.2713 8.2713 2.8125 15 2.8125C21.7287 2.8125 27.1875 8.2713 27.1875 15C27.1875 21.7287 21.7287 27.1875 15 27.1875C8.2713 27.1875 2.8125 21.7287 2.8125 15ZM15 4.6875C9.30683 4.6875 4.6875 9.30683 4.6875 15C4.6875 20.6932 9.30683 25.3125 15 25.3125C20.6932 25.3125 25.3125 20.6932 25.3125 15C25.3125 9.30683 20.6932 4.6875 15 4.6875Z"
-        fill="#1F1F1F"
+        d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+        stroke="#2A2C33"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M10.5871 10.5871C10.9532 10.221 11.5468 10.221 11.9129 10.5871L19.4129 18.0871C19.779 18.4532 19.779 19.0468 19.4129 19.4129C19.0468 19.779 18.4532 19.779 18.0871 19.4129L10.5871 11.9129C10.221 11.5468 10.221 10.9532 10.5871 10.5871Z"
-        fill="#1F1F1F"
+        d="M15 16L9 8"
+        stroke="#2A2C33"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M19.4129 10.5871C19.779 10.9532 19.779 11.5468 19.4129 11.9129L11.9129 19.4129C11.5468 19.779 10.9532 19.779 10.5871 19.4129C10.221 19.0468 10.221 18.4532 10.5871 18.0871L18.0871 10.5871C18.4532 10.221 19.0468 10.221 19.4129 10.5871Z"
-        fill="#1F1F1F"
+        d="M9 16L15 8"
+        stroke="#2A2C33"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
     </svg>
   );
