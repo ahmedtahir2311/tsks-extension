@@ -1,28 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-
-import SplitPane from "../split-pane/split-pane";
+import React from "react";
 
 import CloseIcon from "../../assets/icons/close-icon";
 
 import style from "./modal.module.scss";
 
 const Index = ({ isModalOpen, handleClose, children, className }) => {
-  const [allowResize, setAllowResize] = useState(false);
-  const [sizes, setSizes] = useState(["20%", "auto"]);
-  const ref = useRef();
-
-  useEffect(() => {
-    if (allowResize) {
-      if (window.innerWidth <= 768) {
-        setSizes(["0%", "100%"]);
-      } else {
-        setSizes(["65%", "35%"]);
-      }
-    } else {
-      setSizes(["100%", "0%"]);
-    }
-  }, [allowResize]);
-
   return (
     <div
       id="popup-modal"
@@ -32,18 +14,9 @@ const Index = ({ isModalOpen, handleClose, children, className }) => {
     >
       <div className={style.innerContainer}>
         <div className={`${style.myElement} ${className}`}>
-          {/* <div className="w-full h-full flex items-start gap-2.5"> */}
-          {/* <SplitPane
-            ref={ref}
-            sizes={sizes}
-            onChange={setSizes}
-            allowResize={allowResize}
-          > */}
           <div className={style.myInnerDiv}>
-            {/* <div className={style.leftDiv}> */}
             {children[0]}
-            {/* {loading ? "is loading data..." : JSON.stringify(generalInfo)} */}
-            {/* </div> */}
+
             <div className={style.middleBorder}></div>
             <div className={style.rightDiv}>
               <div>
@@ -73,7 +46,6 @@ const Index = ({ isModalOpen, handleClose, children, className }) => {
               <div className={style.childrenDiv}>{children[2]}</div>
             </div>
           </div>
-          {/* </SplitPane> */}
         </div>
       </div>
     </div>

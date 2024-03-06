@@ -13,15 +13,6 @@ const Setting = ({ token, extensionData, fetchData, setExtensionData }) => {
     "www.google.com",
     "www.youtube.com",
     "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
-    "https://www.somethingspecificwithlongurl.com/sas/ddks",
   ];
   const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState(false);
