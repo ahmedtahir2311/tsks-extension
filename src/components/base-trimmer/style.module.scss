@@ -30,6 +30,18 @@
         border: 1px solid #2A2C33;
         border-radius: 6px;
 
+        .playhead {
+            width: 2px;
+            height: 180%; 
+            border-left: 2px solid red;
+            position: absolute;
+            top: -40%; 
+            bottom: 0; 
+            z-index: 1; 
+        }
+        
+
+        
         .absoluteDiv {
             height: 100%;
             position: absolute;

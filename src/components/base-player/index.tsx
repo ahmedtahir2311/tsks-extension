@@ -25,7 +25,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
     const [currentTime, setCurrentTime] = useState<number>(0);
     const [newStartTime, setNewStartTime] = useState<number>(0)
     const [newEndTime, setNewEndTime] = useState<number>(0)
-
+    const [newCurrentTime, setNewCurrentTime] = useState(null)
 
     useEffect(() => {
         if (type === VideoPlayerEnum.INSTANT_REPLAY) {
@@ -86,12 +86,18 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
 
     useEffect(() => {
         if (type === VideoPlayerEnum.VIDEO) {
-
             const video = videoRef.current;
             const handleTimeUpdate = () => {
-                setCurrentTime(video.currentTime);
-                if (newEndTime && video.currentTime >= newEndTime) {
-                    video.currentTime = newStartTime
+                const currentTime = video.currentTime;
+                const totalDuration = video.duration;
+                if (totalDuration > 0) {
+                    const currentTimePercentage = (currentTime / totalDuration) * 100;
+                    setCurrentTime(currentTimePercentage);
+                }
+
+                if (newEndTime && currentTime >= newEndTime) {
+                    video.currentTime = newStartTime;
+                    setIsPlaying(false)
                     video.pause();
                 }
             };
@@ -102,7 +108,10 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
         }
     }, [newEndTime, isPlaying, newStartTime]);
 
+
     const onDurationChange = (val: number) => setEndHead(val * 1000);
+
+    const getCurrentTime = (time) => setNewCurrentTime(time)
 
 
     return (
@@ -111,6 +120,8 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                 {Boolean(type === VideoPlayerEnum.INSTANT_REPLAY) ? (
                     <div className={style.playerDiv}>
                         <RRWebPlayer
+                            setIsPlaying={setIsPlaying}
+                            instantReplayCurrentTime={getCurrentTime}
                             events={source}
                             isPlaying={isPlaying}
                             startHead={startHead ? startHead : new Date(timestamps[0]).getMilliseconds()}
@@ -127,15 +138,17 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                         </video>
                     </div>
                 )}
-                    <BaseTrimmer
-                        startTime={startTime as any}
-                        endTime={endTime as any}
-                        onChange={handleChange}
-                        playPause={togglePlay}
-                        isPlaying={isPlaying}
-                        videoLength={videoDuration ? videoDuration : null}
-                        onDurationchange={onDurationChange}
-                    />
+                <BaseTrimmer
+                    startTime={startTime as any}
+                    endTime={endTime as any}
+                    onChange={handleChange}
+                    playPause={togglePlay}
+                    setIsPlaying={setIsPlaying}
+                    isPlaying={isPlaying}
+                    videoLength={videoDuration ? videoDuration : null}
+                    onDurationchange={onDurationChange}
+                    currentTime={newCurrentTime ? newCurrentTime : currentTime}
+                />
                 {/* <p>{currentTime}</p> */}
             </div>
         </>
