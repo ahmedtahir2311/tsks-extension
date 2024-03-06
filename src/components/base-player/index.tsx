@@ -5,7 +5,7 @@ import { VideoPlayerEnum } from '../../enums/VideoPlayer.enum.js';
 import getBlobDuration from 'get-blob-duration'
 import style from './style.module.scss'
 import { ModeEnum } from '../../enums/ModeEnums.enum.js';
-import TestVideo from '../../assets/videos/demoVideoLong.mp4'
+import TestVideo from '../../assets/videos/dummyVideo.mp4'
 
 interface BasePlayerProps {
     source: any;
@@ -111,7 +111,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
     const onDurationChange = (val: number) => setEndHead(val * 1000);
 
     const getCurrentTime = (time) => setNewCurrentTime(time)
-    
+
 
     return (
         <>
@@ -119,6 +119,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                 {Boolean(type === VideoPlayerEnum.INSTANT_REPLAY) ? (
                     <div className={style.playerDiv}>
                         <RRWebPlayer
+                            setIsPlaying={setIsPlaying}
                             instantReplayCurrentTime={getCurrentTime}
                             events={source}
                             isPlaying={isPlaying}
@@ -141,6 +142,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                     endTime={endTime as any}
                     onChange={handleChange}
                     playPause={togglePlay}
+                    setIsPlaying={setIsPlaying}
                     isPlaying={isPlaying}
                     videoLength={videoDuration ? videoDuration : null}
                     onDurationchange={onDurationChange}

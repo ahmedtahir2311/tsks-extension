@@ -30,16 +30,16 @@
         border: 1px solid #2A2C33;
         border-radius: 6px;
 
-        .circle {
-            width: 10px; /* Adjust the width of the circle */
-            height: 10px; /* Adjust the height of the circle */
-            border-radius: 50%; /* Ensure the circle has rounded corners */
-            background-color: red; /* Set the background color of the circle */
-            position: absolute; /* Position the circle absolutely within the progress bar */
-            top: 50%; /* Position the circle vertically centered within the progress bar */
-            transform: translateY(-50%); /* Adjust vertical position to center the circle */
-            z-index: 1; /* Ensure the circle appears above other elements within the progress bar */
+        .playhead {
+            width: 2px;
+            height: 180%; 
+            border-left: 2px solid red;
+            position: absolute;
+            top: -40%; 
+            bottom: 0; 
+            z-index: 1; 
         }
+        
 
         
         .absoluteDiv {
