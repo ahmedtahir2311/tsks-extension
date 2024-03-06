@@ -97,6 +97,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
 
                 if (newEndTime && currentTime >= newEndTime) {
                     video.currentTime = newStartTime;
+                    setIsPlaying(false)
                     video.pause();
                 }
             };
