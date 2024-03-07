@@ -26,7 +26,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
     const [newStartTime, setNewStartTime] = useState<number>(0)
     const [newEndTime, setNewEndTime] = useState<number>(0)
     const [newCurrentTime, setNewCurrentTime] = useState(null)
-
+    const [playHead, setPlayHead] = useState<number | null>(null);
     useEffect(() => {
         if (type === VideoPlayerEnum.INSTANT_REPLAY) {
             const timestampsArray: number[] = source.map((item) => item.timestamp);
@@ -47,15 +47,24 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
         } else if (type === VideoPlayerEnum.VIDEO) {
             const newStartTime = Math.round(values[0]);
             const newEndTime = Math.round(values[1]);
-
             const duration = newEndTime - newStartTime;
             setNewStartTime(newStartTime)
             setNewEndTime(newEndTime)
             setVideoDuration(duration);
+            // const video = videoRef.current;
+            // video.currentTime = newStartTime;
+        }
+    };
+
+    const handlePlayHead = (val) => {
+        if (type === VideoPlayerEnum.INSTANT_REPLAY) {
+            setPlayHead(val - timestamps[0]);
+        } else if (type === VideoPlayerEnum.VIDEO) {
+            const newStartTime = Math.round(val);
             const video = videoRef.current;
             video.currentTime = newStartTime;
         }
-    };
+    }
 
     const togglePlay = () => {
         const video = videoRef.current;
@@ -75,7 +84,6 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
     };
 
     const handleMetadataLoaded = async () => {
-        const video = videoRef.current;
         const duration = await getBlobDuration(source?.url)
         setVideoDuration(duration);
         if (type === VideoPlayerEnum.VIDEO) {
@@ -90,16 +98,18 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
             const handleTimeUpdate = () => {
                 const currentTime = video.currentTime;
                 const totalDuration = video.duration;
-                if (totalDuration > 0) {
+                if (totalDuration > 0 && video.currentTime) {
+
                     const currentTimePercentage = (currentTime / totalDuration) * 100;
                     setCurrentTime(currentTimePercentage);
+
                 }
 
-                if (newEndTime && currentTime >= newEndTime) {
-                    video.currentTime = newStartTime;
-                    setIsPlaying(false)
-                    video.pause();
-                }
+                // if (newEndTime && currentTime >= newEndTime) {
+                //     // video.currentTime = newStartTime;
+                //     setIsPlaying(false)
+                //     video.pause();
+                // }
             };
             video.addEventListener('timeupdate', handleTimeUpdate);
             return () => {
@@ -108,8 +118,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
         }
     }, [newEndTime, isPlaying, newStartTime]);
 
-
-    const onDurationChange = (val: number) => setEndHead(val * 1000);
+    const onDurationChange = (val: number) => console.log("yup")
 
     const getCurrentTime = (time) => setNewCurrentTime(time)
 
@@ -126,6 +135,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                             isPlaying={isPlaying}
                             startHead={startHead ? startHead : new Date(timestamps[0]).getMilliseconds()}
                             endHead={endHead}
+                            playHead={playHead ? playHead : new Date(timestamps[0]).getMilliseconds()}
                         />
                     </div>
                 ) : (
@@ -147,6 +157,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                     isPlaying={isPlaying}
                     videoLength={videoDuration ? videoDuration : null}
                     onDurationchange={onDurationChange}
+                    playHeadChange={handlePlayHead}
                     currentTime={newCurrentTime ? newCurrentTime : currentTime}
                 />
                 {/* <p>{currentTime}</p> */}

@@ -31,7 +31,8 @@
         border-radius: 6px;
 
         .playhead {
-            width: 2px;
+            cursor: pointer;
+            width: 4px;
             height: 180%; 
             border-left: 2px solid red;
             position: absolute;

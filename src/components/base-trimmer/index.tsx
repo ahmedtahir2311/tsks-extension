@@ -1,25 +1,37 @@
 import React, { useRef, useState, useEffect } from "react";
-import PlayIcon from "../../assets/icons/play-icon"
-import PauseIcon from "../../assets/icons/pause-icon"
-import style from './style.module.scss'
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
+import style from "./style.module.scss";
 
 interface BaseTrimmerProps {
     startTime: string;
     endTime: string;
     onChange: (newValues: number[]) => void;
+    playHeadChange: (newValues: number) => void;
     playPause: () => void;
     setIsPlaying: (val) => void;
     isPlaying: boolean;
     videoLength?: number | null;
     onDurationchange: (value: number) => void;
-    currentTime: number
+    currentTime: number;
 }
 
-const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange, playPause, isPlaying, videoLength, onDurationchange, currentTime, setIsPlaying }) => {
-
+const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
+    startTime,
+    endTime,
+    onChange,
+    playPause,
+    isPlaying,
+    videoLength,
+    onDurationchange,
+    currentTime,
+    setIsPlaying,
+    playHeadChange
+}) => {
     const progressRef = useRef<HTMLDivElement>(null);
     const leftCircleRef = useRef<HTMLDivElement>(null);
     const rightCircleRef = useRef<HTMLDivElement>(null);
+    const playheadRef = useRef<HTMLDivElement>(null);
     const dottedLineRef = useRef<HTMLDivElement>(null);
     const startTimestamp = new Date(startTime).getTime();
     const endTimestamp = new Date(endTime).getTime();
@@ -27,34 +39,38 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
 
     const [leftCirclePosition, setLeftCirclePosition] = useState<number>(0);
     const [rightCirclePosition, setRightCirclePosition] = useState<number>(100);
-    const [totalDurationTime, setTotalDurationTime] = useState<string>('');
+    const [totalDurationTime, setTotalDurationTime] = useState<string>("");
     const [isDraggingLeft, setIsDraggingLeft] = useState<boolean>(false);
     const [isDraggingRight, setIsDraggingRight] = useState<boolean>(false);
+    const [isDraggingPlayhead, setIsDraggingPlayhead] = useState<boolean>(
+        false
+    );
     const [isTimelineDragged, setIsTimelineDragged] = useState<boolean>(false);
+    const [playheadPosition, setPlayheadPosition] = useState<number>(0);
 
     useEffect(() => {
-        Boolean(isDraggingLeft || isDraggingRight) && setIsTimelineDragged(true);
-    }, [isDraggingLeft, isDraggingRight]);
-    useEffect(() => {
-        Boolean(isDraggingLeft || isDraggingRight) && setIsTimelineDragged(true);
-    }, [isDraggingLeft, isDraggingRight]);
+        Boolean(isDraggingLeft || isDraggingRight || isDraggingPlayhead) &&
+            setIsTimelineDragged(true);
+    }, [isDraggingLeft, isDraggingRight, isDraggingPlayhead]);
 
     useEffect(() => {
         document.addEventListener("mousemove", handleMouseMove);
         return () => {
             document.removeEventListener("mousemove", handleMouseMove);
         };
-    }, [isDraggingLeft, isDraggingRight]);
+    }, [isDraggingLeft, isDraggingRight, isDraggingPlayhead]);
 
     useEffect(() => {
-
         document.addEventListener("mouseup", handleMouseUp);
         return () => {
             document.removeEventListener("mouseup", handleMouseUp);
         };
     }, []);
+
     useEffect(() => {
-        const durationInSeconds = Math.round((totalDuration * (rightCirclePosition - leftCirclePosition) / 100) / 1000);
+        const durationInSeconds = Math.round(
+            (totalDuration * (rightCirclePosition - leftCirclePosition)) / 100 / 1000
+        );
         let durationString: string;
         if (!!videoLength) {
             if (videoLength >= 60) {
@@ -65,7 +81,6 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
                 durationString = `${videoLength} seconds`;
             }
         } else {
-
             if (durationInSeconds >= 60) {
                 const minutes = Math.floor(durationInSeconds / 60);
                 const seconds = durationInSeconds % 60;
@@ -75,8 +90,9 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
             }
         }
 
-        onDurationchange(durationInSeconds)
+        onDurationchange(durationInSeconds);
         setTotalDurationTime(durationString);
+
     }, [rightCirclePosition, leftCirclePosition, totalDuration, videoLength]);
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -88,13 +104,24 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
         newTime = Math.max(0, Math.min(newTime, totalDuration));
 
         if (isDraggingLeft) {
-            const newLeftPosition = totalDuration > 0 ? (newTime / totalDuration) * 100 : 0;
+            const newLeftPosition =
+                totalDuration > 0 ? (newTime / totalDuration) * 100 : 0;
             setLeftCirclePosition(newLeftPosition);
-            onChange([startTimestamp + (newLeftPosition / 100) * totalDuration, startTimestamp + (rightCirclePosition / 100) * totalDuration]);
+            onChange([
+                startTimestamp + (newLeftPosition / 100) * totalDuration,
+                startTimestamp + (rightCirclePosition / 100) * totalDuration,
+            ]);
         } else if (isDraggingRight) {
             const newRightPosition = (newTime / totalDuration) * 100;
             setRightCirclePosition(newRightPosition);
-            onChange([startTimestamp + (leftCirclePosition / 100) * totalDuration, startTimestamp + (newRightPosition / 100) * totalDuration]);
+            onChange([
+                startTimestamp + (leftCirclePosition / 100) * totalDuration,
+                startTimestamp + (newRightPosition / 100) * totalDuration,
+            ]);
+        } else if (isDraggingPlayhead) {
+            const newPlayheadPosition = totalDuration > 0 ? (newTime / totalDuration) * 100 : 0;;
+            setPlayheadPosition(newPlayheadPosition);
+            playHeadChange(startTimestamp + (newPlayheadPosition / 100) * totalDuration)
         }
     };
 
@@ -103,38 +130,41 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
     const handleMouseUp = () => {
         setIsDraggingLeft(false);
         setIsDraggingRight(false);
+        setIsDraggingPlayhead(false);
     };
 
     useEffect(() => {
         if (currentTime >= 99) {
-            setIsPlaying(false)
+            setIsPlaying(false);
         }
     }, [currentTime]);
 
+    const [pos, setPos] = useState(0)
+    useEffect(() => {
+        if (currentTime && isPlaying) { setPos(currentTime) } else setPos(playheadPosition)
+    }, [currentTime, playheadPosition])
     return (
         <div>
             <p className={style.duration}>{totalDurationTime}</p>
             <div className={style.flexClass}>
-                <button
-                    className={style.btnClass}
-                    onClick={playPause}
-                >  {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
+                <button className={style.btnClass} onClick={playPause}>
+                    {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
                 </button>
                 <div className={style.progress} ref={progressRef}>
                     <div
                         className={style.playhead}
+                        ref={playheadRef}
                         style={{
-                            left: `${currentTime}%`, // Position the circle at the beginning of the progress bar
+                            left: `${pos}%`, // Position the playhead at the beginning of the progress bar
                         }}
+                        onMouseDown={() => setIsDraggingPlayhead(true)}
                     />
-
                     {startTimestamp >= 0 && (
                         <div
                             className={style.absoluteDiv}
                             style={{
                                 left: `${(startTimestamp / totalDuration) * 100 || 0}%`,
-                                width: `${((endTimestamp - startTimestamp) / totalDuration) * 100 || 0
-                                    }%`,
+                                width: `${((endTimestamp - startTimestamp) / totalDuration) * 100 || 0}%`,
                             }}
                         />
                     )}
@@ -146,7 +176,6 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
                             width: `${rightCirclePosition - leftCirclePosition}%`,
                         }}
                     />
-
                     <div
                         ref={leftCircleRef}
                         className={style.leftDiv}
@@ -155,9 +184,7 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
                         }}
                         onMouseDown={handleMouseDownLeft}
                     >
-                        <div
-                            className={style.leftLine}
-                        />
+                        <div className={style.leftLine} />
                     </div>
                     <div
                         className={style.leftDiv}
@@ -167,14 +194,11 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({ startTime, endTime, onChange,
                         }}
                         onMouseDown={handleMouseDownRight}
                     >
-                        <div
-                            className={style.leftLine}
-                        />
+                        <div className={style.leftLine} />
                     </div>
                 </div>
             </div>
         </div>
-
     );
 };
 
