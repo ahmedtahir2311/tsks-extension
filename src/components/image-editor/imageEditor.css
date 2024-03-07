@@ -25,11 +25,14 @@
     height: 20px !important;
 }
 
-/* .tui-image-editor-container .tui-image-editor-controls{
+.tui-image-editor-container .tui-image-editor-controls{
     position: absolute;
     top: 0;
     background: transparent;
-  } */
+    max-width: 450px !important;
+    transform: translate(-50%, 0%);
+    left: 50%;
+  }
 
 .tui-image-editor-container .svg_ic-menu {
     display: none;
@@ -76,4 +79,7 @@
 }
 .custom_crop_icon:hover{
 background-color: none !important;
+}
+.custom_crop_icon{
+position: relative !important;
 }

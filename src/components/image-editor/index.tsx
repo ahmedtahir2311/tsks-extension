@@ -92,6 +92,7 @@ const ImageEditor = ({ base64Image }) => {
             boxShadow: "0px 4px 4px 0px #00000040",
             borderRadius: "10px",
             padding: "10px, 20px, 10px, 20px",
+            position: "relative",
           }}
         >
           {/* <button className="pick_color_button" onClick={handleToggleColorPicker} style={{ backgroundColor: pickedColor ? pickedColor : '' }} />
