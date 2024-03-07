@@ -1,6 +1,7 @@
 .tabsContainer {
   width: 100%;
 }
+
 .tagDiv {
   display: flex;
   margin-bottom: 10px;
@@ -8,6 +9,7 @@
   gap: 10px;
   padding: 5px;
   overflow-x: scroll;
+
   /* Hide scrollbar for webkit-based browsers (Chrome, Safari) */
   &::-webkit-scrollbar {
     display: none;
@@ -17,7 +19,7 @@
 .tag {
   //   min-width: 100px;
   width: auto;
-  height: 25px;
+  height: auto;
   display: flex;
   padding: 5px;
   align-items: flex-start;
@@ -35,18 +37,22 @@
     line-height: normal;
   }
 }
+
 .withLine {
   border-right: 1px solid #d6d6d6;
   height: 25px;
 }
+
 .tag.active {
   box-shadow: 2px 2px 2px 0px rgba(5, 4, 4, 0.158);
 }
+
 .tag.multiActive {
   .tagText {
     color: var(--Font-A, white);
-     
+
   }
+
   background: var(--Table-Row-Background, #e25e3e);
   box-shadow: 2px 2px 2px 0px rgba(226, 94, 62, 0.25);
 }

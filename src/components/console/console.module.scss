@@ -1,11 +1,10 @@
 .mainWrapper {
-  width: 100%;
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 0px 10px;
+
   .time {
-    width: 20px;
     color: var(--Font-A, #2d2d32);
     font-feature-settings: "cv11" on, "cv01" on, "ss01" on;
     font-family: Public Sans;
@@ -13,16 +12,19 @@
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+
     .icon {
       width: 10px;
     }
   }
+
   .desc {
     width: 100%;
     display: flex;
     align-items: flex-start;
     // justify-content: space-between;
     gap: 10px;
+
     span {
       // width: 95%;
       color: var(--Blocked, #f80101);
@@ -32,12 +34,14 @@
       font-style: normal;
       font-weight: 400;
     }
+
     .iconDiv {
       width: 5%;
       cursor: pointer;
     }
   }
 }
+
 .descExpanded {
   padding: 0px 10px;
 }

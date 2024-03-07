@@ -140,17 +140,24 @@ background-color: white !important;
   left: 50%;
 } */
 .tui-image-editor-menu{
-  position: absolute !important;
-  top: -665% !important;
-  left: 64% !important;
-  z-index: 70 !important;
-  /* border: 1px solid red !important; */
-  background: transparent !important;
-  background-color: transparent !important;
+     position: absolute !important;
+    top: 0px !important;
+    left: 0px !important;
+    z-index: 70 !important;
+    border: 1px solid transparent !important; 
+     background: transparent !important; 
+     background-color: transparent !important;
+    max-width: 450px !important;
+    width: 100% !important;
+    height: 60px !important;
 }
 .tie-btn-crop {
   background: transparent !important;
   background-color: transparent !important;
+  position: absolute !important;
+  right: 129px !important;
+    height: 41px;
+    width: 30px;
 }
 .tie-btn-resize {
 
@@ -224,5 +231,10 @@ background-color: white !important;
   width: 100% !important;
 }
 .tui-image-editor-submenu-style{
+  display: none !important;
+}
+
+.tui-image-editor-container .tui-image-editor-menu > .tui-image-editor-item[tooltip-content]:hover:before, .tui-image-editor-container .tui-image-editor-help-menu > .tui-image-editor-item[tooltip-content]:hover:before{
+  
   display: none !important;
 }
