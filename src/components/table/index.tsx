@@ -181,10 +181,9 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
     if (!tableRef.current) return {};
 
     const buttonRect = tableRef?.current?.getBoundingClientRect();
-    console.log(buttonRect.right + window.scrollX - 100);
 
     return {
-      top: "471px",
+      top: "439px",
       right: buttonRect.right + window.scrollX - 1700,
     };
   };
