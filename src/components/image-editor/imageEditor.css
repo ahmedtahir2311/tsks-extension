@@ -83,3 +83,6 @@ background-color: none !important;
 .custom_crop_icon{
 position: relative !important;
 }
+.tui-image-editor-container{
+    background-color: #f3f3f3 !important;
+}
