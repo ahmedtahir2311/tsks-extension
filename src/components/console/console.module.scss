@@ -5,9 +5,8 @@
   padding: 0px 10px;
 
   .time {
-    color: var(--Font-A, #2d2d32);
-    font-feature-settings: "cv11" on, "cv01" on, "ss01" on;
-    font-family: Public Sans;
+    color: var(--Font-A, #2A2C33);
+    font-family: "Public Sans", sans-serif;
     font-size: 10px;
     font-style: normal;
     font-weight: 400;
@@ -22,17 +21,15 @@
     width: 100%;
     display: flex;
     align-items: flex-start;
-    // justify-content: space-between;
     gap: 10px;
 
     span {
-      // width: 95%;
       color: var(--Blocked, #f80101);
-      font-feature-settings: "cv11" on, "cv01" on, "ss01" on;
-      font-family: Public Sans;
-      font-size: 13px;
+      font-family: "Public Sans", sans-serif;
+      font-size: 10px;
       font-style: normal;
       font-weight: 400;
+      line-height: normal;
     }
 
     .iconDiv {

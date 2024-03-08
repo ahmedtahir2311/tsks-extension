@@ -11,6 +11,7 @@
     overflow: hidden;
     padding: 2px 5px;
     cursor: pointer;
+
     .resizeHandle {
       position: absolute;
       top: 0;
@@ -29,6 +30,7 @@
     overflow: hidden;
     padding: 0px 5px;
     cursor: default;
+
     .resizeHandle {
       position: absolute;
       top: 0;
@@ -42,6 +44,7 @@
     }
   }
 }
+
 .dataHeader {
   overflow: hidden;
   color: var(--Font-A, #2d2d32);
@@ -50,64 +53,100 @@
   font-weight: 600;
   line-height: normal;
 }
+
 .dataText {
   max-width: 30px;
   color: var(--Font-A, #2d2d32);
-  white-space: nowrap; /* Ensure no wrapping */
-  text-overflow: ellipsis; /* Apply ellipsis for overflow */
+  white-space: nowrap;
+  /* Ensure no wrapping */
+  text-overflow: ellipsis;
+  /* Apply ellipsis for overflow */
   font-size: 13px;
   font-style: normal;
   font-weight: 400;
   line-height: normal;
+
   &:hover {
     text-decoration: underline;
   }
 }
+
 .mainWrapper {
   height: 100%;
   max-height: 350px;
   position: relative;
   overflow-y: scroll;
+
   &::-webkit-scrollbar {
     display: none;
   }
-  .generalInfo {
-    top: 0;
-    right: 0;
-    position: absolute;
-    height: 100%;
-    width: 83%;
-    background-color: white;
-    border: 1px solid black;
-    overflow-x: scroll;
-    overflow-y: scroll;
+}
 
-    .tabsSection {
-      padding: 0px;
-      display: flex;
-      align-items: flex-start;
-      img {
-        background-color: #f3f3f3;
-        padding: 4px !important;
-        border-bottom: 1px solid rgba(214, 214, 214, 1);
-      }
-      .customTabs {
-        padding: 5px !important;
-        background-color: #f3f3f3;
-        color: var(--fonts-font-a, #2d2d32);
-        text-align: center;
-        text-overflow: ellipsis;
-        /* Desktop/Headings/Heading 4 */
-        font-family: Public Sans;
-        font-size: 14px;
-        font-style: normal;
-        font-weight: 600;
-        line-height: normal;
-      }
-      .customActive {
-        border-bottom: 2px solid #e25e3e !important;
-        color: #e25e3e !important;
-      }
+.generalInfo {
+
+  position: absolute;
+  height: 269px;
+  width: 270px;
+  background-color: white;
+  border: 1px solid black;
+  overflow-x: scroll;
+  overflow-y: scroll;
+
+  &::-webkit-scrollbar {
+    width: 5px !important;
+    /* Remove scrollbar space */
+    background: #D6D6D6;
+    /* Optional: just make scrollbar invisible */
+    height: 0px;
+    border-radius: 0px;
+    padding: 3px !important;
+  }
+
+  /* Optional: show position indicator in red */
+  &::-webkit-scrollbar-thumb {
+    background: #797979;
+    border-radius: 0px;
+    display: block !important;
+  }
+
+  &::-webkit-scrollbar:vertical {
+    width: 5px !important;
+    /* Remove scrollbar space */
+    background: #A1A1A1;
+    /* Optional: just make scrollbar invisible */
+    height: 5px;
+    display: block !important;
+    border-radius: 8px;
+  }
+
+  .tabsSection {
+    padding: 0px;
+    display: flex;
+    align-items: flex-start;
+
+    img {
+      background-color: #f3f3f3;
+      padding: 4px !important;
+      border-bottom: 1px solid rgba(214, 214, 214, 1);
+    }
+
+    .customTabs {
+      padding: 5px !important;
+      background-color: #f3f3f3;
+      color: var(--fonts-font-a, #2d2d32);
+      text-align: center;
+      text-overflow: ellipsis;
+      /* Desktop/Headings/Heading 4 */
+      font-family: Public Sans;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+
+    .customActive {
+      border-bottom: 2px solid #e25e3e !important;
+      color: #e25e3e !important;
     }
   }
 }

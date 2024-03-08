@@ -11,7 +11,7 @@ const CollapsibleData = ({ data }) => {
 
   return (
     <>
-      <div className={style.main} style={{ marginTop: "-11px" }}>
+      <div className={style.main}>
         <div className={style.title} onClick={() => setShow(!show)}>
           <ArrowDownIcon />
           <span>General</span>
