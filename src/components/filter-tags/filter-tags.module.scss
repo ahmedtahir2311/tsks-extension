@@ -27,6 +27,10 @@
   border-radius: 5px;
   background: var(--Table-Row-Background, #f3f3f3);
 
+  &:hover {
+    box-shadow: 2px 2px 2px 0px #dfd7d7;
+  }
+
   .tagText {
     color: var(--Font-A, #2d2d32);
     text-align: right;
