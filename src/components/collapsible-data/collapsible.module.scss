@@ -1,6 +1,5 @@
-.main {
-  margin-left: -30px;
-}
+.main {}
+
 .title {
   display: flex;
   padding: 0px 5px;
@@ -21,28 +20,30 @@
     line-height: normal;
   }
 }
+
 .child {
   display: flex;
   flex-direction: column;
   gap: 5px;
+
   .row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     width: 100%;
+    gap: 5px;
     padding: 0px 10px;
+
     .left {
-      width: 49%;
-      color: "#2D2D32";
+      color: #2D2D32;
       font-size: 13px;
-      font-family: "Public Sans";
+      font-family: " Public Sans", sans-serif;
       font-weight: 400;
     }
+
     .right {
-      width: 50%;
-      color: "#2D2D32";
+      color: #2D2D32;
       font-size: 13px;
-      font-family: "Public Sans";
+      font-family: " Public Sans", sans-serif;
       font-weight: 400;
       word-break: break-all;
     }

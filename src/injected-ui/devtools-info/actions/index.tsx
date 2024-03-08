@@ -25,7 +25,7 @@ const index = ({ actions }) => {
   // }, []);
 
   return (
-    <div >
+    <div>
       {" "}
       {actions.length ? (
         <div
@@ -34,6 +34,10 @@ const index = ({ actions }) => {
             flexDirection: "column",
             gap: "10px",
             alignItems: "flex-start",
+            marginTop: "10px",
+            overflowY: "auto",
+            height: "400px",
+            overflowX: "hidden",
           }}
         >
           {actions?.map((x) => (

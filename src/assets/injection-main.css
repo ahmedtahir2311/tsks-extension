@@ -7,3 +7,10 @@
 .crosscheck-root p {
   margin: 0 !important;
 }
+.w-json-view-container .w-rjv .w-rjv-inner {
+display: flex !important;
+align-items: baseline !important;
+}
+.w-rjv-wrap{
+  padding-left: 0px !important;
+}

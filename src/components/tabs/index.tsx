@@ -2,6 +2,7 @@ import style from "./tabs.module.scss";
 import { TextField } from "../../components";
 import CloseIcon from "../../assets/icons/close-icon";
 import SearchIcon from "../../assets/icons/serach-icon";
+import CrossIcon from "../../assets/icons/cross-icon";
 
 const Tabs = ({
   pages,
@@ -10,6 +11,11 @@ const Tabs = ({
   customActive,
   searchMode,
   setActiveTab,
+  setActiveGeneralTab,
+  setOpenGeneralInfo,
+  cross,
+  backBg,
+  backBorder,
 }) => {
   const handleTabClick = (tabIndex) => {
     setActiveTab(tabIndex);
@@ -17,7 +23,29 @@ const Tabs = ({
 
   return (
     <div className={style.tabsContainer}>
-      <div className={style.tabs}>
+      <div
+        className={style.tabs}
+        style={{
+          borderBottom: backBorder,
+          backgroundColor: backBg,
+        }}
+      >
+        {cross && (
+          <div
+            onClick={() => {
+              setOpenGeneralInfo({ open: false, data: {} });
+              setActiveGeneralTab(0);
+            }}
+            style={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <CrossIcon />
+          </div>
+        )}
         {pages?.map((page, index) => (
           <p
             className={`${style.tabTitle} ${customClass} ${
@@ -30,7 +58,7 @@ const Tabs = ({
           </p>
         ))}
       </div>
-      <div className="tab-content" style={{ marginTop: "10px" }}>
+      <div className="tab-content">
         {searchMode && (
           <TextField
             searchField={true}

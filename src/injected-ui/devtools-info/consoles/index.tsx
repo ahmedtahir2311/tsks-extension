@@ -15,7 +15,7 @@ const ConsolesTab = ({ consoles }) => {
         type: "info",
         count: consoles["logs"]?.length || 0,
         content: (
-          <div >
+          <div>
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
@@ -52,7 +52,7 @@ const ConsolesTab = ({ consoles }) => {
         type: "warning",
         count: consoles["warns"]?.length || 0,
         content: (
-          <div >
+          <div>
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >
@@ -88,7 +88,7 @@ const ConsolesTab = ({ consoles }) => {
         type: "error",
         count: consoles["errors"]?.length || 0,
         content: (
-          <div >
+          <div>
             <div
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
             >

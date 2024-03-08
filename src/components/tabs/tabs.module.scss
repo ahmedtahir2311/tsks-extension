@@ -9,19 +9,23 @@
 
 .tabTitle {
   padding: 10px 20px;
+
   @media (max-width: 550px) {
     padding: 10px 5px;
   }
+
   color: #8b909a;
   text-align: center;
-  font-feature-settings: "clig" off, "liga" off;
+  font-feature-settings: "clig" off,
+  "liga" off;
   font-family: Public Sans;
   font-size: 15px;
   font-style: normal;
   font-weight: 600;
   line-height: normal;
   cursor: pointer;
-  transition: border-bottom 0.3s, color 0.3s;
+  transition: border-bottom 0.3s,
+  color 0.3s;
 }
 
 .tabTitle.active {

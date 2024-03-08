@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Resizable } from "react-resizable";
 import "react-resizable/css/styles.css";
 import ReactJson from "react-json-view";
@@ -175,80 +175,92 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
     ];
   }, [openGeneralInfo]);
 
+  const tableRef = useRef();
+
+  const getMenuPosition = () => {
+    if (!tableRef.current) return {};
+
+    const buttonRect = tableRef?.current?.getBoundingClientRect();
+
+    return {
+      top: "439px",
+      right: buttonRect.right + window.scrollX - 1700,
+    };
+  };
+
   return (
-    <div className={style.mainWrapper}>
-      <table className={style.resizableTable}>
-        <thead>
-          <tr>
-            {columns?.map((column, index) => (
-              <ResizableHeaderCell
-                key={column?.id}
-                column={column}
-                onResize={handleResize}
-                width={columnWidths[column?.id] || 70}
-                isLastColumn={index === columns?.length - 1}
-              >
-                <span className={style.dataHeader}>{column?.title}</span>
-              </ResizableHeaderCell>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data?.map((row, rowIndex) => (
-            <tr key={rowIndex}>
-              {columns?.map((column, colIndex) => (
-                <td
+    <>
+      <div className={style.mainWrapper} ref={tableRef}>
+        <table className={style.resizableTable}>
+          <thead>
+            <tr>
+              {columns?.map((column, index) => (
+                <ResizableHeaderCell
                   key={column?.id}
-                  onClick={() =>
-                    !isResizing &&
-                    setOpenGeneralInfo({ open: true, data: row.item })
-                  }
+                  column={column}
+                  onResize={handleResize}
+                  width={columnWidths[column?.id] || 70}
+                  isLastColumn={index === columns?.length - 1}
                 >
-                  <Resizable
-                    width={columnWidths[column?.id] || 70}
-                    height={0}
-                    handle={<div className={style.resizeHandle} />}
-                    onResize={(e, { size }) => {
-                      handleResize(column?.id, size?.width);
-                    }}
-                    draggableOpts={{ enableUserSelectHack: false }}
-                    style={{
-                      width: columnWidths[column?.id] || 70,
-                      minWidth: columnWidths[column?.id] || 70, // Set minimum width
-                      overflow:
-                        colIndex === columns?.length - 1 ? "hidden" : "visible", // Prevent overflow for the last cell
-                    }}
-                  >
-                    <div
-                      className={style.dataText}
-                      style={{
-                        color: isErrorStatusCode(row?.status) ? "red" : "",
-                      }}
-                    >
-                      {row[column?.id]}
-                    </div>
-                  </Resizable>
-                </td>
+                  <span className={style.dataHeader}>{column?.title}</span>
+                </ResizableHeaderCell>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data?.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {columns?.map((column, colIndex) => (
+                  <td
+                    key={column?.id}
+                    onClick={() =>
+                      !isResizing &&
+                      setOpenGeneralInfo({ open: true, data: row.item })
+                    }
+                  >
+                    <Resizable
+                      width={columnWidths[column?.id] || 70}
+                      height={0}
+                      handle={<div className={style.resizeHandle} />}
+                      onResize={(e, { size }) => {
+                        handleResize(column?.id, size?.width);
+                      }}
+                      draggableOpts={{ enableUserSelectHack: false }}
+                      style={{
+                        width: columnWidths[column?.id] || 70,
+                        minWidth: columnWidths[column?.id] || 70, // Set minimum width
+                        overflow:
+                          colIndex === columns?.length - 1
+                            ? "hidden"
+                            : "visible", // Prevent overflow for the last cell
+                      }}
+                    >
+                      <div
+                        className={style.dataText}
+                        style={{
+                          color: isErrorStatusCode(row?.status) ? "red" : "",
+                        }}
+                      >
+                        {row[column?.id]}
+                      </div>
+                    </Resizable>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {openGeneralInfo.open && !isResizing && (
-        <div className={style.generalInfo}>
+        <div className={style.generalInfo} style={getMenuPosition()}>
           <div className={style.tabsSection}>
-            <div
-              onClick={() => {
-                setOpenGeneralInfo({ open: false, data: {} });
-                setActiveGeneralTab(0);
-              }}
-              style={{ cursor: "pointer" }}
-            >
-              <CrossIcon />
-            </div>
-
             <Tabs
+              cross={true}
+              backBorder=" 1px solid #2A2C33"
+              backBg=" #F3F3F3"
               customActive={style.customActive}
+              setOpenGeneralInfo={setOpenGeneralInfo}
+              setActiveGeneralTab={setActiveGeneralTab}
               customClass={style.customTabs}
               pages={generalPages.filter((x) => !!x?.tabTitle)}
               activeTab={activeGeneralTab}
@@ -258,7 +270,7 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
