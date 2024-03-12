@@ -35,6 +35,7 @@ function InjectedApp() {
     screenDimension: "",
     geoLocation: "",
   });
+  const [editedImage, setEditedImage] = useState("")
   useEffect(() => {
     const getMicrophonePermission = async () => {
       const permission = await checkMicrophonePermission();
@@ -117,6 +118,9 @@ function InjectedApp() {
     }
   }
 
+ 
+  const handleImageChange = (val: string) => setEditedImage(val)
+  
   return (
     <div className="crosscheck-root">
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
@@ -139,6 +143,7 @@ function InjectedApp() {
           handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
         >
           <ViewInfo
+            onSaveImage={handleImageChange}
             type={isModalOpen.type}
             data={isModalOpen.data}
           />
@@ -147,6 +152,7 @@ function InjectedApp() {
             generalLoading={generalLoading}
           />
           <DevtoolsInfo
+            editedImage={editedImage}
             type={isModalOpen.type}
             viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview }}
             generalInfo={generalInfo}

@@ -14,7 +14,7 @@ import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
 import CropIcon from "../../assets/icons/cropIcon";
 
-const ImageEditor = ({ base64Image }) => {
+const ImageEditor = ({ base64Image, onSave }) => {
   const rootEl = useRef<any>(null);
   const imageEditorInst = useRef<any>(null);
   const [pickedColor, setPickedColor] = useState("");
@@ -60,14 +60,11 @@ const ImageEditor = ({ base64Image }) => {
     };
   }, [base64Image]);
 
-  const handleToggleColorPicker = () => {
-    setShowColorPicker((prevState) => !prevState);
-  };
+  const handleSubmit = () => {
+   const resultImage = imageEditorInst?.current?.toDataURL()
+    onSave(resultImage)
+  }
 
-  const handleChangeComplete = (color) => {
-    setPickedColor(color.hex);
-    setShowColorPicker(false);
-  };
 
   return (
     <div style={{ position: "relative", flex: 1 }}>
@@ -223,7 +220,7 @@ const ImageEditor = ({ base64Image }) => {
             onClick={() => {
               imageEditorInst.current
                 .undo()
-                .then(() => {})
+                .then(() => { })
                 .catch((error) => {
                   console.error("Undo failed:", error);
                 });
@@ -237,7 +234,7 @@ const ImageEditor = ({ base64Image }) => {
             onClick={() => {
               imageEditorInst.current
                 .redo()
-                .then(() => {})
+                .then(() => { })
                 .catch((error) => {
                   console.log("Redo failed:", error);
                 });
@@ -247,6 +244,7 @@ const ImageEditor = ({ base64Image }) => {
           </div>
         </div>
       </div>
+      <button onClick={handleSubmit}>Apply changes</button>
     </div>
   );
 };

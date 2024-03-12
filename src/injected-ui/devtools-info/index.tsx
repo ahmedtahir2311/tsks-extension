@@ -19,7 +19,7 @@ import { ModeEnum } from "../../enums/ModeEnums.enum";
 import { TestConsoleLogs } from "../../utils/test-data/console-logs-data";
 import { TestNetworkLogs } from "../../utils/test-data/network-logs-data";
 
-const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
+const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
   const [activeTab, setActiveTab] = useState(0);
   const [actions, setActions] = useState([]);
   const [consoles, setConsoles] = useState({});
@@ -112,7 +112,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
         tabs: viewInfo?.tabs || [],
         preview: viewInfo?.preview,
         mediaType: mediaTypes[type],
-        mediaSource: await mediaConvertor(viewInfo?.data, mediaTypes[type]),
+        mediaSource: await mediaConvertor(Boolean(editedImage) ? editedImage : viewInfo?.data, mediaTypes[type]),
       };
       console.log({ body });
 
@@ -124,6 +124,10 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
     }
   };
 
+  useEffect(() => {
+    console.log("editedImage", editedImage)
+    console.log("original", viewInfo?.data)
+  }, [editedImage])
   return (
     <div className={style.modalChild}>
       <div className={style.tabsDiv}>
@@ -134,6 +138,12 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo }) => {
           setActiveTab={setActiveTab}
           customClass={undefined}
           customActive={undefined}
+          setActiveGeneralTab={undefined}
+          setOpenGeneralInfo={undefined}
+          cross={undefined}
+          backBg={undefined}
+          backBorder={undefined}
+
         />
       </div>
       <div className={style.btnDiv}>

@@ -175,7 +175,7 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
     ];
   }, [openGeneralInfo]);
 
-  const tableRef = useRef();
+  const tableRef: any = useRef();
 
   const getMenuPosition = () => {
     if (!tableRef.current) return {};
