@@ -3,11 +3,9 @@ import NoDataIcon from "../../../assets/icons/no-data-icon";
 import { FilterTag, ResizableTable } from "../../../components";
 
 import style from "../style.module.scss";
-import { getNetworkRequestByType } from "../../../common";
 
 const Networks = ({ network }) => {
   const [activeMultiTag, setActiveMultiTag] = useState(0);
-  const [loading, setLoading] = useState(false);
 
   const createTableData = useCallback((data) => {
     return (

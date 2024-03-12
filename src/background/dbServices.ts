@@ -44,17 +44,17 @@ const userActions = async (request, sender, timestamp) => {
 };
 
 
-const sendInstantRecordEvent = async (request, sender, timestamp) => {
-  const existingTabData: any = await getById('instant_replays', sender.tab.id) || {};
+// const sendInstantRecordEvent = async (request, sender, timestamp) => {
+//   const existingTabData: any = await getById('instant_replays', sender.tab.id) || {};
 
 
-  const updatedInstantReplays = [
-    ...filterOutOldData(existingTabData.instantReplayEvents || []),
-    { createdAt: timestamp, ...request.data },
-  ];
+//   const updatedInstantReplays = [
+//     ...filterOutOldData(existingTabData.instantReplayEvents || []),
+//     { createdAt: timestamp, ...request.data },
+//   ];
 
-  await put('instant_replays', { ...existingTabData, tabId: sender.tab.id, instantReplayEvents: updatedInstantReplays });
-};
+//   await put('instant_replays', { ...existingTabData, tabId: sender.tab.id, instantReplayEvents: updatedInstantReplays });
+// };
 
 
 const receivingRequest = async (request) => {
@@ -106,10 +106,10 @@ const getNetworkRequestByType = async (request, sender) => {
     : existingTabData.network;
 };
 
-const getInstantReplays = async (request, sender) => {
-  const existingTabData: any = sender.tab.id ? await getById('instant_replays', sender.tab.id) : {};
-  return existingTabData.instantReplayEvents;
-};
+// const getInstantReplays = async (request, sender) => {
+//   const existingTabData: any = sender.tab.id ? await getById('instant_replays', sender.tab.id) : {};
+//   return existingTabData.instantReplayEvents;
+// };
 
 const getMetaInfo = async (sender) => {
   const existingTabData: any = sender.tab.id ? await getById('tab_records', sender.tab.id) : {};
@@ -125,12 +125,12 @@ export {
   scriptInjection,
   consolingLogs,
   userActions,
-  sendInstantRecordEvent,
+  // sendInstantRecordEvent,
   receivingResponseBody,
   receivingRequest,
   getConsolesByType,
   getUserActions,
   getNetworkRequestByType,
-  getInstantReplays,
+  // getInstantReplays,
   getMetaInfo,
 };

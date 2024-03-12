@@ -1,5 +1,8 @@
 import { createChecksAPI } from '../api/v1/myApi';
-import { getInstantReplays, getMetaInfo } from './dbServices';
+import {
+  // getInstantReplays,
+  getMetaInfo
+} from './dbServices';
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -34,9 +37,8 @@ export const platformInfoHandler = async () => {
     linux: 'Linux',
     openbsd: 'OpenBSD',
   };
-  const formattedDeviceInfo = `${
-    platformNameMap[platformInfo.os] || platformInfo.os
-  } (${platformInfo.arch}) ${getOSVersion()} `;
+  const formattedDeviceInfo = `${platformNameMap[platformInfo.os] || platformInfo.os
+    } (${platformInfo.arch}) ${getOSVersion()} `;
   return formattedDeviceInfo;
 };
 
@@ -164,7 +166,7 @@ export const filterOutOldData = (existingData) => {
 
 //showing of Modal on the Base of Types
 export const showModalByType = async (request, sender, db) => {
-  console.log("modalByType", {request, sender, db});
+  console.log("modalByType", { request, sender, db });
 
   // Function to capture screenshot and send message
   const captureAndSendMessage = async (activeTab) => {
@@ -187,18 +189,19 @@ export const showModalByType = async (request, sender, db) => {
         data: { tabIds: request.data.otherData },
         preview: url,
       });
-    } else if (request.data.type === 'playInstantReplays') {
-      const instantReplayEvents = await getInstantReplays(
-        request,
-        { tab: { id: activeTab.id } },
-        // db
-      );
-      chrome.tabs.sendMessage(activeTab.id, {
-        action: request.data.type,
-        preview: url,
-        data: instantReplayEvents,
-      });
-    }
+    } 
+    // else if (request.data.type === 'playInstantReplays') {
+    //   const instantReplayEvents = await getInstantReplays(
+    //     request,
+    //     { tab: { id: activeTab.id } },
+    //     // db
+    //   );
+    //   chrome.tabs.sendMessage(activeTab.id, {
+    //     action: request.data.type,
+    //     preview: url,
+    //     data: instantReplayEvents,
+    //   });
+    // }
   };
 
   // Event listener for tab update
@@ -233,7 +236,7 @@ export const startInstantReplay = async () => {
     chrome.tabs.sendMessage(
       activeTab.id,
       { action: 'startInstantRecording' },
-      function (response) {}
+      function (response) { }
     );
   });
 };

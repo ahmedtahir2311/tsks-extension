@@ -18,7 +18,7 @@ const Home = () => {
 
         <CaptureScreenshot />
         <ScreenRecording />
-        <InstantReplay />
+        {/* <InstantReplay /> */}
       </div>
       <div className={style.lowerDiv}>
         <div

@@ -21,7 +21,7 @@ import {
   receivingRequest,
   receivingResponseBody,
   scriptInjection,
-  sendInstantRecordEvent,
+  // sendInstantRecordEvent,
   userActions,
 } from './dbServices';
 
@@ -123,10 +123,10 @@ const allServices = {
   receivingResponseBody: async (request, sender) => {
     return await receivingResponseBody(request, sender);
   },
-  sendInstantRecordEvent: async (request, sender) => {
-    const timestamp = new Date().toISOString();
-    return await sendInstantRecordEvent(request, sender, timestamp);
-  },
+  // sendInstantRecordEvent: async (request, sender) => {
+  //   const timestamp = new Date().toISOString();
+  //   return await sendInstantRecordEvent(request, sender, timestamp);
+  // },
 
   getConsolesByType: async (request, sender) => {
     return await getConsolesByType(request, sender);
