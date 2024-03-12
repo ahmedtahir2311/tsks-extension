@@ -9,12 +9,9 @@ const Networks = ({ network }) => {
   const [activeMultiTag, setActiveMultiTag] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const createTableData = useCallback((data, type) => {
-   const go = data.filter(d => d?.type === type)
-   console.log(go, "kdlsdjslkjdlk")
+  const createTableData = useCallback((data) => {
     return (
-      
-      go?.map((x) => ({
+      data?.map((x) => ({
         name: x.url ? x.url.split("/")[x.url.split("/").length - 1] : "-",
         status: x?.statusCode ? x?.statusCode : "-",
         method: x?.method ? x?.method : "-",
@@ -35,7 +32,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, 'All')}
+              data={createTableData(network["All"])}
             />
           </div>
         ),
@@ -47,7 +44,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, "Fetch/Xrh")}
+              data={createTableData(network["Fetch/Xrh"])}
             />
           </div>
         ),
@@ -59,7 +56,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, "Doc")}
+              data={createTableData(network["Doc"])}
             />
           </div>
         ),
@@ -71,7 +68,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, "js")}
+              data={createTableData(network["JS"])}
             />
           </div>
         ),
@@ -83,7 +80,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, "CSS")}
+              data={createTableData(network["CSS"])}
             />
           </div>
         ),
@@ -95,7 +92,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, "Font")}
+              data={createTableData(network["Font"])}
             />
           </div>
         ),
@@ -107,7 +104,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, "image")}
+              data={createTableData(network["Img"])}
             />
           </div>
         ),
@@ -119,7 +116,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network , "Ws")}
+              data={createTableData(network["WS"])}
             />
           </div>
         ),
@@ -131,7 +128,7 @@ const Networks = ({ network }) => {
           <div className={style.resizableTable}>
             <ResizableTable
               columns={columns}
-              data={createTableData(network, "Other")}
+              data={createTableData(network["Other"])}
             />
           </div>
         ),
@@ -139,7 +136,7 @@ const Networks = ({ network }) => {
     ];
   }, [network]);
 
-  return !network?.length ? (
+  return !network?.["All"].length ? (
     <div
       style={{
         display: "flex",
