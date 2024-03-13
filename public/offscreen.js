@@ -1,22 +1,10 @@
-// Copyright 2023 Google LLC
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     https://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
-chrome.runtime.onMessage.addListener(async (message) => {
+chrome.runtime.onMessage.addListener(async (message, sendResponse) => {
   if (message.target === 'offscreen') {
+    console.log("good work 1")
     switch (message.type) {
       case 'start-recording':
-        startRecording(message.data);
+        const some = await startRecording(message.data);
+        sendResponse(some)
         break;
       case 'stop-recording':
         stopRecording();
@@ -31,11 +19,10 @@ let recorder;
 let data = [];
 
 async function startRecording(streamId) {
+  console.log("good work ")
   if (recorder?.state === 'recording') {
     throw new Error('Called startRecording while recording is in progress.');
   }
-  console.log('good work');
-
   const media = await navigator.mediaDevices.getUserMedia({
     audio: {
       mandatory: {
@@ -69,16 +56,13 @@ async function startRecording(streamId) {
   };
   recorder.start();
 
-  // Record the current state in the URL. This provides a very low-bandwidth
-  // way of communicating with the service worker (the service worker can check
-  // the URL of the document and see the current recording state). We can't
-  // store that directly in the service worker as it may be terminated while
-  // recording is in progress. We could write it to storage but that slightly
-  // increases the risk of things getting out of sync.
   window.location.hash = 'recording';
+  return "greatttt"
 }
 
 async function stopRecording() {
+  // Send a message to the content script
+window.postMessage({ type: "FROM_OFFSCREEN", data: "Hello from offscreen.js!" }, "*");
   recorder.stop();
 
   // Stopping the tracks makes sure the recording icon in the tab is removed.
@@ -87,9 +71,6 @@ async function stopRecording() {
   // Update current state in URL
   window.location.hash = '';
 
-  // Note: In a real extension, you would want to write the recording to a more
-  // permanent location (e.g IndexedDB) and then close the offscreen document,
-  // to avoid keeping a document around unnecessarily. Here we avoid that to
-  // make sure the browser keeps the Object URL we create (see above) and to
-  // keep the sample fairly simple to follow.
 }
+
+

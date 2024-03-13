@@ -159,10 +159,7 @@ const allServices = {
       const offscreenDocument = existingContexts.find(
         (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
       );
-
-      // If an offscreen document is not already open, create one.
       if (!offscreenDocument) {
-        // Create an offscreen document.
         await chrome.offscreen.createDocument({
           url: 'offscreen.html',
           //@ts-ignore
@@ -171,24 +168,25 @@ const allServices = {
         });
       }
 
-      // Get a MediaStream for the active tab.
       //@ts-ignore
       const streamId = await chrome.tabCapture.getMediaStreamId({
-        targetTabId: 918581010,
+        targetTabId: 214667691,
       });
 
-      // Send the stream ID to the offscreen document to start recording.
       chrome.runtime.sendMessage({
         type: 'start-recording',
         target: 'offscreen',
         data: streamId,
+      }, function (response) {
+        console.log("start response", response);
       });
     } else if (request.data.type === 'stopScreenRecording') {
       chrome.runtime.sendMessage({
         type: 'stop-recording',
         target: 'offscreen',
+      }, function (response) {
+        console.log("stop response", response);
       });
-      chrome.action.setIcon({ path: 'icons/not-recording.png' });
       return;
     }
     return await showModalByType(request, sender, db);
@@ -362,4 +360,4 @@ chrome.tabs.onActivated.addListener((tab) => {
   });
 });
 
-chrome.action.onClicked.addListener(async (tab) => {});
+chrome.action.onClicked.addListener(async (tab) => { });

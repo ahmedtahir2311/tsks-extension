@@ -27,6 +27,14 @@ const injectScript = (file, node) => {
       }
     }
   });
+  
+  window.addEventListener("message", function(event) {
+    if (event.source !== window) return;
+    if (event.data && event.data.type === "FROM_OFFSCREEN") {
+      // Forward the message to the background script
+      console.log("listend in content script", event)
+    }
+  });
 };
 
 
