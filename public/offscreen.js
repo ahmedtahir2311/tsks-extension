@@ -1,14 +1,14 @@
-chrome.runtime.onMessage.addListener(async (message, sendResponse) => {
+chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === 'offscreen') {
-    console.log("good work 1")
     switch (message.type) {
       case 'start-recording':
         const some = await startRecording(message.data);
-        sendResponse(some)
+        sendResponse(some);
         break;
       case 'stop-recording':
         stopRecording();
-        break;
+        sendResponse({ status: 'stopped' });
+        return true;
       default:
         throw new Error('Unrecognized message:', message.type);
     }
@@ -19,7 +19,6 @@ let recorder;
 let data = [];
 
 async function startRecording(streamId) {
-  console.log("good work ")
   if (recorder?.state === 'recording') {
     throw new Error('Called startRecording while recording is in progress.');
   }
@@ -48,7 +47,17 @@ async function startRecording(streamId) {
   recorder.ondataavailable = (event) => data.push(event.data);
   recorder.onstop = () => {
     const blob = new Blob(data, { type: 'video/webm' });
-    window.open(URL.createObjectURL(blob), '_blank');
+
+    // Convert blob to data URL
+    const reader = new FileReader();
+    reader.readAsDataURL(blob);
+    reader.onloadend = () => {
+      const base64data = reader.result;
+      chrome.runtime.sendMessage({
+        type: 'save-video',
+        data: base64data,
+      });
+    };
 
     // Clear state ready for next recording
     recorder = undefined;
@@ -57,12 +66,15 @@ async function startRecording(streamId) {
   recorder.start();
 
   window.location.hash = 'recording';
-  return "greatttt"
+  return 'greatttt';
 }
 
 async function stopRecording() {
   // Send a message to the content script
-window.postMessage({ type: "FROM_OFFSCREEN", data: "Hello from offscreen.js!" }, "*");
+  window.postMessage(
+    { type: 'FROM_OFFSCREEN', data: 'Hello from offscreen.js!' },
+    '*'
+  );
   recorder.stop();
 
   // Stopping the tracks makes sure the recording icon in the tab is removed.
@@ -70,7 +82,4 @@ window.postMessage({ type: "FROM_OFFSCREEN", data: "Hello from offscreen.js!" },
 
   // Update current state in URL
   window.location.hash = '';
-
 }
-
-

@@ -170,23 +170,29 @@ const allServices = {
 
       //@ts-ignore
       const streamId = await chrome.tabCapture.getMediaStreamId({
-        targetTabId: 214667691,
+        targetTabId: 918581518,
       });
 
-      chrome.runtime.sendMessage({
-        type: 'start-recording',
-        target: 'offscreen',
-        data: streamId,
-      }, function (response) {
-        console.log("start response", response);
-      });
+      chrome.runtime.sendMessage(
+        {
+          type: 'start-recording',
+          target: 'offscreen',
+          data: streamId,
+        },
+        function (response) {
+          console.log('start response', response);
+        }
+      );
     } else if (request.data.type === 'stopScreenRecording') {
-      chrome.runtime.sendMessage({
-        type: 'stop-recording',
-        target: 'offscreen',
-      }, function (response) {
-        console.log("stop response", response);
-      });
+      chrome.runtime.sendMessage(
+        {
+          type: 'stop-recording',
+          target: 'offscreen',
+        },
+        function (response) {
+          console.log('stop response', response);
+        }
+      );
       return;
     }
     return await showModalByType(request, sender, db);
@@ -240,6 +246,7 @@ const queueNameMapping = {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  console.log(request, sender, sendResponse, 'request');
   const operation = async () => {
     try {
       let result;
@@ -360,4 +367,4 @@ chrome.tabs.onActivated.addListener((tab) => {
   });
 });
 
-chrome.action.onClicked.addListener(async (tab) => { });
+chrome.action.onClicked.addListener(async (tab) => {});
