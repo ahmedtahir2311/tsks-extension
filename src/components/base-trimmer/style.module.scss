@@ -11,7 +11,7 @@
 .flexClass {
     display: flex;
     align-items: center;
-    padding-right: 10px;
+    padding-right: 15px;
 
     .btnClass {
         background: #fff;
@@ -19,7 +19,6 @@
         margin-Right: 20px;
         width: 24px;
         height: 24px;
-        margin-left: -15px;
     }
 
     .progress {
@@ -33,16 +32,16 @@
         .playhead {
             cursor: pointer;
             width: 4px;
-            height: 180%; 
+            height: 180%;
             border-left: 2px solid red;
             position: absolute;
-            top: -40%; 
-            bottom: 0; 
-            z-index: 1; 
+            top: -40%;
+            bottom: 0;
+            z-index: 1;
         }
-        
 
-        
+
+
         .absoluteDiv {
             height: 100%;
             position: absolute;
