@@ -56,8 +56,7 @@
   margin-top: 10px !important;
 
   input {
-    max-height: 35px !important;
-    height: 35px !important;
+    height: 14px !important;
     width: 227px !important;
     max-width: 227px;
     margin-top: 10px !important;
@@ -95,6 +94,26 @@
   height: 130px;
   overflow-y: auto;
   padding-right: 5px;
+
+  &::-webkit-scrollbar {
+    width: 15px;
+    /* Remove scrollbar space */
+    background: #D6D6D6 !important;
+    /* Optional: just make scrollbar invisible */
+    height: 10px !important;
+    border-radius: 8px !important;
+    padding: 0px !important;
+    margin: 5px !important;
+  }
+
+  /* Optional: show position indicator in red */
+  &::-webkit-scrollbar-thumb {
+    background: #A1A1A1 !important;
+    border-radius: 8px !important;
+    display: block !important;
+    padding: 4px !important;
+  }
+
 }
 
 .urlRow {
