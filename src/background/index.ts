@@ -171,23 +171,28 @@ const allServices = {
       // Get the ID of the active tab dynamically
       chrome.tabs.query({ active: true, currentWindow: true }, async function(tabs) {
         if (tabs.length > 0) {
-          const activeTabId = tabs[0].id;
+          const windowId = tabs[0]?.windowId
+          const activeTabId = tabs[0]?.id;
 
           //@ts-ignore
           const streamId = await chrome.tabCapture.getMediaStreamId({
             targetTabId: activeTabId,
           });
-
+          const url = await chrome.tabs.captureVisibleTab(windowId, {
+            format: "png",
+          });
           chrome.runtime.sendMessage(
             {
               type: 'start-recording',
               target: 'offscreen',
               data: streamId,
+              preview: url
             },
             function (response) {
               console.log('start response', response);
             }
           );
+          console.log("hittt//////////", url)
         } else {
           console.log("No active tabs found.");
         }
@@ -384,7 +389,7 @@ chrome.runtime?.onMessage?.addListener(function (
 ) {
   if (request?.action === "save-video") {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data }, function (response) {
+      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data, preview: request?.preview }, function (response) {
         console.log("Response :", response);
       });
     });

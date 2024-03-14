@@ -122,11 +122,6 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
 
     const getCurrentTime = (time) => setNewCurrentTime(time)
 
-
-    useEffect(() => {
-        console.log("yeeeehhhhhhhhhhhawwwwwwwwwww", source)
-    }, [source])
-
     return (
         <>
             <div className={style.heightClass}>

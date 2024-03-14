@@ -45,7 +45,6 @@ function InjectedApp() {
   }, []);
 
   const { startInstantReplayRecording, dataRef } = useInstantRecord();
-
   useEffect(() => {
     chrome.runtime?.onMessage?.addListener(function (
       request,
@@ -65,7 +64,7 @@ function InjectedApp() {
           isOpen: true,
           type: "screenRecording",
           data: request?.data,
-          preview: request.preview,
+          preview: request?.preview,
         }));
       } else if (request.action === "playInstantReplays") {
         setIsModalOpen({

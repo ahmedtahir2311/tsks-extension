@@ -2,7 +2,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === 'offscreen') {
     switch (message.type) {
       case 'start-recording':
-        const some = await startRecording(message.data);
+        const some = await startRecording(message.data, message.preview);
         sendResponse(some);
         break;
       case 'stop-recording':
@@ -18,7 +18,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 let recorder;
 let data = [];
 
-async function startRecording(streamId) {
+async function startRecording(streamId, preview) {
   if (recorder?.state === 'recording') {
     throw new Error('Called startRecording while recording is in progress.');
   }
@@ -42,6 +42,7 @@ async function startRecording(streamId) {
   const source = output.createMediaStreamSource(media);
   source.connect(output.destination);
 
+  
   // Start recording.
   recorder = new MediaRecorder(media, { mimeType: 'video/webm' });
   recorder.ondataavailable = (event) => data.push(event.data);
@@ -56,6 +57,7 @@ async function startRecording(streamId) {
       chrome.runtime.sendMessage({
         action: 'save-video',
         data: base64data,
+        preview: preview
       });
     };
 
