@@ -111,9 +111,9 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
         consoles: Object.values(consoleData).flatMap((x) => x),
         network: networkData.All,
         tabs: viewInfo?.tabs || [],
-        preview: viewInfo?.preview || null,
+        preview: viewInfo?.preview || 'no-preview-available',
         mediaType: mediaTypes[type],
-        mediaSource: await mediaConvertor(Boolean(editedImage) ? editedImage : viewInfo?.data, mediaTypes[type]),
+        mediaSource: Boolean(editedImage) ? editedImage : viewInfo?.data,
       };
       console.log("Submit body:", body);
 
