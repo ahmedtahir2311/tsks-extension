@@ -110,24 +110,19 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
         consoles: Object.values(consoleData).flatMap((x) => x),
         network: networkData.All,
         tabs: viewInfo?.tabs || [],
-        preview: viewInfo?.preview,
+        preview: viewInfo?.preview || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg",
         mediaType: mediaTypes[type],
-        mediaSource: await mediaConvertor(Boolean(editedImage) ? editedImage : viewInfo?.data, mediaTypes[type]),
+        mediaSource: Boolean(editedImage) ? editedImage : viewInfo?.data,
       };
-      console.log({ body });
-
       const res = await checkChecks(body);
 
       return true;
     } catch (error) {
+      console.error("Submit error:", error);
       return false;
     }
   };
 
-  useEffect(() => {
-    console.log("editedImage", editedImage)
-    console.log("original", viewInfo?.data)
-  }, [editedImage])
   return (
     <div className={style.modalChild}>
       <div className={style.tabsDiv}>

@@ -45,16 +45,6 @@ function InjectedApp() {
   }, []);
 
   const { startInstantReplayRecording, dataRef } = useInstantRecord();
-  const { startRecording, mediaBlobUrl } = useReactMediaRecorder({
-    video: true,
-    screen: true,
-    audio: audioPermission, // Set audio based on microphone permission
-    onStop: async (blobUrl, blob) => {
-      setIsModalOpen((pre) => ({ ...pre, data: { url: blobUrl, blob } }));
-      await showModalByType("stopScreenRecording");
-    },
-  });
-
   useEffect(() => {
     chrome.runtime?.onMessage?.addListener(function (
       request,
@@ -69,14 +59,12 @@ function InjectedApp() {
           data: request.data.captureUrl,
           preview: request.data.captureUrl,
         });
-      } else if (request.action === "startScreenRecording") {
-        startRecording();
-      } else if (request.action === "stopScreenRecording") {
+      } else if (request.action === "save-video") {
         setIsModalOpen((pre) => ({
           isOpen: true,
           type: "screenRecording",
-          data: { tabs: request.data.tabIds, ...pre.data },
-          preview: request.preview,
+          data: request?.data,
+          preview: request?.preview,
         }));
       } else if (request.action === "playInstantReplays") {
         setIsModalOpen({
@@ -91,6 +79,8 @@ function InjectedApp() {
       }
     });
   }, []);
+
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -118,9 +108,9 @@ function InjectedApp() {
     }
   }
 
- 
+
   const handleImageChange = (val: string) => setEditedImage(val)
-  
+
   return (
     <div className="crosscheck-root">
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (

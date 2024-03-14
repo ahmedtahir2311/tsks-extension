@@ -50,7 +50,6 @@ const executeNextOperation = async (queueName) => {
     return; // Queue is empty or doesn't exist
   }
 
-
   const currentOperation = queue[0];
   try {
     await currentOperation();
@@ -61,30 +60,41 @@ const executeNextOperation = async (queueName) => {
   executeNextOperation(queueName);
 };
 
-chrome.runtime.onMessageExternal.addListener(async (request, sender, sendResponse) => {
-  // console.log("request:", request, sender, sendResponse);
-  if (!['https://app.crosscheck.cloud', 'https://app-dev.crosscheck.cloud', 'http://localhost:3000'].includes(sender.origin)) {
-    return null; // Unauthorized origin
-  } else {
-    try {
-      if (request && request.token) {
-        await chrome.storage.local.set({ accessToken: request.token });
-        chrome.runtime.sendMessage({ message: 'AUTH_TOKEN', token: request.token }, (response) => {
-          if (response?.reply) {
-            sendResponse({ success: true, message: response.reply });
-          }
-        });
+chrome.runtime.onMessageExternal.addListener(
+  async (request, sender, sendResponse) => {
+    // console.log("request:", request, sender, sendResponse);
+    if (
+      ![
+        'https://app.crosscheck.cloud',
+        'https://app-dev.crosscheck.cloud',
+        'http://localhost:3000',
+      ].includes(sender.origin)
+    ) {
+      return null; // Unauthorized origin
+    } else {
+      try {
+        if (request && request.token) {
+          await chrome.storage.local.set({ accessToken: request.token });
+          chrome.runtime.sendMessage(
+            { message: 'AUTH_TOKEN', token: request.token },
+            (response) => {
+              if (response?.reply) {
+                sendResponse({ success: true, message: response.reply });
+              }
+            }
+          );
+        }
+      } catch (error) {
+        console.error('Error handling external message:', error);
+        sendResponse({ success: false, message: 'Error handling message' });
       }
-    } catch (error) {
-      console.error('Error handling external message:', error);
-      sendResponse({ success: false, message: 'Error handling message' });
+      return true; // Indicates asynchronous response
     }
-    return true; // Indicates asynchronous response
   }
-});
+);
 
-let tabCapturing = false
-let tabsCaptured = []
+let tabCapturing = false;
+let tabsCaptured = [];
 
 console.log('Initial tabCapturing state:', tabCapturing);
 
@@ -141,25 +151,68 @@ const allServices = {
   },
 
   showModalByType: async (request, sender) => {
-
     if (request.data.type === 'startScreenRecording') {
       tabCapturing = true;
-    } else if (request.data.type === 'stopScreenRecording') {
-      tabCapturing = false;
-      const uniqueTabsMap = {};
-      const uniqueTabsObjects = [];
-      tabsCaptured.forEach((tab) => {
-        if (!uniqueTabsMap.hasOwnProperty(tab.id)) {
-          uniqueTabsMap[tab.id] = true;
-          uniqueTabsObjects.push(tab);
+
+      //@ts-ignore
+      const existingContexts = await chrome.runtime.getContexts({});
+      const offscreenDocument = existingContexts.find(
+        (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
+      );
+      if (!offscreenDocument) {
+        await chrome.offscreen.createDocument({
+          url: 'offscreen.html',
+          //@ts-ignore
+          reasons: ['USER_MEDIA'],
+          justification: 'Recording from chrome.tabCapture API',
+        });
+      }
+
+      // Get the ID of the active tab dynamically
+      chrome.tabs.query({ active: true, currentWindow: true }, async function(tabs) {
+        if (tabs.length > 0) {
+          const windowId = tabs[0]?.windowId
+          const activeTabId = tabs[0]?.id;
+
+          //@ts-ignore
+          const streamId = await chrome.tabCapture.getMediaStreamId({
+            targetTabId: activeTabId,
+          });
+          const url = await chrome.tabs.captureVisibleTab(windowId, {
+            format: "png",
+          });
+          chrome.runtime.sendMessage(
+            {
+              type: 'start-recording',
+              target: 'offscreen',
+              data: streamId,
+              preview: url
+            },
+            function (response) {
+              console.log('start response', response);
+            }
+          );
+          console.log("hittt//////////", url)
+        } else {
+          console.log("No active tabs found.");
         }
       });
-
-      request.data.otherData = uniqueTabsObjects;
-      tabsCaptured = [];
+      
+    } else if (request.data.type === 'stopScreenRecording') {
+      chrome.runtime.sendMessage(
+        {
+          type: 'stop-recording',
+          target: 'offscreen',
+        },
+        function (response) {
+          console.log('stop response', response);
+        }
+      );
+      return;
     }
     return await showModalByType(request, sender, db);
   },
+
 
   sendSettingData: async (request, sender) => {
     return await sendSettingData(request, sender);
@@ -191,22 +244,21 @@ const allServices = {
 // Object.assign(allServices, dbServices);
 
 const queueNameMapping = {
-  "getAllDataFromModal": "getAllDataFromModal",
-  "scriptInjection": 'scriptInjection',
-  "consolingLogs": 'consolingLogs',
-  "userActions": "userActions",
-  "receivingResponseBody": 'receivingResponseBody',
-  "sendInstantRecordEvent": 'sendInstantRecordEvent',
-  "getConsolesByType": 'getConsolesByType',
-  "getUserActions": 'getUserActions',
-  "getNetworkRequestByType": 'getNetworkRequestByType',
-  "showModalByType": 'showModalByType',
-  "sendSettingData": 'sendSettingData',
-  "getSettingData": 'getSettingData',
-  "checkForInjection": 'checkForInjection',
-  "checkChecks": 'checkChecks',
-  "irregularEvents": 'irregularEvents',
-
+  getAllDataFromModal: 'getAllDataFromModal',
+  scriptInjection: 'scriptInjection',
+  consolingLogs: 'consolingLogs',
+  userActions: 'userActions',
+  receivingResponseBody: 'receivingResponseBody',
+  sendInstantRecordEvent: 'sendInstantRecordEvent',
+  getConsolesByType: 'getConsolesByType',
+  getUserActions: 'getUserActions',
+  getNetworkRequestByType: 'getNetworkRequestByType',
+  showModalByType: 'showModalByType',
+  sendSettingData: 'sendSettingData',
+  getSettingData: 'getSettingData',
+  checkForInjection: 'checkForInjection',
+  checkChecks: 'checkChecks',
+  irregularEvents: 'irregularEvents',
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -235,33 +287,45 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 const captureNetworkData = (url) => {
   const tabRequests = {};
 
-  chrome.webRequest.onBeforeRequest.addListener((requestDetails) => {
-    const { tabId } = requestDetails;
+  chrome.webRequest.onBeforeRequest.addListener(
+    (requestDetails) => {
+      const { tabId } = requestDetails;
 
-    if (tabId !== -1) {
-      if (!tabRequests[tabId]) {
-        tabRequests[tabId] = [];
+      if (tabId !== -1) {
+        if (!tabRequests[tabId]) {
+          tabRequests[tabId] = [];
+        }
+
+        processRequestDetails(tabRequests[tabId], requestDetails);
       }
+    },
+    { urls: ['<all_urls>'] },
+    ['requestBody', 'extraHeaders']
+  );
 
-      processRequestDetails(tabRequests[tabId], requestDetails);
-    }
-  }, { urls: ['<all_urls>'] }, ['requestBody', 'extraHeaders']);
+  chrome.webRequest.onBeforeSendHeaders.addListener(
+    (requestDetails) => {
+      const { tabId } = requestDetails;
 
-  chrome.webRequest.onBeforeSendHeaders.addListener((requestDetails) => {
-    const { tabId } = requestDetails;
+      if (tabId !== -1) {
+        updateRequestHeaders(tabRequests[tabId], requestDetails);
+      }
+    },
+    { urls: ['<all_urls>'] },
+    ['requestHeaders', 'extraHeaders']
+  );
 
-    if (tabId !== -1) {
-      updateRequestHeaders(tabRequests[tabId], requestDetails);
-    }
-  }, { urls: ['<all_urls>'] }, ['requestHeaders', 'extraHeaders']);
+  chrome.webRequest.onCompleted.addListener(
+    async (responseDetails) => {
+      const { tabId } = responseDetails;
 
-  chrome.webRequest.onCompleted.addListener(async (responseDetails) => {
-    const { tabId } = responseDetails;
-
-    if (tabId !== -1) {
-      await processResponseDetails(tabRequests[tabId], responseDetails, url);
-    }
-  }, { urls: ['<all_urls>'] }, ['responseHeaders']);
+      if (tabId !== -1) {
+        await processResponseDetails(tabRequests[tabId], responseDetails, url);
+      }
+    },
+    { urls: ['<all_urls>'] },
+    ['responseHeaders']
+  );
 };
 
 const processRequestDetails = (tabRequests, requestDetails) => {
@@ -269,7 +333,9 @@ const processRequestDetails = (tabRequests, requestDetails) => {
     const rawBytes = requestDetails.requestBody.raw[0].bytes;
     const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
 
-    const indexToUpdate = tabRequests?.findIndex(x => x.requestId === requestDetails.requestId);
+    const indexToUpdate = tabRequests?.findIndex(
+      (x) => x.requestId === requestDetails.requestId
+    );
     if (indexToUpdate !== -1) {
       tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
     } else {
@@ -281,14 +347,18 @@ const processRequestDetails = (tabRequests, requestDetails) => {
 };
 
 const updateRequestHeaders = (tabRequests, requestDetails) => {
-  const indexToUpdate = tabRequests?.findIndex(x => x.requestId === requestDetails.requestId);
+  const indexToUpdate = tabRequests?.findIndex(
+    (x) => x.requestId === requestDetails.requestId
+  );
   if (indexToUpdate !== -1) {
     tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
   }
 };
 
 const processResponseDetails = async (tabRequests, responseDetails, url) => {
-  const indexToUpdate = tabRequests.findIndex(x => x.requestId === responseDetails.requestId);
+  const indexToUpdate = tabRequests.findIndex(
+    (x) => x.requestId === responseDetails.requestId
+  );
   if (indexToUpdate !== -1) {
     const timestamp = new Date().toISOString();
     tabRequests[indexToUpdate] = {
@@ -297,7 +367,9 @@ const processResponseDetails = async (tabRequests, responseDetails, url) => {
       createdAt: timestamp,
     };
 
-    enqueueDbOperation('receivingResponseBody', () => receivingRequest({ data: tabRequests, tabId: responseDetails.tabId }));
+    enqueueDbOperation('receivingResponseBody', () =>
+      receivingRequest({ data: tabRequests, tabId: responseDetails.tabId })
+    );
   }
 };
 
@@ -309,3 +381,17 @@ chrome.tabs.onActivated.addListener((tab) => {
     }
   });
 });
+
+chrome.runtime?.onMessage?.addListener(function (
+  request,
+  sender,
+  sendResponse
+) {
+  if (request?.action === "save-video") {
+    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data, preview: request?.preview }, function (response) {
+        console.log("Response :", response);
+      });
+    });
+  }
+})

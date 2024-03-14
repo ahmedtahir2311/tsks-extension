@@ -27,13 +27,12 @@ const injectScript = (file, node) => {
       }
     }
   });
+  
 };
 
 
 (async () => {
   const injection: { data?: Boolean } = await checkForInjection();
-  console.log("injection====", injection);
-  
   if (injection.data) {
     const rootElement = document.createElement('div');
     rootElement.id = 'cross-check-content-script';

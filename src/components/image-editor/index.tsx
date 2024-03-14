@@ -17,9 +17,7 @@ import CropIcon from "../../assets/icons/cropIcon";
 const ImageEditor = ({ base64Image, onSave }) => {
   const rootEl = useRef<any>(null);
   const imageEditorInst = useRef<any>(null);
-  const [pickedColor, setPickedColor] = useState("");
-  const [showColorPicker, setShowColorPicker] = useState(false);
-
+  const [isModified, setIsModified] = useState(false);
   const includeUI = {
     uiSize: {
       width: "100%",
@@ -39,7 +37,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
   useEffect(() => {
     if (base64Image) {
-      imageEditorInst.current = new TuiImageEditor(rootEl?.current as any, {
+      imageEditorInst.current = new TuiImageEditor(rootEl.current, {
         includeUI: {
           loadImage: {
             path: base64Image,
@@ -51,20 +49,25 @@ const ImageEditor = ({ base64Image, onSave }) => {
         cssMaxHeight: cssMaxHeight,
         selectionStyle: selectionStyle,
       });
+      imageEditorInst.current.on("change", () => setIsModified(true));
+      imageEditorInst.current.on("objectAdded", () => setIsModified(true));
+
     }
 
     return () => {
-      if (imageEditorInst?.current) {
-        imageEditorInst?.current.destroy();
+      if (imageEditorInst.current) {
+        imageEditorInst.current.destroy();
       }
     };
   }, [base64Image]);
-
-  const handleSubmit = () => {
-   const resultImage = imageEditorInst?.current?.toDataURL()
-    onSave(resultImage)
-  }
-
+  useEffect(() => {
+    if (isModified) {
+      console.log('herer')
+      const resultImage = imageEditorInst.current.toDataURL();
+      onSave(resultImage);
+      setIsModified(false); // Reset isModified after saving
+    }
+  }, [isModified, onSave]);
 
   return (
     <div style={{ position: "relative", flex: 1 }}>
@@ -92,21 +95,13 @@ const ImageEditor = ({ base64Image, onSave }) => {
             position: "relative",
           }}
         >
-          {/* <button className="pick_color_button" onClick={handleToggleColorPicker} style={{ backgroundColor: pickedColor ? pickedColor : '' }} />
-                <div style={{ position: 'relative' }}>
-                    {showColorPicker &&
-                        <div style={{ position: 'absolute', top: '100%', left: '-35px', marginTop: 30, zIndex:'999' }}>
-                            <CirclePicker onChangeComplete={handleChangeComplete} />
-                        </div>
-                    }
-                </div> */}
 
           <div
             className="IconElemet"
             onClick={() => {
               imageEditorInst.current?.discardSelection();
               imageEditorInst.current.startDrawingMode("FREE_DRAWING", {
-                color: pickedColor ? `${pickedColor} ` : "#000",
+                color: "#000",
               });
             }}
           >
@@ -121,7 +116,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
               imageEditorInst?.current
                 ?.addShape("rect", {
                   fill: "transparent",
-                  stroke: pickedColor ? `${pickedColor} ` : "#000",
+                  stroke: "#000",
                   strokeWidth: 8,
                   height: 200,
                   width: 200,
@@ -136,21 +131,6 @@ const ImageEditor = ({ base64Image, onSave }) => {
             <RectangleIcon />
           </div>
 
-          {/* <div className="IconElemet" onClick={() => {
-                    imageEditorInst?.current?.stopDrawingMode()
-                    imageEditorInst?.current?.discardSelection()
-                    imageEditorInst?.current?.addShape('circle', {
-                        fill: 'transparent',
-                        stroke: pickedColor ? `${pickedColor} ` : '#000',
-                        strokeWidth: 8,
-                        rx: 200,
-                        ry: 200,
-                        isRegular: false
-                    }).then(objectProps => {
-                        console.log(objectProps.id);
-                    }).catch((e) => console.log(e));
-                }}><CircleIcon /></div> */}
-
           <div
             className="IconElemet"
             onClick={() => {
@@ -159,7 +139,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
               imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
                 width: 10,
-                color: pickedColor ? `${pickedColor} ` : "red",
+                color: "red",
                 arrowType: {
                   tail: "chevron", // arrow
                 },
@@ -176,7 +156,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
               imageEditorInst.current?.discardSelection();
               imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
                 width: 10,
-                color: pickedColor ? `${pickedColor} ` : "#fefefe",
+                color: "#fefefe",
 
                 arrowType: {
                   tail: "none",
@@ -194,7 +174,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
               imageEditorInst.current
                 .addText("init text", {
                   styles: {
-                    fill: pickedColor ? `${pickedColor} ` : "#000",
+                    fill: "#000",
                     fontSize: 120,
                     fontWeight: "bold",
                   },
@@ -220,10 +200,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
             onClick={() => {
               imageEditorInst.current
                 .undo()
-                .then(() => { })
+                .then(() => setIsModified(true) )
                 .catch((error) => {
                   console.error("Undo failed:", error);
                 });
+                () => setIsModified(true)
             }}
           >
             <UndoIcon />
@@ -234,17 +215,17 @@ const ImageEditor = ({ base64Image, onSave }) => {
             onClick={() => {
               imageEditorInst.current
                 .redo()
-                .then(() => { })
+                .then(() =>  setIsModified(true))
                 .catch((error) => {
                   console.log("Redo failed:", error);
                 });
+                setIsModified(true)
             }}
           >
             <RedoIcon />
           </div>
         </div>
       </div>
-      <button onClick={handleSubmit}>Apply changes</button>
     </div>
   );
 };
