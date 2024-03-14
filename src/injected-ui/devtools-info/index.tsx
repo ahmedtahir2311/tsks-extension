@@ -96,6 +96,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
   }, [consoleData, networkData, actionData]);
 
   const onSubmit = async () => {
+    console.log("enter", type)
     try {
       const body = {
         generalInfo: {
@@ -110,19 +111,22 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
         consoles: Object.values(consoleData).flatMap((x) => x),
         network: networkData.All,
         tabs: viewInfo?.tabs || [],
-        preview: viewInfo?.preview,
+        preview: viewInfo?.preview || null,
         mediaType: mediaTypes[type],
         mediaSource: await mediaConvertor(Boolean(editedImage) ? editedImage : viewInfo?.data, mediaTypes[type]),
       };
-      console.log({ body });
+      console.log("Submit body:", body);
 
       const res = await checkChecks(body);
+      console.log("Submit response:", res);
 
       return true;
     } catch (error) {
+      console.error("Submit error:", error);
       return false;
     }
   };
+
 
   useEffect(() => {
     console.log("editedImage", editedImage)

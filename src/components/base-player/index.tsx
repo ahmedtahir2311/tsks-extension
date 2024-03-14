@@ -84,7 +84,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
     };
 
     const handleMetadataLoaded = async () => {
-        const duration = await getBlobDuration(source?.url)
+        const duration = await getBlobDuration(source)
         setVideoDuration(duration);
         if (type === VideoPlayerEnum.VIDEO) {
             setStartTime(0);
@@ -123,6 +123,10 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
     const getCurrentTime = (time) => setNewCurrentTime(time)
 
 
+    useEffect(() => {
+        console.log("yeeeehhhhhhhhhhhawwwwwwwwwww", source)
+    }, [source])
+
     return (
         <>
             <div className={style.heightClass}>
@@ -144,7 +148,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
                             ref={videoRef}
                             onLoadedMetadata={handleMetadataLoaded}
                         >
-                            <source src={Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestVideo : source?.url} />
+                            <source src={Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestVideo : source} />
                         </video>
                     </div>
                 )}

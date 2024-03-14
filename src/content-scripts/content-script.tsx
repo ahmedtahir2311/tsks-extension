@@ -28,20 +28,11 @@ const injectScript = (file, node) => {
     }
   });
   
-  window.addEventListener("message", function(event) {
-    if (event.source !== window) return;
-    if (event.data && event.data.type === "FROM_OFFSCREEN") {
-      // Forward the message to the background script
-      console.log("listend in content script", event)
-    }
-  });
 };
 
 
 (async () => {
   const injection: { data?: Boolean } = await checkForInjection();
-  console.log("injection====", injection);
-  
   if (injection.data) {
     const rootElement = document.createElement('div');
     rootElement.id = 'cross-check-content-script';

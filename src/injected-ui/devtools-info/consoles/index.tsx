@@ -8,7 +8,6 @@ const ConsolesTab = ({ consoles }) => {
   const [activeTag, setActiveTag] = useState(0);
 
   useEffect(() => {
-console.log("ksjlkdjlkasjda", consoles)
   }, consoles)
   const tagsPages = useMemo(() => {
     return [

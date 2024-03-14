@@ -54,7 +54,7 @@ async function startRecording(streamId) {
     reader.onloadend = () => {
       const base64data = reader.result;
       chrome.runtime.sendMessage({
-        type: 'save-video',
+        action: 'save-video',
         data: base64data,
       });
     };

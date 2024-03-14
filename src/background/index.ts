@@ -168,21 +168,31 @@ const allServices = {
         });
       }
 
-      //@ts-ignore
-      const streamId = await chrome.tabCapture.getMediaStreamId({
-        targetTabId: 918581518,
-      });
+      // Get the ID of the active tab dynamically
+      chrome.tabs.query({ active: true, currentWindow: true }, async function(tabs) {
+        if (tabs.length > 0) {
+          const activeTabId = tabs[0].id;
 
-      chrome.runtime.sendMessage(
-        {
-          type: 'start-recording',
-          target: 'offscreen',
-          data: streamId,
-        },
-        function (response) {
-          console.log('start response', response);
+          //@ts-ignore
+          const streamId = await chrome.tabCapture.getMediaStreamId({
+            targetTabId: activeTabId,
+          });
+
+          chrome.runtime.sendMessage(
+            {
+              type: 'start-recording',
+              target: 'offscreen',
+              data: streamId,
+            },
+            function (response) {
+              console.log('start response', response);
+            }
+          );
+        } else {
+          console.log("No active tabs found.");
         }
-      );
+      });
+      
     } else if (request.data.type === 'stopScreenRecording') {
       chrome.runtime.sendMessage(
         {
@@ -197,6 +207,7 @@ const allServices = {
     }
     return await showModalByType(request, sender, db);
   },
+
 
   sendSettingData: async (request, sender) => {
     return await sendSettingData(request, sender);
@@ -246,7 +257,6 @@ const queueNameMapping = {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log(request, sender, sendResponse, 'request');
   const operation = async () => {
     try {
       let result;
@@ -367,4 +377,16 @@ chrome.tabs.onActivated.addListener((tab) => {
   });
 });
 
-chrome.action.onClicked.addListener(async (tab) => {});
+chrome.runtime?.onMessage?.addListener(function (
+  request,
+  sender,
+  sendResponse
+) {
+  if (request?.action === "save-video") {
+    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data }, function (response) {
+        console.log("Response :", response);
+      });
+    });
+  }
+})
