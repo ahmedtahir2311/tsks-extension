@@ -127,11 +127,6 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
     }
   };
 
-
-  useEffect(() => {
-    console.log("editedImage", editedImage)
-    console.log("original", viewInfo?.data)
-  }, [editedImage])
   return (
     <div className={style.modalChild}>
       <div className={style.tabsDiv}>
