@@ -64,7 +64,7 @@ function InjectedApp() {
           isOpen: true,
           type: "screenRecording",
           data: request?.data,
-          preview: request?.preview,
+          preview: request?.preview
         }));
       } else if (request.action === "playInstantReplays") {
         setIsModalOpen({
@@ -144,7 +144,7 @@ function InjectedApp() {
           <DevtoolsInfo
             editedImage={editedImage}
             type={isModalOpen.type}
-            viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview }}
+            viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview}}
             generalInfo={generalInfo}
           />
         </Modal>

@@ -174,20 +174,9 @@ export const showModalByType = async (request, sender, db) => {
       format: "png",
     });
     if (request.data.type === 'captureScreenShot') {
-      console.log("====================", request.data)
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
         data: { type: request.type, captureUrl: url },
-      });
-    } else if (request.data.type === 'startScreenRecording') {
-      chrome.tabs.sendMessage(activeTab.id, {
-        action: request.data.type,
-      });
-    } else if (request.data.type === 'stopScreenRecording') {
-      chrome.tabs.sendMessage(activeTab.id, {
-        action: request.data.type,
-        data: { tabIds: request.data.otherData },
-        preview: url,
       });
     } 
     // else if (request.data.type === 'playInstantReplays') {
@@ -275,7 +264,7 @@ export const checkChecks = async (request, sender, db) => {
     }
     console.log(request, metaInfo);
 
-    const res = await fetch('http://localhost:8080/api/checks/create-check', {
+    const res = await fetch('https://api-dev.crosscheck.cloud/api/checks/create-check', {
       method: 'POST',
       body: JSON.stringify({
         ...request.data,

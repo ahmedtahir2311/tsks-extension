@@ -192,7 +192,7 @@ const allServices = {
               console.log('start response', response);
             }
           );
-          console.log("hittt//////////", url)
+          // console.log("hittt//////////", url)
         } else {
           console.log("No active tabs found.");
         }
@@ -389,7 +389,7 @@ chrome.runtime?.onMessage?.addListener(function (
 ) {
   if (request?.action === "save-video") {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data, preview: request?.preview }, function (response) {
+      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data, preview: request?.preview}, function (response) {
         console.log("Response :", response);
       });
     });

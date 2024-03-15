@@ -2,8 +2,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === 'offscreen') {
     switch (message.type) {
       case 'start-recording':
-        const some = await startRecording(message.data, message.preview);
-        sendResponse(some);
+        startRecording(message.data, message.preview);
         break;
       case 'stop-recording':
         stopRecording();
@@ -44,7 +43,7 @@ async function startRecording(streamId, preview) {
 
   
   // Start recording.
-  recorder = new MediaRecorder(media, { mimeType: 'video/mp4' });
+  recorder = new MediaRecorder(media, { mimeType: 'video/webm' });
   recorder.ondataavailable = (event) => data.push(event.data);
   recorder.onstop = () => {
     const blob = new Blob(data, { type: 'video/webm' });
@@ -73,10 +72,7 @@ async function startRecording(streamId, preview) {
 
 async function stopRecording() {
   // Send a message to the content script
-  window.postMessage(
-    { type: 'FROM_OFFSCREEN', data: 'Hello from offscreen.js!' },
-    '*'
-  );
+
   recorder.stop();
 
   // Stopping the tracks makes sure the recording icon in the tab is removed.
