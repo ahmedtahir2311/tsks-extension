@@ -44,7 +44,7 @@ async function startRecording(streamId, preview) {
 
   
   // Start recording.
-  recorder = new MediaRecorder(media, { mimeType: 'video/webm' });
+  recorder = new MediaRecorder(media, { mimeType: 'video/mp4' });
   recorder.ondataavailable = (event) => data.push(event.data);
   recorder.onstop = () => {
     const blob = new Blob(data, { type: 'video/webm' });
