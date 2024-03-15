@@ -18,6 +18,8 @@ const ImageEditor = ({ base64Image, onSave }) => {
   const rootEl = useRef<any>(null);
   const imageEditorInst = useRef<any>(null);
   const [isModified, setIsModified] = useState(false);
+  const [selectedTool, setSelectedTool] = useState(null);
+
   const includeUI = {
     uiSize: {
       width: "100%",
@@ -69,6 +71,15 @@ const ImageEditor = ({ base64Image, onSave }) => {
     }
   }, [isModified, onSave]);
 
+  const handleToolClick = (tool) => {
+    setSelectedTool(tool);
+  };
+
+  const getToolStyle = (tool) => {
+    return selectedTool === tool ? { backgroundColor: "#F3F3F3" } : {};
+  };
+
+
   return (
     <div style={{ position: "relative", flex: 1 }}>
       <div ref={rootEl} />;
@@ -98,11 +109,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
           <div
             className="IconElemet"
+            style={getToolStyle("draw")}
             onClick={() => {
               imageEditorInst.current?.discardSelection();
-              imageEditorInst.current.startDrawingMode("FREE_DRAWING", {
-                color: "#000",
-              });
+              imageEditorInst.current.startDrawingMode("FREE_DRAWING");
+              handleToolClick("draw")
             }}
           >
             <DrawIcon />
@@ -110,6 +121,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
           <div
             className="IconElemet"
+            style={getToolStyle("rectangle")}
             onClick={() => {
               imageEditorInst?.current?.stopDrawingMode();
               imageEditorInst.current?.discardSelection();
@@ -126,24 +138,27 @@ const ImageEditor = ({ base64Image, onSave }) => {
                   console.log(objectProps.id);
                 })
                 .catch((e) => console.log(e));
-            }}
+              handleToolClick("rectangle")
+            }
+            }
           >
             <RectangleIcon />
           </div>
 
           <div
             className="IconElemet"
+            style={getToolStyle("arrow")}
             onClick={() => {
               imageEditorInst?.current?.stopDrawingMode();
               imageEditorInst.current?.discardSelection();
 
               imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
                 width: 10,
-                color: "red",
                 arrowType: {
                   tail: "chevron", // arrow
                 },
               });
+              handleToolClick("arrow")
             }}
           >
             <ArrowIcon />
@@ -151,17 +166,17 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
           <div
             className="IconElemet"
+            style={getToolStyle("line")}
             onClick={() => {
               imageEditorInst?.current?.stopDrawingMode();
               imageEditorInst.current?.discardSelection();
               imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
-                width: 10,
-                color: "#fefefe",
-
+                width: 20,
                 arrowType: {
                   tail: "none",
                 },
               });
+              handleToolClick("line")
             }}
           >
             <LineIcon />
@@ -169,6 +184,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
           <div
             className="IconElemet"
+            style={getToolStyle("text")}
             onClick={() => {
               imageEditorInst.current?.discardSelection();
               imageEditorInst.current
@@ -186,12 +202,16 @@ const ImageEditor = ({ base64Image, onSave }) => {
                 .then((objectProps) => {
                   console.log(objectProps.id);
                 });
+              handleToolClick("text")
             }}
           >
             <AddTextIcon />
           </div>
 
-          <div className="IconElemet custom_crop_icon" style={{ zIndex: 0 }}>
+          <div
+            className="IconElemet custom_crop_icon"
+            style={{ zIndex: 0 }}
+          >
             <CropIcon />
           </div>
 
@@ -200,11 +220,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
             onClick={() => {
               imageEditorInst.current
                 .undo()
-                .then(() => setIsModified(true) )
+                .then()
                 .catch((error) => {
                   console.error("Undo failed:", error);
                 });
-                () => setIsModified(true)
+              () => setIsModified(true)
             }}
           >
             <UndoIcon />
@@ -215,11 +235,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
             onClick={() => {
               imageEditorInst.current
                 .redo()
-                .then(() =>  setIsModified(true))
+                .then()
                 .catch((error) => {
                   console.log("Redo failed:", error);
                 });
-                setIsModified(true)
+              setIsModified(true)
             }}
           >
             <RedoIcon />
