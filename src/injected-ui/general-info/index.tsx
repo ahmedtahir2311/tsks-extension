@@ -10,7 +10,7 @@ import { TestGeneralInfo } from "../../utils/test-data/general-info";
 const GeneralInfo = ({ generalInfo, generalLoading }) => {
 
   const generalInfoData = useMemo(() => {
-    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestGeneralInfo : generalInfo;
+    return generalInfo;
   }, []);
 
   return (
@@ -21,9 +21,7 @@ const GeneralInfo = ({ generalInfo, generalLoading }) => {
           <p className={style.innerP}>URL</p>
           <EllipsisText
             backClass={style.textSm}
-            text={
-              "https://www.app-dev.crosscheck.cloud/projects/6524ee22cf185c1fef8026ff?active=3"
-            }
+            text={generalInfoData?.url}
             maxWords={40}
           />
         </div>
