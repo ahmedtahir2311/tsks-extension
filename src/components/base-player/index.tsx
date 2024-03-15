@@ -10,9 +10,10 @@ import TestVideo from '../../assets/videos/dummyVideo.mp4'
 interface BasePlayerProps {
     source: any;
     type: VideoPlayerEnum;
+    onTrimChange?: (vals: any) => {}
 }
 
-const BasePlayer = ({ source, type }: BasePlayerProps) => {
+const BasePlayer = ({ source, type, onTrimChange }: BasePlayerProps) => {
     const videoRef = useRef<any>(null);
 
     const [timestamps, setTimestamps] = useState<number[]>([]);
@@ -51,8 +52,7 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
             setNewStartTime(newStartTime)
             setNewEndTime(newEndTime)
             setVideoDuration(duration);
-            // const video = videoRef.current;
-            // video.currentTime = newStartTime;
+            onTrimChange([newStartTime, newEndTime])
         }
     };
 
@@ -105,11 +105,6 @@ const BasePlayer = ({ source, type }: BasePlayerProps) => {
 
                 }
 
-                // if (newEndTime && currentTime >= newEndTime) {
-                //     // video.currentTime = newStartTime;
-                //     setIsPlaying(false)
-                //     video.pause();
-                // }
             };
             video.addEventListener('timeupdate', handleTimeUpdate);
             return () => {

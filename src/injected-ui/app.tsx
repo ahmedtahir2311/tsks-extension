@@ -35,7 +35,8 @@ function InjectedApp() {
     screenDimension: "",
     geoLocation: "",
   });
-  const [editedImage, setEditedImage] = useState("")
+  const [editedImage, setEditedImage] = useState<string>("")
+  const [trimValues, setTrimValues] = useState<number[]>()
   useEffect(() => {
     const getMicrophonePermission = async () => {
       const permission = await checkMicrophonePermission();
@@ -110,7 +111,7 @@ function InjectedApp() {
 
 
   const handleImageChange = (val: string) => setEditedImage(val)
-
+  const handleTrimChange = (vals: number[]) => setTrimValues(vals)
   return (
     <div className="crosscheck-root">
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
@@ -133,6 +134,7 @@ function InjectedApp() {
           handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
         >
           <ViewInfo
+            onTrim={handleTrimChange}
             onSaveImage={handleImageChange}
             type={isModalOpen.type}
             data={isModalOpen.data}
@@ -142,9 +144,11 @@ function InjectedApp() {
             generalLoading={generalLoading}
           />
           <DevtoolsInfo
+            trimValues={trimValues}
+            setTrim={setTrimValues}
             editedImage={editedImage}
             type={isModalOpen.type}
-            viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview}}
+            viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview }}
             generalInfo={generalInfo}
           />
         </Modal>

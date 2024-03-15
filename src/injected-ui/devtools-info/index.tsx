@@ -19,7 +19,7 @@ import { ModeEnum } from "../../enums/ModeEnums.enum";
 import { TestConsoleLogs } from "../../utils/test-data/console-logs-data";
 import { TestNetworkLogs } from "../../utils/test-data/network-logs-data";
 
-const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
+const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage, trimValues, setTrim }) => {
   const [activeTab, setActiveTab] = useState(0);
   const [actions, setActions] = useState([]);
   const [consoles, setConsoles] = useState({});
@@ -113,9 +113,11 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage }) => {
         preview: viewInfo?.preview || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg",
         mediaType: mediaTypes[type],
         mediaSource: Boolean(editedImage) ? editedImage : viewInfo?.data,
+        startTime: trimValues[0],
+        endTime: trimValues[1]
       };
       const res = await checkChecks(body);
-
+      setTrim([])
       return true;
     } catch (error) {
       console.error("Submit error:", error);

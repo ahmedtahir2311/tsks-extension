@@ -9,7 +9,7 @@ import TestImage from '../../assets/images/dummyImage.png'
 import TestVideo from '../../assets/videos/dummyVideo.mp4'
 import instantReplayArray from "../../InstantReplay";
 
-const ViewInfo = ({ type, data, onSaveImage, }) => {
+const ViewInfo = ({ type, data, onSaveImage, onTrim }) => {
   const [base64Image, setBase64Image] = useState<string>('');
 
   useEffect(() => {
@@ -31,7 +31,7 @@ const ViewInfo = ({ type, data, onSaveImage, }) => {
     [ModalActionEnum.CAPTURE_SCREENSHOT]: <ImageEditor base64Image={base64Image} onSave={(val: string) => onSaveImage(val)} />,
     [ModalActionEnum.SCREEN_RECORDING]: (
       <div style={{ flex: 1, height: "100%" }}>
-        <BasePlayer type={VideoPlayerEnum.VIDEO} source={
+        <BasePlayer type={VideoPlayerEnum.VIDEO} onTrimChange={(vals: []) => onTrim(vals)} source={
           Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestVideo : data
         } />
       </div>
