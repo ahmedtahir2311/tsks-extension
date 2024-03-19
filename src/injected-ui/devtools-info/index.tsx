@@ -19,11 +19,33 @@ import { ModeEnum } from "../../enums/ModeEnums.enum";
 import { TestConsoleLogs } from "../../utils/test-data/console-logs-data";
 import { TestNetworkLogs } from "../../utils/test-data/network-logs-data";
 
-const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage, trimValues, setTrim }) => {
-  const [activeTab, setActiveTab] = useState(0);
-  const [actions, setActions] = useState([]);
-  const [consoles, setConsoles] = useState({});
-  const [network, setNetwork] = useState({
+// Define prop types
+interface DevtoolsInfoProps {
+  type: string;
+  viewInfo: any;
+  generalInfo: any;
+  editedImage: string;
+  trimValues: number[];
+  setTrim: (values: number[]) => void;
+  extensionData: any;
+  onClose: () => void
+}
+
+const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
+  type,
+  viewInfo,
+  generalInfo,
+  editedImage,
+  trimValues,
+  setTrim,
+  extensionData,
+  onClose
+}) => {
+  const [activeTab, setActiveTab] = useState<number>(0);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [actions, setActions] = useState<any[]>([]);
+  const [consoles, setConsoles] = useState<any>({});
+  const [network, setNetwork] = useState<any>({
     All: [],
     "Fetch/Xrh": [],
     JS: [],
@@ -57,6 +79,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage, trimValues, se
     fetchData();
   }, []);
 
+  // Memoize data based on import mode and type
   const consoleData = useMemo(() => {
     return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
       ? TestConsoleLogs
@@ -80,23 +103,25 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage, trimValues, se
       {
         id: 0,
         tabTitle: "Console",
-        content: <Consoles consoles={consoleData} />,
+        content: <Consoles consoles={type === "captureScreenShot" ? [] : consoleData} />,
       },
       {
         id: 1,
         tabTitle: "Network",
-        content: <Networks network={networkData} />,
+        content: <Networks network={type === "captureScreenShot" ? [] : networkData} />,
       },
       {
         id: 2,
         tabTitle: "Actions",
-        content: <Actions actions={actionData} />,
+        content: <Actions actions={type === "captureScreenShot" ? [] : actionData} />,
       },
     ];
-  }, [consoleData, networkData, actionData]);
+  }, [consoleData, networkData, actionData, type]);
 
   const onSubmit = async () => {
     try {
+      setIsSubmitting(true);
+      // Prepare data for submission based on type
       const body = {
         generalInfo: {
           browser: generalInfo?.browserInfo,
@@ -106,21 +131,27 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage, trimValues, se
           viewPortSize: generalInfo?.screenDimension,
           url: generalInfo?.url,
         },
-        actions: actionData,
-        consoles: Object.values(consoleData).flatMap((x) => x),
-        network: networkData.All,
+        actions: type === "captureScreenShot" ? [] : actionData,
+        consoles: type === "captureScreenShot" ? [] : Object.values(consoleData).flatMap((x) => x),
+        network: type === "captureScreenShot" ? [] : networkData.All,
         tabs: viewInfo?.tabs || [],
         preview: viewInfo?.preview || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg",
         mediaType: mediaTypes[type],
         mediaSource: Boolean(editedImage) ? editedImage : viewInfo?.data,
-        startTime: trimValues[0],
-        endTime: trimValues[1]
+        startTime: trimValues?.length ? trimValues[0] : null,
+        endTime: trimValues?.length ? trimValues[1] : null
       };
-      const res = await checkChecks(body);
+
+      // Make API call to check checks
+      const { resp: { data } }: any = await checkChecks(body);
+      setIsSubmitting(false);
+      if (data && extensionData?.openInNewTab) window.open(data?.link, "_blank")
+      onClose()
       setTrim([])
       return true;
     } catch (error) {
       console.error("Submit error:", error);
+      setIsSubmitting(false);
       return false;
     }
   };
@@ -129,7 +160,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage, trimValues, se
     <div className={style.modalChild}>
       <div className={style.tabsDiv}>
         <Tabs
-          searchMode={type !== "captureScreenShot"}
+          searchMode={type !== "Screenshot"}
           pages={pages}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -174,7 +205,7 @@ const DevtoolsInfo = ({ type, viewInfo, generalInfo, editedImage, trimValues, se
               className={undefined}
               isLoading={undefined}
               btnClass={undefined}
-              disabled={undefined}
+              disabled={isSubmitting} // Disable button for screenshot type
               btnLoaderClass={undefined}
               form={undefined}
               width={undefined}

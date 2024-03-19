@@ -6,9 +6,39 @@
   border: 1px solid black;
   border-radius: 0.75rem;
   cursor: pointer;
+
+  &:hover {
+    background-color: #f0f0f0;
+  }
+
 }
+
+.disabled {
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid black;
+  border-radius: 0.75rem;
+  opacity: 0.5;
+}
+
 .containerText {
   font-size: 1rem;
   font-weight: 600;
   color: #333;
+}
+.outerContainer{
+  position: relative;
+}
+
+.spanClass {
+  position: absolute;
+  top: 38%;
+  right: 5%;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+  color: #071952;
+  margin-left: 30px;
 }

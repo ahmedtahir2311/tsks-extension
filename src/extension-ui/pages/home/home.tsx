@@ -9,16 +9,19 @@ import style from "./home.module.scss";
 import { useNavigate } from "react-router-dom";
 import { CROSSCHECK_WEBSITE } from "../../../constants/secrets";
 
-const Home = () => {
+export interface HomeProps {
+  extensionSetting: any;
+  onUrlAddition: (val: any) => void
+}
+const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   const navigate = useNavigate();
   return (
     <>
       <div className={style.customFlexContainer}>
         <img src={logo} alt="logo" className={style.logo} />
-
         <CaptureScreenshot />
         <ScreenRecording />
-        {/* <InstantReplay /> */}
+        <InstantReplay onUrlAddition={onUrlAddition} extensionSetting={extensionSetting} />
       </div>
       <div className={style.lowerDiv}>
         <div

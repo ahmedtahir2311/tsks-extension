@@ -22,6 +22,11 @@ const Networks = ({ network }) => {
   }, []);
 
   const multiTagsPages = useMemo(() => {
+    // Check if network data is available before creating pages
+    if (!network || Object.keys(network).length === 0) {
+      return [];
+    }
+
     return [
       {
         id: 0,
@@ -132,9 +137,9 @@ const Networks = ({ network }) => {
         ),
       },
     ];
-  }, [network]);
+  }, [network, createTableData]);
 
-  return !network?.["All"].length ? (
+  return !network || Object.keys(network).length === 0 ? (
     <div
       style={{
         display: "flex",

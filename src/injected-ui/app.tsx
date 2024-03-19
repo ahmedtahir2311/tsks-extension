@@ -1,30 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal } from "../components";
 import GeneralInfo from "./general-info";
 import ViewInfo from "./view-info";
 import DevtoolsInfo from "./devtools-info";
-
 import { useInstantRecord } from "../hooks/useInstantRecord.hook";
-import { useReactMediaRecorder } from "react-media-recorder-2";
 import { checkMicrophonePermission } from "../utils/helper";
 import { getAllDataFromModal, showModalByType } from "../common";
-
-import style from "./app.module.scss"
+import style from "./app.module.scss";
 import { ModeEnum } from "../enums/ModeEnums.enum";
-import { VideoPlayerEnum } from "../enums/VideoPlayer.enum";
 import { ModalActionEnum } from "../enums/ModalActionEnum.enum";
-
+import { getExtensionData } from "../api/v1/myApi";
 interface ModalState {
   isOpen: boolean;
   type: ModalActionEnum | string;
   data?: any; // Optional property for data
   preview?: string;
+  extensionData?: {}
 }
 
 function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState<ModalState>({
-    isOpen: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? true : false,
-    type: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? ModalActionEnum.CAPTURE_SCREENSHOT : "",
+    isOpen: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI),
+    type: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
+      ? ModalActionEnum.CAPTURE_SCREENSHOT
+      : "",
   });
   const [generalLoading, setGeneralLoading] = useState(false);
   const [audioPermission, setAudioPermission] = useState<boolean>(false);
@@ -35,8 +34,12 @@ function InjectedApp() {
     screenDimension: "",
     geoLocation: "",
   });
-  const [editedImage, setEditedImage] = useState<string>("")
-  const [trimValues, setTrimValues] = useState<number[]>()
+  const [editedImage, setEditedImage] = useState<string>("");
+  const [trimValues, setTrimValues] = useState<number[]>();
+  const [checking, setChecking] = useState<boolean>(() => {
+    const storedChecking = localStorage.getItem("checking");
+    return storedChecking ? JSON.parse(storedChecking) : false;
+  });
   useEffect(() => {
     const getMicrophonePermission = async () => {
       const permission = await checkMicrophonePermission();
@@ -47,52 +50,71 @@ function InjectedApp() {
 
   const { startInstantReplayRecording, dataRef } = useInstantRecord();
   useEffect(() => {
-    chrome.runtime?.onMessage?.addListener(function (
-      request,
-      sender,
-      sendResponse
-    ) {
-      if (request.action === "captureScreenShot") {
-        //#todo request has a data property init ,you will be needing type to specify which type of modals should be opened
-        setIsModalOpen({
-          isOpen: true,
-          type: request.action,
-          data: request.data.captureUrl,
-          preview: request.data.captureUrl,
-        });
-      } else if (request.action === "save-video") {
+    const handleRecordingStateChange = (request) => {
+      if (request?.action === "recording-started") {
+        setChecking(true); // Set to true when recording starts
+        localStorage.setItem("checking", JSON.stringify(true));
+      } else if (request?.action === "save-video") {
+        setChecking(false);
+        showModalByType("screenRecording");
+        localStorage.setItem("checking", JSON.stringify(false));
         setIsModalOpen((pre) => ({
           isOpen: true,
           type: "screenRecording",
           data: request?.data,
-          preview: request?.preview
+          preview: request?.preview,
         }));
-      } else if (request.action === "playInstantReplays") {
-        setIsModalOpen({
-          isOpen: true,
-          type: request.action,
-          data: request.data,
-          preview: request.preview,
-        });
-      } else if (request.action === "startInstantRecording") {
-        // this function is going to initialize the instant Replay Recording
-        startInstantReplayRecording();
       }
+    };
+
+    const handleMessage = (request) => {
+      switch (request?.action) {
+        case "captureScreenShot":
+          setIsModalOpen({
+            isOpen: true,
+            type: request.action,
+            data: request.data.captureUrl,
+            preview: request.data.captureUrl,
+            extensionData: request?.extensionSetting
+          });
+          break;
+        case "recording-started":
+          handleRecordingStateChange(request);
+          break;
+        case "save-video":
+          handleRecordingStateChange(request);
+
+          break;
+        case "playInstantReplays":
+          setIsModalOpen({
+            isOpen: true,
+            type: request.action,
+            data: request.data,
+            preview: request.preview,
+          });
+          break;
+        case "startInstantRecording":
+          startInstantReplayRecording();
+          break;
+        default:
+          break;
+      }
+    };
+
+    chrome.runtime?.onMessage?.addListener((request, sender, sendResponse) => {
+      handleMessage(request);
     });
   }, []);
-
-
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setGeneralLoading(true);
         const data = await getAllDataFromModal();
-        console.log("general info", data)
+        console.log("general info", data);
         setGeneralInfo(data);
       } catch (error) {
         console.error("Error fetching data:", error);
-        setGeneralLoading(false);
       } finally {
         setGeneralLoading(false);
       }
@@ -105,20 +127,28 @@ function InjectedApp() {
       setIsModalOpen({
         isOpen: true,
         type: value,
-      })
+      });
     }
+  };
+
+
+  const handleImageChange = (val: string) => setEditedImage(val);
+  const handleTrimChange = (vals: number[]) => setTrimValues(vals);
+  const handleStopRecording = () => {
+    showModalByType("stopScreenRecording");
+    setChecking(false);
+    localStorage.setItem("checking", JSON.stringify(false));
+  };
+  const closeModal = () => {
+    setIsModalOpen({ isOpen: false, type: "" })
   }
-
-
-  const handleImageChange = (val: string) => setEditedImage(val)
-  const handleTrimChange = (vals: number[]) => setTrimValues(vals)
   return (
-    <div className="crosscheck-root">
+    <div className="crosscheck-root" style={{ position: "relative" }}>
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
         <div>
           <p>Enum Dropdown Example</p>
           <select onChange={handleSelect}>
-            {Object.keys(ModalActionEnum).map(key => (
+            {Object.keys(ModalActionEnum).map((key) => (
               <option key={key} value={ModalActionEnum[key]}>
                 {ModalActionEnum[key]}
               </option>
@@ -126,7 +156,30 @@ function InjectedApp() {
           </select>
         </div>
       )}
-
+      {checking && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 20,
+            right: 20,
+            backgroundColor: "#fefefe",
+            color: "orange",
+            padding: "10px 20px",
+            borderRadius: 5,
+            zIndex: 9999,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            marginRight: '10px',
+            border: '1px solid grey',
+            cursor: 'pointer'
+          }}
+          onClick={handleStopRecording}
+        >
+          <div className={style.circle}></div>
+          Stop Recording
+        </div>
+      )}
       {isModalOpen.isOpen && (
         <Modal
           className={style.modalStyle}
@@ -144,6 +197,8 @@ function InjectedApp() {
             generalLoading={generalLoading}
           />
           <DevtoolsInfo
+            onClose={closeModal}
+            extensionData={isModalOpen?.extensionData}
             trimValues={trimValues}
             setTrim={setTrimValues}
             editedImage={editedImage}

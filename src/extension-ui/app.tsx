@@ -51,16 +51,13 @@ const App = () => {
 
   useEffect(() => {
     if (accessToken) {
-      console.log("enetere")
       fetchData();
     }
   }, [accessToken]);
 
   const fetchData = async () => {
     try {
-      console.log("response 34343")
       const response = await getExtensionData();
-      console.log("response", response)
       setExtensionData(response?.data?.extension);
       sendSettingData(response?.data?.extension);
     } catch (error) {
@@ -79,7 +76,10 @@ const App = () => {
           <Routes>
             {accessToken ? (
               <>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<Home
+                  onUrlAddition={fetchData}
+                  extensionSetting={extensionData}
+                />} />
                 <Route
                   path="/settings"
                   element={<Setting token={accessToken} setExtensionData={setExtensionData} extensionData={extensionData} fetchData={fetchData} />}

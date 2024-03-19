@@ -1,22 +1,24 @@
-import React from 'react';
+import React from "react";
 
-const DrawIcon= (props) => (
-  <svg
-    width="31"
-    height="30"
-    viewBox="0 0 31 30"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    {...props}
-  >
-    <rect x="0.5" width="30" height="30" rx="5" fill="#F3F3F3" />
-    <path
-      d="M16.5801 8.88001L21.62 13.92M16.5801 8.88001L19.46 6L24.5 11.04L21.62 13.92L16.5801 8.88001ZM16.5801 8.88001L6.79823 18.6618C6.60728 18.8527 6.5 19.1118 6.5 19.3818V24H11.1182C11.3883 24 11.6473 23.8928 11.8382 23.7018L21.62 13.92L16.5801 8.88001Z"
-      stroke="#2A2C33"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const DrawIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M13.0801 5.88001L18.12 10.92M13.0801 5.88001L15.96 3L21 8.04001L18.12 10.92L13.0801 5.88001ZM13.0801 5.88001L3.29823 15.6618C3.10728 15.8527 3 16.1118 3 16.3818V21H7.61824C7.88829 21 8.14728 20.8928 8.33824 20.7018L18.12 10.92L13.0801 5.88001Z"
+        stroke="#2A2C33"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};
 
 export default DrawIcon;

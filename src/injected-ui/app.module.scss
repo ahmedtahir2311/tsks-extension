@@ -3,3 +3,34 @@
     height: 90% !important;
     overflow: hidden !important;
 }
+.recording_message_bar{
+    position: fixed;
+    bottom: 20;
+    right: 20;
+    background-color: "#fefefe";
+    color: "white";
+    padding: "10px 20px";
+    border-radius: 5;
+    z-index:9999;
+    display: "flex"; 
+    justify-content: center;
+    align-items: center;
+
+}
+.circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: red;
+    animation: blink 1s infinite alternate;
+    margin-right: 10px;
+  }
+
+  @keyframes blink {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.3;
+    }
+  }

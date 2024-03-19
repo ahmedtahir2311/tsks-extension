@@ -6,7 +6,7 @@ import {
   getBrowserInfo,
   getCurrentTabURL,
   showModalByType,
-  startInstantReplay,
+  // startInstantReplay,
   sendSettingData,
   getSettingData,
   checkForInjection,
@@ -62,7 +62,6 @@ const executeNextOperation = async (queueName) => {
 
 chrome.runtime.onMessageExternal.addListener(
   async (request, sender, sendResponse) => {
-    // console.log("request:", request, sender, sendResponse);
     if (
       ![
         'https://app.crosscheck.cloud',
@@ -96,8 +95,6 @@ chrome.runtime.onMessageExternal.addListener(
 let tabCapturing = false;
 let tabsCaptured = [];
 
-console.log('Initial tabCapturing state:', tabCapturing);
-
 const allServices = {
   getAllDataFromModal: async () => {
     const deviceInfo = await platformInfoHandler();
@@ -115,9 +112,9 @@ const allServices = {
   scriptInjection: async (request, sender) => {
     const injection = await scriptInjection(request, sender);
     captureNetworkData(sender.tab.url);
-    const extensionData = await chrome.storage.local.get('extensionData');
-    const extensionSetting = extensionData?.extensionData || {};
-    extensionSetting?.instantReplay && (await startInstantReplay());
+    // const extensionData = await chrome.storage.local.get('extensionData');
+    // const extensionSetting = extensionData?.extensionData || {};
+    // extensionSetting?.instantReplay && (await startInstantReplay());
     return injection;
   },
 
@@ -192,7 +189,6 @@ const allServices = {
               console.log('start response', response);
             }
           );
-          // console.log("hittt//////////", url)
         } else {
           console.log("No active tabs found.");
         }
@@ -230,18 +226,6 @@ const allServices = {
   irregularEvents,
 };
 
-// const dbServices = {
-//   consolingLogs,
-//   getConsolesByType,
-//   getNetworkRequestByType,
-//   getUserActions,
-//   irregularEvents,
-//   receivingResponseBody,
-//   sendInstantRecordEvent,
-//   userActions,
-// };
-
-// Object.assign(allServices, dbServices);
 
 const queueNameMapping = {
   getAllDataFromModal: 'getAllDataFromModal',
@@ -390,6 +374,12 @@ chrome.runtime?.onMessage?.addListener(function (
   if (request?.action === "save-video") {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
       chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data, preview: request?.preview}, function (response) {
+        console.log("Response :", response);
+      });
+    });
+  } else if (request?.action === 'recording-started') {
+    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: true}, function (response) {
         console.log("Response :", response);
       });
     });

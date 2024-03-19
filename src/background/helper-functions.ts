@@ -166,10 +166,12 @@ export const filterOutOldData = (existingData) => {
 
 //showing of Modal on the Base of Types
 export const showModalByType = async (request, sender, db) => {
-  console.log("modalByType", { request, sender, db });
 
   // Function to capture screenshot and send message
   const captureAndSendMessage = async (activeTab) => {
+     const extensionData = await chrome.storage.local.get('extensionData');
+    const extensionSetting = extensionData?.extensionData || {};
+    
     const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
       format: "png",
     });
@@ -177,6 +179,7 @@ export const showModalByType = async (request, sender, db) => {
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
         data: { type: request.type, captureUrl: url },
+        extensionSetting: extensionSetting
       });
     } 
     // else if (request.data.type === 'playInstantReplays') {
@@ -218,17 +221,17 @@ export const showModalByType = async (request, sender, db) => {
 
 
 //Staring Instant Record
-export const startInstantReplay = async () => {
-  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    const activeTab = tabs[0];
-    // Send a message to the content script (injected UI)
-    chrome.tabs.sendMessage(
-      activeTab.id,
-      { action: 'startInstantRecording' },
-      function (response) { }
-    );
-  });
-};
+// export const startInstantReplay = async () => {
+//   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+//     const activeTab = tabs[0];
+//     // Send a message to the content script (injected UI)
+//     chrome.tabs.sendMessage(
+//       activeTab.id,
+//       { action: 'startInstantRecording' },
+//       function (response) { }
+//     );
+//   });
+// };
 
 export const sendSettingData = async (request, sender) => {
   thresHoldTime = request.data.replayDuration;

@@ -57,7 +57,7 @@ const sendInstantRecordEvent = async (data) => {
 };
 
 const getConsolesByType = async (type) => {
-  console.log("type=========",type)
+  console.log("type=========", type)
   const resp = await query.post('getConsolesByType', { type });
   return resp;
 };
@@ -87,7 +87,7 @@ const checkForInjection = async () => {
 
 const checkChecks = async (body) => {
   const resp = await query.post('checkChecks', body);
-  return resp;
+  return { resp };
 };
 
 export {

@@ -6,6 +6,9 @@
   border: 1px solid black;
   border-radius: 0.75rem;
   cursor: pointer;
+  &:hover {
+    background-color: #f0f0f0; 
+  }
 }
 .containerText {
   font-size: 1rem;

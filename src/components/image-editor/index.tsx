@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import TuiImageEditor from "tui-image-editor";
 import "tui-image-editor/dist/tui-image-editor.css";
 import "tui-color-picker/dist/tui-color-picker.css";
-// import { CirclePicker } from 'react-color'
+import { CirclePicker } from 'react-color'
 import "./imageEditor.css";
 import ArrowIcon from "../../assets/icons/arrowIcon";
 // import CircleIcon from "../../assets/icons/circleIcon";
@@ -13,12 +13,16 @@ import RedoIcon from "../../assets/icons/redoIcon";
 import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
 import CropIcon from "../../assets/icons/cropIcon";
-
 const ImageEditor = ({ base64Image, onSave }) => {
   const rootEl = useRef<any>(null);
   const imageEditorInst = useRef<any>(null);
   const [isModified, setIsModified] = useState(false);
   const [selectedTool, setSelectedTool] = useState(null);
+  // const [showColorPicker, setShowColorPicker] = useState<boolean>(true)
+  // const [color, setColor] = useState<string>("#000"); // Initial color is white
+  // const handleColorChange = (newColor: any) => {
+  //   setColor(newColor.hex); // Update color state when color changes
+  // };
 
   const includeUI = {
     uiSize: {
@@ -35,6 +39,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
   const selectionStyle = {
     cornerSize: 20,
     rotatingPointOffset: 70,
+    color: 'green'
   };
 
   useEffect(() => {
@@ -64,21 +69,24 @@ const ImageEditor = ({ base64Image, onSave }) => {
   }, [base64Image]);
   useEffect(() => {
     if (isModified) {
-      console.log('herer')
       const resultImage = imageEditorInst.current.toDataURL();
       onSave(resultImage);
       setIsModified(false); // Reset isModified after saving
     }
   }, [isModified, onSave]);
 
+  // const handleAlterColorPIcker = () => {
+  //   setShowColorPicker(!showColorPicker)
+  //   setSelectedTool(null)
+  // }
   const handleToolClick = (tool) => {
     setSelectedTool(tool);
+    // handleAlterColorPIcker() // Close color picker when any tool is selected
   };
 
   const getToolStyle = (tool) => {
     return selectedTool === tool ? { backgroundColor: "#F3F3F3" } : {};
   };
-
 
   return (
     <div style={{ position: "relative", flex: 1 }}>
@@ -106,13 +114,39 @@ const ImageEditor = ({ base64Image, onSave }) => {
             position: "relative",
           }}
         >
+          {/* <div
+            style={{
+              height: '30px',
+              width: '30px',
+              background: `${color}`,
+              borderRadius: '50%',
+              cursor: 'pointer',
+              border: '1px solid red',
+              zIndex: '999'
+            }}
+            onClick={handleAlterColorPIcker}
+          />
+
+          {showColorPicker && selectedTool === null && (
+            <div style={{
+              position: 'absolute',
+              zIndex: '999',
+              left: 0,
+              top: 0,
+              transform: 'translate(0, 50%)'
+            }}>
+              <CirclePicker color={color} onChange={handleColorChange} />
+            </div>
+          )} */}
 
           <div
             className="IconElemet"
             style={getToolStyle("draw")}
             onClick={() => {
               imageEditorInst.current?.discardSelection();
-              imageEditorInst.current.startDrawingMode("FREE_DRAWING");
+              imageEditorInst.current.startDrawingMode("FREE_DRAWING",
+                // { color: `${color}` }
+              );
               handleToolClick("draw")
             }}
           >
@@ -128,7 +162,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
               imageEditorInst?.current
                 ?.addShape("rect", {
                   fill: "transparent",
-                  stroke: "#000",
+                  // stroke: `${color}`,
                   strokeWidth: 8,
                   height: 200,
                   width: 200,
@@ -156,6 +190,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
                 width: 10,
                 arrowType: {
                   tail: "chevron", // arrow
+                  // color: `${color}`
                 },
               });
               handleToolClick("arrow")
@@ -174,6 +209,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
                 width: 20,
                 arrowType: {
                   tail: "none",
+                  color: `red`
                 },
               });
               handleToolClick("line")
@@ -190,7 +226,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
               imageEditorInst.current
                 .addText("init text", {
                   styles: {
-                    fill: "#000",
+                    // fill: `${color}`,
                     fontSize: 120,
                     fontWeight: "bold",
                   },

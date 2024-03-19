@@ -6,9 +6,6 @@ import { formattedToSecond } from "../../../utils/formated-date";
 
 const ConsolesTab = ({ consoles }) => {
   const [activeTag, setActiveTag] = useState(0);
-
-  useEffect(() => {
-  }, consoles)
   const tagsPages = useMemo(() => {
     return [
       {

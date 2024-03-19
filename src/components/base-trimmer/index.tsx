@@ -98,21 +98,22 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
     const handleMouseMove = (e: MouseEvent) => {
         const progressRect = progressRef.current?.getBoundingClientRect();
         if (!progressRect) return;
-
+    
         const clickX = e.clientX - progressRect.left;
         let newTime = (clickX / progressRect.width) * totalDuration;
         newTime = Math.max(0, Math.min(newTime, totalDuration));
-
+    
         if (isDraggingLeft) {
-            const newLeftPosition =
-                totalDuration > 0 ? (newTime / totalDuration) * 100 : 0;
+            let newLeftPosition = (newTime / totalDuration) * 100;
+            newLeftPosition = Math.min(newLeftPosition, rightCirclePosition);
             setLeftCirclePosition(newLeftPosition);
             onChange([
                 startTimestamp + (newLeftPosition / 100) * totalDuration,
                 startTimestamp + (rightCirclePosition / 100) * totalDuration,
             ]);
         } else if (isDraggingRight) {
-            const newRightPosition = (newTime / totalDuration) * 100;
+            let newRightPosition = (newTime / totalDuration) * 100;
+            newRightPosition = Math.max(newRightPosition, leftCirclePosition);
             setRightCirclePosition(newRightPosition);
             onChange([
                 startTimestamp + (leftCirclePosition / 100) * totalDuration,
@@ -124,6 +125,8 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
             playHeadChange(startTimestamp + (newPlayheadPosition / 100) * totalDuration)
         }
     };
+    
+    
 
     const handleMouseDownLeft = () => setIsDraggingLeft(true);
     const handleMouseDownRight = () => setIsDraggingRight(true);
