@@ -156,6 +156,7 @@ const Networks = ({ network }) => {
           activeTab={activeMultiTag}
           setActiveTab={setActiveMultiTag}
           icons={undefined}
+          checkbox={true}
         />
       </div>
     </div>
