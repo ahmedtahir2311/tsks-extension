@@ -238,3 +238,15 @@ background-color: white !important;
   
   display: none !important;
 }
+
+.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-button .color-picker-value + label{
+  color: #8a8a8a !important;
+}
+.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-button > label, .tui-image-editor-container .tui-image-editor-range-wrap.tui-image-editor-newline.short label, .tui-image-editor-container .tui-image-editor-range-wrap.tui-image-editor-newline.short label > span{
+  color: #8a8a8a !important;
+
+}
+.tui-image-editor-container .color-picker-value{
+  height: 22px !important;
+  width: 22px !important;
+}

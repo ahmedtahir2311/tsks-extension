@@ -14,3 +14,6 @@ align-items: baseline !important;
 .w-rjv-wrap{
   padding-left: 0px !important;
 }
+.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-button .color-picker-value + label{
+  color: #8a8a8a !important;
+}

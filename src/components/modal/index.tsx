@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect, useState } from "react";
 
 import CloseIcon from "../../assets/icons/close-icon";
 
@@ -23,7 +23,7 @@ const Index = ({ isModalOpen, handleClose, children, className }) => {
                 gap: "10px",
               }}
             >
-              <Panel id="left-panel" defaultSize={70}>
+              <Panel id="left-panel" defaultSize={65}>
                 {children[0]}{" "}
               </Panel>
 
