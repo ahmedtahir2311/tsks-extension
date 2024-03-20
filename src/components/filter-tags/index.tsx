@@ -4,65 +4,87 @@ import style from "./filter-tags.module.scss";
 import WarningIcon from "../../assets/icons/warning-icon";
 import ErrorIcon from "../../assets/icons/errors-icon";
 import LogsIcon from "../../assets/icons/logs-icon";
-const FilterTag = ({ pages, activeTab, multiMode, icons, setActiveTab }) => {
+import Checkbox from "../checkbox";
+const FilterTag = ({
+  pages,
+  activeTab,
+  multiMode,
+  icons,
+  setActiveTab,
+  checkbox,
+}) => {
   const handleTabClick = (tagIndex) => {
     setActiveTab(tagIndex);
   };
   return (
     <div className={style.tabsContainer}>
-      <div className={style.tagDiv}>
-        {pages?.map((page, index) => (
-          <div
-            key={index}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              cursor: "pointer",
-            }}
-          >
+      <div className={style.flexClass}>
+        <div className={style.tagDiv}>
+          {pages?.map((page, index) => (
             <div
-              className={`${style.tag} ${
-                activeTab === index && !multiMode
-                  ? style.active
-                  : activeTab === index && multiMode
-                  ? style.multiActive
-                  : ""
-              }`}
-              style={{
-                background:
-                  page?.type === "error" &&
-                  !multiMode &&
-                  "rgba(226, 94, 62, 0.10)",
-                boxShadow:
-                  page?.type === "error" && !multiMode && activeTab === index
-                    ? " 2px 2px 2px 0px rgba(226, 94, 62, 0.25)"
-                    : "",
-              }}
               key={index}
-              onClick={() => handleTabClick(index)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                cursor: "pointer",
+              }}
             >
-              {icons &&
-                !multiMode &&
-                (page?.type === "warning" ? (
-                  <WarningIcon />
-                ) : page?.type === "error" ? (
-                  <ErrorIcon />
-                ) : page?.type === "info" ? (
-                  <LogsIcon />
-                ) : (
-                  ""
-                ))}
-              {!multiMode && (
-                <span className={style.tagText}>{page?.count}</span>
+              <div
+                className={`${style.tag} ${
+                  activeTab === index && !multiMode
+                    ? style.active
+                    : activeTab === index && multiMode
+                    ? style.multiActive
+                    : ""
+                }`}
+                style={{
+                  background:
+                    page?.type === "error" &&
+                    !multiMode &&
+                    "rgba(226, 94, 62, 0.10)",
+                  boxShadow:
+                    page?.type === "error" && !multiMode && activeTab === index
+                      ? " 2px 2px 2px 0px rgba(226, 94, 62, 0.25)"
+                      : "",
+                }}
+                key={index}
+                onClick={() => handleTabClick(index)}
+              >
+                {icons &&
+                  !multiMode &&
+                  (page?.type === "warning" ? (
+                    <WarningIcon />
+                  ) : page?.type === "error" ? (
+                    <ErrorIcon />
+                  ) : page?.type === "info" ? (
+                    <LogsIcon />
+                  ) : (
+                    ""
+                  ))}
+                {!multiMode && (
+                  <span className={style.tagText}>{page?.count}</span>
+                )}
+                <span className={style.tagText}>{page?.text}</span>
+              </div>
+              {index === 0 && multiMode && (
+                <div className={style.withLine}></div>
               )}
-              <span className={style.tagText}>{page?.text}</span>
             </div>
-            {index === 0 && multiMode && <div className={style.withLine}></div>}
+          ))}
+        </div>
+        {checkbox && (
+          <div className={style.checkboxDiv}>
+            <Checkbox label={"Errors Only"} id="errors" name="errors" />
           </div>
-        ))}
+        )}
       </div>
-      <div className="tab-content" style={{height:"calc(100vh - 643px)",overflowY:'auto'}}>{pages[activeTab]?.content}</div>
+      <div
+        className="tab-content"
+        style={{ height: "calc(100vh - 643px)", overflowY: "auto" }}
+      >
+        {pages[activeTab]?.content}
+      </div>
     </div>
   );
 };

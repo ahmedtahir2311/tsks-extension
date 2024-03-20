@@ -60,3 +60,11 @@
   background: var(--Table-Row-Background, #e25e3e);
   box-shadow: 2px 2px 2px 0px rgba(226, 94, 62, 0.25);
 }
+
+.flexClass {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+
+}

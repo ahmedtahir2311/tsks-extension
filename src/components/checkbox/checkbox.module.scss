@@ -4,10 +4,11 @@
   padding-left: 25px;
 
   cursor: pointer;
-
-  font-weight: 300;
-  font-size: 15px;
-  color: black;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 13px;
+  color: #2a2c33;
 
   -webkit-user-select: none;
 
@@ -37,7 +38,7 @@
 .checkMark {
   position: absolute;
 
-  top: 1px;
+  top: -2px;
 
   left: 0;
 
@@ -45,7 +46,7 @@
 
   width: 16px;
 
-  border: 1px solid black;
+  border: 1px solid #2a2c33;
 
   border-radius: 4px;
 }
@@ -61,18 +62,18 @@
 
   width: 16px;
 
-  border: 1px solid black;
+  border: 1px solid #2a2c33;
 
   border-radius: 4px;
 }
 
 /* When the checkbox is checked, add a background */
-.container input:checked ~ .checkMark {
+.container input:checked~.checkMark {
   background-color: var(--text-color3);
   // box-shadow: 0px 4px 4px 0px #00000040;
 }
 
-.container input:checked ~ .checkMark1 {
+.container input:checked~.checkMark1 {
   background-color: var(--text-color3);
   // box-shadow: 0px 4px 4px 0px #00000040;
 }
@@ -93,11 +94,11 @@
 }
 
 /* Show the checkMark when checked */
-.container input:checked ~ .checkMark:after {
+.container input:checked~.checkMark:after {
   display: block;
 }
 
-.container input:checked ~ .checkMark1:after {
+.container input:checked~.checkMark1:after {
   display: block;
 }
 
@@ -108,7 +109,7 @@
   top: 2px;
   width: 3px;
   height: 7px;
-  border: solid black;
+  border: solid #2a2c33;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
