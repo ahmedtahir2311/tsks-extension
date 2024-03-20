@@ -57,9 +57,9 @@
 .dataText {
   max-width: 30px;
   color: var(--Font-A, #2d2d32);
-  white-space: nowrap;
+  white-space: nowrap !important;
   /* Ensure no wrapping */
-  text-overflow: ellipsis;
+  text-overflow: ellipsis Im !important;
   /* Apply ellipsis for overflow */
   font-size: 13px;
   font-style: normal;
@@ -86,7 +86,7 @@
 
   position: absolute;
   height: 269px;
-  width: 270px;
+  width: 350px;
   background-color: white;
   border: 1px solid black;
   overflow-x: scroll;

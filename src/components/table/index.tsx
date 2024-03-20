@@ -212,6 +212,9 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
               <tr key={rowIndex}>
                 {columns?.map((column, colIndex) => (
                   <td
+                    style={{
+                      padding: '5px',
+                    }}
                     key={column?.id}
                     onClick={() =>
                       !isResizing &&
