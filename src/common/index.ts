@@ -81,7 +81,6 @@ const getSettingData = async () => {
 };
 const checkForInjection = async () => {
   const resp = await query.get('checkForInjection');
-  console.log("checkforINjection:==", resp)
   return resp;
 };
 

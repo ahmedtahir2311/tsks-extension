@@ -5,11 +5,12 @@ import ViewInfo from "./view-info";
 import DevtoolsInfo from "./devtools-info";
 import { useInstantRecord } from "../hooks/useInstantRecord.hook";
 import { checkMicrophonePermission } from "../utils/helper";
-import { getAllDataFromModal, showModalByType } from "../common";
+import { checkForInjection, getAllDataFromModal, showModalByType } from "../common";
 import style from "./app.module.scss";
 import { ModeEnum } from "../enums/ModeEnums.enum";
 import { ModalActionEnum } from "../enums/ModalActionEnum.enum";
 import { getExtensionData } from "../api/v1/myApi";
+import instantReplayArray from "../InstantReplay";
 interface ModalState {
   isOpen: boolean;
   type: ModalActionEnum | string;
@@ -86,15 +87,23 @@ function InjectedApp() {
 
           break;
         case "playInstantReplays":
-          setIsModalOpen({
-            isOpen: true,
-            type: request.action,
-            data: request.data,
-            preview: request.preview,
+          checkForInjection().then((injection: any) => {
+            if (injection?.data) {
+              setIsModalOpen({
+                isOpen: true,
+                type: request.action,
+                data: request.data,
+                preview: request.preview,
+              });
+            }
           });
           break;
         case "startInstantRecording":
-          startInstantReplayRecording();
+          checkForInjection().then((injection: any) => {
+            if (injection?.data) {
+              startInstantReplayRecording();
+            }
+          });
           break;
         default:
           break;
