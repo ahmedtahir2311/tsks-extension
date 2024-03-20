@@ -5,6 +5,17 @@ import WarningIcon from "../../assets/icons/warning-icon";
 import ErrorIcon from "../../assets/icons/errors-icon";
 import LogsIcon from "../../assets/icons/logs-icon";
 import Checkbox from "../checkbox";
+
+
+export interface FilterTagProps {
+  pages?: any;
+  activeTab?: number;
+  multiMode?: boolean;
+  icons?: boolean;
+  setActiveTab?: (index: number) => void;
+  checkbox?: any;
+}
+
 const FilterTag = ({
   pages,
   activeTab,
@@ -12,7 +23,7 @@ const FilterTag = ({
   icons,
   setActiveTab,
   checkbox,
-}) => {
+}: FilterTagProps) => {
   const handleTabClick = (tagIndex) => {
     setActiveTab(tagIndex);
   };
@@ -31,13 +42,12 @@ const FilterTag = ({
               }}
             >
               <div
-                className={`${style.tag} ${
-                  activeTab === index && !multiMode
+                className={`${style.tag} ${activeTab === index && !multiMode
                     ? style.active
                     : activeTab === index && multiMode
-                    ? style.multiActive
-                    : ""
-                }`}
+                      ? style.multiActive
+                      : ""
+                  }`}
                 style={{
                   background:
                     page?.type === "error" &&

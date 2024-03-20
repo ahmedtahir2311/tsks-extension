@@ -1,6 +1,21 @@
 import React from 'react';
 import style from './checkbox.module.scss';
 
+export interface CheckboxProps {
+  id?: string;
+  name?: string;
+  label?: string;
+  checked?: boolean;
+  register?: any;
+  className?: string;
+  handleChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  errorMessage?: string;
+  readOnly?: boolean;
+  containerClass?: string;
+  onLabelClick?: () => void;
+  partial?: boolean;
+  checkMarkAfter?: string;
+}
 const Checkbox = ({
   id,
   name,
@@ -15,7 +30,7 @@ const Checkbox = ({
   onLabelClick,
   partial,
   checkMarkAfter,
-}) => {
+}: CheckboxProps) => {
   return (
     <div>
       <label
