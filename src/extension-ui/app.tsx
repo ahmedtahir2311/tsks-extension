@@ -15,7 +15,6 @@ import InjectedApp from '../injected-ui/app';
 import { testAccessToken } from '../utils/test-access-token';
 import { storeToken } from '../utils/access-token-util';
 import InAppLogin from './pages/in-app-login';
-
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? testAccessToken : "");
   const [extensionData, setExtensionData] = useState(null);
@@ -57,9 +56,10 @@ const App = () => {
 
   const fetchData = async () => {
     try {
-      const response = await getExtensionData();
-      setExtensionData(response?.data?.extension);
-      sendSettingData(response?.data?.extension);
+      const { data: { extension } } = await getExtensionData();
+      console.log(extension)
+      setExtensionData(extension);
+      sendSettingData(extension);
     } catch (error) {
       console.error(error);
     }

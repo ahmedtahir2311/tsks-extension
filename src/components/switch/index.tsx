@@ -3,6 +3,21 @@ import React, { useState } from "react";
 import PropTypes from "prop-types";
 import style from "./switch.module.scss";
 
+export interface SwitchProps {
+  label?: string;
+  title?: string;
+  name?: string;
+  className?: string;
+  handleClick?: () => void;
+  switchContainer?: any;
+  errorMessage?: string;
+  handleSwitchChange?: any;
+  id?: string;
+  disabled?: boolean;
+  checked?: boolean;
+  [key: string]: any;
+}
+
 const Switch = ({
   label,
   title,
@@ -16,7 +31,7 @@ const Switch = ({
   disabled,
   checked,
   ...restOfProps
-}) => {
+}: SwitchProps) => {
   const handleChange = (e) => {
     const newValue = e.target.checked;
     handleSwitchChange?.(name, newValue);

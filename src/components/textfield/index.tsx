@@ -2,6 +2,37 @@ import React, { useRef } from "react";
 
 import style from "./input.module.scss";
 
+export interface TextFieldProps {
+  searchField?: any;
+  id?: string;
+  ref?: React.Ref<any>;
+  type?: string;
+  icon?: any;
+  name?: string;
+  label?: string;
+  value?: string | number;
+  onClick?: () => void;
+  clearIcon?: any;
+  onClear?: () => void;
+  register?: any;
+  readOnly?: boolean;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  iconStart?: any;
+  className?: string;
+  isDisable?: boolean;
+  iconClass?: string;
+  wraperClass?: string;
+  placeholder?: string;
+  errorMessage?: string;
+  onClickHandle?: () => void;
+  searchClearToggle?: boolean;
+  defaultValue?: string | number;
+  backCompo?: React.ReactNode;
+  onEnter?: () => void;
+  [key: string]: any; // Allow any other props
+}
+
+
 const TextField = ({
   searchField,
   id,
@@ -30,7 +61,7 @@ const TextField = ({
   backCompo,
   onEnter,
   ...restOfProps
-}) => {
+}: TextFieldProps) => {
   // const textRef = useRef();
   return (
     <>

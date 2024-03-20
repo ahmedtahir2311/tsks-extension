@@ -3,15 +3,14 @@ import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot-icon
 import { showModalByType } from "../../../common";
 
 import style from "./capture-screenshot.module.scss";
+import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
 
 const Index = () => {
-  //screen capture function
-
   return (
     <div
       className={style.customContainer}
       onClick={() => {
-        showModalByType("captureScreenShot");
+        showModalByType(ModalActionEnum.CAPTURE_SCREENSHOT);
       }}
     >
       <CaptureScreenshotIcon />

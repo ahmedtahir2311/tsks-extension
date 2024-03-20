@@ -8,9 +8,10 @@ import logo from "../../../assets/icons/cross-logo.svg";
 import style from "./home.module.scss";
 import { useNavigate } from "react-router-dom";
 import { CROSSCHECK_WEBSITE } from "../../../constants/secrets";
+import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
 
 export interface HomeProps {
-  extensionSetting: any;
+  extensionSetting: ExtensionSettingsTypes;
   onUrlAddition: (val: any) => void
 }
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {

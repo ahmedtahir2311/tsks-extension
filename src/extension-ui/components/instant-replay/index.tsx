@@ -4,17 +4,20 @@ import style from "./instant-replay.module.scss";
 import { showModalByType } from "../../../common";
 import { HomeProps } from "../../pages/home/home";
 import { addUrl } from "../../../api/v1/myApi";
+import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
 
 const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
+
   const [showAlwaysEnableSpan, setShowAlwaysEnableSpan] = useState<boolean>(true);
   const [currentTabUrl, setCurrentTabUrl] = useState<string>("")
+
   useEffect(() => {
     const logActiveTabUrl = async () => {
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tabs.length > 0) {
-        const activeTabUrl = tabs[0].url;
+        const activeTabUrl: string = tabs[0].url;
         setCurrentTabUrl(activeTabUrl)
-        const matchedUrl = extensionSetting?.alwaysEnableUrls.find(url => activeTabUrl.startsWith(url));
+        const matchedUrl: string = extensionSetting?.alwaysEnableUrls.find(url => activeTabUrl.startsWith(url));
         setShowAlwaysEnableSpan(!matchedUrl);
       }
     };
@@ -38,11 +41,11 @@ const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
     <div className={style.outerContainer}>
       <div
         className={`${(!extensionSetting?.instantReplay || showAlwaysEnableSpan) ? style.disabled : style.customContainer}`}
-        onClick={() => {
-          if (extensionSetting?.instantReplay) {
-            showModalByType("playInstantReplays");
-          }
-        }}
+        // onClick={() => {
+        //   if (extensionSetting?.instantReplay) {
+        //     showModalByType(ModalActionEnum.PLAY_INSTANT_REPLAYS);
+        //   }
+        // }}
       >
         <InstantReplayIcon />
         <p className={style.containerText}>Instant Replay</p>
