@@ -25,6 +25,7 @@ import {
   userActions,
 } from './dbServices';
 
+
 chrome.runtime.onInstalled.addListener(() => {
   // console.log('CrossCheck-Installed ');
   initializeDatabase();
@@ -119,6 +120,7 @@ const allServices = {
   },
 
   consolingLogs: async (request, sender) => {
+    console.log("hiiii")
     const timestamp = new Date().toISOString();
     return await consolingLogs(request, sender, timestamp);
   },
@@ -149,6 +151,7 @@ const allServices = {
 
   showModalByType: async (request, sender) => {
     if (request.data.type === 'startScreenRecording') {
+    
       tabCapturing = true;
 
       //@ts-ignore
@@ -340,7 +343,7 @@ const updateRequestHeaders = (tabRequests, requestDetails) => {
 };
 
 const processResponseDetails = async (tabRequests, responseDetails, url) => {
-  const indexToUpdate = tabRequests.findIndex(
+  const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === responseDetails.requestId
   );
   if (indexToUpdate !== -1) {

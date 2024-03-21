@@ -1,36 +1,101 @@
-.modalStyle{
-    width: 90% !important;
-    height: 90% !important;
-    overflow: hidden !important;
+.modalStyle {
+  width: 90% !important;
+  height: 90% !important;
+  overflow: hidden !important;
 }
-.recording_message_bar{
-    position: fixed;
-    bottom: 20;
-    right: 20;
-    background-color: "#fefefe";
-    color: "white";
-    padding: "10px 20px";
-    border-radius: 5;
-    z-index:9999;
-    display: "flex"; 
-    justify-content: center;
-    align-items: center;
+
+.recording_message_bar {
+  position: fixed;
+  bottom: 20;
+  right: 20;
+  background-color: "#fefefe";
+  color: "white";
+  padding: "10px 20px";
+  border-radius: 5;
+  z-index: 9999;
+  display: "flex";
+  justify-content: center;
+  align-items: center;
 
 }
-.circle {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background-color: red;
-    animation: blink 1s infinite alternate;
-    margin-right: 10px;
+
+.is_recording_container {
+  width: fit-content;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #1F1F1F;
+  color: white;
+  padding: 10px 20px;
+  padding-top: 25px;
+  padding-bottom: 25px;
+  border-radius: 5;
+  z-index: 9999;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid grey;
+  border-radius: 10px;
+  box-shadow: 0px 4px 4px 0px #00000040;
+
+}
+
+.recording_icons {
+  cursor: pointer;
+  margin-left: 20px;
+  font-size: 28px;
+}
+
+.loading_container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  height: 180px;
+  width: 350px;
+  border: 1px solid silver;
+  background-color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+}
+.drag_icon{
+ cursor: grabbing; 
+}
+.loaderText {
+  margin-left: 20px;
+  font-size: 30px;
+  animation: blink 1s infinite alternate;
+  color: white;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 5px solid rgba(0, 0, 0, 0.1);
+  border-top-color: #07f;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  from {
+    opacity: 1;
   }
 
-  @keyframes blink {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0.3;
-    }
+  to {
+    opacity: 0.3;
   }
+}
+
+.straightLine {
+  height: 30px;
+  border-right: 1px solid white;
+  margin-left: 20px;
+}

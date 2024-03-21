@@ -6,11 +6,13 @@ import { formatDate } from "../../utils/formated-date";
 import style from "./generalInfo.module.scss";
 import { ModeEnum } from "../../enums/ModeEnums.enum";
 import { TestGeneralInfo } from "../../utils/test-data/general-info";
+import { GeneralInfoType } from "../../types/general-info";
 
-const GeneralInfo = ({ generalInfo, generalLoading }) => {
+
+const GeneralInfo = ({ generalInfo }) => {
 
   const generalInfoData = useMemo(() => {
-    return generalInfo;
+    return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) ? TestGeneralInfo : generalInfo;
   }, []);
 
   return (
@@ -61,7 +63,7 @@ const GeneralInfo = ({ generalInfo, generalLoading }) => {
           <EllipsisText
             backClass={style.textSm}
             text={generalInfoData?.geoLocation}
-            maxWords={50}
+            maxWords={40}
           />
         </div>
       </div>

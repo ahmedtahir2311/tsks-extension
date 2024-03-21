@@ -13,11 +13,16 @@ import RedoIcon from "../../assets/icons/redoIcon";
 import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
 import CropIcon from "../../assets/icons/cropIcon";
+import CircleIcon from "../../assets/icons/circleIcon";
+
+
 const ImageEditor = ({ base64Image, onSave }) => {
   const rootEl = useRef<any>(null);
   const imageEditorInst = useRef<any>(null);
   const [isModified, setIsModified] = useState(false);
   const [selectedTool, setSelectedTool] = useState(null);
+  const [tooltipText, setTooltipText] = useState(""); // State to store tooltip text
+
   // const [showColorPicker, setShowColorPicker] = useState<boolean>(true)
   // const [color, setColor] = useState<string>("#000"); // Initial color is white
   // const handleColorChange = (newColor: any) => {
@@ -81,6 +86,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
   // }
   const handleToolClick = (tool) => {
     setSelectedTool(tool);
+    setTooltipText(tool);
     // handleAlterColorPIcker() // Close color picker when any tool is selected
   };
 
@@ -138,96 +144,135 @@ const ImageEditor = ({ base64Image, onSave }) => {
               <CirclePicker color={color} onChange={handleColorChange} />
             </div>
           )} */}
-
           <div
             className="IconElemet"
-            style={getToolStyle("draw")}
+            style={getToolStyle('Draw')}
             onClick={() => {
               imageEditorInst.current?.discardSelection();
               imageEditorInst.current.startDrawingMode("FREE_DRAWING",
-                // { color: `${color}` }
+                { color: `#F96E6E` }
               );
-              handleToolClick("draw")
+              handleToolClick("Draw")
             }}
+            onMouseOver={() => setTooltipText("Draw")}
+            onMouseLeave={() => setTooltipText("")}
           >
+            {tooltipText === "Draw" && <span className="Tooltip">{tooltipText}</span>}
             <DrawIcon />
           </div>
-
           <div
             className="IconElemet"
-            style={getToolStyle("rectangle")}
+            style={getToolStyle("Rectangle")}
             onClick={() => {
               imageEditorInst?.current?.stopDrawingMode();
               imageEditorInst.current?.discardSelection();
               imageEditorInst?.current
                 ?.addShape("rect", {
                   fill: "transparent",
-                  // stroke: `${color}`,
-                  strokeWidth: 8,
-                  height: 200,
-                  width: 200,
+                  stroke: `#F96E6E`,
+                  strokeWidth: 14,
+                  height: 400,
+                  width: 400,
                   isRegular: false,
                 })
                 .then((objectProps) => {
                   console.log(objectProps.id);
                 })
                 .catch((e) => console.log(e));
-              handleToolClick("rectangle")
+              handleToolClick("Rectangle")
             }
             }
+            onMouseOver={() => setTooltipText("Rectangle")}
+            onMouseLeave={() => setTooltipText("")}
           >
+            {tooltipText === "Rectangle" && <span className="Tooltip">{tooltipText}</span>}
             <RectangleIcon />
+          </div>
+          <div
+            className="IconElemet"
+            style={getToolStyle("Circle")}
+            onClick={() => {
+              imageEditorInst?.current?.stopDrawingMode();
+              imageEditorInst.current?.discardSelection();
+              imageEditorInst.current?.addShape('circle', {
+                fill: 'transparent',
+                stroke: '#F96E6E',
+                width: 200,
+                height: 200,
+                strokeWidth: 14,
+                rx: 200,
+                ry: 200,
+                isRegular: true
+              }).then(objectProps => {
+                console.log(objectProps.id);
+              });
+              handleToolClick("Circle")
+            }
+            }
+            onMouseOver={() => setTooltipText("Circle")}
+            onMouseLeave={() => setTooltipText("")}
+          >
+            {tooltipText === "Circle" && <span className="Tooltip">{tooltipText}</span>}
+            <CircleIcon />
           </div>
 
           <div
             className="IconElemet"
-            style={getToolStyle("arrow")}
+            style={getToolStyle("Arrow")}
             onClick={() => {
               imageEditorInst?.current?.stopDrawingMode();
               imageEditorInst.current?.discardSelection();
 
               imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
-                width: 10,
+                width: 20,
+                color: '#F96E6E',
                 arrowType: {
                   tail: "chevron", // arrow
-                  // color: `${color}`
+
                 },
               });
-              handleToolClick("arrow")
+              handleToolClick("Arrow")
             }}
+            onMouseOver={() => setTooltipText("Arrow")}
+            onMouseLeave={() => setTooltipText("")}
           >
+            {tooltipText === "Arrow" && <span className="Tooltip">{tooltipText}</span>}
             <ArrowIcon />
           </div>
 
           <div
             className="IconElemet"
-            style={getToolStyle("line")}
+            style={getToolStyle("Line")}
             onClick={() => {
               imageEditorInst?.current?.stopDrawingMode();
               imageEditorInst.current?.discardSelection();
               imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
                 width: 20,
+                color: '#F96E6E',
                 arrowType: {
                   tail: "none",
-                  color: `red`
+                  // color: `red`
                 },
               });
-              handleToolClick("line")
+              handleToolClick("Line")
             }}
+            onMouseOver={() => setTooltipText("Line")}
+            onMouseLeave={() => setTooltipText("")}
           >
+            {tooltipText === "Line" && <span className="Tooltip">{tooltipText}</span>}
             <LineIcon />
           </div>
 
           <div
             className="IconElemet"
-            style={getToolStyle("text")}
+            style={getToolStyle("Text")}
             onClick={() => {
               imageEditorInst.current?.discardSelection();
               imageEditorInst.current
                 .addText("init text", {
                   styles: {
-                    // fill: `${color}`,
-                    fontSize: 120,
+                    fill: '#F96E6E',
+                    fontSize: 150,
                     fontWeight: "bold",
                   },
                   position: {
@@ -238,16 +283,22 @@ const ImageEditor = ({ base64Image, onSave }) => {
                 .then((objectProps) => {
                   console.log(objectProps.id);
                 });
-              handleToolClick("text")
+              handleToolClick("Text")
             }}
+            onMouseOver={() => setTooltipText("Text")}
+            onMouseLeave={() => setTooltipText("")}
           >
+            {tooltipText === "Text" && <span className="Tooltip">{tooltipText}</span>}
             <AddTextIcon />
           </div>
 
           <div
             className="IconElemet custom_crop_icon"
             style={{ zIndex: 0 }}
+            onMouseOver={() => setTooltipText("Crop")}
+            onMouseLeave={() => setTooltipText("")}
           >
+            {tooltipText === "Crop" && <span className="Tooltip">{tooltipText}</span>}
             <CropIcon />
           </div>
 
@@ -262,8 +313,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
                 });
               () => setIsModified(true)
             }}
+            onMouseOver={() => setTooltipText("Undo")}
+            onMouseLeave={() => setTooltipText("")}
           >
-            <UndoIcon />
+            {tooltipText === "Undo" && <span className="Tooltip">{tooltipText}</span>}
+            <UndoIcon isStackEmpty={Boolean(imageEditorInst?.current?.isEmptyUndoStack())} />
           </div>
 
           <div
@@ -277,8 +331,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
                 });
               setIsModified(true)
             }}
+            onMouseOver={() => setTooltipText("Redo")}
+            onMouseLeave={() => setTooltipText("")}
           >
-            <RedoIcon />
+            {tooltipText === "Redo" && <span className="Tooltip">{tooltipText}</span>}
+            <RedoIcon isStackEmpty={Boolean(imageEditorInst?.current?.isEmptyRedoStack())} />
           </div>
         </div>
       </div>

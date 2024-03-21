@@ -1,6 +1,7 @@
 import React from "react";
 
 import style from "./button.module.scss";
+import DotLoader from "../dot-loader";
 
 export interface ButtonCustomProps {
   text?: string;
@@ -19,7 +20,7 @@ export interface ButtonCustomProps {
   progress?: number;
   loader?: boolean;
   startCompo?: any;
-  [key: string]: any; 
+  [key: string]: any;
 }
 
 const Button = ({
@@ -41,6 +42,7 @@ const Button = ({
   startCompo,
   ...restOfProps
 }: ButtonCustomProps) => {
+
   return (
     <>
       <button
@@ -50,15 +52,19 @@ const Button = ({
         onClick={handleClick}
         disabled={disabled}
         style={{
-          pointerEvents: disabled ? "none" : "auto",
           width,
-          position: "relative",
+          pointerEvents: disabled ? "none" : "auto",
+          backgroundColor: disabled ? "#9C1E09" : "",
+          color: disabled ? "#fff" : "",
         }}
         {...restOfProps}
       >
         {iconStart ? iconStart : startCompo ? startCompo : ""}
         {text && (
-          <span className={`${style.btnTitle} ${className}`}>{text}</span>
+          <>
+            {isLoading ? <DotLoader /> : (<span className={`${style.btnTitle} ${className}`}>{text}</span>)}
+
+          </>
         )}
       </button>
     </>

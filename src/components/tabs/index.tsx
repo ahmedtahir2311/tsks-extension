@@ -4,6 +4,21 @@ import CloseIcon from "../../assets/icons/close-icon";
 import SearchIcon from "../../assets/icons/serach-icon";
 import CrossIcon from "../../assets/icons/cross-icon";
 
+export interface TabsProps {
+  pages?: any;
+  activeTab?: number;
+  customClass?: string;
+  customActive?: string;
+  searchMode?: boolean;
+  setActiveTab?: (index: number) => void;
+  setActiveGeneralTab?: (index: number) => void;
+  setOpenGeneralInfo?: (info: { open: boolean; data: any }) => void;
+  cross?: boolean;
+  backBg?: string;
+  backBorder?: string;
+};
+
+
 const Tabs = ({
   pages,
   activeTab,
@@ -16,7 +31,7 @@ const Tabs = ({
   cross,
   backBg,
   backBorder,
-}) => {
+}: TabsProps) => {
   const handleTabClick = (tabIndex) => {
     setActiveTab(tabIndex);
   };
@@ -48,9 +63,8 @@ const Tabs = ({
         )}
         {pages?.map((page, index) => (
           <p
-            className={`${style.tabTitle} ${customClass} ${
-              activeTab === index ? `${style.active} ${customActive}` : ""
-            }`}
+            className={`${style.tabTitle} ${customClass} ${activeTab === index ? `${style.active} ${customActive}` : ""
+              }`}
             key={index}
             onClick={() => handleTabClick(index)}
           >

@@ -18,6 +18,7 @@ import { mediaTypes } from "../../constants";
 import { ModeEnum } from "../../enums/ModeEnums.enum";
 import { TestConsoleLogs } from "../../utils/test-data/console-logs-data";
 import { TestNetworkLogs } from "../../utils/test-data/network-logs-data";
+import SubmitCheck from "../../components/submit-check";
 
 // Define prop types
 interface DevtoolsInfoProps {
@@ -29,6 +30,7 @@ interface DevtoolsInfoProps {
   setTrim: (values: number[]) => void;
   extensionData: any;
   onClose: () => void
+  setIsLoading: (val: boolean) => void
 }
 
 const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
@@ -39,10 +41,10 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
   trimValues,
   setTrim,
   extensionData,
-  onClose
+  onClose,
+  setIsLoading
 }) => {
   const [activeTab, setActiveTab] = useState<number>(0);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [actions, setActions] = useState<any[]>([]);
   const [consoles, setConsoles] = useState<any>({});
   const [network, setNetwork] = useState<any>({
@@ -118,43 +120,7 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
     ];
   }, [consoleData, networkData, actionData, type]);
 
-  const onSubmit = async () => {
-    try {
-      setIsSubmitting(true);
-      // Prepare data for submission based on type
-      const body = {
-        generalInfo: {
-          browser: generalInfo?.browserInfo,
-          device: generalInfo?.deviceInfo,
-          country: generalInfo?.geoLocation,
-          networkSpeed: generalInfo?.internetSpeedInfo,
-          viewPortSize: generalInfo?.screenDimension,
-          url: generalInfo?.url,
-        },
-        actions: type === "captureScreenShot" ? [] : actionData,
-        consoles: type === "captureScreenShot" ? [] : Object.values(consoleData).flatMap((x) => x),
-        network: type === "captureScreenShot" ? [] : networkData.All,
-        tabs: viewInfo?.tabs || [],
-        preview: viewInfo?.preview || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg",
-        mediaType: mediaTypes[type],
-        mediaSource: Boolean(editedImage) ? editedImage : viewInfo?.data,
-        startTime: trimValues?.length ? trimValues[0] : null,
-        endTime: trimValues?.length ? trimValues[1] : null
-      };
 
-      // Make API call to check checks
-      const { resp: { data } }: any = await checkChecks(body);
-      setIsSubmitting(false);
-      if (data && extensionData?.openInNewTab) window.open(data?.link, "_blank")
-      onClose()
-      setTrim([])
-      return true;
-    } catch (error) {
-      console.error("Submit error:", error);
-      setIsSubmitting(false);
-      return false;
-    }
-  };
 
   return (
     <div className={style.modalChild}>
@@ -164,58 +130,25 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
           pages={pages}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          customClass={undefined}
-          customActive={undefined}
-          setActiveGeneralTab={undefined}
-          setOpenGeneralInfo={undefined}
-          cross={undefined}
-          backBg={undefined}
-          backBorder={undefined}
 
         />
       </div>
-      <div className={style.btnDiv}>
-        <DownloadIcon />
-        {activeTab === 2 && <ShareIcon />}
-        <div className={style.innerBtn}>
-          <ButtonCustom
-            iconStart={<BugIcon />}
-            text={"Report bug to Cross Check App  "}
-            btnClass={style.strokeBtn}
-            iconEnd={undefined}
-            handleClick={undefined}
-            type={undefined}
-            className={undefined}
-            isLoading={undefined}
-            disabled={undefined}
-            btnLoaderClass={undefined}
-            form={undefined}
-            width={undefined}
-            showProgress={undefined}
-            progress={undefined}
-            startCompo={undefined}
-          />
-          {activeTab !== 2 && (
-            <ButtonCustom
-              text={"Create"}
-              iconStart={undefined}
-              iconEnd={undefined}
-              handleClick={onSubmit}
-              type={undefined}
-              className={undefined}
-              isLoading={undefined}
-              btnClass={undefined}
-              disabled={isSubmitting} // Disable button for screenshot type
-              btnLoaderClass={undefined}
-              form={undefined}
-              width={undefined}
-              showProgress={undefined}
-              progress={undefined}
-              startCompo={undefined}
-            />
-          )}
-        </div>
-      </div>
+
+      {activeTab === 2 && <ShareIcon />}
+      <SubmitCheck
+        setIsLoading={setIsLoading}
+        type={type}
+        generalInfo={generalInfo}
+        actionData={actionData}
+        consoleData={consoleData}
+        networkData={networkData}
+        viewInfo={viewInfo}
+        editedImage={editedImage}
+        trimValues={trimValues}
+        extensionData={extensionData}
+        onClose={onClose}
+        setTrim={setTrim}
+      />
     </div>
   );
 };

@@ -12,9 +12,15 @@
   border: none;
   box-shadow: none;
   padding: 10px;
-  color: white;
+  color: white !important;
+
+  &:hover {
+    background-color: #BF3F24;
+  }
+
   &:disabled {
     background-color: #9da1aa;
+
     span {
       color: #363636 !important;
     }
@@ -25,6 +31,7 @@
     width: 17.997px;
     height: 18.462px;
   }
+
   svg {
     margin-right: 10px;
     width: 12px;
@@ -38,6 +45,7 @@
     font-style: normal;
     font-weight: 600;
     line-height: normal;
+
     @media (max-width: 490px) {
       // @include font10;
     }

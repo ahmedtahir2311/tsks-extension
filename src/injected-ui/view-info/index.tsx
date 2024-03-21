@@ -9,7 +9,16 @@ import TestImage from '../../assets/images/dummyImage.png'
 import TestVideo from '../../assets/videos/dummyVideo.mp4'
 import instantReplayArray from "../../InstantReplay";
 
-const ViewInfo = ({ type, data, onSaveImage, onTrim }) => {
+interface ViewInfoProps {
+  type: string;
+  data: string | any;
+  onSaveImage?: (value: string) => void;
+  onTrim?: any;
+  customComponent?: React.ReactNode;
+}
+
+
+const ViewInfo = ({ type, data, onSaveImage, onTrim, customComponent }: ViewInfoProps) => {
   const [base64Image, setBase64Image] = useState<string>('');
 
   useEffect(() => {
@@ -28,7 +37,10 @@ const ViewInfo = ({ type, data, onSaveImage, onTrim }) => {
 
 
   const renderContent = {
-    [ModalActionEnum.CAPTURE_SCREENSHOT]: <ImageEditor base64Image={base64Image} onSave={(val: string) => onSaveImage(val)} />,
+    [ModalActionEnum.CAPTURE_SCREENSHOT]: <>
+      <ImageEditor base64Image={base64Image} onSave={(val: string) => onSaveImage(val)} />
+      {customComponent}
+    </>,
     [ModalActionEnum.SCREEN_RECORDING]: (
       <div style={{ flex: 1, height: "100%" }}>
         <BasePlayer type={VideoPlayerEnum.VIDEO} onTrimChange={(vals: []) => onTrim(vals)} source={

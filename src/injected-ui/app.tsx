@@ -9,8 +9,10 @@ import { checkForInjection, getAllDataFromModal, showModalByType } from "../comm
 import style from "./app.module.scss";
 import { ModeEnum } from "../enums/ModeEnums.enum";
 import { ModalActionEnum } from "../enums/ModalActionEnum.enum";
-import { getExtensionData } from "../api/v1/myApi";
-import instantReplayArray from "../InstantReplay";
+import SubmitCheck from "../components/submit-check";
+import { GeneralInfoType } from "../types/general-info";
+import StopRecording from "../components/stop-recording-container";
+import CreatingCheckLoader from "../components/creating-check-loader";
 interface ModalState {
   isOpen: boolean;
   type: ModalActionEnum | string;
@@ -20,6 +22,7 @@ interface ModalState {
 }
 
 function InjectedApp() {
+  const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isModalOpen, setIsModalOpen] = useState<ModalState>({
     isOpen: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI),
     type: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
@@ -28,19 +31,10 @@ function InjectedApp() {
   });
   const [generalLoading, setGeneralLoading] = useState(false);
   const [audioPermission, setAudioPermission] = useState<boolean>(false);
-  const [generalInfo, setGeneralInfo] = useState({
-    deviceInfo: "",
-    browserInfo: "",
-    url: "",
-    screenDimension: "",
-    geoLocation: "",
-  });
+  const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
   const [editedImage, setEditedImage] = useState<string>("");
   const [trimValues, setTrimValues] = useState<number[]>();
-  const [checking, setChecking] = useState<boolean>(() => {
-    const storedChecking = localStorage.getItem("checking");
-    return storedChecking ? JSON.parse(storedChecking) : false;
-  });
+  const [checking, setChecking] = useState<boolean>(false);
   useEffect(() => {
     const getMicrophonePermission = async () => {
       const permission = await checkMicrophonePermission();
@@ -148,9 +142,14 @@ function InjectedApp() {
     setChecking(false);
     localStorage.setItem("checking", JSON.stringify(false));
   };
-  const closeModal = () => {
-    setIsModalOpen({ isOpen: false, type: "" })
-  }
+  const closeModal = () => setIsModalOpen({ isOpen: false, type: "" })
+
+  useEffect(() => {
+    if (isLoading) {
+      setIsModalOpen({ isOpen: false, type: "" })
+    }
+  }, [isLoading])
+
   return (
     <div className="crosscheck-root" style={{ position: "relative" }}>
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
@@ -166,46 +165,47 @@ function InjectedApp() {
         </div>
       )}
       {checking && (
-        <div
-          style={{
-            position: "fixed",
-            bottom: 20,
-            right: 20,
-            backgroundColor: "#fefefe",
-            color: "orange",
-            padding: "10px 20px",
-            borderRadius: 5,
-            zIndex: 9999,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            marginRight: '10px',
-            border: '1px solid grey',
-            cursor: 'pointer'
-          }}
-          onClick={handleStopRecording}
-        >
-          <div className={style.circle}></div>
-          Stop Recording
-        </div>
+        <StopRecording
+          handleStopRecording={handleStopRecording}
+          isRecording={checking}
+          setAudioPermission={setAudioPermission}
+          audioPermission={audioPermission}
+        />
       )}
+      {isLoading && <CreatingCheckLoader />}
       {isModalOpen.isOpen && (
         <Modal
           className={style.modalStyle}
           isModalOpen={isModalOpen.isOpen}
           handleClose={() => setIsModalOpen({ isOpen: false, type: "" })}
+          type={isModalOpen.type}
         >
           <ViewInfo
             onTrim={handleTrimChange}
             onSaveImage={handleImageChange}
             type={isModalOpen.type}
             data={isModalOpen.data}
+            customComponent={
+              <div className={style.innerBtn}>
+                <SubmitCheck
+                  setIsLoading={setIsLoading}
+                  type={isModalOpen.type}
+                  generalInfo={generalInfo}
+                  viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview }}
+                  editedImage={editedImage}
+                  trimValues={trimValues}
+                  extensionData={isModalOpen?.extensionData}
+                  onClose={closeModal}
+                  setTrim={setTrimValues}
+                />
+              </div>
+            }
           />
           <GeneralInfo
             generalInfo={generalInfo}
-            generalLoading={generalLoading}
           />
           <DevtoolsInfo
+            setIsLoading={setIsLoading}
             onClose={closeModal}
             extensionData={isModalOpen?.extensionData}
             trimValues={trimValues}
