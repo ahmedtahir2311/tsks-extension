@@ -45,7 +45,6 @@ const SubmitCheck = ({
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
     const [isHovering, setIsHovering] = useState<boolean>(false)
     const onSubmit = async () => {
-        console.log("enetered")
         const formattedTrimValues = secondsToTimeFormat(trimValues)
         try {
             setIsSubmitting(true);
@@ -66,9 +65,12 @@ const SubmitCheck = ({
                 preview: viewInfo?.preview || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg",
                 mediaType: mediaTypes[type],
                 mediaSource: Boolean(editedImage) ? editedImage : viewInfo?.data,
-                startTime: formattedTrimValues.length ? formattedTrimValues[0] : null,
-                endTime: formattedTrimValues.length ? formattedTrimValues[1] : null
+                ...(formattedTrimValues.length && {
+                    startTime: formattedTrimValues[0],
+                    endTime: formattedTrimValues[1]
+                })
             };
+            
 
             // Make API call to check checks
             const { resp: { data } }: any = await checkChecks(body);
