@@ -12,7 +12,7 @@ interface BaseTrimmerProps {
     setIsPlaying: (val) => void;
     isPlaying: boolean;
     videoLength?: number | null;
-    onDurationchange: (value: number) => void;
+    onDurationchange?: (value: number) => void;
     currentTime: number;
 }
 
@@ -98,11 +98,11 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
     const handleMouseMove = (e: MouseEvent) => {
         const progressRect = progressRef.current?.getBoundingClientRect();
         if (!progressRect) return;
-    
+
         const clickX = e.clientX - progressRect.left;
         let newTime = (clickX / progressRect.width) * totalDuration;
         newTime = Math.max(0, Math.min(newTime, totalDuration));
-    
+
         if (isDraggingLeft) {
             let newLeftPosition = (newTime / totalDuration) * 100;
             newLeftPosition = Math.min(newLeftPosition, rightCirclePosition);
@@ -125,8 +125,8 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
             playHeadChange(startTimestamp + (newPlayheadPosition / 100) * totalDuration)
         }
     };
-    
-    
+
+
 
     const handleMouseDownLeft = () => setIsDraggingLeft(true);
     const handleMouseDownRight = () => setIsDraggingRight(true);
@@ -144,8 +144,22 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
 
     const [pos, setPos] = useState(0)
     useEffect(() => {
-        if (currentTime && isPlaying) { setPos(currentTime) } else setPos(playheadPosition)
+        if (currentTime && isPlaying) {
+            setPos(currentTime)
+        } else setPos(playheadPosition)
     }, [currentTime, playheadPosition])
+    const handleProgressBarClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        const progressRect = progressRef.current?.getBoundingClientRect();
+        if (!progressRect) return;
+
+        const clickX = e.clientX - progressRect.left;
+        let newTime = (clickX / progressRect.width) * totalDuration;
+        newTime = Math.max(0, Math.min(newTime, totalDuration));
+
+        const newPlayheadPosition = totalDuration > 0 ? (newTime / totalDuration) * 100 : 0;
+        setPlayheadPosition(newPlayheadPosition);
+        playHeadChange(startTimestamp + (newPlayheadPosition / 100) * totalDuration);
+    };
     return (
         <div>
             <p className={style.duration}>{totalDurationTime}</p>
@@ -153,7 +167,7 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
                 <button className={style.btnClass} onClick={playPause}>
                     {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
                 </button>
-                <div className={style.progress} ref={progressRef}>
+                <div className={style.progress} ref={progressRef} onClick={handleProgressBarClick}>
                     <div
                         className={style.playhead}
                         ref={playheadRef}

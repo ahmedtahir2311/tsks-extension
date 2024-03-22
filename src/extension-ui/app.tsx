@@ -15,6 +15,7 @@ import InjectedApp from '../injected-ui/app';
 import { testAccessToken } from '../utils/test-access-token';
 import { storeToken } from '../utils/access-token-util';
 import InAppLogin from './pages/in-app-login';
+import LaunchAnimationComponent from '../components/launch-animation-component';
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>(Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI) ? testAccessToken : "");
   const [extensionData, setExtensionData] = useState(null);
@@ -57,7 +58,6 @@ const App = () => {
   const fetchData = async () => {
     try {
       const { data: { extension } } = await getExtensionData();
-      console.log(extension)
       setExtensionData(extension);
       sendSettingData(extension);
     } catch (error) {
@@ -76,10 +76,14 @@ const App = () => {
           <Routes>
             {accessToken ? (
               <>
-                <Route path="/" element={<Home
+                <Route path="/" element={
+                <Home
                   onUrlAddition={fetchData}
                   extensionSetting={extensionData}
-                />} />
+                />
+                // <LaunchAnimationComponent />
+              }
+                 />
                 <Route
                   path="/settings"
                   element={<Setting token={accessToken} setExtensionData={setExtensionData} extensionData={extensionData} fetchData={fetchData} />}

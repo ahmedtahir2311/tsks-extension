@@ -30,7 +30,6 @@ interface DevtoolsInfoProps {
   setTrim: (values: number[]) => void;
   extensionData: any;
   onClose: () => void
-  setIsLoading: (val: boolean) => void
 }
 
 const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
@@ -42,7 +41,6 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
   setTrim,
   extensionData,
   onClose,
-  setIsLoading
 }) => {
   const [activeTab, setActiveTab] = useState<number>(0);
   const [actions, setActions] = useState<any[]>([]);
@@ -136,7 +134,6 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
 
       {activeTab === 2 && <ShareIcon />}
       <SubmitCheck
-        setIsLoading={setIsLoading}
         type={type}
         generalInfo={generalInfo}
         actionData={actionData}

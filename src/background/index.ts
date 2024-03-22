@@ -120,7 +120,6 @@ const allServices = {
   },
 
   consolingLogs: async (request, sender) => {
-    console.log("hiiii")
     const timestamp = new Date().toISOString();
     return await consolingLogs(request, sender, timestamp);
   },

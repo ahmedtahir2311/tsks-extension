@@ -10,23 +10,28 @@ interface StopRecordingProps {
     handleStopRecording?: () => void;
     isRecording?: boolean;
     setAudioPermission: (val: boolean) => void;
-    audioPermission: boolean
+    audioPermission: boolean;
 }
 
 const StopRecording = ({ handleStopRecording, isRecording, setAudioPermission, audioPermission }: StopRecordingProps) => {
-    const [elapsedTime, setElapsedTime] = useState(0);
+    const [elapsedTime, setElapsedTime] = useState<number>(() => {
+        const storedTime = localStorage.getItem('elapsedTime');
+        return storedTime ? parseInt(storedTime, 10) : 0;
+    });
 
     useEffect(() => {
         let timer: NodeJS.Timeout;
 
         if (isRecording) {
-
             timer = setInterval(() => {
-                setElapsedTime(prevElapsedTime => prevElapsedTime + 1);
+                setElapsedTime(prevElapsedTime => {
+                    const newElapsedTime = prevElapsedTime + 1;
+                    localStorage.setItem('elapsedTime', newElapsedTime.toString());
+                    return newElapsedTime;
+                });
             }, 1000);
         } else {
             clearInterval(timer);
-            setElapsedTime(elapsedTime);
         }
 
         return () => {
@@ -34,17 +39,20 @@ const StopRecording = ({ handleStopRecording, isRecording, setAudioPermission, a
         };
     }, [isRecording]);
 
-    function formatTime(seconds) {
+    useEffect(() => {
+        return () => {
+            localStorage.removeItem('elapsedTime');
+        };
+    }, []);
+
+    function formatTime(seconds: number) {
         const minutes = Math.floor(seconds / 60).toString().padStart(2, '0');
         const remainingSeconds = (seconds % 60).toString().padStart(2, '0');
         return `${minutes}:${remainingSeconds}`;
     }
+
     return (
-        <div style={{ height: '100vh', maxWidth: '1920px', width: '100%' }}>
-            <Draggable
-                handle=".drag-handle"
-                bounds="parent"
-            >
+            <Draggable handle=".drag-handle" >
                 <div className={style.is_recording_container}>
                     <div className={`${style.recording_icons} drag-handle ${style.drag_icon}`}>
                         <DragDropIcon />
@@ -62,7 +70,6 @@ const StopRecording = ({ handleStopRecording, isRecording, setAudioPermission, a
                     </div>
                 </div>
             </Draggable>
-        </div>
     );
 };
 

@@ -1,11 +1,12 @@
 .btn {
+  min-width: 100px;
   display: flex;
   align-items: center;
   justify-content: center;
   max-width: max-content;
-  height: 35px;
+  height: 45px;
   width: 100%;
-  border-radius: var(--Padding, 10px);
+  border-radius: 6px;
   // border: 1px solid var(--Secondary, #e25e3e);
   background: var(--Secondary, #e25e3e);
   cursor: pointer;
@@ -19,7 +20,7 @@
   }
 
   &:disabled {
-    background-color: #9da1aa;
+    background: #9C1E09;
 
     span {
       color: #363636 !important;

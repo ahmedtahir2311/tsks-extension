@@ -29,10 +29,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
   //   setColor(newColor.hex); // Update color state when color changes
   // };
 
+
   const includeUI = {
     uiSize: {
       width: "100%",
-      height: "500px",
+      height: `${window.innerHeight - 250}px`,
     },
     // menu: ['crop'],
     // initMenu: "crop",
@@ -40,7 +41,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
   };
 
   const cssMaxWidth = 700;
-  const cssMaxHeight = 500;
+  const cssMaxHeight = 700;
   const selectionStyle = {
     cornerSize: 20,
     rotatingPointOffset: 70,
@@ -57,9 +58,10 @@ const ImageEditor = ({ base64Image, onSave }) => {
           },
           ...includeUI,
         },
-        cssMaxWidth: cssMaxWidth,
-        cssMaxHeight: cssMaxHeight,
+        cssMaxWidth: window.innerWidth - 250,
+        cssMaxHeight: window.innerHeight,
         selectionStyle: selectionStyle,
+        
       });
       imageEditorInst.current.on("change", () => setIsModified(true));
       imageEditorInst.current.on("objectAdded", () => setIsModified(true));

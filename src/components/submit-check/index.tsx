@@ -25,7 +25,6 @@ interface SubmitCheckProps {
     extensionData: ExtensionSettingsTypes;
     onClose: () => void;
     setTrim: (values: number[]) => void;
-    setIsLoading: (val: boolean) => void
 }
 
 const SubmitCheck = ({
@@ -40,7 +39,6 @@ const SubmitCheck = ({
     extensionData,
     onClose,
     setTrim,
-    setIsLoading
 }: SubmitCheckProps) => {
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
     const [isHovering, setIsHovering] = useState<boolean>(false)
@@ -48,7 +46,7 @@ const SubmitCheck = ({
         const formattedTrimValues = secondsToTimeFormat(trimValues)
         try {
             setIsSubmitting(true);
-            setIsLoading(true)
+            // setIsLoading(true)
             const body = {
                 generalInfo: {
                     browser: generalInfo?.browserInfo,
@@ -75,7 +73,6 @@ const SubmitCheck = ({
             // Make API call to check checks
             const { resp: { data } }: any = await checkChecks(body);
             setIsSubmitting(false);
-            setIsLoading(false)
             if (data && extensionData?.openInNewTab) window.open(data?.link, "_blank")
             onClose()
             setTrim([])
@@ -88,7 +85,7 @@ const SubmitCheck = ({
     };
 
     return (
-        <div className={style.btnDiv} style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div className={style.btnDiv} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
             <div onMouseOver={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
                 <DownloadIcon isActive={isHovering} />
             </div>

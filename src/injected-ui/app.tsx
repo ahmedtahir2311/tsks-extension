@@ -3,16 +3,14 @@ import { Modal } from "../components";
 import GeneralInfo from "./general-info";
 import ViewInfo from "./view-info";
 import DevtoolsInfo from "./devtools-info";
-import { useInstantRecord } from "../hooks/useInstantRecord.hook";
 import { checkMicrophonePermission } from "../utils/helper";
-import { checkForInjection, getAllDataFromModal, showModalByType } from "../common";
+import { getAllDataFromModal, showModalByType } from "../common";
 import style from "./app.module.scss";
 import { ModeEnum } from "../enums/ModeEnums.enum";
 import { ModalActionEnum } from "../enums/ModalActionEnum.enum";
 import SubmitCheck from "../components/submit-check";
 import { GeneralInfoType } from "../types/general-info";
 import StopRecording from "../components/stop-recording-container";
-import CreatingCheckLoader from "../components/creating-check-loader";
 interface ModalState {
   isOpen: boolean;
   type: ModalActionEnum | string;
@@ -22,7 +20,6 @@ interface ModalState {
 }
 
 function InjectedApp() {
-  const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isModalOpen, setIsModalOpen] = useState<ModalState>({
     isOpen: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI),
     type: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
@@ -34,7 +31,10 @@ function InjectedApp() {
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
   const [editedImage, setEditedImage] = useState<string>("");
   const [trimValues, setTrimValues] = useState<number[]>();
-  const [checking, setChecking] = useState<boolean>(false);
+  const [checking, setChecking] = useState<boolean>(() => {
+    const storedChecking = localStorage.getItem("checking");
+    return storedChecking ? JSON.parse(storedChecking) : false;
+  });
   useEffect(() => {
     const getMicrophonePermission = async () => {
       const permission = await checkMicrophonePermission();
@@ -43,11 +43,10 @@ function InjectedApp() {
     getMicrophonePermission();
   }, []);
 
-  const { startInstantReplayRecording, dataRef } = useInstantRecord();
   useEffect(() => {
     const handleRecordingStateChange = (request) => {
       if (request?.action === "recording-started") {
-        setChecking(true); // Set to true when recording starts
+        setChecking(true);
         localStorage.setItem("checking", JSON.stringify(true));
       } else if (request?.action === "save-video") {
         setChecking(false);
@@ -79,25 +78,6 @@ function InjectedApp() {
         case "save-video":
           handleRecordingStateChange(request);
 
-          break;
-        case "playInstantReplays":
-          checkForInjection().then((injection: any) => {
-            if (injection?.data) {
-              setIsModalOpen({
-                isOpen: true,
-                type: request.action,
-                data: request.data,
-                preview: request.preview,
-              });
-            }
-          });
-          break;
-        case "startInstantRecording":
-          checkForInjection().then((injection: any) => {
-            if (injection?.data) {
-              startInstantReplayRecording();
-            }
-          });
           break;
         default:
           break;
@@ -144,14 +124,8 @@ function InjectedApp() {
   };
   const closeModal = () => setIsModalOpen({ isOpen: false, type: "" })
 
-  useEffect(() => {
-    if (isLoading) {
-      setIsModalOpen({ isOpen: false, type: "" })
-    }
-  }, [isLoading])
-
   return (
-    <div className="crosscheck-root" style={{ position: "relative" }}>
+    <div className="crosscheck-root" style={{ position: "relative"}}>
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
         <div>
           <p>Enum Dropdown Example</p>
@@ -172,7 +146,6 @@ function InjectedApp() {
           audioPermission={audioPermission}
         />
       )}
-      {isLoading && <CreatingCheckLoader />}
       {isModalOpen.isOpen && (
         <Modal
           className={style.modalStyle}
@@ -188,7 +161,6 @@ function InjectedApp() {
             customComponent={
               <div className={style.innerBtn}>
                 <SubmitCheck
-                  setIsLoading={setIsLoading}
                   type={isModalOpen.type}
                   generalInfo={generalInfo}
                   viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview }}
@@ -205,7 +177,6 @@ function InjectedApp() {
             generalInfo={generalInfo}
           />
           <DevtoolsInfo
-            setIsLoading={setIsLoading}
             onClose={closeModal}
             extensionData={isModalOpen?.extensionData}
             trimValues={trimValues}

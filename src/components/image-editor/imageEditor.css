@@ -33,7 +33,7 @@
     background: transparent;
     max-width: 450px !important;
     transform: translate(-50%, 0%);
-    left: 50%;
+    left: 52%;
 }
 
 .tui-image-editor-container .svg_ic-menu {
@@ -122,7 +122,7 @@
 }
 
 .tie-crop-preset-button {
-    /* display: none !important; */
+    display: none !important;
 }
 
 .tui-image-editor-button>label {
@@ -192,4 +192,9 @@
     padding: 10px 20px 10px 20px !important;
     box-shadow: 0px 4px 4px 0px #00000040 !important;
 
+  }
+  .tie-crop-button{
+    border: none !important;
+    width: auto !important;
+    
   }

@@ -1,10 +1,9 @@
-import React, { useLayoutEffect, useState } from "react";
-
 import CloseIcon from "../../assets/icons/close-icon";
 
 import style from "./modal.module.scss";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { ModalActionEnum } from "../../enums/ModalActionEnum.enum";
+import NewCrossIcon from "../../assets/icons/new-cross-icon";
 
 const Index = ({ isModalOpen, handleClose, children, className, type }) => {
   return (
@@ -26,16 +25,12 @@ const Index = ({ isModalOpen, handleClose, children, className, type }) => {
               }}
             >
               {(type === ModalActionEnum.CAPTURE_SCREENSHOT) && (
-                <button
-                  type="button"
-                  className={style.cstmBtn}
-                  data-modal-hide="popup-modal"
-                  onClick={handleClose}
+                <div
                   style={{ position: 'absolute', right: "6%", zIndex: 1, cursor: 'pointer' }}
+                  onClick={handleClose}
                 >
-                  <CloseIcon />
-                  <span className={style.srOnly}>Close modal</span>
-                </button>
+                  <NewCrossIcon />
+                </div>
               )}
               <Panel id="left-panel" defaultSize={65}>
                 {children[0]}{" "}
@@ -60,15 +55,12 @@ const Index = ({ isModalOpen, handleClose, children, className, type }) => {
 
                             <p className={style.textSm}>John Wick</p>
                           </div>
-                          <button
-                            type="button"
-                            className={style.cstmBtn}
-                            data-modal-hide="popup-modal"
+                          <div
                             onClick={handleClose}
+                            style={{ position: 'absolute', right: "6%", zIndex: 1, cursor: 'pointer' }}
                           >
-                            <CloseIcon />
-                            <span className={style.srOnly}>Close modal</span>
-                          </button>
+                            <NewCrossIcon />
+                          </div>
                         </div>
                         {children[1]}
                       </div>
