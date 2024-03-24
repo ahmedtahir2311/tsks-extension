@@ -6,7 +6,6 @@ import {
   getBrowserInfo,
   getCurrentTabURL,
   showModalByType,
-  // startInstantReplay,
   sendSettingData,
   getSettingData,
   checkForInjection,
@@ -21,45 +20,12 @@ import {
   receivingRequest,
   receivingResponseBody,
   scriptInjection,
-  // sendInstantRecordEvent,
   userActions,
 } from './dbServices';
 
-
 chrome.runtime.onInstalled.addListener(() => {
-  // console.log('CrossCheck-Installed ');
   initializeDatabase();
 });
-
-const dbOperationQueues = {};
-
-const enqueueDbOperation = (queueName, operation) => {
-  if (!dbOperationQueues[queueName]) {
-    dbOperationQueues[queueName] = [];
-  }
-
-  dbOperationQueues[queueName].push(operation);
-
-  if (dbOperationQueues[queueName].length === 1) {
-    executeNextOperation(queueName);
-  }
-};
-
-const executeNextOperation = async (queueName) => {
-  const queue = dbOperationQueues[queueName];
-  if (!queue || queue.length === 0) {
-    return; // Queue is empty or doesn't exist
-  }
-
-  const currentOperation = queue[0];
-  try {
-    await currentOperation();
-  } catch (error) {
-    console.error(`Error executing ${queueName} DB operation:`, error);
-  }
-  queue.shift();
-  executeNextOperation(queueName);
-};
 
 chrome.runtime.onMessageExternal.addListener(
   async (request, sender, sendResponse) => {
@@ -150,7 +116,6 @@ const allServices = {
 
   showModalByType: async (request, sender) => {
     if (request.data.type === 'startScreenRecording') {
-    
       tabCapturing = true;
 
       //@ts-ignore
@@ -168,34 +133,36 @@ const allServices = {
       }
 
       // Get the ID of the active tab dynamically
-      chrome.tabs.query({ active: true, currentWindow: true }, async function(tabs) {
-        if (tabs.length > 0) {
-          const windowId = tabs[0]?.windowId
-          const activeTabId = tabs[0]?.id;
+      chrome.tabs.query(
+        { active: true, currentWindow: true },
+        async function (tabs) {
+          if (tabs.length > 0) {
+            const windowId = tabs[0]?.windowId;
+            const activeTabId = tabs[0]?.id;
 
-          //@ts-ignore
-          const streamId = await chrome.tabCapture.getMediaStreamId({
-            targetTabId: activeTabId,
-          });
-          const url = await chrome.tabs.captureVisibleTab(windowId, {
-            format: "png",
-          });
-          chrome.runtime.sendMessage(
-            {
-              type: 'start-recording',
-              target: 'offscreen',
-              data: streamId,
-              preview: url
-            },
-            function (response) {
-              console.log('start response', response);
-            }
-          );
-        } else {
-          console.log("No active tabs found.");
+            //@ts-ignore
+            const streamId = await chrome.tabCapture.getMediaStreamId({
+              targetTabId: activeTabId,
+            });
+            const url = await chrome.tabs.captureVisibleTab(windowId, {
+              format: 'png',
+            });
+            chrome.runtime.sendMessage(
+              {
+                type: 'start-recording',
+                target: 'offscreen',
+                data: streamId,
+                preview: url,
+              },
+              function (response) {
+                console.log('start response', response);
+              }
+            );
+          } else {
+            console.log('No active tabs found.');
+          }
         }
-      });
-      
+      );
     } else if (request.data.type === 'stopScreenRecording') {
       chrome.runtime.sendMessage(
         {
@@ -210,7 +177,6 @@ const allServices = {
     }
     return await showModalByType(request, sender, db);
   },
-
 
   sendSettingData: async (request, sender) => {
     return await sendSettingData(request, sender);
@@ -228,46 +194,20 @@ const allServices = {
   irregularEvents,
 };
 
-
-const queueNameMapping = {
-  getAllDataFromModal: 'getAllDataFromModal',
-  scriptInjection: 'scriptInjection',
-  consolingLogs: 'consolingLogs',
-  userActions: 'userActions',
-  receivingResponseBody: 'receivingResponseBody',
-  sendInstantRecordEvent: 'sendInstantRecordEvent',
-  getConsolesByType: 'getConsolesByType',
-  getUserActions: 'getUserActions',
-  getNetworkRequestByType: 'getNetworkRequestByType',
-  showModalByType: 'showModalByType',
-  sendSettingData: 'sendSettingData',
-  getSettingData: 'getSettingData',
-  checkForInjection: 'checkForInjection',
-  checkChecks: 'checkChecks',
-  irregularEvents: 'irregularEvents',
-};
-
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  const operation = async () => {
-    try {
-      let result;
-      if (allServices[request.action]) {
-        result = await allServices[request.action](request, sender);
-      } else {
-        result = await allServices.irregularEvents(request, sender);
-      }
-      sendResponse({ data: result });
-    } catch (error) {
-      console.error('Error handling message:', error);
-      sendResponse({ error: 'Internal server error' });
+chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
+  try {
+    let result;
+    if (allServices[request.action]) {
+      result = await allServices[request.action](request, sender);
+    } else {
+      result = await allServices.irregularEvents(request, sender);
     }
-  };
-
-  const queueName = queueNameMapping[request.action] || 'default';
-
-  if (!!(queueName && operation)) enqueueDbOperation(queueName, operation);
-
-  return true;
+    sendResponse({ data: result });
+  } catch (error) {
+    console.error('Error handling message:', error);
+    sendResponse({ error: 'Internal server error' });
+  }
+  return true; // Indicates async response
 });
 
 const captureNetworkData = (url) => {
@@ -353,9 +293,7 @@ const processResponseDetails = async (tabRequests, responseDetails, url) => {
       createdAt: timestamp,
     };
 
-    enqueueDbOperation('receivingResponseBody', () =>
-      receivingRequest({ data: tabRequests, tabId: responseDetails.tabId })
-    );
+    receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
 };
 
@@ -373,17 +311,29 @@ chrome.runtime?.onMessage?.addListener(function (
   sender,
   sendResponse
 ) {
-  if (request?.action === "save-video") {
+  if (request?.action === 'save-video') {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: request?.data, preview: request?.preview}, function (response) {
-        console.log("Response :", response);
-      });
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        {
+          action: request.action,
+          data: request?.data,
+          preview: request?.preview,
+        },
+        function (response) {
+          console.log('Response :', response);
+        }
+      );
     });
   } else if (request?.action === 'recording-started') {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      chrome.tabs.sendMessage(tabs[0].id, { action: request.action, data: true}, function (response) {
-        console.log("Response :", response);
-      });
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        { action: request.action, data: true },
+        function (response) {
+          console.log('Response :', response);
+        }
+      );
     });
   }
-})
+});

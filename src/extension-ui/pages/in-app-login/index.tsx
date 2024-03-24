@@ -1,14 +1,14 @@
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import { Checkbox, CustomButton, TextField } from "../../../components";
-import { login } from "../../../api/v1/myApi";
-import { setAuthHeader } from "../../../api/axios-config";
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { Checkbox, CustomButton, TextField } from '../../../components';
+import { login } from '../../../api/v1/myApi';
+import { setAuthHeader } from '../../../api/axios-config';
 
-import style from "../../extension-menu.module.scss";
-import Logo from "../../../assets/icons/logo";
-import { storeToken } from "../../../utils/access-token-util";
+import style from '../../extension-menu.module.scss';
+import Logo from '../../../assets/icons/logo';
+import { storeToken } from '../../../utils/access-token-util';
 
-const InAppLogin = ({setIsManualAuth}) => {
+const InAppLogin = ({ setIsManualAuth }) => {
   const {
     register,
     handleSubmit,
@@ -19,36 +19,34 @@ const InAppLogin = ({setIsManualAuth}) => {
   const [password, setPassword] = useState(false);
 
   const goToSignUpLink = () => {
-    window.open(import.meta.env.VITE_SIGNUP_URL, "_blank");
+    window.open(import.meta.env.VITE_SIGNUP_URL, '_blank');
   };
 
   const emailValidate = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email) ? true : "Invalid Email";
+    return emailRegex.test(email) ? true : 'Invalid Email';
   };
 
   const onSubmit = async (data) => {
     try {
       const res = await login({ ...data });
 
-
       const accessToken = res?.headers?.authorization;
-      storeToken.set(accessToken)
-      console.log("access token")
-      setIsManualAuth(true)
+      storeToken.set(accessToken);
+      setIsManualAuth(true);
     } catch (error) {
-      console.error("Error during login:", error);
+      console.error('Error during login:', error);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
+    <form onSubmit={handleSubmit(onSubmit)} style={{ width: '100%' }}>
       <div className={style.signUpSection}>
         <TextField
           label="Email"
           register={() =>
-            register("email", {
-              required: "Required",
+            register('email', {
+              required: 'Required',
               validate: emailValidate,
             })
           }
@@ -79,10 +77,10 @@ const InAppLogin = ({setIsManualAuth}) => {
         />
         <TextField
           label="Password *"
-          register={() => register("password", { required: "Required" })}
+          register={() => register('password', { required: 'Required' })}
           placeholder="*******"
           name="password"
-          type={password ? "text" : "password"}
+          type={password ? 'text' : 'password'}
           className={style.textFieldClass}
           wraperClass={style.textFieldWrapper}
           searchField={undefined}
@@ -106,7 +104,7 @@ const InAppLogin = ({setIsManualAuth}) => {
           onEnter={undefined}
         />
         <Checkbox
-          label={"Show Password"}
+          label={'Show Password'}
           handleChange={() => setPassword((prev) => !prev)}
           id={undefined}
           name={undefined}
@@ -120,17 +118,17 @@ const InAppLogin = ({setIsManualAuth}) => {
           partial={undefined}
           checkMarkAfter={undefined}
         />
-        <div style={{ width: "100%", textAlign: "end" }}>
+        <div style={{ width: '100%', textAlign: 'end' }}>
           <a
             href="https://www.app-dev.crosscheck.cloud/forgot-password"
-            style={{ textDecoration: "none", color: "#000" }}
+            style={{ textDecoration: 'none', color: '#000' }}
             target="_blank"
           >
             <span
               style={{
-                fontSize: "15px",
-                fontWeight: "600",
-                cursor: "pointer",
+                fontSize: '15px',
+                fontWeight: '600',
+                cursor: 'pointer',
               }}
             >
               Forget Password?
@@ -139,7 +137,7 @@ const InAppLogin = ({setIsManualAuth}) => {
         </div>
 
         <CustomButton
-          text={"Login"}
+          text={'Login'}
           btnClass={style.btnClass}
           className={undefined}
           iconStart={undefined}
@@ -156,7 +154,7 @@ const InAppLogin = ({setIsManualAuth}) => {
           startCompo={undefined}
         />
         <CustomButton
-          text={"Signup"}
+          text={'Signup'}
           btnClass={style.btnClassStroke}
           handleClick={goToSignUpLink}
           className={undefined}

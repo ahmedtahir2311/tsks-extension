@@ -1,7 +1,7 @@
 import { createChecksAPI } from '../api/v1/myApi';
 import {
   // getInstantReplays,
-  getMetaInfo
+  getMetaInfo,
 } from './dbServices';
 
 //get current Tab URL
@@ -37,8 +37,9 @@ export const platformInfoHandler = async () => {
     linux: 'Linux',
     openbsd: 'OpenBSD',
   };
-  const formattedDeviceInfo = `${platformNameMap[platformInfo.os] || platformInfo.os
-    } (${platformInfo.arch}) ${getOSVersion()} `;
+  const formattedDeviceInfo = `${
+    platformNameMap[platformInfo.os] || platformInfo.os
+  } (${platformInfo.arch}) ${getOSVersion()} `;
   return formattedDeviceInfo;
 };
 
@@ -103,11 +104,11 @@ export const getGeolocationDetails = async () => {
 
                 resolve(locationDetails?.results?.[0].formatted);
               } catch (error) {
-                reject("Error fetching location details");
+                reject('Error fetching location details');
               }
             },
             (error) => {
-              reject("Error getting geolocation");
+              reject('Error getting geolocation');
             }
           );
         } else {
@@ -166,22 +167,21 @@ export const filterOutOldData = (existingData) => {
 
 //showing of Modal on the Base of Types
 export const showModalByType = async (request, sender, db) => {
-
   // Function to capture screenshot and send message
   const captureAndSendMessage = async (activeTab) => {
-     const extensionData = await chrome.storage.local.get('extensionData');
+    const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
-    
+
     const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
-      format: "png",
+      format: 'png',
     });
     if (request.data.type === 'captureScreenShot') {
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
         data: { type: request.type, captureUrl: url },
-        extensionSetting: extensionSetting
+        extensionSetting: extensionSetting,
       });
-    } 
+    }
     // else if (request.data.type === 'playInstantReplays') {
     //   const instantReplayEvents = await getInstantReplays(
     //     request,
@@ -206,19 +206,21 @@ export const showModalByType = async (request, sender, db) => {
   };
 
   // Query for active tab
-  chrome.tabs.query({ active: true, currentWindow: true }, async function (tabs) {
-    const activeTab = tabs[0];
-    console.log("tabs console", tabs)
-    if (activeTab?.status === 'complete') {
-      // If the tab is already loaded, capture screenshot and send message
-      captureAndSendMessage(activeTab);
-    } else {
-      // If the tab is not yet loaded, wait for tab update event
-      chrome.tabs.onUpdated.addListener(tabUpdateListener);
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      const activeTab = tabs[0];
+      console.log('tabs console', tabs);
+      if (activeTab?.status === 'complete') {
+        // If the tab is already loaded, capture screenshot and send message
+        captureAndSendMessage(activeTab);
+      } else {
+        // If the tab is not yet loaded, wait for tab update event
+        chrome.tabs.onUpdated.addListener(tabUpdateListener);
+      }
     }
-  });
+  );
 };
-
 
 //Staring Instant Record
 // export const startInstantReplay = async () => {
@@ -265,16 +267,18 @@ export const checkChecks = async (request, sender, db) => {
     if (token?.accessToken) {
       headers['Authorization'] = token.accessToken;
     }
-    console.log(request, metaInfo);
 
-    const res = await fetch('https://api-dev.crosscheck.cloud/api/checks/create-check', {
-      method: 'POST',
-      body: JSON.stringify({
-        ...request.data,
-        metaInfo,
-      }),
-      headers: headers,
-    });
+    const res = await fetch(
+      'https://api-dev.crosscheck.cloud/api/checks/create-check',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          ...request.data,
+          metaInfo,
+        }),
+        headers: headers,
+      }
+    );
     const responseData = await res.json();
 
     if (res.ok) {

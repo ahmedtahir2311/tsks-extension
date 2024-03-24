@@ -57,7 +57,6 @@ const sendInstantRecordEvent = async (data) => {
 };
 
 const getConsolesByType = async (type) => {
-  console.log("type=========", type)
   const resp = await query.post('getConsolesByType', { type });
   return resp;
 };
