@@ -1,8 +1,4 @@
-import { createChecksAPI } from '../api/v1/myApi';
-import {
-  // getInstantReplays,
-  getMetaInfo,
-} from './dbServices';
+import { getMetaInfo, receivingRequest } from './services';
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -166,7 +162,7 @@ export const filterOutOldData = (existingData) => {
 };
 
 //showing of Modal on the Base of Types
-export const showModalByType = async (request, sender, db) => {
+export const showModalByType = async (request, sender) => {
   // Function to capture screenshot and send message
   const captureAndSendMessage = async (activeTab) => {
     const extensionData = await chrome.storage.local.get('extensionData');
@@ -182,18 +178,6 @@ export const showModalByType = async (request, sender, db) => {
         extensionSetting: extensionSetting,
       });
     }
-    // else if (request.data.type === 'playInstantReplays') {
-    //   const instantReplayEvents = await getInstantReplays(
-    //     request,
-    //     { tab: { id: activeTab.id } },
-    //     // db
-    //   );
-    //   chrome.tabs.sendMessage(activeTab.id, {
-    //     action: request.data.type,
-    //     preview: url,
-    //     data: instantReplayEvents,
-    //   });
-    // }
   };
 
   // Event listener for tab update
@@ -222,19 +206,6 @@ export const showModalByType = async (request, sender, db) => {
   );
 };
 
-//Staring Instant Record
-// export const startInstantReplay = async () => {
-//   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-//     const activeTab = tabs[0];
-//     // Send a message to the content script (injected UI)
-//     chrome.tabs.sendMessage(
-//       activeTab.id,
-//       { action: 'startInstantRecording' },
-//       function (response) { }
-//     );
-//   });
-// };
-
 export const sendSettingData = async (request, sender) => {
   thresHoldTime = request.data.replayDuration;
   return chrome.storage.local.set({ extensionData: request.data });
@@ -255,7 +226,7 @@ export const checkForInjection = async (sender) => {
 
   return isMatchingUrl ? true : false;
 };
-export const checkChecks = async (request, sender, db) => {
+export const checkChecks = async (request, sender) => {
   try {
     const metaInfo = await getMetaInfo(sender);
 
@@ -286,12 +257,54 @@ export const checkChecks = async (request, sender, db) => {
     } else {
       return 'No data ';
     }
-
-    // const res = await createChecksAPI({
-    //   ...request.data,
-    //   metaInfo,
-    // });
   } catch (error) {
     return 'No data ';
+  }
+};
+
+export const processRequestDetails = (tabRequests, requestDetails) => {
+  if (requestDetails.requestBody && requestDetails.requestBody.raw) {
+    const rawBytes = requestDetails.requestBody.raw[0].bytes;
+    const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
+
+    const indexToUpdate = tabRequests?.findIndex(
+      (x) => x.requestId === requestDetails.requestId
+    );
+    if (indexToUpdate !== -1) {
+      tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
+    } else {
+      tabRequests.push({ ...requestDetails, requestBody });
+    }
+  } else {
+    tabRequests.push({ ...requestDetails });
+  }
+};
+
+export const updateRequestHeaders = (tabRequests, requestDetails) => {
+  const indexToUpdate = tabRequests?.findIndex(
+    (x) => x.requestId === requestDetails.requestId
+  );
+  if (indexToUpdate !== -1) {
+    tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
+  }
+};
+
+export const processResponseDetails = async (
+  tabRequests,
+  responseDetails,
+  url
+) => {
+  const indexToUpdate = tabRequests?.findIndex(
+    (x) => x.requestId === responseDetails.requestId
+  );
+  if (indexToUpdate !== -1) {
+    const timestamp = new Date().toISOString();
+    tabRequests[indexToUpdate] = {
+      ...tabRequests[indexToUpdate],
+      ...responseDetails,
+      createdAt: timestamp,
+    };
+
+    receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
 };

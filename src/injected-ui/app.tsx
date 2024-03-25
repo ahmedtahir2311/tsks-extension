@@ -45,10 +45,10 @@ function InjectedApp() {
 
   useEffect(() => {
     const handleRecordingStateChange = (request) => {
-      if (request?.action === 'recording-started') {
+      if (request?.action === 'recordingStarted') {
         setChecking(true);
         localStorage.setItem('checking', JSON.stringify(true));
-      } else if (request?.action === 'save-video') {
+      } else if (request?.action === 'saveVideo') {
         setChecking(false);
         showModalByType('screenRecording');
         localStorage.setItem('checking', JSON.stringify(false));
@@ -72,10 +72,10 @@ function InjectedApp() {
             extensionData: request?.extensionSetting,
           });
           break;
-        case 'recording-started':
+        case 'recordingStarted':
           handleRecordingStateChange(request);
           break;
-        case 'save-video':
+        case 'saveVideo':
           handleRecordingStateChange(request);
 
           break;
