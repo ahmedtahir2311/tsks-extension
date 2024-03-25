@@ -168,10 +168,18 @@ export const showModalByType = async (request, sender) => {
     const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
 
+    console.log('----arrived', activeTab);
+
     const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
       format: 'png',
     });
     if (request.data.type === 'captureScreenShot') {
+      chrome.tabs.sendMessage(activeTab.id, {
+        action: request.data.type,
+        data: { type: request.type, captureUrl: url },
+        extensionSetting: extensionSetting,
+      });
+    } else if ((request.data.type = 'screenRecording')) {
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
         data: { type: request.type, captureUrl: url },

@@ -135,7 +135,7 @@ const receivingResponseBody = async (request, sender) => {
 
 const showModalByType = async (request, sender) => {
   if (request.data.type === 'startScreenRecording') {
-    // tabCapturing = true;
+    tabCapturing = true;
 
     //@ts-ignore
     const existingContexts = await chrome.runtime.getContexts({});
@@ -183,6 +183,7 @@ const showModalByType = async (request, sender) => {
       }
     );
   } else if (request.data.type === 'stopScreenRecording') {
+    console.log('here');
     chrome.runtime.sendMessage(
       {
         type: 'stop-recording',
@@ -192,8 +193,8 @@ const showModalByType = async (request, sender) => {
         console.log('stop response', response);
       }
     );
-    return;
   }
+  console.log('---->', request, sender);
   return await showModal(request, sender);
 };
 
