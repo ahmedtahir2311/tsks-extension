@@ -168,8 +168,6 @@ export const showModalByType = async (request, sender) => {
     const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
 
-    console.log('----arrived', activeTab);
-
     const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
       format: 'png',
     });
@@ -202,7 +200,6 @@ export const showModalByType = async (request, sender) => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const activeTab = tabs[0];
-      console.log('tabs console', tabs);
       if (activeTab?.status === 'complete') {
         // If the tab is already loaded, capture screenshot and send message
         captureAndSendMessage(activeTab);

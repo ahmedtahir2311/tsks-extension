@@ -1,24 +1,24 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Tabs, ButtonCustom } from "../../components";
-import style from "./style.module.scss";
-import DownloadIcon from "../../assets/icons/download-icon";
-import BugIcon from "../../assets/icons/bug-icon";
-import ShareIcon from "../../assets/icons/share-icon";
-import Consoles from "./consoles";
-import Actions from "./actions";
-import Networks from "./networks";
+import React, { useEffect, useMemo, useState } from 'react';
+import { Tabs, ButtonCustom } from '../../components';
+import style from './style.module.scss';
+import DownloadIcon from '../../assets/icons/download-icon';
+import BugIcon from '../../assets/icons/bug-icon';
+import ShareIcon from '../../assets/icons/share-icon';
+import Consoles from './consoles';
+import Actions from './actions';
+import Networks from './networks';
 import {
   getConsolesByType,
   checkChecks,
   getNetworkRequestByType,
   getUserActions,
-} from "../../common";
-import { hashingNetworkData, mediaConvertor } from "../../utils/helper";
-import { mediaTypes } from "../../constants";
-import { ModeEnum } from "../../enums/ModeEnums.enum";
-import { TestConsoleLogs } from "../../utils/test-data/console-logs-data";
-import { TestNetworkLogs } from "../../utils/test-data/network-logs-data";
-import SubmitCheck from "../../components/submit-check";
+} from '../../common';
+import { hashingNetworkData, mediaConvertor } from '../../utils/helper';
+import { mediaTypes } from '../../constants';
+import { ModeEnum } from '../../enums/ModeEnums.enum';
+import { TestConsoleLogs } from '../../utils/test-data/console-logs-data';
+import { TestNetworkLogs } from '../../utils/test-data/network-logs-data';
+import SubmitCheck from '../../components/submit-check';
 
 // Define prop types
 interface DevtoolsInfoProps {
@@ -29,7 +29,7 @@ interface DevtoolsInfoProps {
   trimValues: number[];
   setTrim: (values: number[]) => void;
   extensionData: any;
-  onClose: () => void
+  onClose: () => void;
 }
 
 const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
@@ -47,7 +47,7 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
   const [consoles, setConsoles] = useState<any>({});
   const [network, setNetwork] = useState<any>({
     All: [],
-    "Fetch/Xrh": [],
+    'Fetch/Xrh': [],
     JS: [],
     Css: [],
     Doc: [],
@@ -60,20 +60,20 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const actionsData: any = await getUserActions("");
-        const consolesData: any = await getConsolesByType("");
-        const networkData: any = await getNetworkRequestByType("");
+        const actionsData: any = await getUserActions('');
+        const consolesData: any = await getConsolesByType('');
+        const networkData: any = await getNetworkRequestByType('');
 
         setActions(actionsData?.data || []);
         setConsoles(JSON.parse(consolesData?.data) || {});
         if (networkData?.data) {
           const networksRequest = hashingNetworkData(networkData.data);
-          if (networksRequest["All"].length) {
+          if (networksRequest['All'].length) {
             setNetwork(networksRequest);
           }
         }
       } catch (error) {
-        console.error("Error fetching data:", error);
+        console.error('Error fetching data:', error);
       }
     };
     fetchData();
@@ -102,33 +102,38 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
     return [
       {
         id: 0,
-        tabTitle: "Console",
-        content: <Consoles consoles={type === "captureScreenShot" ? [] : consoleData} />,
+        tabTitle: 'Console',
+        content: (
+          <Consoles
+            consoles={type === 'captureScreenShot' ? [] : consoleData}
+          />
+        ),
       },
       {
         id: 1,
-        tabTitle: "Network",
-        content: <Networks network={type === "captureScreenShot" ? [] : networkData} />,
+        tabTitle: 'Network',
+        content: (
+          <Networks network={type === 'captureScreenShot' ? [] : networkData} />
+        ),
       },
       {
         id: 2,
-        tabTitle: "Actions",
-        content: <Actions actions={type === "captureScreenShot" ? [] : actionData} />,
+        tabTitle: 'Actions',
+        content: (
+          <Actions actions={type === 'captureScreenShot' ? [] : actionData} />
+        ),
       },
     ];
   }, [consoleData, networkData, actionData, type]);
-
-
 
   return (
     <div className={style.modalChild}>
       <div className={style.tabsDiv}>
         <Tabs
-          searchMode={type !== "Screenshot"}
+          searchMode={type !== 'Screenshot'}
           pages={pages}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-
         />
       </div>
 

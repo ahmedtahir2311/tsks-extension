@@ -53,8 +53,8 @@ export default () => {
     }
   );
 
-  chrome.runtime.onMessage.addListener(
-    async (request, sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    const operation = async () => {
       try {
         let result;
         if (allServices[request.action]) {
@@ -67,9 +67,12 @@ export default () => {
         console.error('Error handling message:', error);
         sendResponse({ error: 'Internal server error' });
       }
-      return true; // Indicates async response
-    }
-  );
+    };
+
+    operation();
+
+    return true; // Indicates async response
+  });
 };
 
 export const captureNetworkRequests = (url) => {

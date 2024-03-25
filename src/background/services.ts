@@ -183,7 +183,6 @@ const showModalByType = async (request, sender) => {
       }
     );
   } else if (request.data.type === 'stopScreenRecording') {
-    console.log('here');
     chrome.runtime.sendMessage(
       {
         type: 'stop-recording',
@@ -194,7 +193,6 @@ const showModalByType = async (request, sender) => {
       }
     );
   }
-  console.log('---->', request, sender);
   return await showModal(request, sender);
 };
 
