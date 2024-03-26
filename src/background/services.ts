@@ -1,4 +1,4 @@
-import { initializeDatabase, put, getById } from './database';
+import { put, getById } from './database';
 import {
   platformInfoHandler,
   getInternetSpeedCategory,
@@ -14,8 +14,6 @@ import {
 import { captureNetworkRequests } from './listeners';
 
 let tabCapturing = false;
-
-initializeDatabase();
 
 export const receivingRequest = async (request) => {
   const existingTabData: any = (await getById('network', request.tabId)) || {};
