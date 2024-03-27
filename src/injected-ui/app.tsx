@@ -95,6 +95,7 @@ function InjectedApp() {
       try {
         setGeneralLoading(true);
         const data = await getAllDataFromModal();
+        console.log("dataaaa", data)
         setGeneralInfo(data);
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -151,6 +152,7 @@ function InjectedApp() {
           isModalOpen={isModalOpen.isOpen}
           handleClose={() => setIsModalOpen({ isOpen: false, type: '' })}
           type={isModalOpen.type}
+          userInformation={generalInfo?.personalData}
         >
           <ViewInfo
             onTrim={handleTrimChange}

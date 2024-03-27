@@ -6,13 +6,13 @@ import Login from './pages/login';
 import Setting from './pages/setting';
 
 import { setAuthHeader } from '../api/axios-config';
-import { getExtensionData } from '../api/v1/myApi';
+import { getExtensionData, getPesonalInfo } from '../api/v1/myApi';
 
 import style from './extension-menu.module.scss';
 import { sendSettingData } from '../common';
 import { ModeEnum } from '../enums/ModeEnums.enum';
 import { testAccessToken } from '../utils/test-access-token';
-import { storeToken } from '../utils/access-token-util';
+import { storeDataChromeStorage, storeToken } from '../utils/access-token-util';
 import InAppLogin from './pages/in-app-login';
 import InjectedApp from '../injected-ui/app';
 
@@ -56,8 +56,34 @@ const App = () => {
   useEffect(() => {
     if (accessToken) {
       fetchData();
+      getGeolocationDetails()
+      getPersonalInformation()
     }
   }, [accessToken]);
+
+  const getPersonalInformation = async () => {
+    try {
+      const data = await getPesonalInfo()
+      console.log(data?.data?.user)
+      storeDataChromeStorage.set('personalData', data?.data?.user)
+      return data
+    } catch (error) {
+      console.log(error)
+    }
+  }
+  const getGeolocationDetails = async () => {
+    try {
+      const response = await fetch('http://ip-api.com/json');
+      const data = await response.json();
+      const { city, country } = data;
+      const location = `${country}`
+      storeDataChromeStorage.set('location', location)
+      return location
+    } catch (error) {
+      console.error('Error fetching location details:', error);
+      return "Can't fetch location"
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -105,10 +131,10 @@ const App = () => {
                 {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT ? (
                   <Route
                     path="/"
-                    element={<Login />}
+                    element={<InAppLogin setIsManualAuth={setIsManualAuth} />}
                   />
                 ) : (
-                  <Route path="/" element={<InAppLogin setIsManualAuth={setIsManualAuth} />} />
+                  <Route path="/" element={<Login />} />
                 )}
               </>
             )}

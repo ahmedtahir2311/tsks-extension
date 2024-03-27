@@ -22,7 +22,6 @@
     "storage",
     "webRequest",
     "unlimitedStorage",
-    "geolocation",
     "tabCapture",
     "offscreen"
   ],

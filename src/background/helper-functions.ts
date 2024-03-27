@@ -1,3 +1,4 @@
+import { storeDataChromeStorage } from '../utils/access-token-util';
 import { getMetaInfo, receivingRequest } from './services';
 
 //get current Tab URL
@@ -84,37 +85,15 @@ export function getScreenDimensions() {
   return `${screenWidth}x${screenHeight}`;
 }
 
-//get GeoLocation Details
 export const getGeolocationDetails = async () => {
-  return new Promise((resolve, reject) => {
-    if ('geolocation' in navigator) {
-      navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-        if (status.state === 'granted') {
-          navigator.geolocation.getCurrentPosition(
-            async (position) => {
-              try {
-                const locationDetails = await fetch(
-                  `https://api.opencagedata.com/geocode/v1/json?q=${position.coords.latitude}+${position.coords.longitude}&key=898e0105618f47279980ce9dde234108`
-                ).then((res) => res.json());
-
-                resolve(locationDetails?.results?.[0].formatted);
-              } catch (error) {
-                reject('Error fetching location details');
-              }
-            },
-            (error) => {
-              reject('Error getting geolocation');
-            }
-          );
-        } else {
-          resolve('Geolocation not enabled');
-        }
-      });
-    } else {
-      reject('Geolocation API not supported');
-    }
-  });
+  const location = await storeDataChromeStorage.get('location')
+  return location
 };
+
+export const getPersonalInformation = async () => {
+  const personalData = await storeDataChromeStorage.get('personalData')
+  return personalData
+}
 interface NetworkInformation {
   type: string; // e.g., "wifi", "cellular", "ethernet"
   downlink: number; // estimated effective bandwidth in megabits per second
