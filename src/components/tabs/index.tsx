@@ -16,6 +16,8 @@ export interface TabsProps {
   cross?: boolean;
   backBg?: string;
   backBorder?: string;
+  setSearchTerm?: (val: string) => void;
+  searchTerm?: string
 };
 
 
@@ -31,6 +33,8 @@ const Tabs = ({
   cross,
   backBg,
   backBorder,
+  searchTerm,
+  setSearchTerm
 }: TabsProps) => {
   const handleTabClick = (tabIndex) => {
     setActiveTab(tabIndex);
@@ -78,29 +82,8 @@ const Tabs = ({
             searchField={true}
             placeholder={"Search"}
             iconStart={<SearchIcon />}
-            id={undefined}
-            ref={undefined}
-            type={undefined}
-            icon={undefined}
-            name={undefined}
-            label={undefined}
-            value={undefined}
-            onClick={undefined}
-            clearIcon={undefined}
-            onClear={undefined}
-            register={undefined}
-            readOnly={undefined}
-            onChange={undefined}
-            className={undefined}
-            isDisable={undefined}
-            iconClass={undefined}
-            wraperClass={undefined}
-            errorMessage={undefined}
-            onClickHandle={undefined}
-            searchClearToggle={undefined}
-            defaultValue={undefined}
-            backCompo={undefined}
-            onEnter={undefined}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e?.target?.value)}
           />
         )}
         {pages[activeTab]?.content}

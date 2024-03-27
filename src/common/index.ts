@@ -4,7 +4,6 @@ import { record } from 'rrweb';
 
 import {
   getGeolocationDetails,
-  getPersonalData,
   getScreenDimensions,
 } from '../background/helper-functions';
 

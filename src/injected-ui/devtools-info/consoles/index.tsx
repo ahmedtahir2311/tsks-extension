@@ -3,8 +3,10 @@ import NoDataIcon from "../../../assets/icons/no-data-icon";
 import { ConsoleText, FilterTag } from "../../../components";
 import { getConsolesByType } from "../../../common";
 import { formattedToSecond } from "../../../utils/formated-date";
+import { TestConsoleLogs } from "../../../utils/test-data/console-logs-data";
 
 const ConsolesTab = ({ consoles }) => {
+
   const [activeTag, setActiveTag] = useState(0);
   const tagsPages = useMemo(() => {
     return [

@@ -24,7 +24,7 @@ function InjectedApp() {
   const [isModalOpen, setIsModalOpen] = useState<ModalState>({
     isOpen: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI),
     type: Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
-      ? ModalActionEnum.CAPTURE_SCREENSHOT
+      ? ModalActionEnum.SCREEN_RECORDING
       : '',
   });
   const [generalLoading, setGeneralLoading] = useState(false);

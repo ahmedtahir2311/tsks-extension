@@ -3,15 +3,24 @@ import { createRoot } from 'react-dom/client';
 import '../assets/injection-main.css';
 import InjectedApp from '../injected-ui/app';
 
-const injectScript = (file, node) => {
+const injectScript = (file, node, cb) => {
+  const scriptId = 'inject-script-id'; // Unique ID for the script element
+  if (document.getElementById(scriptId)) {
+    cb(); // Call callback immediately if already injected
+    return;
+  }
   const th = document.getElementsByTagName(node)[0];
   const s = document.createElement('script');
+  s.id = scriptId;
   s.setAttribute('type', 'module');
   s.setAttribute('src', file);
+
+  s.onload = cb;
+
   th.appendChild(s);
 
   window.addEventListener('message', async (event) => {
- if (event.source === window && event.data.type) {
+    if (event.source === window && event.data.type) {
       try {
         if (chrome.runtime?.id) await chrome.runtime.sendMessage(event.data);
       } catch (error) {
@@ -19,7 +28,6 @@ const injectScript = (file, node) => {
       }
     }
   });
-  
 };
 
 (async () => {
@@ -31,5 +39,17 @@ const injectScript = (file, node) => {
       <InjectedApp />
     </React.StrictMode>
   );
-  injectScript(chrome.runtime.getURL('assets/inject.js'), 'body');
 })();
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'startDevtoolsCapture') {
+    injectScript(chrome.runtime.getURL('assets/inject.js'), 'body', () => {
+      window.postMessage(
+        { type: 'FROM_EXTENSION', action: message.action },
+        '*'
+      );
+    });
+  } else if (message.action === 'stopDevtoolsCapture') {
+    window.postMessage({ type: 'FROM_EXTENSION', action: message.action }, '*');
+  }
+});
