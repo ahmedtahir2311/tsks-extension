@@ -1,11 +1,9 @@
-import CloseIcon from '../../assets/icons/close-icon';
-
-import style from './modal.module.scss';
-import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
-import { ModalActionEnum } from '../../enums/ModalActionEnum.enum';
-import NewCrossIcon from '../../assets/icons/new-cross-icon';
-
+import style from "./modal.module.scss";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { ModalActionEnum } from "../../enums/ModalActionEnum.enum";
+import NewCrossIcon from "../../assets/icons/new-cross-icon";
 const Index = ({ isModalOpen, handleClose, children, className, type }) => {
+  
   return (
     <div
       id="popup-modal"
@@ -25,12 +23,7 @@ const Index = ({ isModalOpen, handleClose, children, className, type }) => {
             >
               {type === ModalActionEnum.CAPTURE_SCREENSHOT && (
                 <div
-                  style={{
-                    position: 'absolute',
-                    right: '6%',
-                    zIndex: 1,
-                    cursor: 'pointer',
-                  }}
+                  className={style.new_cross_icon}
                   onClick={handleClose}
                 >
                   <NewCrossIcon />
@@ -63,12 +56,7 @@ const Index = ({ isModalOpen, handleClose, children, className, type }) => {
                           </div>
                           <div
                             onClick={handleClose}
-                            style={{
-                              position: 'absolute',
-                              right: '6%',
-                              zIndex: 1,
-                              cursor: 'pointer',
-                            }}
+                            className={style.new_cross_icon}
                           >
                             <NewCrossIcon />
                           </div>

@@ -1,26 +1,21 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Tabs, ButtonCustom } from '../../components';
-import style from './style.module.scss';
-import DownloadIcon from '../../assets/icons/download-icon';
-import BugIcon from '../../assets/icons/bug-icon';
-import ShareIcon from '../../assets/icons/share-icon';
-import Consoles from './consoles';
-import Actions from './actions';
-import Networks from './networks';
+import React, { useEffect, useMemo, useState } from "react";
+import { Tabs, ButtonCustom } from "../../components";
+import style from "./style.module.scss";
+import ShareIcon from "../../assets/icons/share-icon";
+import Consoles from "./consoles";
+import Actions from "./actions";
+import Networks from "./networks";
 import {
   getConsolesByType,
-  checkChecks,
   getNetworkRequestByType,
   getUserActions,
-} from '../../common';
-import { hashingNetworkData, mediaConvertor } from '../../utils/helper';
-import { mediaTypes } from '../../constants';
-import { ModeEnum } from '../../enums/ModeEnums.enum';
-import { TestConsoleLogs } from '../../utils/test-data/console-logs-data';
-import { TestNetworkLogs } from '../../utils/test-data/network-logs-data';
-import SubmitCheck from '../../components/submit-check';
+} from "../../common";
+import { hashingNetworkData } from "../../utils/helper";
+import { ModeEnum } from "../../enums/ModeEnums.enum";
+import { TestConsoleLogs } from "../../utils/test-data/console-logs-data";
+import { TestNetworkLogs } from "../../utils/test-data/network-logs-data";
+import SubmitCheck from "../../components/submit-check";
 
-// Define prop types
 interface DevtoolsInfoProps {
   type: string;
   viewInfo: any;
@@ -79,7 +74,7 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
     fetchData();
   }, []);
 
-  // Memoize data based on import mode and type
+
   const consoleData = useMemo(() => {
     return Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
       ? TestConsoleLogs

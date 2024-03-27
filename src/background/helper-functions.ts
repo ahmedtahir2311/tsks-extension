@@ -33,9 +33,8 @@ export const platformInfoHandler = async () => {
     linux: 'Linux',
     openbsd: 'OpenBSD',
   };
-  const formattedDeviceInfo = `${
-    platformNameMap[platformInfo.os] || platformInfo.os
-  } (${platformInfo.arch}) ${getOSVersion()} `;
+  const formattedDeviceInfo = `${platformNameMap[platformInfo.os] || platformInfo.os
+    } (${platformInfo.arch}) ${getOSVersion()} `;
   return formattedDeviceInfo;
 };
 
@@ -244,17 +243,14 @@ export const checkChecks = async (request, sender) => {
       headers['Authorization'] = token.accessToken;
     }
 
-    const res = await fetch(
-      'https://api-dev.crosscheck.cloud/api/checks/create-check',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          ...request.data,
-          metaInfo,
-        }),
-        headers: headers,
-      }
-    );
+    const res = await fetch('http://localhost:8080/api/checks/create-check', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...request.data,
+        metaInfo,
+      }),
+      headers: headers,
+    });
     const responseData = await res.json();
 
     if (res.ok) {

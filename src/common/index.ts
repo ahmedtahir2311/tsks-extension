@@ -4,6 +4,7 @@ import { record } from 'rrweb';
 
 import {
   getGeolocationDetails,
+  getPersonalData,
   getScreenDimensions,
 } from '../background/helper-functions';
 
@@ -36,7 +37,6 @@ const callBackgroundService = async (url, body?: {}) => {
 const getAllDataFromModal = async () => {
   const screenDimension = getScreenDimensions();
   const geoLocation = await getGeolocationDetails();
-
   const resp: any = await query.get('getAllDataFromModal');
   const responseData = {
     ...resp.data,
@@ -45,6 +45,7 @@ const getAllDataFromModal = async () => {
   };
   return responseData;
 };
+
 
 const showModalByType = async (type) => {
   const resp = await query.post('showModalByType', { type });

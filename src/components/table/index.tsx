@@ -127,51 +127,7 @@ const ResizableTable: React.FC<ResizableTableProps> = ({ columns, data }) => {
           </div>
         ),
       },
-      // {
-      //   id: 3,
-      //   tabTitle: "Response",
-      //   content: (
-      //     <div>
-      //       <ReactJson
-      //         src={{
-      //           id: 10,
-      //           title: "HP Pavilion 15-DK1056WM",
-      //           description: "HP Pavilion 15-DK1056WM Gaming...",
-      //           price: 1099,
-      //           discountPercentage: 6.18,
-      //           rating: 4.43,
-      //           stock: 89,
-      //           brand: "HP Pavilion",
-      //           category: "laptops",
-      //           thumbnail:
-      //             "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-      //           images: [
-      //             "https://i.dummyjson.com/data/products/10/1.jpg",
-      //             "https://i.dummyjson.com/data/products/10/2.jpg",
-      //             "https://i.dummyjson.com/data/products/10/3.jpg",
-      //             "https://i.dummyjson.com/data/products/10/thumbnail.jpeg",
-      //           ],
-      //         }}
-      //         theme="rjv-default"
-      //         iconStyle="triangle"
-      //         displayObjectSize={false}
-      //         displayDataTypes={false}
-      //         collapsed={true}
-      //         enableClipboard={false}
-      //       />
-      //     </div>
-      //   ),
-      // },
-      // {
-      //   id: 4,
-      //   tabTitle: "Timing",
-      //   content: <div>{/* <div>Info</div> */}</div>,
-      // },
-      // {
-      //   id: 5,
-      //   tabTitle: "Initiator",
-      //   content: <div>{/* <div>Info</div> */}</div>,
-      // },
+
     ];
   }, [openGeneralInfo]);
 

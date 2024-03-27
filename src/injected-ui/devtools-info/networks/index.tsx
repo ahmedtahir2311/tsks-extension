@@ -5,6 +5,7 @@ import { FilterTag, ResizableTable } from "../../../components";
 import style from "../style.module.scss";
 
 const Networks = ({ network }) => {
+  const [showErrorsOnly, setShowErrorsOnly] = useState<boolean>(false)
   const [activeMultiTag, setActiveMultiTag] = useState(0);
 
   const createTableData = useCallback((data) => {
@@ -17,12 +18,12 @@ const Networks = ({ network }) => {
         initiator: x?.initiator ? x?.initiator : "-",
         size: "29 KB",
         item: x,
-      })) || []
+      })).filter(item => showErrorsOnly ? (String(item.status).startsWith('4') || String(item.status).startsWith('5')) : true) || []
     );
-  }, []);
+  }, [showErrorsOnly]);
+
 
   const multiTagsPages = useMemo(() => {
-    // Check if network data is available before creating pages
     if (!network || Object.keys(network).length === 0) {
       return [];
     }
@@ -138,7 +139,7 @@ const Networks = ({ network }) => {
       },
     ];
   }, [network, createTableData]);
-
+  
   return !network || Object.keys(network).length === 0 ? (
     <div
       style={{
@@ -160,6 +161,8 @@ const Networks = ({ network }) => {
           setActiveTab={setActiveMultiTag}
           icons={undefined}
           checkbox={true}
+          showErrosOnly={showErrorsOnly}
+          setShowerrorsOnly={setShowErrorsOnly}
         />
       </div>
     </div>

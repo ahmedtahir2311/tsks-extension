@@ -14,6 +14,8 @@ export interface FilterTagProps {
   icons?: boolean;
   setActiveTab?: (index: number) => void;
   checkbox?: any;
+  showErrosOnly?: boolean;
+  setShowerrorsOnly?: (val: boolean) => void
 }
 
 const FilterTag = ({
@@ -23,6 +25,8 @@ const FilterTag = ({
   icons,
   setActiveTab,
   checkbox,
+  showErrosOnly,
+  setShowerrorsOnly
 }: FilterTagProps) => {
   const handleTabClick = (tagIndex) => {
     setActiveTab(tagIndex);
@@ -43,10 +47,10 @@ const FilterTag = ({
             >
               <div
                 className={`${style.tag} ${activeTab === index && !multiMode
-                    ? style.active
-                    : activeTab === index && multiMode
-                      ? style.multiActive
-                      : ""
+                  ? style.active
+                  : activeTab === index && multiMode
+                    ? style.multiActive
+                    : ""
                   }`}
                 style={{
                   background:
@@ -85,7 +89,7 @@ const FilterTag = ({
         </div>
         {checkbox && (
           <div className={style.checkboxDiv}>
-            <Checkbox label={"Errors Only"} id="errors" name="errors" />
+            <Checkbox checked={showErrosOnly} handleChange={() => setShowerrorsOnly(!showErrosOnly)} label={"Errors Only"} id="errors" name="errors" />
           </div>
         )}
       </div>

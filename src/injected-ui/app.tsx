@@ -1,16 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Modal } from '../components';
-import GeneralInfo from './general-info';
-import ViewInfo from './view-info';
-import DevtoolsInfo from './devtools-info';
-import { checkMicrophonePermission } from '../utils/helper';
-import { getAllDataFromModal, showModalByType } from '../common';
-import style from './app.module.scss';
-import { ModeEnum } from '../enums/ModeEnums.enum';
-import { ModalActionEnum } from '../enums/ModalActionEnum.enum';
-import SubmitCheck from '../components/submit-check';
-import { GeneralInfoType } from '../types/general-info';
-import StopRecording from '../components/stop-recording-container';
+import React, { useEffect, useState } from "react";
+import { Modal } from "../components";
+import GeneralInfo from "./general-info";
+import ViewInfo from "./view-info";
+import DevtoolsInfo from "./devtools-info";
+import { checkMicrophonePermission } from "../utils/helper";
+import { getAllDataFromModal, showModalByType } from "../common";
+import style from "./app.module.scss";
+import { ModeEnum } from "../enums/ModeEnums.enum";
+import { ModalActionEnum } from "../enums/ModalActionEnum.enum";
+import SubmitCheck from "../components/submit-check";
+import { GeneralInfoType } from "../types/general-info";
+import StopRecording from "../components/stop-recording-container";
+import { storeDataChromeStorage } from "../utils/access-token-util";
 interface ModalState {
   isOpen: boolean;
   type: ModalActionEnum | string;
@@ -123,7 +124,7 @@ function InjectedApp() {
   const closeModal = () => setIsModalOpen({ isOpen: false, type: '' });
 
   return (
-    <div className="crosscheck-root" style={{ position: 'relative' }}>
+    <div className="crosscheck-root" style={{ position: "relative" }}>
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
         <div>
           <p>Enum Dropdown Example</p>

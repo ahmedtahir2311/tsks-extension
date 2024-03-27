@@ -304,6 +304,9 @@ const ImageEditor = ({ base64Image, onSave }) => {
             <CropIcon />
           </div>
 
+          <div  className="IconElemet straightLine">
+          </div>
+
           <div
             className="IconElemet"
             onClick={() => {

@@ -151,3 +151,18 @@
     border-width: 0;
   }
 }
+
+.new_cross_icon {
+  position: absolute;
+  right: 6%;
+  z-index: 1;
+  cursor: pointer;
+
+  svg {
+    transition: transform 0.3s ease;
+  }
+
+  &:hover svg {
+    transform: rotate(-90deg);
+  }
+}

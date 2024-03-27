@@ -171,7 +171,7 @@ export const TestNetworkLogs = {
                     "value": "max-age=31557600"
                 }
             ],
-            "statusCode": 200,
+            "statusCode": 404,
             "statusLine": "HTTP/1.1 200",
             "createdAt": "2024-02-26T05:48:16.417Z"
         },
@@ -1396,7 +1396,7 @@ export const TestNetworkLogs = {
                     "value": "cld-akam;dur=6;start=2024-02-21T11:41:56.579Z;desc=hit,rtt;dur=414,content-info;desc=\"width=32,height=32,bytes=388,owidth=32,oheight=32,obytes=2238,ef=(1,11,13,17,30,97)\""
                 }
             ],
-            "statusCode": 200,
+            "statusCode": 404,
             "statusLine": "HTTP/1.1 200",
             "createdAt": "2024-02-26T05:48:16.925Z"
         }

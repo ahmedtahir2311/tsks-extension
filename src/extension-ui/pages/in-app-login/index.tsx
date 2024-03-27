@@ -32,8 +32,8 @@ const InAppLogin = ({ setIsManualAuth }) => {
       const res = await login({ ...data });
 
       const accessToken = res?.headers?.authorization;
-      storeToken.set(accessToken);
-      setIsManualAuth(true);
+      storeToken.set(accessToken)
+      setIsManualAuth(true)
     } catch (error) {
       console.error('Error during login:', error);
     }

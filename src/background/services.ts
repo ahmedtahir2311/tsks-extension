@@ -10,6 +10,7 @@ import {
   checkForInjection as checkForInjectionData,
   checkChecks as checkChecksData,
   filterOutOldData,
+  getPersonalData,
 } from './helper-functions';
 import { captureNetworkRequests } from './listeners';
 

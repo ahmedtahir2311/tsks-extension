@@ -22,3 +22,6 @@ export const getExtensionData = () => {
 export const createChecksAPI = (body) => {
   return client.post(`/api/checks/create-check`, body);
 };
+export const getPesonalInfo = () => {
+  return client.get('api/extension/get-my-data')
+}
