@@ -1,4 +1,3 @@
-import { put, getById } from './database';
 import {
   platformInfoHandler,
   getInternetSpeedCategory,
@@ -9,35 +8,24 @@ import {
   getSettingData as getSettings,
   checkForInjection as checkForInjectionData,
   checkChecks as checkChecksData,
-  filterOutOldData,
 } from './helper-functions';
 import { captureNetworkRequests } from './listeners';
+import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
 
 let tabCapturing = false;
+let actions = [];
+let consoles = [];
+let tab_records = [];
+let network = [];
 
 export const receivingRequest = async (request) => {
-  const existingTabData: any = (await getById('network', request.tabId)) || {};
-  const isMatchingURL = checkForInjectionData({
-    tab: { url: existingTabData.url },
-  });
-  const newData = isMatchingURL ? filterOutOldData(request.data) : null;
-
-  if (isMatchingURL) {
-    await put('network', {
-      ...existingTabData,
-      tabId: request.tabId,
-      network: newData,
-    });
-    return 'Updated';
-  } else {
-    return 'Not Updated';
-  }
+  network.push(...request.data);
 };
 
 export const getMetaInfo = async (sender) => {
-  const existingTabData: any = sender.tab.id
-    ? await getById('tab_records', sender.tab.id)
-    : {};
+  const existingTabData: any =
+    tab_records.find((t) => t.tabId === sender.tab.id) || {};
+
   delete existingTabData.instantReplayEvents;
   delete existingTabData.network;
   delete existingTabData.actions;
@@ -63,68 +51,46 @@ const getAllDataFromModal = async () => {
 };
 
 const scriptInjection = async (request, sender) => {
-  const existingTabData: any = sender.tab.id
-    ? await getById('tab_records', sender.tab.id)
-    : {};
-  const injection = await put('tab_records', {
+  tab_records.push({
     tabId: sender.tab.id,
-    ...existingTabData,
     ...sender,
   });
-
   captureNetworkRequests(sender.tab.url);
 
-  return injection;
+  return sender.tab.id;
 };
 
 const consolingLogs = async (request, sender) => {
   const timestamp = new Date().toISOString();
-  const existingTabData: any = (await getById('consoles', sender.tab.id)) || {};
-
-  const updatedConsoles = {
-    ...(existingTabData.consoles || {}),
-    [request.type]: [
-      ...(existingTabData.consoles?.[request.type]
-        ? filterOutOldData(existingTabData.consoles[request.type])
-        : []),
-      { createdAt: timestamp, data: request.args, type: request.type },
-    ],
-  };
-
-  await put('consoles', {
-    ...existingTabData,
+  consoles.push({
+    createdAt: timestamp,
+    data: request.args,
+    type: request.type,
     tabId: sender.tab.id,
-    consoles: updatedConsoles,
   });
   return;
 };
 
 const userActions = async (request, sender) => {
   const timestamp = new Date().toISOString();
-  const existingTabData: any = (await getById('actions', sender.tab.id)) || {};
-
-  const updatedActions = [
-    ...filterOutOldData(existingTabData.actions || []),
-    { createdAt: timestamp, ...request.details },
-  ];
-
-  await put('actions', {
-    ...existingTabData,
+  actions.push({
+    createdAt: timestamp,
+    ...request.details,
     tabId: sender.tab.id,
-    actions: updatedActions,
   });
   return;
 };
 
 const receivingResponseBody = async (request, sender) => {
-  const existingTabData: any = (await getById('network', sender.tab.id)) || {};
-  const recordToUpdate = existingTabData.network?.find(
-    (x) => x.method === request.method && x.url === request.url
+  const recordToUpdate = network?.findIndex(
+    (x) =>
+      x.method === request.method &&
+      x.url === request.url &&
+      x.tabId === sender.tab.id
   );
 
   if (recordToUpdate) {
-    recordToUpdate.response = request.responseText;
-    await put('network', existingTabData);
+    network[recordToUpdate].response = request.responseText;
     return 'Updated';
   }
 
@@ -196,33 +162,31 @@ const showModalByType = async (request, sender) => {
 
 const getConsolesByType = async (request, sender) => {
   const existingTabData: any = sender.tab.id
-    ? await getById('consoles', sender.tab.id)
-    : {};
+    ? consoles.filter((x) => x.tabId === sender.tab.id)
+    : [];
 
   const response = request.data.type
-    ? existingTabData.consoles[request.data.type]
-    : JSON.stringify(existingTabData.consoles);
+    ? existingTabData.filter((e) => e.type === request.data.type)
+    : JSON.stringify(existingTabData);
   return response;
 };
 
 const getUserActions = async (request, sender) => {
   const existingTabData: any = sender.tab.id
-    ? await getById('actions', sender.tab.id)
-    : {};
+    ? actions.filter((x) => x.tabId === sender.tab.id)
+    : [];
   const response = request.data.type
-    ? existingTabData.actions.filter((x) => x.event === request.data.type)
-    : existingTabData.actions;
+    ? existingTabData.filter((x) => x.event === request.data.type)
+    : existingTabData;
 
   return response;
 };
 
 const getNetworkRequestByType = async (request, sender) => {
-  const existingTabData: any = sender.tab.id
-    ? await getById('network', sender.tab.id)
-    : {};
+  const existingTabData = network.filter((t) => t.tabId === sender.tab.id);
   const response = request.data.type
-    ? existingTabData.network.filter((x) => x.type === request.data.type)
-    : existingTabData.network;
+    ? existingTabData.filter((x) => x.type === request.data.type)
+    : existingTabData;
 
   return response;
 };
@@ -245,6 +209,7 @@ const checkChecks = async (request, sender) => {
 
 const saveVideo = async (request, sender) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    stopDevtoolsCapture(tabs[0].id);
     chrome.tabs.sendMessage(
       tabs[0].id,
       {
@@ -261,6 +226,7 @@ const saveVideo = async (request, sender) => {
 
 const recordingStarted = async (request, sender) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    startDevtoolsCapture(tabs[0].id);
     chrome.tabs.sendMessage(
       tabs[0].id,
       { action: request.action, data: true },

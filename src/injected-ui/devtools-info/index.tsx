@@ -65,7 +65,7 @@ const DevtoolsInfo: React.FC<DevtoolsInfoProps> = ({
         const networkData: any = await getNetworkRequestByType('');
 
         setActions(actionsData?.data || []);
-        setConsoles(JSON.parse(consolesData?.data) || {});
+        setConsoles(JSON.parse(consolesData.data) || {});
         if (networkData?.data) {
           const networksRequest = hashingNetworkData(networkData.data);
           if (networksRequest['All'].length) {
