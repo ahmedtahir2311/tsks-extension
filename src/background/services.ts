@@ -6,7 +6,6 @@ import {
   showModalByType as showModal,
   sendSettingData as sendSettings,
   getSettingData as getSettings,
-  checkForInjection as checkForInjectionData,
   checkChecks as checkChecksData,
 } from './helper-functions';
 import { captureNetworkRequests } from './listeners';
@@ -58,6 +57,32 @@ const scriptInjection = async (request, sender) => {
   captureNetworkRequests(sender.tab.url);
 
   return sender.tab.id;
+};
+
+export const onTabCreated = (tab) => {
+  tab_records.push({
+    tabId: tab.id,
+    ...tab,
+  });
+};
+
+export const onTabRemoved = (tabId) => {
+  tab_records = tab_records.filter((t) => t.tabId !== tabId);
+  consoles = consoles.filter((c) => c.tabId !== tabId);
+  actions = actions.filter((a) => a.tabId !== tabId);
+  network = network.filter((n) => n.tabId !== tabId);
+};
+
+export const onTabUpdated = (tabId, changeInfo, tab) => {
+  tab_records = tab_records.map((t) => {
+    if (t.tabId === tabId) {
+      return {
+        ...t,
+        ...tab,
+      };
+    }
+    return t;
+  });
 };
 
 const consolingLogs = async (request, sender) => {
@@ -160,47 +185,12 @@ const showModalByType = async (request, sender) => {
   return await showModal(request, sender);
 };
 
-const getConsolesByType = async (request, sender) => {
-  const existingTabData: any = sender.tab.id
-    ? consoles.filter((x) => x.tabId === sender.tab.id)
-    : [];
-
-  const response = request.data.type
-    ? existingTabData.filter((e) => e.type === request.data.type)
-    : JSON.stringify(existingTabData);
-  return response;
-};
-
-const getUserActions = async (request, sender) => {
-  const existingTabData: any = sender.tab.id
-    ? actions.filter((x) => x.tabId === sender.tab.id)
-    : [];
-  const response = request.data.type
-    ? existingTabData.filter((x) => x.event === request.data.type)
-    : existingTabData;
-
-  return response;
-};
-
-const getNetworkRequestByType = async (request, sender) => {
-  const existingTabData = network.filter((t) => t.tabId === sender.tab.id);
-  const response = request.data.type
-    ? existingTabData.filter((x) => x.type === request.data.type)
-    : existingTabData;
-
-  return response;
-};
-
 const sendSettingData = async (request, sender) => {
   return await sendSettings(request, sender);
 };
 
 const getSettingData = async (request, sender) => {
   return await getSettings(request, sender);
-};
-
-const checkForInjection = async (request, sender) => {
-  return await checkForInjectionData(sender);
 };
 
 const checkChecks = async (request, sender) => {
@@ -249,12 +239,8 @@ export default {
   userActions,
   receivingResponseBody,
   showModalByType,
-  getConsolesByType,
-  getUserActions,
-  getNetworkRequestByType,
   sendSettingData,
   getSettingData,
-  checkForInjection,
   checkChecks,
   saveVideo,
   recordingStarted,

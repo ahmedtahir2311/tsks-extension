@@ -23,8 +23,7 @@ export function startCapturingNetworkRequests() {
           );
         }
       } catch (error) {
-        console.info('why was this printed?', error);
-        // return error;
+        console.info(error);
       }
     });
     return originalXHROpen.apply(this, arguments);

@@ -3,7 +3,12 @@ import {
   processResponseDetails,
   updateRequestHeaders,
 } from './helper-functions';
-import allServices, { getTabCapturing } from './services';
+import allServices, {
+  getTabCapturing,
+  onTabCreated,
+  onTabRemoved,
+  onTabUpdated,
+} from './services';
 
 let tabsCaptured = [];
 
@@ -19,6 +24,18 @@ export default () => {
 
   chrome.runtime.onInstalled.addListener(() => {
     // initializeDatabase();
+  });
+
+  chrome.tabs.onCreated.addListener((tab) => {
+    onTabCreated(tab);
+  });
+
+  chrome.tabs.onRemoved.addListener((tabId) => {
+    onTabRemoved(tabId);
+  });
+
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    onTabUpdated(tabId, changeInfo, tab);
   });
 
   chrome.runtime.onMessageExternal.addListener(
