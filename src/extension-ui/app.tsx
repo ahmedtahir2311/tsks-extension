@@ -56,32 +56,32 @@ const App = () => {
   useEffect(() => {
     if (accessToken) {
       fetchData();
-      getGeolocationDetails()
-      getPersonalInformation()
+      getGeolocationDetails();
+      getPersonalInformation();
     }
   }, [accessToken]);
 
   const getPersonalInformation = async () => {
     try {
-      const data = await getPesonalInfo()
-      console.log(data?.data?.user)
-      storeDataChromeStorage.set('personalData', data?.data?.user)
-      return data
+      const data = await getPesonalInfo();
+      console.log(data?.data?.user);
+      storeDataChromeStorage.set('personalData', data?.data?.user);
+      return data;
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }
+  };
   const getGeolocationDetails = async () => {
     try {
       const response = await fetch('http://ip-api.com/json');
       const data = await response.json();
       const { city, country } = data;
-      const location = `${country}`
-      storeDataChromeStorage.set('location', location)
-      return location
+      const location = `${country}`;
+      storeDataChromeStorage.set('location', location);
+      return location;
     } catch (error) {
       console.error('Error fetching location details:', error);
-      return "Can't fetch location"
+      return "Can't fetch location";
     }
   };
 
@@ -106,13 +106,14 @@ const App = () => {
           <Routes>
             {accessToken ? (
               <>
-                <Route path="/" element={
-                  <Home
-                    onUrlAddition={fetchData}
-                    extensionSetting={extensionData}
-                  />
-                  // <LaunchAnimationComponent />
-                }
+                <Route
+                  path="/"
+                  element={
+                    <Home
+                      onUrlAddition={fetchData}
+                      extensionSetting={extensionData}
+                    />
+                  }
                 />
                 <Route
                   path="/settings"

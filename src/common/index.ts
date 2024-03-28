@@ -1,6 +1,5 @@
 // ALl scripts or functions to be used for both extension and injected scripts etc
 //all the functions that send Data from ExtensionUI to MainWindowTab would be written here
-import { record } from 'rrweb';
 
 import {
   getGeolocationDetails,
@@ -50,11 +49,6 @@ const getAllDataFromModal = async () => {
 
 const showModalByType = async (type) => {
   const resp = await query.post('showModalByType', { type });
-  // return resp;
-};
-
-const sendInstantRecordEvent = async (data) => {
-  const resp = await query.post('sendInstantRecordEvent', data);
   return resp;
 };
 
@@ -77,7 +71,6 @@ export {
   checkChecks,
   showModalByType,
   getAllDataFromModal,
-  sendInstantRecordEvent,
   sendSettingData,
   getSettingData,
 };

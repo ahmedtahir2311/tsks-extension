@@ -3,7 +3,6 @@ import ButtonCustom from '../button-custom';
 import { checkChecks } from '../../common';
 import { mediaTypes } from '../../constants';
 import style from './submit-check.module.scss';
-import BugIcon from '../../assets/icons/bug-icon';
 import { GeneralInfoType } from '../../types/general-info';
 import { ExtensionSettingsTypes } from '../../types/extension-data-types';
 import DownloadIcon from '../../assets/icons/download-icon';
@@ -106,11 +105,6 @@ const SubmitCheck = ({
         <DownloadIcon isActive={isHovering} />
       </div>
       <div className={style.innerBtn}>
-        {/* <ButtonCustom
-                    iconStart={<BugIcon />}
-                    text={"Report bug to Cross Check App  "}
-                    btnClass={style.strokeBtn}
-                /> */}
         <ButtonCustom
           text={'Create'}
           handleClick={onSubmit}
