@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-import style from "./collapsible.module.scss";
-import ArrowDownIcon from "../../assets/icons/arrow-down-icon";
-import { statusCodes, statusColors } from "../../constants";
+import style from './collapsible.module.scss';
+import ArrowDownIcon from '../../assets/icons/arrow-down-icon';
+import { statusCodes, statusColors } from '../../constants';
 
 const CollapsibleData = ({ data }) => {
   const [show, setShow] = useState(true);
@@ -37,13 +37,13 @@ const CollapsibleData = ({ data }) => {
                   <div className={style.right}>
                     <span
                       style={{
-                        display: "inline-block",
-                        width: "10px",
-                        height: "10px",
+                        display: 'inline-block',
+                        width: '10px',
+                        height: '10px',
                         background: statusColors[data.statusCode],
-                        borderRadius: "50%",
+                        borderRadius: '50%',
 
-                        marginRight: "10px",
+                        marginRight: '10px',
                       }}
                     />
                     {`${data.statusCode} ${statusCodes[data.statusCode]}`}
@@ -70,9 +70,9 @@ const CollapsibleData = ({ data }) => {
         <div className={style.title} onClick={() => setShow2(!show2)}>
           <div
             style={{
-              rotate: show2 ? "" : " 270deg",
-              background: "none",
-              border: "none",
+              rotate: show2 ? '' : ' 270deg',
+              background: 'none',
+              border: 'none',
             }}
           >
             <ArrowDownIcon />
@@ -82,14 +82,14 @@ const CollapsibleData = ({ data }) => {
         </div>
         {show2 && (
           <div className={style.child}>
-            {data.responseHeaders.length
-              ? data.responseHeaders.map((x) => (
+            {data?.responseHeaders?.length
+              ? data?.responseHeaders?.map((x) => (
                   <div className={style.row}>
                     <div className={style.left}>{x.name}:</div>
                     <div className={style.right}>{x.value}</div>
                   </div>
                 ))
-              : "No Data"}
+              : 'No Data'}
           </div>
         )}
       </div>
@@ -97,9 +97,9 @@ const CollapsibleData = ({ data }) => {
         <div className={style.title} onClick={() => setShow3(!show3)}>
           <div
             style={{
-              rotate: show3 ? "" : " 270deg",
-              background: "none",
-              border: "none",
+              rotate: show3 ? '' : ' 270deg',
+              background: 'none',
+              border: 'none',
             }}
           >
             <ArrowDownIcon />
@@ -122,7 +122,7 @@ const CollapsibleData = ({ data }) => {
                     <div className={style.right}>{x.value}</div>
                   </div>
                 ))
-              : "No Data"}
+              : 'No Data'}
           </div>
         )}
       </div>

@@ -1,17 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { Modal } from "../components";
-import GeneralInfo from "./general-info";
-import ViewInfo from "./view-info";
-import DevtoolsInfo from "./devtools-info";
-import { checkMicrophonePermission } from "../utils/helper";
-import { getAllDataFromModal, showModalByType } from "../common";
-import style from "./app.module.scss";
-import { ModeEnum } from "../enums/ModeEnums.enum";
-import { ModalActionEnum } from "../enums/ModalActionEnum.enum";
-import SubmitCheck from "../components/submit-check";
-import { GeneralInfoType } from "../types/general-info";
-import StopRecording from "../components/stop-recording-container";
-import { storeDataChromeStorage } from "../utils/access-token-util";
+import React, { useEffect, useState } from 'react';
+import { Modal } from '../components';
+import ViewInfo from './view-info';
+import { checkMicrophonePermission } from '../utils/helper';
+import { getAllDataFromModal, showModalByType } from '../common';
+import style from './app.module.scss';
+import { ModeEnum } from '../enums/ModeEnums.enum';
+import { ModalActionEnum } from '../enums/ModalActionEnum.enum';
+import SubmitCheck from '../components/submit-check';
+import { GeneralInfoType } from '../types/general-info';
+import StopRecording from '../components/stop-recording-container';
+
 interface ModalState {
   isOpen: boolean;
   type: ModalActionEnum | string;
@@ -27,7 +25,6 @@ function InjectedApp() {
       ? ModalActionEnum.SCREEN_RECORDING
       : '',
   });
-  const [generalLoading, setGeneralLoading] = useState(false);
   const [audioPermission, setAudioPermission] = useState<boolean>(false);
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
   const [editedImage, setEditedImage] = useState<string>('');
@@ -93,14 +90,10 @@ function InjectedApp() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setGeneralLoading(true);
         const data = await getAllDataFromModal();
-        console.log("dataaaa", data)
         setGeneralInfo(data);
       } catch (error) {
         console.error('Error fetching data:', error);
-      } finally {
-        setGeneralLoading(false);
       }
     };
     fetchData();
@@ -125,7 +118,7 @@ function InjectedApp() {
   const closeModal = () => setIsModalOpen({ isOpen: false, type: '' });
 
   return (
-    <div className="crosscheck-root" style={{ position: "relative" }}>
+    <div className="crosscheck-root" style={{ position: 'relative' }}>
       {Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI) && (
         <div>
           <p>Enum Dropdown Example</p>
@@ -176,17 +169,6 @@ function InjectedApp() {
                 />
               </div>
             }
-          />
-          <GeneralInfo generalInfo={generalInfo} />
-          <DevtoolsInfo
-            onClose={closeModal}
-            extensionData={isModalOpen?.extensionData}
-            trimValues={trimValues}
-            setTrim={setTrimValues}
-            editedImage={editedImage}
-            type={isModalOpen.type}
-            viewInfo={{ data: isModalOpen.data, preview: isModalOpen.preview }}
-            generalInfo={generalInfo}
           />
         </Modal>
       )}

@@ -5,7 +5,7 @@ import { record } from 'rrweb';
 import {
   getGeolocationDetails,
   getScreenDimensions,
-  getPersonalInformation
+  getPersonalInformation,
 } from '../background/helper-functions';
 
 const query = {
@@ -37,17 +37,16 @@ const callBackgroundService = async (url, body?: {}) => {
 const getAllDataFromModal = async () => {
   const screenDimension = getScreenDimensions();
   const geoLocation = await getGeolocationDetails();
-  const personalData = await getPersonalInformation()
+  const personalData = await getPersonalInformation();
   const resp: any = await query.get('getAllDataFromModal');
   const responseData = {
     ...resp.data,
     screenDimension,
     geoLocation,
-    personalData
+    personalData,
   };
   return responseData;
 };
-
 
 const showModalByType = async (type) => {
   const resp = await query.post('showModalByType', { type });
@@ -59,19 +58,6 @@ const sendInstantRecordEvent = async (data) => {
   return resp;
 };
 
-const getConsolesByType = async (type) => {
-  const resp = await query.post('getConsolesByType', { type });
-  return resp;
-};
-
-const getUserActions = async (type) => {
-  const resp = await query.post('getUserActions', { type });
-  return resp;
-};
-const getNetworkRequestByType = async (type) => {
-  const resp = await query.post('getNetworkRequestByType', { type });
-  return resp;
-};
 const sendSettingData = async (data) => {
   const resp = await query.post('sendSettingData', { ...data });
 
@@ -79,10 +65,6 @@ const sendSettingData = async (data) => {
 };
 const getSettingData = async () => {
   const resp = await query.get('getSettingData');
-  return resp;
-};
-const checkForInjection = async () => {
-  const resp = await query.get('checkForInjection');
   return resp;
 };
 
@@ -96,10 +78,6 @@ export {
   showModalByType,
   getAllDataFromModal,
   sendInstantRecordEvent,
-  getConsolesByType,
-  getUserActions,
-  getNetworkRequestByType,
   sendSettingData,
   getSettingData,
-  checkForInjection,
 };
