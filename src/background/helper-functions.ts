@@ -34,8 +34,9 @@ export const platformInfoHandler = async () => {
     linux: 'Linux',
     openbsd: 'OpenBSD',
   };
-  const formattedDeviceInfo = `${platformNameMap[platformInfo.os] || platformInfo.os
-    } (${platformInfo.arch}) ${getOSVersion()} `;
+  const formattedDeviceInfo = `${
+    platformNameMap[platformInfo.os] || platformInfo.os
+  } (${platformInfo.arch}) ${getOSVersion()} `;
   return formattedDeviceInfo;
 };
 
@@ -86,14 +87,14 @@ export function getScreenDimensions() {
 }
 
 export const getGeolocationDetails = async () => {
-  const location = await storeDataChromeStorage.get('location')
-  return location
+  const location = await storeDataChromeStorage.get('location');
+  return location;
 };
 
 export const getPersonalInformation = async () => {
-  const personalData = await storeDataChromeStorage.get('personalData')
-  return personalData
-}
+  const personalData = await storeDataChromeStorage.get('personalData');
+  return personalData;
+};
 interface NetworkInformation {
   type: string; // e.g., "wifi", "cellular", "ethernet"
   downlink: number; // estimated effective bandwidth in megabits per second
@@ -198,17 +199,6 @@ export const getSettingData = async (request, sender) => {
   return data.extensionData;
 };
 
-export const checkForInjection = async (sender) => {
-  const extensionData = await chrome.storage.local.get('extensionData');
-  const extensionSetting = extensionData?.extensionData || {};
-  const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
-
-  const isMatchingUrl = enabledUrls.some((urlPattern) =>
-    new RegExp(urlPattern).test(sender.tab.url)
-  );
-
-  return isMatchingUrl ? true : false;
-};
 export const checkChecks = async (request, sender) => {
   try {
     const metaInfo = await getMetaInfo(sender);
