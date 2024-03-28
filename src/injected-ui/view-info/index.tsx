@@ -50,7 +50,7 @@ const ViewInfo = ({
       </>
     ),
     [ModalActionEnum.SCREEN_RECORDING]: (
-      <div style={{ flex: 1, height: '100%' }}>
+      <div style={{ flex: 1}}>
         <BasePlayer
           type={VideoPlayerEnum.VIDEO}
           onTrimChange={(vals: []) => onTrim(vals)}

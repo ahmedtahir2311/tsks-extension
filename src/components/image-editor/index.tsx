@@ -29,8 +29,9 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
   const includeUI = {
     uiSize: {
+      
       width: '100%',
-      height: `${window.innerHeight - 250}px`,
+      height: `${window.innerHeight - 260}px`,
     },
     // menu: ['crop'],
     // initMenu: "crop",
