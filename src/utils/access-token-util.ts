@@ -34,3 +34,25 @@ export const storeToken = {
     }
   }
 };
+
+
+export const storeDataChromeStorage = {
+  get: (key) => {
+    return new Promise((resolve, reject) => {
+      chrome.storage.local.get(key, (data) => {
+        if (chrome.runtime.lastError) {
+          reject(chrome.runtime.lastError);
+        } else {
+          resolve(data[key]);
+        }
+      });
+    });
+  },
+  set: (key, value) => {
+    chrome.storage.local.set({ [key]: value });
+  },
+  remove: (key) => {
+    chrome.storage.local.remove(key);
+  }
+};
+

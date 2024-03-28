@@ -20,13 +20,8 @@
     "activeTab",
     "tabs",
     "storage",
-    "scripting",
-    "declarativeNetRequest",
-    "declarativeNetRequestFeedback",
     "webRequest",
     "unlimitedStorage",
-    "debugger",
-    "geolocation",
     "tabCapture",
     "offscreen"
   ],
@@ -43,10 +38,12 @@
     {
       "matches": ["<all_urls>"],
       "js": ["src/content-scripts/content-script.tsx"]
-    },
+    }
+  ],
+  "web_accessible_resources": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["src/content-scripts/inject.ts"]
+      "resources": ["assets/inject.js"],
+      "matches": ["<all_urls>"]
     }
   ],
   "externally_connectable": {

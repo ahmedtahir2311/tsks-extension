@@ -5,4 +5,5 @@ export type GeneralInfoType = {
     internetSpeedInfo?: string;
     screenDimension?: string;
     url?: string;
+    personalData?: {};
 };

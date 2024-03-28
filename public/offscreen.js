@@ -41,7 +41,6 @@ async function startRecording(streamId, preview) {
   const source = output.createMediaStreamSource(media);
   source.connect(output.destination);
 
-
   // Start recording.
   recorder = new MediaRecorder(media, { mimeType: 'video/webm' });
   recorder.ondataavailable = (event) => data.push(event.data);
@@ -54,9 +53,9 @@ async function startRecording(streamId, preview) {
     reader.onloadend = () => {
       const base64data = reader.result;
       chrome.runtime.sendMessage({
-        action: 'save-video',
+        action: 'saveVideo',
         data: base64data,
-        preview: preview
+        preview: preview,
       });
     };
 
@@ -65,7 +64,7 @@ async function startRecording(streamId, preview) {
     data = [];
   };
   chrome.runtime.sendMessage({
-    action: 'recording-started',
+    action: 'recordingStarted',
   });
   recorder.start();
 

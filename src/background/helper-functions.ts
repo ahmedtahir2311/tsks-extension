@@ -1,8 +1,5 @@
-import { createChecksAPI } from '../api/v1/myApi';
-import {
-  // getInstantReplays,
-  getMetaInfo
-} from './dbServices';
+import { storeDataChromeStorage } from '../utils/access-token-util';
+import { getMetaInfo, receivingRequest } from './services';
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -37,8 +34,9 @@ export const platformInfoHandler = async () => {
     linux: 'Linux',
     openbsd: 'OpenBSD',
   };
-  const formattedDeviceInfo = `${platformNameMap[platformInfo.os] || platformInfo.os
-    } (${platformInfo.arch}) ${getOSVersion()} `;
+  const formattedDeviceInfo = `${
+    platformNameMap[platformInfo.os] || platformInfo.os
+  } (${platformInfo.arch}) ${getOSVersion()} `;
   return formattedDeviceInfo;
 };
 
@@ -88,36 +86,14 @@ export function getScreenDimensions() {
   return `${screenWidth}x${screenHeight}`;
 }
 
-//get GeoLocation Details
 export const getGeolocationDetails = async () => {
-  return new Promise((resolve, reject) => {
-    if ('geolocation' in navigator) {
-      navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-        if (status.state === 'granted') {
-          navigator.geolocation.getCurrentPosition(
-            async (position) => {
-              try {
-                const locationDetails = await fetch(
-                  `https://api.opencagedata.com/geocode/v1/json?q=${position.coords.latitude}+${position.coords.longitude}&key=898e0105618f47279980ce9dde234108`
-                ).then((res) => res.json());
+  const location = await storeDataChromeStorage.get('location');
+  return location;
+};
 
-                resolve(locationDetails?.results?.[0].formatted);
-              } catch (error) {
-                reject("Error fetching location details");
-              }
-            },
-            (error) => {
-              reject("Error getting geolocation");
-            }
-          );
-        } else {
-          resolve('Geolocation not enabled');
-        }
-      });
-    } else {
-      reject('Geolocation API not supported');
-    }
-  });
+export const getPersonalInformation = async () => {
+  const personalData = await storeDataChromeStorage.get('personalData');
+  return personalData;
 };
 interface NetworkInformation {
   type: string; // e.g., "wifi", "cellular", "ethernet"
@@ -165,35 +141,28 @@ export const filterOutOldData = (existingData) => {
 };
 
 //showing of Modal on the Base of Types
-export const showModalByType = async (request, sender, db) => {
-
+export const showModalByType = async (request, sender) => {
   // Function to capture screenshot and send message
   const captureAndSendMessage = async (activeTab) => {
-     const extensionData = await chrome.storage.local.get('extensionData');
+    const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
-    
+
     const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
-      format: "png",
+      format: 'png',
     });
     if (request.data.type === 'captureScreenShot') {
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
         data: { type: request.type, captureUrl: url },
-        extensionSetting: extensionSetting
+        extensionSetting: extensionSetting,
       });
-    } 
-    // else if (request.data.type === 'playInstantReplays') {
-    //   const instantReplayEvents = await getInstantReplays(
-    //     request,
-    //     { tab: { id: activeTab.id } },
-    //     // db
-    //   );
-    //   chrome.tabs.sendMessage(activeTab.id, {
-    //     action: request.data.type,
-    //     preview: url,
-    //     data: instantReplayEvents,
-    //   });
-    // }
+    } else if ((request.data.type = 'screenRecording')) {
+      chrome.tabs.sendMessage(activeTab.id, {
+        action: request.data.type,
+        data: { type: request.type, captureUrl: url },
+        extensionSetting: extensionSetting,
+      });
+    }
   };
 
   // Event listener for tab update
@@ -206,32 +175,20 @@ export const showModalByType = async (request, sender, db) => {
   };
 
   // Query for active tab
-  chrome.tabs.query({ active: true, currentWindow: true }, async function (tabs) {
-    const activeTab = tabs[0];
-    console.log("tabs console", tabs)
-    if (activeTab?.status === 'complete') {
-      // If the tab is already loaded, capture screenshot and send message
-      captureAndSendMessage(activeTab);
-    } else {
-      // If the tab is not yet loaded, wait for tab update event
-      chrome.tabs.onUpdated.addListener(tabUpdateListener);
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      const activeTab = tabs[0];
+      if (activeTab?.status === 'complete') {
+        // If the tab is already loaded, capture screenshot and send message
+        captureAndSendMessage(activeTab);
+      } else {
+        // If the tab is not yet loaded, wait for tab update event
+        chrome.tabs.onUpdated.addListener(tabUpdateListener);
+      }
     }
-  });
+  );
 };
-
-
-//Staring Instant Record
-// export const startInstantReplay = async () => {
-//   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-//     const activeTab = tabs[0];
-//     // Send a message to the content script (injected UI)
-//     chrome.tabs.sendMessage(
-//       activeTab.id,
-//       { action: 'startInstantRecording' },
-//       function (response) { }
-//     );
-//   });
-// };
 
 export const sendSettingData = async (request, sender) => {
   thresHoldTime = request.data.replayDuration;
@@ -242,18 +199,7 @@ export const getSettingData = async (request, sender) => {
   return data.extensionData;
 };
 
-export const checkForInjection = async (sender) => {
-  const extensionData = await chrome.storage.local.get('extensionData');
-  const extensionSetting = extensionData?.extensionData || {};
-  const enabledUrls = extensionSetting?.alwaysEnableUrls || [];
-
-  const isMatchingUrl = enabledUrls.some((urlPattern) =>
-    new RegExp(urlPattern).test(sender.tab.url)
-  );
-
-  return isMatchingUrl ? true : false;
-};
-export const checkChecks = async (request, sender, db) => {
+export const checkChecks = async (request, sender) => {
   try {
     const metaInfo = await getMetaInfo(sender);
 
@@ -265,9 +211,8 @@ export const checkChecks = async (request, sender, db) => {
     if (token?.accessToken) {
       headers['Authorization'] = token.accessToken;
     }
-    console.log(request, metaInfo);
 
-    const res = await fetch('https://api-dev.crosscheck.cloud/api/checks/create-check', {
+    const res = await fetch('http://localhost:8080/api/checks/create-check', {
       method: 'POST',
       body: JSON.stringify({
         ...request.data,
@@ -282,12 +227,54 @@ export const checkChecks = async (request, sender, db) => {
     } else {
       return 'No data ';
     }
-
-    // const res = await createChecksAPI({
-    //   ...request.data,
-    //   metaInfo,
-    // });
   } catch (error) {
     return 'No data ';
+  }
+};
+
+export const processRequestDetails = (tabRequests, requestDetails) => {
+  if (requestDetails.requestBody && requestDetails.requestBody.raw) {
+    const rawBytes = requestDetails.requestBody.raw[0].bytes;
+    const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
+
+    const indexToUpdate = tabRequests?.findIndex(
+      (x) => x.requestId === requestDetails.requestId
+    );
+    if (indexToUpdate !== -1) {
+      tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
+    } else {
+      tabRequests.push({ ...requestDetails, requestBody });
+    }
+  } else {
+    tabRequests.push({ ...requestDetails });
+  }
+};
+
+export const updateRequestHeaders = (tabRequests, requestDetails) => {
+  const indexToUpdate = tabRequests?.findIndex(
+    (x) => x.requestId === requestDetails.requestId
+  );
+  if (indexToUpdate !== -1) {
+    tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
+  }
+};
+
+export const processResponseDetails = async (
+  tabRequests,
+  responseDetails,
+  url
+) => {
+  const indexToUpdate = tabRequests?.findIndex(
+    (x) => x.requestId === responseDetails.requestId
+  );
+  if (indexToUpdate !== -1) {
+    const timestamp = new Date().toISOString();
+    tabRequests[indexToUpdate] = {
+      ...tabRequests[indexToUpdate],
+      ...responseDetails,
+      createdAt: timestamp,
+    };
+
+    receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
 };
