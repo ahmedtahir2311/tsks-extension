@@ -5,8 +5,8 @@ const client = axios.create({
   baseURL:
     //  import.meta.env.VITE_BACKEND_URL,
     //    process.env.REACT_APP_API_URL ||
-    "http://localhost:8080",
-    // 'https://api-dev.crosscheck.cloud',
+    // "http://localhost:8080",
+    'https://api-dev.crosscheck.cloud',
 });
 
 export const setAuthHeader = (token) => {

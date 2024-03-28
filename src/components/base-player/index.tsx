@@ -79,31 +79,29 @@ const BasePlayer = ({ source, type, onTrimChange }: BasePlayerProps) => {
   return (
     <>
       <div className={style.heightClass}>
-        {Boolean(type === VideoPlayerEnum.VIDEO) && (
-          <div className={style.videoClass}>
-            <video ref={videoRef} onLoadedMetadata={handleMetadataLoaded}>
-              <source
-                src={
-                  Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
-                    ? TestVideo
-                    : source
-                }
-              />
-            </video>
-          </div>
-        )}
-        <BaseTrimmer
-          startTime={startTime as any}
-          endTime={endTime as any}
-          onChange={handleChange}
-          playPause={togglePlay}
-          setIsPlaying={setIsPlaying}
-          isPlaying={isPlaying}
-          videoLength={videoDuration ? videoDuration : null}
-          playHeadChange={handlePlayHead}
-          currentTime={currentTime}
-        />
+        <div className={style.videoClass}>
+          <video ref={videoRef} onLoadedMetadata={handleMetadataLoaded}>
+            <source
+              src={
+                Boolean(import.meta.env.MODE === ModeEnum.INJECTED_UI)
+                  ? TestVideo
+                  : source
+              }
+            />
+          </video>
+        </div>
       </div>
+      <BaseTrimmer
+        startTime={startTime as any}
+        endTime={endTime as any}
+        onChange={handleChange}
+        playPause={togglePlay}
+        setIsPlaying={setIsPlaying}
+        isPlaying={isPlaying}
+        videoLength={videoDuration ? videoDuration : null}
+        playHeadChange={handlePlayHead}
+        currentTime={currentTime}
+      />
     </>
   );
 };

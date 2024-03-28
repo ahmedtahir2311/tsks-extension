@@ -162,7 +162,7 @@ const BaseTrimmer: React.FC<BaseTrimmerProps> = ({
     );
   };
   return (
-    <div>
+    <div className={style.baseTrimmerContainer}>
       <p className={style.duration}>{totalDurationTime}</p>
       <div className={style.flexClass}>
         <button className={style.btnClass} onClick={playPause}>

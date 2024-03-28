@@ -33,6 +33,7 @@ function InjectedApp() {
     const storedChecking = localStorage.getItem('checking');
     return storedChecking ? JSON.parse(storedChecking) : false;
   });
+
   useEffect(() => {
     const getMicrophonePermission = async () => {
       const permission = await checkMicrophonePermission();
@@ -145,7 +146,7 @@ function InjectedApp() {
           isModalOpen={isModalOpen.isOpen}
           handleClose={() => setIsModalOpen({ isOpen: false, type: '' })}
           type={isModalOpen.type}
-          userInformation={generalInfo?.personalData}
+        // userInformation={generalInfo?.personalData}
         >
           <ViewInfo
             onTrim={handleTrimChange}
@@ -170,6 +171,8 @@ function InjectedApp() {
               </div>
             }
           />
+          <div>second</div>
+          <div>third</div>
         </Modal>
       )}
     </div>
