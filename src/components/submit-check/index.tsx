@@ -59,8 +59,8 @@ const SubmitCheck = ({
         consoles:
           type === 'captureScreenShot'
             ? []
-            : Object.values(consoleData)?.flatMap((x) => x),
-        network: type === 'captureScreenShot' ? [] : networkData.All,
+            : (Object.values(consoleData || {}) || [])?.flatMap((x) => x),
+        network: type === 'captureScreenShot' ? [] : networkData?.All,
         tabs: viewInfo?.tabs || [],
         preview:
           viewInfo?.preview || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg',
