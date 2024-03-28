@@ -64,7 +64,6 @@ const App = () => {
   const getPersonalInformation = async () => {
     try {
       const data = await getPesonalInfo();
-      console.log(data?.data?.user);
       storeDataChromeStorage.set('personalData', data?.data?.user);
       return data;
     } catch (error) {
