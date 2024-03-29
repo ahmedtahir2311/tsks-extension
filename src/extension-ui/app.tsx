@@ -6,7 +6,7 @@ import Login from './pages/login';
 import Setting from './pages/setting';
 
 import { setAuthHeader } from '../api/axios-config';
-import { getExtensionData, getPesonalInfo } from '../api/v1/myApi';
+import { getExtensionData, getPesonalInfo } from '../api/v1/api-services';
 
 import style from './extension-menu.module.scss';
 import { sendSettingData } from '../common';

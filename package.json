@@ -8,7 +8,7 @@
     "start": "tsc && vite build --watch",
     "dev": "vite",
     "build": "tsc && vite build --mode=under-development",
-    "build:watch": "tsc && vite build --watch ",
+    "build:watch": "tsc && vite build --watch --mode=under-development ",
     "preview": "vite preview",
     "extension-ui": "vite --mode=extension-ui",
     "injected-ui": "vite --mode=injected-ui"
@@ -22,7 +22,9 @@
     "react-dom": "^18.2.0",
     "react-draggable": "^4.4.6",
     "react-hook-form": "^7.48.2",
+    "react-resizable-panels": "^2.0.16",
     "react-router-dom": "^6.22.0",
+    "redux": "^5.0.1",
     "sass": "^1.69.5",
     "tui-image-editor": "^3.15.3",
     "typescript": "^5.2.2",

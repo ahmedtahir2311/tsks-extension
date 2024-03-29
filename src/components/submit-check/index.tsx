@@ -29,9 +29,6 @@ interface SubmitCheckProps {
 const SubmitCheck = ({
   type,
   generalInfo,
-  actionData,
-  consoleData,
-  networkData,
   viewInfo,
   editedImage,
   trimValues,
@@ -45,23 +42,11 @@ const SubmitCheck = ({
     const formattedTrimValues = secondsToTimeFormat(trimValues);
     try {
       setIsSubmitting(true);
-      // setIsLoading(true)
       const body = {
         generalInfo: {
-          browser: generalInfo?.browserInfo,
-          device: generalInfo?.deviceInfo,
           country: generalInfo?.geoLocation,
-          networkSpeed: generalInfo?.internetSpeedInfo,
           viewPortSize: generalInfo?.screenDimension,
-          url: generalInfo?.url,
         },
-        actions: type === 'captureScreenShot' ? [] : actionData,
-        consoles:
-          type === 'captureScreenShot'
-            ? []
-            : (Object.values(consoleData || {}) || [])?.flatMap((x) => x),
-        network: type === 'captureScreenShot' ? [] : networkData?.All,
-        tabs: viewInfo?.tabs || [],
         preview:
           viewInfo?.preview || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg',
         mediaType: mediaTypes[type],

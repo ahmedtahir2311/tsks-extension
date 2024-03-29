@@ -11,7 +11,6 @@ function sendLog(type, args) {
     }
   });
 
-  console.info('nice nicce nice', clonedArgs);
   postMessage(
     {
       type,
@@ -29,6 +28,7 @@ export function restoreConsole() {
 }
 
 export function startCapturingLogs() {
+  console.info('Start capturing logs');
   console.log = function (...args) {
     originalConsoleLog(...args);
     sendLog('logs', args);

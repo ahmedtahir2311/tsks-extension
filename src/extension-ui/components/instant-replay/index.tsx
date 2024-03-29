@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import InstantReplayIcon from '../../../assets/icons/instant-replay-icon';
 import style from './instant-replay.module.scss';
 import { HomeProps } from '../../pages/home/home';
-import { addUrl } from '../../../api/v1/myApi';
+import { addUrl } from '../../../api/v1/api-services';
 
 const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   const [showAlwaysEnableSpan, setShowAlwaysEnableSpan] =

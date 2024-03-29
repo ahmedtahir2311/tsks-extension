@@ -146,7 +146,6 @@ function InjectedApp() {
           isModalOpen={isModalOpen.isOpen}
           handleClose={() => setIsModalOpen({ isOpen: false, type: '' })}
           type={isModalOpen.type}
-        // userInformation={generalInfo?.personalData}
         >
           <ViewInfo
             onTrim={handleTrimChange}

@@ -1,4 +1,12 @@
 import {
+  addConsole,
+  addTab,
+  addUserAction,
+  setScreenCaptureOn,
+  updateNetworkRequest,
+} from '../store/actions';
+import store from '../store/store';
+import {
   platformInfoHandler,
   getInternetSpeedCategory,
   getBrowserInfo,
@@ -8,114 +16,81 @@ import {
   getSettingData as getSettings,
   checkChecks as checkChecksData,
 } from './helper-functions';
-import { captureNetworkRequests } from './listeners';
 import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
 
-let tabCapturing = false;
-let actions = [];
-let consoles = [];
-let tab_records = [];
-let network = [];
-
 export const receivingRequest = async (request) => {
-  network.push(...request.data);
+  store.dispatch(updateNetworkRequest([...request.data]));
 };
 
 export const getMetaInfo = async (sender) => {
   const existingTabData: any =
-    tab_records.find((t) => t.tabId === sender.tab.id) || {};
-
-  delete existingTabData.instantReplayEvents;
-  delete existingTabData.network;
-  delete existingTabData.actions;
-  delete existingTabData.consoles;
+    store.getState().tabs.find((t) => t.tabId === sender.tab.id) || {};
   return existingTabData;
 };
 
-export const getTabCapturing = () => {
-  return tabCapturing;
-};
-
-const getAllDataFromModal = async () => {
-  const deviceInfo = await platformInfoHandler();
-  const internetSpeedInfo = getInternetSpeedCategory();
-  const browserInfo = getBrowserInfo();
+export const getAllDataFromModal = async () => {
+  const device = await platformInfoHandler();
+  const networkSpeed = getInternetSpeedCategory();
+  const browser = getBrowserInfo();
   const url = await getCurrentTabURL();
   return {
-    deviceInfo,
-    internetSpeedInfo,
-    browserInfo,
+    device,
+    networkSpeed,
+    browser,
     url,
   };
 };
 
 const scriptInjection = async (request, sender) => {
-  tab_records.push({
-    tabId: sender.tab.id,
-    ...sender,
-  });
-  captureNetworkRequests(sender.tab.url);
+  store.dispatch(
+    addTab({
+      tabId: sender.tab.id,
+      ...sender,
+    })
+  );
 
   return sender.tab.id;
 };
 
-export const onTabCreated = (tab) => {
-  tab_records.push({
-    tabId: tab.id,
-    ...tab,
-  });
-};
-
-export const onTabRemoved = (tabId) => {
-  tab_records = tab_records.filter((t) => t.tabId !== tabId);
-  consoles = consoles.filter((c) => c.tabId !== tabId);
-  actions = actions.filter((a) => a.tabId !== tabId);
-  network = network.filter((n) => n.tabId !== tabId);
-};
-
-export const onTabUpdated = (tabId, changeInfo, tab) => {
-  tab_records = tab_records.map((t) => {
-    if (t.tabId === tabId) {
-      return {
-        ...t,
-        ...tab,
-      };
-    }
-    return t;
-  });
-};
-
 const consolingLogs = async (request, sender) => {
   const timestamp = new Date().toISOString();
-  consoles.push({
-    createdAt: timestamp,
-    data: request.args,
-    type: request.type,
-    tabId: sender.tab.id,
-  });
+  store.dispatch(
+    addConsole({
+      createdAt: timestamp,
+      data: request.args,
+      type: request.type,
+      tabId: sender.tab.id,
+    })
+  );
   return;
 };
 
 const userActions = async (request, sender) => {
   const timestamp = new Date().toISOString();
-  actions.push({
-    createdAt: timestamp,
-    ...request.details,
-    tabId: sender.tab.id,
-  });
+  store.dispatch(
+    addUserAction({
+      createdAt: timestamp,
+      ...request.details,
+      tabId: sender.tab.id,
+    })
+  );
+
   return;
 };
 
 const receivingResponseBody = async (request, sender) => {
-  const recordToUpdate = network?.findIndex(
-    (x) =>
-      x.method === request.method &&
-      x.url === request.url &&
-      x.tabId === sender.tab.id
-  );
-
+  const recordToUpdate = store
+    .getState()
+    .networkRequests.findIndex(
+      (x) =>
+        x.method === request.method &&
+        x.url === request.url &&
+        x.tabId === sender.tab.id &&
+        Math.abs(x.timeStamp - request.timeStamp) <= 1000
+    );
   if (recordToUpdate) {
-    network[recordToUpdate].response = request.responseText;
+    store.getState().networkRequests[recordToUpdate].response =
+      request.responseText;
     return 'Updated';
   }
 
@@ -124,7 +99,7 @@ const receivingResponseBody = async (request, sender) => {
 
 const showModalByType = async (request, sender) => {
   if (request.data.type === 'startScreenRecording') {
-    tabCapturing = true;
+    store.dispatch(setScreenCaptureOn(true));
 
     //@ts-ignore
     const existingContexts = await chrome.runtime.getContexts({});
@@ -198,25 +173,28 @@ const checkChecks = async (request, sender) => {
 };
 
 const saveVideo = async (request, sender) => {
-  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    stopDevtoolsCapture(tabs[0].id);
-    chrome.tabs.sendMessage(
-      tabs[0].id,
-      {
-        action: request.action,
-        data: request?.data,
-        preview: request?.preview,
-      },
-      function (response) {
-        console.log('Response :', response);
-      }
-    );
-  });
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      stopDevtoolsCapture(tabs[0].id);
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        {
+          action: request.action,
+          data: request?.data,
+          preview: request?.preview,
+        },
+        function (response) {
+          console.log('Response :', response);
+        }
+      );
+    }
+  );
 };
 
 const recordingStarted = async (request, sender) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    startDevtoolsCapture(tabs[0].id);
+    startDevtoolsCapture(tabs[0].id, tabs[0].url);
     chrome.tabs.sendMessage(
       tabs[0].id,
       { action: request.action, data: true },
@@ -232,7 +210,6 @@ const irregularEvents = async () => {
 };
 
 export default {
-  captureNetworkRequests,
   getAllDataFromModal,
   scriptInjection,
   consolingLogs,

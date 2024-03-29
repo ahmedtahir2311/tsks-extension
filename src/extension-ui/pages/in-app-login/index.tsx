@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Checkbox, CustomButton, TextField } from '../../../components';
-import { login } from '../../../api/v1/myApi';
+import { login } from '../../../api/v1/api-services';
 import { setAuthHeader } from '../../../api/axios-config';
 
 import style from '../../extension-menu.module.scss';
@@ -32,8 +32,8 @@ const InAppLogin = ({ setIsManualAuth }) => {
       const res = await login({ ...data });
 
       const accessToken = res?.headers?.authorization;
-      storeToken.set(accessToken)
-      setIsManualAuth(true)
+      storeToken.set(accessToken);
+      setIsManualAuth(true);
     } catch (error) {
       console.error('Error during login:', error);
     }

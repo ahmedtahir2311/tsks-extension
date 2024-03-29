@@ -1,5 +1,12 @@
+import {
+  clearConsoles,
+  clearNetworkRequests,
+  clearUserActions,
+  setRecordingTabId,
+} from '../store/actions';
+import store from '../store/store';
 import { storeDataChromeStorage } from '../utils/access-token-util';
-import { getMetaInfo, receivingRequest } from './services';
+import { getMetaInfo, receivingRequest, getAllDataFromModal } from './services';
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -88,7 +95,7 @@ export function getScreenDimensions() {
 
 export const getGeolocationDetails = async () => {
   const location = await storeDataChromeStorage.get('location');
-  return location;
+  return String(location);
 };
 
 export const getPersonalInformation = async () => {
@@ -122,23 +129,6 @@ export function getInternetSpeedCategory() {
     return `Connection API not supported `;
   }
 }
-
-let thresHoldTime = 5;
-//this Function will Filter Out the existing data that has passed two minutes
-export const filterOutOldData = (existingData) => {
-  // Convert current time to milliseconds
-  const currentTimeInMilliSeconds = new Date().getTime();
-  const thresholdMilliSeconds = thresHoldTime * 60 * 1000; // 5 minutes in milliseconds #threshold
-
-  // Filter out records where the time difference is less than or equal to 2 minutes (120,000 milliseconds)
-  const filteredData = existingData.filter((record) => {
-    const recordTimeStamp = new Date(record.createdAt).getTime();
-    const timeDifference = currentTimeInMilliSeconds - recordTimeStamp;
-    return timeDifference <= thresholdMilliSeconds;
-  });
-
-  return filteredData.length ? filteredData : [];
-};
 
 //showing of Modal on the Base of Types
 export const showModalByType = async (request, sender) => {
@@ -191,7 +181,6 @@ export const showModalByType = async (request, sender) => {
 };
 
 export const sendSettingData = async (request, sender) => {
-  thresHoldTime = request.data.replayDuration;
   return chrome.storage.local.set({ extensionData: request.data });
 };
 export const getSettingData = async (request, sender) => {
@@ -202,7 +191,8 @@ export const getSettingData = async (request, sender) => {
 export const checkChecks = async (request, sender) => {
   try {
     const metaInfo = await getMetaInfo(sender);
-
+    const { consoles, networkRequests, userActions, tabs } = store.getState();
+    const generalInfo = await getAllDataFromModal();
     const token = await chrome.storage.local.get('accessToken');
     const headers = {
       'Content-Type': 'application/json',
@@ -211,18 +201,32 @@ export const checkChecks = async (request, sender) => {
     if (token?.accessToken) {
       headers['Authorization'] = token.accessToken;
     }
-
-    const res = await fetch('http://localhost:8080/api/checks/create-check', {
-      method: 'POST',
-      body: JSON.stringify({
-        ...request.data,
-        metaInfo,
-      }),
-      headers: headers,
-    });
+    const res = await fetch(
+      'https://api-dev.crosscheck.cloud/api/checks/create-check',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          ...request.data,
+          generalInfo: {
+            ...generalInfo,
+            ...request.data.generalInfo,
+          },
+          consoles,
+          network: networkRequests,
+          actions: userActions,
+          tabs,
+          metaInfo,
+        }),
+        headers: headers,
+      }
+    );
     const responseData = await res.json();
 
     if (res.ok) {
+      store.dispatch(setRecordingTabId(null));
+      store.dispatch(clearConsoles());
+      store.dispatch(clearNetworkRequests());
+      store.dispatch(clearUserActions());
       return responseData; // Return the response if the request was successful
     } else {
       return 'No data ';

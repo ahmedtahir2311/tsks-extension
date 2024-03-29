@@ -5,7 +5,11 @@ import BackArrowIcon from '../../../assets/icons/back-arrow-icon';
 import CrossIcon from '../../../assets/icons/cross-icon';
 import style from './setting.module.scss';
 import { CustomButton, Switch, TextField } from '../../../components';
-import { addUrl, removeUrl, updateExtension } from '../../../api/v1/myApi';
+import {
+  addUrl,
+  removeUrl,
+  updateExtension,
+} from '../../../api/v1/api-services';
 import { ModeEnum } from '../../../enums/ModeEnums.enum';
 import { testUrlsArray } from '../../../utils/test-data/test-urls';
 import { ExtensionSettingsTypes } from '../../../types/extension-data-types';

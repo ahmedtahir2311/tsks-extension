@@ -21,8 +21,10 @@
     "tabs",
     "storage",
     "webRequest",
+    "webNavigation",
     "unlimitedStorage",
     "tabCapture",
+    "scripting",
     "offscreen"
   ],
 

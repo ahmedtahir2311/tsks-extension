@@ -6,24 +6,22 @@ export function restoreXHROpen() {
 
 export function startCapturingNetworkRequests() {
   window.XMLHttpRequest.prototype.open = function (method, url, ...args) {
+    this.timeStamp = new Date().getTime();
     this.addEventListener('load', function () {
       try {
-        console.info('why was this not printed?');
-        const response = JSON.parse(this?.responseText);
-        if (response?.data?.length > 0) {
-          postMessage(
-            {
-              type: 'RESPONSE_TEXT',
-              action: 'receivingResponseBody',
-              url: url,
-              responseText: JSON.parse(this?.responseText),
-              method,
-            },
-            '*'
-          );
-        }
+        postMessage(
+          {
+            type: 'RESPONSE_TEXT',
+            action: 'receivingResponseBody',
+            url: url,
+            responseText: JSON.parse(this?.responseText),
+            method,
+            timeStamp: this.timeStamp,
+          },
+          '*'
+        );
       } catch (error) {
-        console.info(error);
+        // console.info(error);
       }
     });
     return originalXHROpen.apply(this, arguments);

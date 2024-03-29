@@ -1,14 +1,10 @@
+import store from '../store/store';
 import {
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
 } from './helper-functions';
-import allServices, {
-  getTabCapturing,
-  onTabCreated,
-  onTabRemoved,
-  onTabUpdated,
-} from './services';
+import allServices from './services';
 
 let tabsCaptured = [];
 
@@ -16,7 +12,7 @@ export default () => {
   // Event listener for tab activation
   chrome.tabs.onActivated.addListener((tab) => {
     chrome.tabs.get(tab.tabId, (openedTab) => {
-      if (getTabCapturing) {
+      if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);
       }
     });
@@ -24,18 +20,6 @@ export default () => {
 
   chrome.runtime.onInstalled.addListener(() => {
     // initializeDatabase();
-  });
-
-  chrome.tabs.onCreated.addListener((tab) => {
-    onTabCreated(tab);
-  });
-
-  chrome.tabs.onRemoved.addListener((tabId) => {
-    onTabRemoved(tabId);
-  });
-
-  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    onTabUpdated(tabId, changeInfo, tab);
   });
 
   chrome.runtime.onMessageExternal.addListener(
@@ -94,9 +78,18 @@ export default () => {
 
 export const captureNetworkRequests = (url) => {
   const tabRequests = {};
+  // References to the listeners
+  const listeners = {
+    onBeforeRequestListener: null,
+    onBeforeSendHeadersListener: null,
+    onCompletedListener: null,
+  };
 
-  chrome.webRequest.onBeforeRequest.addListener(
-    (requestDetails) => {
+  listeners.onBeforeRequestListener = (requestDetails) => {
+    if (
+      store.getState().isScreenCaptureOn &&
+      store.getState().recordingTabId === requestDetails.tabId
+    ) {
       const { tabId } = requestDetails;
 
       if (tabId !== -1) {
@@ -106,32 +99,68 @@ export const captureNetworkRequests = (url) => {
 
         processRequestDetails(tabRequests[tabId], requestDetails);
       }
-    },
-    { urls: ['<all_urls>'] },
-    ['requestBody', 'extraHeaders']
-  );
+    }
+  };
 
-  chrome.webRequest.onBeforeSendHeaders.addListener(
-    (requestDetails) => {
+  listeners.onBeforeSendHeadersListener = (requestDetails) => {
+    if (
+      store.getState().isScreenCaptureOn &&
+      store.getState().recordingTabId === requestDetails.tabId
+    ) {
       const { tabId } = requestDetails;
 
       if (tabId !== -1) {
         updateRequestHeaders(tabRequests[tabId], requestDetails);
       }
-    },
-    { urls: ['<all_urls>'] },
-    ['requestHeaders', 'extraHeaders']
-  );
+    }
+  };
 
-  chrome.webRequest.onCompleted.addListener(
-    async (responseDetails) => {
+  listeners.onCompletedListener = async (responseDetails) => {
+    if (
+      store.getState().isScreenCaptureOn &&
+      store.getState().recordingTabId === responseDetails.tabId
+    ) {
       const { tabId } = responseDetails;
 
       if (tabId !== -1) {
         await processResponseDetails(tabRequests[tabId], responseDetails, url);
       }
-    },
+    }
+  };
+
+  chrome.webRequest.onBeforeRequest.addListener(
+    listeners.onBeforeRequestListener,
+    { urls: ['<all_urls>'] },
+    ['requestBody', 'extraHeaders']
+  );
+
+  chrome.webRequest.onBeforeSendHeaders.addListener(
+    listeners.onBeforeSendHeadersListener,
+    { urls: ['<all_urls>'] },
+    ['requestHeaders', 'extraHeaders']
+  );
+
+  chrome.webRequest.onCompleted.addListener(
+    listeners.onCompletedListener,
     { urls: ['<all_urls>'] },
     ['responseHeaders']
   );
+
+  return listeners;
+};
+
+export const removeNetworkRequestListeners = (listeners) => {
+  if (listeners.onBeforeRequestListener) {
+    chrome.webRequest.onBeforeRequest.removeListener(
+      listeners.onBeforeRequestListener
+    );
+  }
+  if (listeners.onBeforeSendHeadersListener) {
+    chrome.webRequest.onBeforeSendHeaders.removeListener(
+      listeners.onBeforeSendHeadersListener
+    );
+  }
+  if (listeners.onCompletedListener) {
+    chrome.webRequest.onCompleted.removeListener(listeners.onCompletedListener);
+  }
 };
