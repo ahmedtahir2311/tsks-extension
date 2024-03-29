@@ -146,13 +146,14 @@ export const showModalByType = async (request, sender) => {
         data: { type: request.type, captureUrl: url },
         extensionSetting: extensionSetting,
       });
-    } else if ((request.data.type = 'screenRecording')) {
-      chrome.tabs.sendMessage(activeTab.id, {
-        action: request.data.type,
-        data: { type: request.type, captureUrl: url },
-        extensionSetting: extensionSetting,
-      });
     }
+    // else if ((request.data.type = 'screenRecording')) {
+    //   chrome.tabs.sendMessage(activeTab.id, {
+    //     action: request.data.type,
+    //     data: { type: request.type, captureUrl: url },
+    //     extensionSetting: extensionSetting,
+    //   });
+    // }
   };
 
   // Event listener for tab update
@@ -263,11 +264,7 @@ export const updateRequestHeaders = (tabRequests, requestDetails) => {
   }
 };
 
-export const processResponseDetails = async (
-  tabRequests,
-  responseDetails,
-  url
-) => {
+export const processResponseDetails = async (tabRequests, responseDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === responseDetails.requestId
   );

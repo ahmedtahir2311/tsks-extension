@@ -1,3 +1,6 @@
+let recorder;
+let data = [];
+
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === 'offscreen') {
     switch (message.type) {
@@ -8,14 +11,15 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         stopRecording();
         sendResponse({ status: 'stopped' });
         return true;
+      case 'toggle-recording':
+        togglePauseRecording();
+        sendResponse({ status: recorder.state });
+        return true;
       default:
         throw new Error('Unrecognized message:', message.type);
     }
   }
 });
-
-let recorder;
-let data = [];
 
 async function startRecording(streamId, preview) {
   if (recorder?.state === 'recording') {
@@ -69,7 +73,7 @@ async function startRecording(streamId, preview) {
   recorder.start();
 
   window.location.hash = 'recording';
-  return 'greatttt';
+  return '';
 }
 
 async function stopRecording() {
@@ -82,4 +86,19 @@ async function stopRecording() {
 
   // Update current state in URL
   window.location.hash = '';
+}
+
+async function togglePauseRecording() {
+  if (!recorder) {
+    throw new Error('No recorder initialized');
+  }
+  if (recorder.state === 'recording') {
+    recorder.pause();
+  } else if (recorder.state === 'paused') {
+    recorder.resume();
+  } else {
+    throw new Error(
+      'Recorder is not recording. Current state: ' + recorder.state
+    );
+  }
 }

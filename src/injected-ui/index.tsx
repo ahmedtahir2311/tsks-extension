@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react';
+import ScreenRecording from './screen-recording/screen-recording';
+import ScreenshotUI from './screenshot-modal/screenshot-modal';
+import VideoUI from './video-modal/video-modal';
+
+export default function App() {
+  const [uiState, setUiState] = useState({ ui: 'default', state: {} });
+
+  useEffect(() => {
+    function handleMessages(request) {
+      switch (request?.action) {
+        case 'recordingStarted':
+          setUiState({
+            ui: 'recordingStarted',
+            state: {
+              ...request.data,
+            },
+          });
+          break;
+        case 'captureScreenShot':
+          setUiState({
+            ui: 'captureScreenShot',
+            state: {
+              data: request.data.captureUrl,
+              extensionData: request?.extensionSetting,
+            },
+          });
+          break;
+        case 'saveVideo':
+          setUiState({
+            ui: 'saveVideo',
+            state: {
+              data: request?.data,
+              preview: request?.preview,
+            },
+          });
+
+          break;
+        default:
+          break;
+      }
+    }
+
+    chrome.runtime?.onMessage?.addListener(handleMessages);
+
+    return () => chrome.runtime?.onMessage?.removeListener(handleMessages);
+  }, []);
+
+  const reset = () => {
+    setUiState({
+      ui: 'default',
+      state: {},
+    });
+  };
+
+  return (
+    <div>
+      {uiState.ui === 'recordingStarted' && (
+        <ScreenRecording {...uiState.state} reset={reset} />
+      )}
+      {uiState.ui === 'captureScreenShot' && (
+        <ScreenshotUI {...uiState.state} reset={reset} />
+      )}
+      {uiState.ui === 'saveVideo' && (
+        <VideoUI {...uiState.state} reset={reset} />
+      )}
+      {uiState.ui === 'default' && <></>}
+    </div>
+  );
+}

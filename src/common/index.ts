@@ -47,6 +47,11 @@ const showModalByType = async (type) => {
   return resp;
 };
 
+const toggleRecording = async () => {
+  const resp = await query.get('toggleRecording');
+  return resp;
+};
+
 const sendSettingData = async (data) => {
   const resp = await query.post('sendSettingData', { ...data });
 
@@ -68,4 +73,5 @@ export {
   getAllDataFromModal,
   sendSettingData,
   getSettingData,
+  toggleRecording,
 };

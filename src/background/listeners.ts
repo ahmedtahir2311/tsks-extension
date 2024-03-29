@@ -4,6 +4,7 @@ import {
   processResponseDetails,
   updateRequestHeaders,
 } from './helper-functions';
+import { startDevtoolsCapture } from './scripts';
 import allServices from './services';
 
 let tabsCaptured = [];
@@ -74,9 +75,17 @@ export default () => {
 
     return true; // Indicates async response
   });
+
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo?.status === 'complete') {
+      if (store.getState().isScreenCaptureOn) {
+        startDevtoolsCapture(tabId);
+      }
+    }
+  });
 };
 
-export const captureNetworkRequests = (url) => {
+export const captureNetworkRequests = () => {
   const tabRequests = {};
   // References to the listeners
   const listeners = {
@@ -123,7 +132,7 @@ export const captureNetworkRequests = (url) => {
       const { tabId } = responseDetails;
 
       if (tabId !== -1) {
-        await processResponseDetails(tabRequests[tabId], responseDetails, url);
+        await processResponseDetails(tabRequests[tabId], responseDetails);
       }
     }
   };

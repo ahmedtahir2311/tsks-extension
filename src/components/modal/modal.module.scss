@@ -1,164 +1,46 @@
 .modal {
   position: fixed;
-  z-index: 99999;
   top: 0;
+  left: 0;
   right: 0;
   bottom: 0;
-  left: 0;
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 2147483647;
 }
 
-.innerContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.myElement {
-  width: 90vw;
-  height: 50rem;
+.modalContent {
+  background-color: white;
+  width: 80%;
+  min-width: 450px;
+  padding: 20px;
   border-radius: 20px;
-  border-radius: 20px;
-  background: var(--Background, #fff);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  padding: 30px;
-  overflow: auto;
-}
-
-.myInnerDiv {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.leftDiv {
-  flex: initial;
-  height: 100%;
-  width: 70%;
-}
-
-.middleBorder {
-  flex: none;
-  height: 100%;
-  border: 1px solid var(--Stroke-A, #d6d6d6);
-}
-
-.rightDiv {
-  flex: initial;
-  justify-content: space-between;
-  height: 100%;
-  width: 100%;
   display: flex;
   flex-direction: column;
-
-  .topDiv {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-
-    .nameDiv {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  }
-
-  .generalDiv {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-
-    h6 {
-      color: var(--Font-A, #2d2d32);
-      font-feature-settings: "clig" off, "liga" off;
-      font-family: Public Sans;
-      font-size: 15px;
-      font-style: normal;
-      font-weight: 600;
-      line-height: normal;
-    }
-
-    .generalInfo {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-
-      .infoFlex {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .innerP {
-        color: var(--Font-A, #2d2d32);
-        font-family: Public Sans;
-        font-size: 13px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: normal;
-      }
-    }
-  }
-
-  .childrenDiv {
-    height: 100%;
-  }
+  align-items: flex-end;
 }
 
-.textSm {
-  font-family: Public Sans;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 15px;
-  letter-spacing: 0em;
-  // text-align: left;
-  margin-left: 20px;
-}
-
-.cstmBtn {
-  background-color: transparent;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  justify-content: center;
+.modalFooter {
+  align-self: flex-end;
+  display: flex;
   align-items: center;
-  position: relative;
-  border: none;
-  box-shadow: none;
+  gap: 20px;
 
-  svg {
-    height: 24px;
-    width: 24px;
-  }
-
-  .srOnly {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
+  .downloadButton {
+    cursor: pointer;
+    &:hover {
+      path {
+        stroke: #bf3f24;
+      }
+    }
   }
 }
 
-.new_cross_icon {
-  position: absolute;
-  right: 6%;
-  z-index: 1;
+.crossIcon {
   cursor: pointer;
-
+  align-self: flex-end;
   svg {
     transition: transform 0.3s ease;
   }

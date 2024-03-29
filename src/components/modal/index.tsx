@@ -1,41 +1,40 @@
-import style from "./modal.module.scss";
-import { Panel, PanelGroup } from "react-resizable-panels";
-import { ModalActionEnum } from "../../enums/ModalActionEnum.enum";
-import NewCrossIcon from "../../assets/icons/new-cross-icon";
+import style from './modal.module.scss';
+import NewCrossIcon from '../../assets/icons/new-cross-icon';
+import DownloadIcon from '../../assets/icons/download-icon';
 
-const Index = ({ isModalOpen, handleClose, children, className, type }) => {
+import { CustomButton } from '../../components';
+
+const Modal = ({
+  isModalOpen,
+  handleClose,
+  children,
+  handleCreate,
+  isSubmitting,
+}) => {
+  if (!isModalOpen) return null;
   return (
-    <div
-      id="popup-modal"
-      style={{ display: isModalOpen ? 'block' : 'none' }}
-      className={`${style.modal}`}
-      onClick={() => { }}
-    >
-      <div className={style.innerContainer}>
-        <div className={`${style.myElement} ${className}`}>
-          <div className={style.myInnerDiv}>
-            <PanelGroup
-              direction="horizontal"
-              id="group"
-              style={{
-                gap: '10px',
-              }}
-            >
-              <div
-                className={style.new_cross_icon}
-                onClick={handleClose}
-              >
-                <NewCrossIcon />
-              </div>
-              <Panel id="left-panel" defaultSize={65}>
-                {children[0]}{' '}
-              </Panel>
-            </PanelGroup>
+    <div className={style.modal}>
+      <div className={style.modalContent}>
+        <div className={style.crossIcon} onClick={handleClose}>
+          <NewCrossIcon />
+        </div>
+        <div style={{ width: '100%', marginBottom: '10px' }}>{children}</div>
+
+        <div className={style.modalFooter}>
+          <div className={style.downloadButton}>
+            <DownloadIcon />
           </div>
+
+          <CustomButton
+            text={'Create'}
+            handleClick={handleCreate}
+            disabled={isSubmitting}
+            isLoading={isSubmitting}
+          />
         </div>
       </div>
     </div>
   );
 };
 
-export default Index;
+export default Modal;

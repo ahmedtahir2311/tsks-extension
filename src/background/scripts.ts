@@ -1,9 +1,10 @@
 import {
   clearConsoles,
   clearNetworkRequests,
-  clearTabs,
   clearUserActions,
+  setRecordingStartTime,
   setRecordingTabId,
+  setScreenCaptureOn,
 } from '../store/actions';
 import store from '../store/store';
 import {
@@ -13,17 +14,30 @@ import {
 
 let networkListeners = {};
 
-export function startDevtoolsCapture(tabId, url) {
-  store.dispatch(setRecordingTabId(null));
-  store.dispatch(clearConsoles());
-  store.dispatch(clearNetworkRequests());
-  store.dispatch(clearUserActions());
+export function startDevtoolsCapture(tabId) {
+  if (!store.getState().isScreenCaptureOn) {
+    store.dispatch(setScreenCaptureOn(true));
+    store.dispatch(setRecordingTabId(null));
+    store.dispatch(clearConsoles());
+    store.dispatch(clearNetworkRequests());
+    store.dispatch(clearUserActions());
+    networkListeners = captureNetworkRequests();
+  }
+
   store.dispatch(setRecordingTabId(tabId));
-  networkListeners = captureNetworkRequests(url);
+  chrome.tabs.sendMessage(tabId, {
+    action: 'recordingStarted',
+    data: {
+      startTime: store.getState().recordingStartTime,
+      pauseTimes: store.getState().pauseTimes,
+      resumeTimes: store.getState().resumeTimes,
+    },
+  });
   chrome.tabs.sendMessage(tabId, { action: 'startDevtoolsCapture' });
 }
 
 export function stopDevtoolsCapture(tabId) {
   removeNetworkRequestListeners(networkListeners);
+  store.dispatch(setRecordingStartTime(null));
   chrome.tabs.sendMessage(tabId, { action: 'stopDevtoolsCapture' });
 }

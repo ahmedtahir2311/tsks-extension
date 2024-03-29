@@ -10,6 +10,9 @@ export const CLEAR_CONSOLES = 'CLEAR_CONSOLES';
 export const ADD_TAB = 'ADD_TAB';
 export const CLEAR_TABS = 'CLEAR_TABS';
 export const UPDATE_NETWORK_REQUEST = 'UPDATE_NETWORK_REQUEST';
+export const SET_RECORDING_START_TIME = 'SET_RECORDING_START_TIME';
+export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
+export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -19,6 +22,21 @@ export const setScreenCaptureOn = (isOn) => ({
 export const setRecordingTabId = (id) => ({
   type: SET_RECORDING_TAB_ID,
   payload: id,
+});
+
+export const setRecordingStartTime = (payload) => ({
+  type: SET_RECORDING_START_TIME,
+  payload: payload,
+});
+
+export const setPauseRecording = () => ({
+  type: SET_PAUSE_RECORDING,
+  payload: { pauseTime: Date.now() },
+});
+
+export const setResumeRecording = () => ({
+  type: SET_RESUME_RECORDING,
+  payload: { resumeTime: Date.now() },
 });
 
 export const addNetworkRequest = (request) => ({

@@ -4,7 +4,6 @@ import 'tui-image-editor/dist/tui-image-editor.css';
 import 'tui-color-picker/dist/tui-color-picker.css';
 import './imageEditor.css';
 import ArrowIcon from '../../assets/icons/arrowIcon';
-// import CircleIcon from "../../assets/icons/circleIcon";
 import DrawIcon from '../../assets/icons/drawIcon';
 import LineIcon from '../../assets/icons/lineIcon';
 import RectangleIcon from '../../assets/icons/rectangleIcon';
@@ -21,25 +20,14 @@ const ImageEditor = ({ base64Image, onSave }) => {
   const [selectedTool, setSelectedTool] = useState(null);
   const [tooltipText, setTooltipText] = useState(''); // State to store tooltip text
 
-  // const [showColorPicker, setShowColorPicker] = useState<boolean>(true)
-  // const [color, setColor] = useState<string>("#000"); // Initial color is white
-  // const handleColorChange = (newColor: any) => {
-  //   setColor(newColor.hex); // Update color state when color changes
-  // };
-
   const includeUI = {
     uiSize: {
-      
       width: '100%',
       height: `${window.innerHeight - 260}px`,
     },
-    // menu: ['crop'],
-    // initMenu: "crop",
     menuBarPosition: 'bottom',
   };
 
-  const cssMaxWidth = 700;
-  const cssMaxHeight = 700;
   const selectionStyle = {
     cornerSize: 20,
     rotatingPointOffset: 70,
@@ -78,14 +66,9 @@ const ImageEditor = ({ base64Image, onSave }) => {
     }
   }, [isModified, onSave]);
 
-  // const handleAlterColorPIcker = () => {
-  //   setShowColorPicker(!showColorPicker)
-  //   setSelectedTool(null)
-  // }
   const handleToolClick = (tool) => {
     setSelectedTool(tool);
     setTooltipText(tool);
-    // handleAlterColorPIcker() // Close color picker when any tool is selected
   };
 
   const getToolStyle = (tool) => {
@@ -118,30 +101,6 @@ const ImageEditor = ({ base64Image, onSave }) => {
             position: 'relative',
           }}
         >
-          {/* <div
-            style={{
-              height: '30px',
-              width: '30px',
-              background: `${color}`,
-              borderRadius: '50%',
-              cursor: 'pointer',
-              border: '1px solid red',
-              zIndex: '999'
-            }}
-            onClick={handleAlterColorPIcker}
-          />
-
-          {showColorPicker && selectedTool === null && (
-            <div style={{
-              position: 'absolute',
-              zIndex: '999',
-              left: 0,
-              top: 0,
-              transform: 'translate(0, 50%)'
-            }}>
-              <CirclePicker color={color} onChange={handleColorChange} />
-            </div>
-          )} */}
           <div
             className="IconElemet"
             style={getToolStyle('Draw')}

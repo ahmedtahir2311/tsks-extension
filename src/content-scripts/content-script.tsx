@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import '../assets/injection-main.css';
-import InjectedApp from '../injected-ui/app';
+import InjectedApp from '../injected-ui/index';
 
 const injectScript = (file, node, cb) => {
   const scriptId = 'inject-script-id'; // Unique ID for the script element
