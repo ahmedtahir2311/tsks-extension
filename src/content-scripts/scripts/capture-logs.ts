@@ -1,6 +1,9 @@
-const originalConsoleLog = console.log;
-const OriginalConsoleError = console.error;
-const OriginalConsoleWarn = console.warn;
+const OriginalConsoleLog = window.console.log;
+const OriginalConsoleError = window.console.error;
+const OriginalConsoleWarn = window.console.warn;
+const OriginalConsoleAssert = window.console.assert;
+const OriginalConsoleTrace = window.console.trace;
+const OriginalConsoleInfo = window.console.info;
 
 function sendLog(type, args) {
   const clonedArgs = args.map((arg) => {
@@ -22,25 +25,66 @@ function sendLog(type, args) {
 }
 
 export function restoreConsole() {
-  console.log = originalConsoleLog;
-  console.error = OriginalConsoleError;
-  console.warn = OriginalConsoleWarn;
+  window.console.log = OriginalConsoleLog;
+  window.console.error = OriginalConsoleError;
+  window.console.warn = OriginalConsoleWarn;
+  window.console.assert = OriginalConsoleAssert;
+  window.console.trace = OriginalConsoleTrace;
+  window.console.info = OriginalConsoleInfo;
+
+  // Catch unhandled promise rejections
+  window.removeEventListener('unhandledrejection', handleUnhandledError);
+  window.removeEventListener('error', handleError);
+  window.onerror = null;
 }
 
 export function startCapturingLogs() {
   console.info('Start capturing logs');
-  console.log = function (...args) {
-    originalConsoleLog(...args);
+
+  window.console.log = function (...args) {
+    OriginalConsoleLog(...args);
     sendLog('logs', args);
   };
 
-  console.error = function (...args) {
+  window.console.error = function (...args) {
     OriginalConsoleError(...args);
     sendLog('errors', args);
   };
 
-  console.warn = function (...args) {
+  window.console.warn = function (...args) {
     OriginalConsoleWarn(...args);
     sendLog('warns', args);
   };
+
+  window.console.assert = function (...args) {
+    OriginalConsoleAssert(...args);
+    sendLog('asserts', args);
+  };
+
+  window.console.trace = function (...args) {
+    OriginalConsoleTrace(...args);
+    sendLog('traces', args);
+  };
+
+  window.console.info = function (...args) {
+    OriginalConsoleInfo(...args);
+    sendLog('infos', args);
+  };
+
+  window.onerror = function (...args) {
+    console.info('Error object:', args);
+  };
+
+  window.addEventListener('error', handleError);
+
+  // Catch unhandled promise rejections
+  window.addEventListener('unhandledrejection', handleUnhandledError);
+}
+
+function handleError(...args) {
+  console.info('Caught an error:', args);
+}
+
+function handleUnhandledError(...args) {
+  console.info('Caught an unhandled promise rejection:', args);
 }

@@ -23,9 +23,7 @@ const injectScript = (file, node, cb) => {
     if (event.source === window && event.data.type) {
       try {
         if (chrome.runtime?.id) await chrome.runtime.sendMessage(event.data);
-      } catch (error) {
-        console.error('Error sending message:', error);
-      }
+      } catch (error) {}
     }
   });
 };

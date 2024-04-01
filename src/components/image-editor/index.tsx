@@ -104,7 +104,6 @@ const ImageEditor = ({ base64Image, onSave }) => {
       icon: RectangleIcon,
       tooltipText: 'Rectangle',
       onClick: () => {
-        console.log('called');
         imageEditorInst?.current?.stopDrawingMode();
         imageEditorInst.current?.discardSelection();
         imageEditorInst.current.startDrawingMode('SHAPE');
