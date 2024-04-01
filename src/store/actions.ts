@@ -13,6 +13,8 @@ export const UPDATE_NETWORK_REQUEST = 'UPDATE_NETWORK_REQUEST';
 export const SET_RECORDING_START_TIME = 'SET_RECORDING_START_TIME';
 export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
 export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
+export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
+export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -37,6 +39,14 @@ export const setPauseRecording = () => ({
 export const setResumeRecording = () => ({
   type: SET_RESUME_RECORDING,
   payload: { resumeTime: Date.now() },
+});
+
+export const clearPauseRecording = () => ({
+  type: CLEAR_PAUSE_RECORDING,
+});
+
+export const clearResumeRecording = () => ({
+  type: CLEAR_RESUME_RECORDING,
 });
 
 export const addNetworkRequest = (request) => ({

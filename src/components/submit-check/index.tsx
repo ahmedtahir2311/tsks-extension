@@ -5,7 +5,7 @@ import { mediaTypes } from '../../constants';
 import style from './submit-check.module.scss';
 import { GeneralInfoType } from '../../types/general-info';
 import { ExtensionSettingsTypes } from '../../types/extension-data-types';
-import DownloadIcon from '../../assets/icons/download-icon';
+// import DownloadIcon from '../../assets/icons/download-icon';
 import { secondsToTimeFormat } from '../../utils/second-to-time-format';
 
 interface SubmitCheckProps {
@@ -87,7 +87,7 @@ const SubmitCheck = ({
         onMouseOver={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
       >
-        <DownloadIcon isActive={isHovering} />
+        {/* <DownloadIcon isActive={isHovering} /> */}
       </div>
       <div className={style.innerBtn}>
         <ButtonCustom

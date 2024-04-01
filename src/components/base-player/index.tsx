@@ -42,7 +42,7 @@ const BasePlayer = ({ source, type, onTrimChange }: BasePlayerProps) => {
   const togglePlay = () => {
     const video = videoRef.current;
     if (video.paused) {
-      video.play().catch((error) => {
+      video?.play().catch((error) => {
         console.error('Error playing video:', error);
       });
       setIsPlaying(true);

@@ -14,7 +14,7 @@ import { ModeEnum } from '../enums/ModeEnums.enum';
 import { testAccessToken } from '../utils/test-access-token';
 import { storeDataChromeStorage, storeToken } from '../utils/access-token-util';
 import InAppLogin from './pages/in-app-login';
-import InjectedApp from '../injected-ui/app';
+// import InjectedApp from '../injected-ui/app';
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>(
@@ -100,7 +100,8 @@ const App = () => {
     <div className={style.body}>
       <Router>
         {import.meta.env.MODE === ModeEnum.INJECTED_UI ? (
-          <InjectedApp />
+          // <InjectedApp />
+          <></>
         ) : (
           <Routes>
             {accessToken ? (

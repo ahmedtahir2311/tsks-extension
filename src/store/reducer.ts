@@ -14,12 +14,15 @@ import {
   SET_RECORDING_START_TIME,
   SET_PAUSE_RECORDING,
   SET_RESUME_RECORDING,
+  CLEAR_RESUME_RECORDING,
+  CLEAR_PAUSE_RECORDING,
 } from './actions';
 
 const initialState = {
   isScreenCaptureOn: false,
   recordingTabId: null,
   recordingStartTime: null,
+  isRecording: false,
   pauseTimes: [],
   resumeTimes: [],
   networkRequests: [],
@@ -34,6 +37,7 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         isScreenCaptureOn: action.payload,
+        isRecording: action.payload,
       };
     case SET_RECORDING_TAB_ID:
       return {
@@ -49,11 +53,23 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         pauseTimes: [...state.pauseTimes, action.payload.pauseTime],
+        isRecording: false,
       };
     case SET_RESUME_RECORDING:
       return {
         ...state,
         resumeTimes: [...state.resumeTimes, action.payload.resumeTime],
+        isRecording: true,
+      };
+    case CLEAR_PAUSE_RECORDING:
+      return {
+        ...state,
+        pauseTimes: [],
+      };
+    case CLEAR_RESUME_RECORDING:
+      return {
+        ...state,
+        resumeTimes: [],
       };
     case ADD_NETWORK_REQUEST:
       return {

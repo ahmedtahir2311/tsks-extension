@@ -1,205 +1,210 @@
-.tui-image-editor-help-menu {
-    display: none !important;
+.tui-image-editor {
+  width: 100% !important;
+  height: -webkit-fill-available !important;
 }
 
-/* .tui-image-editor-controls {
-    display: none !important;
-  } */
+.tui-image-editor-help-menu {
+  display: none !important;
+}
+
+.tui-image-editor-controls {
+  display: none !important;
+}
 
 .IconElemet:hover {
-    background-color: #F3F3F3;
+  background-color: #f3f3f3;
 }
 
 .IconElemet {
-    cursor: pointer;
-    padding: 4px;
-    z-index: 50;
-    position: relative;
+  cursor: pointer;
+  padding: 4px;
+  z-index: 50;
+  position: relative;
 }
 
 .tui-image-editor-container .svg_ic-submenu {
-    height: 20px !important;
+  height: 20px !important;
 }
 
 .color-picker-value {
-    width: 20px !important;
-    height: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
 }
 
 .tui-image-editor-container .tui-image-editor-controls {
-    
-    position: absolute;
-    top: 0;
-    background: transparent;
-    max-width: 450px !important;
-    transform: translate(-50%, 0%);
-    left: 52%;
+  position: absolute;
+  top: 0;
+  background: transparent;
+  max-width: 450px !important;
+  transform: translate(-50%, 0%);
+  left: 52%;
 }
 
 .tui-image-editor-container .svg_ic-menu {
-    display: none;
-    color: none !important;
-    position: absolute;
-    top: 0 !important;
-    left: 0;
-    transform: translate(100px, -450px);
+  display: none;
+  color: none !important;
+  position: absolute;
+  top: 0 !important;
+  left: 0;
+  transform: translate(100px, -450px);
 }
 
 .pick_color_button {
-    cursor: pointer;
-    border: 1px solid grey;
-    height: 25px;
-    width: 25px;
-    border-radius: 50%;
-    z-index: 99;
+  cursor: pointer;
+  border: 1px solid grey;
+  height: 25px;
+  width: 25px;
+  border-radius: 50%;
+  z-index: 99;
 }
 
 .control_wrapper {
-    display: 'flex';
-    justify-content: "center";
-    align-items: 'center';
-    position: 'absolute';
-    top: '0';
-    width: '100%'
+  display: 'flex';
+  justify-content: 'center';
+  align-items: 'center';
+  position: 'absolute';
+  top: '0';
+  width: '100%';
 }
 
 /* .tui-image-editor-submenu{
   top: -20px !important;
   } */
-.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-submenu-item .tui-image-editor-newline {
-    display: none !important;
+.tui-image-editor-container
+  .tui-image-editor-submenu
+  .tui-image-editor-submenu-item
+  .tui-image-editor-newline {
+  display: none !important;
 }
 
-.tui-image-editor-container.bottom .tui-image-editor-submenu>div {
-    padding-top: 10px !important;
-    padding: 0 !important;
+.tui-image-editor-container.bottom .tui-image-editor-submenu > div {
+  padding-top: 10px !important;
+  padding: 0 !important;
 }
 
 .tui-image-editor-container .tui-image-editor-submenu {
-    padding-top: 10px !important;
-    height: 60px !important;
+  padding-top: 10px !important;
+  height: 60px !important;
 }
 
 .custom_crop_icon:hover {
-    background-color: none !important;
+  background-color: none !important;
 }
 
 .custom_crop_icon {
-    position: relative !important;
+  position: relative !important;
 }
 
 .tui-image-editor-container {
-    margin-top: 30px;
-    background-color: transparent !important;
+  margin-top: 30px;
+  background-color: transparent !important;
 }
 
 .tui-image-editor-submenu-item {
-    /* display: none !important; */
+  /* display: none !important; */
 }
 
 .tie-text-effect-button {
-    display: none !important;
+  display: none !important;
 }
 
 .tui-image-editor-partition {
-    display: none !important;
+  display: none !important;
 }
 
 .tie-text-align-button {
-    display: none !important;
+  display: none !important;
 }
 
 .tie-text-align-left {
-    display: none !important;
+  display: none !important;
 }
 
 .tie-shape-button {
-    display: none !important;
+  display: none !important;
 }
 
 .tie-draw-line-select-button {
-    display: none !important;
+  display: none !important;
 }
 
 .tie-crop-preset-button {
-    display: none !important;
+  display: none !important;
 }
 
-.tui-image-editor-button>label {
-    cursor: pointer !important;
-    font-weight: 400 !important;
-    font-size: 14px !important;
+.tui-image-editor-button > label {
+  cursor: pointer !important;
+  font-weight: 400 !important;
+  font-size: 14px !important;
 }
 
 .tie-shape-color-button {
-    display: none !important;
+  display: none !important;
 }
 
 .tie-draw-color {
-    display: none !important;
+  display: none !important;
 }
 
 .color-picker-value {
-    display: none !important;
+  display: none !important;
 }
 
 .tie-text-color {
-    display: none !important;
+  display: none !important;
 }
 
 .tui-image-editor-button.cancel label {
-    color: red !important;
-    border-left: 2px solid red !important;
-    padding-left: 20px !important;
-  }
-.Tooltip{
-    position: absolute;
-    top: -90%;
-    left: -50%;
-    border: 1px solid;
-    padding: 6px 15px;
-    border-radius: 5px;
-    background-color: #080F34;
-    color: white;
-    opacity: 0.9;
-    z-index: 999;
+  color: red !important;
+  border-left: 2px solid red !important;
+  padding-left: 20px !important;
+}
+.Tooltip {
+  position: absolute;
+  top: -90%;
+  left: -50%;
+  border: 1px solid;
+  padding: 6px 15px;
+  border-radius: 5px;
+  background-color: #080f34;
+  color: white;
+  opacity: 0.9;
+  z-index: 999;
 }
 .Tooltip::after {
-    content: '';
-    position: absolute;
-    bottom: -15px; /* Adjust as needed */
-    left: 50%;
-    transform: translateX(-50%);
-    border-width: 8px;
-    border-style: solid;
-    border-color: #080F34 transparent transparent transparent;
-  }
+  content: '';
+  position: absolute;
+  bottom: -15px; /* Adjust as needed */
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: #080f34 transparent transparent transparent;
+}
 
-  @keyframes expandAnimation {
-    0% {
-      transform: scaleX(0);
-      transform-origin: center;
-    }
-    100% {
-      transform: scaleX(1);
-      transform-origin: center;
-    }
+@keyframes expandAnimation {
+  0% {
+    transform: scaleX(0);
+    transform-origin: center;
   }
-  .tie-crop-button {
-    z-index: 999 !important;
-    background-color: #fff !important;
-    animation: expandAnimation 0.5s ease-out forwards !important;
-    padding: 10px 20px 10px 20px !important;
-    box-shadow: 0px 4px 4px 0px #00000040 !important;
-
+  100% {
+    transform: scaleX(1);
+    transform-origin: center;
   }
-  .tie-crop-button{
-    border: none !important;
-    width: auto !important;
-    
-  }
-  .straightLine{
-    height: 16px;
-    border-left: 1px solid #D6D6D6;
-    margin-top: -2px;
-  }
+}
+.tie-crop-button {
+  z-index: 999 !important;
+  background-color: #fff !important;
+  animation: expandAnimation 0.5s ease-out forwards !important;
+  padding: 10px 20px 10px 20px !important;
+  box-shadow: 0px 4px 4px 0px #00000040 !important;
+}
+.tie-crop-button {
+  border: none !important;
+  width: auto !important;
+}
+.straightLine {
+  height: 16px;
+  border-left: 1px solid #d6d6d6;
+  margin-top: -2px;
+}

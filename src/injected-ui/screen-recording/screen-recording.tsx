@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Draggable from 'react-draggable';
 
 import { showModalByType, toggleRecording } from '../../common';
@@ -6,45 +6,31 @@ import { showModalByType, toggleRecording } from '../../common';
 import DragDropIcon from '../../assets/icons/drag-drop-icon';
 import MicOffIcon from '../../assets/icons/mic-off-icon';
 import PausePurpleIcon from '../../assets/icons/pause-purple-icon';
+import ResumeIcon from '../../assets/icons/resume';
 import StopRedIcon from '../../assets/icons/stop-red-icon';
 
 import style from './style.module.scss';
 
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(false);
-  const [screenRecordingTime, setScreenRecordingTime] = useState('00:00');
+  const [isActive, setIsActive] = useState(props.initialIsActive || true);
+  const [seconds, setSeconds] = useState(props.initialSeconds || 0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      const startTime = new Date(props.startTime);
-      const currentTime = new Date();
+    setIsActive(props.initialIsActive);
+  }, [props.initialIsActive]);
 
-      // Calculate total pause duration
-      let totalPauseDuration = 0;
-      props.pauseTimes.forEach((pauseTime, index) => {
-        const pauseDate = new Date(pauseTime);
-        let resumeDate =
-          index < props.resumeTimes.length
-            ? new Date(props.resumeTimes[index])
-            : currentTime;
-        totalPauseDuration += resumeDate - pauseDate;
-      });
-
-      // Adjust the time difference for pauses
-      const adjustedTimeDifference =
-        currentTime - startTime - totalPauseDuration;
-
-      let minutes = Math.floor(adjustedTimeDifference / 60000);
-      let seconds = ((adjustedTimeDifference % 60000) / 1000).toFixed(0);
-
-      minutes = minutes.toString().padStart(2, '0');
-      seconds = seconds.toString().padStart(2, '0');
-
-      setScreenRecordingTime(`${minutes}:${seconds}`);
-    }, 1000); // Update every second
-
-    return () => clearInterval(interval); // Clean up on component unmount
-  }, [props.startTime, props.pauseTimes, props.resumeTimes]); // Depend on pause and resume times too
+  useEffect(() => {
+    let interval = null;
+    if (isActive) {
+      interval = setInterval(() => {
+        setSeconds((seconds) => seconds + 1);
+      }, 1000);
+    } else if (!isActive && seconds !== 0) {
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [isActive, seconds]);
 
   const handleStopRecording = () => {
     showModalByType('stopScreenRecording');
@@ -53,7 +39,16 @@ function ScreenRecording(props) {
 
   const handlePause = () => {
     toggleRecording();
+    setIsActive(!isActive);
   };
+
+  const screenRecordingTime = useMemo(() => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds
+      .toString()
+      .padStart(2, '0')}`;
+  }, [seconds]);
 
   return (
     <Draggable handle=".drag-handle">
@@ -64,7 +59,7 @@ function ScreenRecording(props) {
           <DragDropIcon />
         </div>
         <div className={style.recording_icons} onClick={handlePause}>
-          <PausePurpleIcon />
+          {isActive ? <PausePurpleIcon /> : <ResumeIcon />}
         </div>
         <div className={style.recording_icons} onClick={handleStopRecording}>
           <StopRedIcon />
