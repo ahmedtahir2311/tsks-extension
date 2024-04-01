@@ -72,7 +72,7 @@ export function startCapturingLogs() {
   };
 
   window.onerror = function (...args) {
-    console.info('Error object:', args);
+    sendLog('onErrors', args);
   };
 
   window.addEventListener('error', handleError);
@@ -82,9 +82,9 @@ export function startCapturingLogs() {
 }
 
 function handleError(...args) {
-  console.info('Caught an error:', args);
+  sendLog('jsError', args);
 }
 
 function handleUnhandledError(...args) {
-  console.info('Caught an unhandled promise rejection:', args);
+  sendLog('unhandledPromiseRejection', args);
 }
