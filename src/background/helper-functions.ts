@@ -182,29 +182,6 @@ export const showModalByType = async (request, sender) => {
   );
 };
 
-function findOutermostOverflowElement() {
-  const elementsToCheck = [document.body];
-
-  while (elementsToCheck.length > 0) {
-    const currentElement = elementsToCheck.shift();
-
-    const computedStyle = window.getComputedStyle(currentElement);
-    if (
-      computedStyle.overflow === 'scroll' ||
-      computedStyle.overflow === 'auto'
-    ) {
-      return currentElement;
-    }
-
-    const childElements = currentElement.children;
-    for (let i = 0; i < childElements.length; i++) {
-      elementsToCheck.push(childElements?.[i]);
-    }
-  }
-
-  return null;
-}
-
 function captureFullPage(tabId, windowId, callback) {
   let images = [];
   let attemptToScrollPastEnd = false;
@@ -214,13 +191,44 @@ function captureFullPage(tabId, windowId, callback) {
       {
         target: { tabId: tabId },
         func: () => {
+          function findOutermostOverflowElement() {
+            try {
+              const elementsToCheck = [document.body];
+
+              while (elementsToCheck.length > 0) {
+                const currentElement = elementsToCheck.shift();
+
+                const computedStyle = window.getComputedStyle(currentElement);
+                if (
+                  computedStyle.overflow === 'scroll' ||
+                  computedStyle.overflow === 'auto'
+                ) {
+                  if (computedStyle.display !== 'none') {
+                    var hasVerticalScrollbar =
+                      currentElement.scrollHeight > currentElement.clientHeight;
+                    if (hasVerticalScrollbar) return currentElement;
+                  }
+                }
+
+                const childElements = currentElement.children;
+                for (let i = 0; i < childElements.length; i++) {
+                  // @ts-ignore
+                  elementsToCheck.push(childElements?.[i]);
+                }
+              }
+
+              return null;
+            } catch (err) {
+              console.error(err);
+              return null;
+            }
+          }
           const outermostOverflow = findOutermostOverflowElement();
           if (outermostOverflow) {
-            outermostOverflow.scrollTo({
-              top: 0,
-            });
+            outermostOverflow.scrollTo(0, 0);
+          } else {
+            window.scrollTo(0, 0);
           }
-          window.scrollTo(0, 0);
         },
       },
       cb
@@ -231,12 +239,56 @@ function captureFullPage(tabId, windowId, callback) {
     chrome.scripting.executeScript(
       {
         target: { tabId: tabId },
-        func: () => ({
-          scrollHeight: document.body.scrollHeight,
-          scrollTop:
-            document.documentElement.scrollTop || document.body.scrollTop,
-          windowHeight: window.innerHeight,
-        }),
+        func: () => {
+          function findOutermostOverflowElement() {
+            try {
+              const elementsToCheck = [document.body];
+
+              while (elementsToCheck.length > 0) {
+                const currentElement = elementsToCheck.shift();
+
+                const computedStyle = window.getComputedStyle(currentElement);
+                if (
+                  computedStyle.overflow === 'scroll' ||
+                  computedStyle.overflow === 'auto'
+                ) {
+                  if (computedStyle.display !== 'none') {
+                    var hasVerticalScrollbar =
+                      currentElement.scrollHeight > currentElement.clientHeight;
+                    if (hasVerticalScrollbar) return currentElement;
+                  }
+                }
+
+                const childElements = currentElement.children;
+                for (let i = 0; i < childElements.length; i++) {
+                  // @ts-ignore
+                  elementsToCheck.push(childElements?.[i]);
+                }
+              }
+
+              return null;
+            } catch (err) {
+              console.error(err);
+              return null;
+            }
+          }
+          const outermostOverflow = findOutermostOverflowElement();
+
+          let data = {
+            scrollHeight: document.body.scrollHeight,
+            scrollTop:
+              document.documentElement.scrollTop || document.body.scrollTop,
+            windowHeight: window.innerHeight,
+          };
+
+          if (outermostOverflow) {
+            data.scrollHeight = outermostOverflow.scrollHeight;
+            data.scrollTop = outermostOverflow.scrollTop;
+            data.windowHeight = outermostOverflow.clientHeight;
+          }
+
+          return data;
+        },
       },
       ([result]) => {
         const { scrollHeight, scrollTop, windowHeight } = result.result;
@@ -247,23 +299,64 @@ function captureFullPage(tabId, windowId, callback) {
           (dataUrl) => {
             images.push(dataUrl);
 
-            // Have we attempted to scroll past the end already? If so, we're done.
             if (attemptToScrollPastEnd) {
               callback(images);
               return;
             }
 
-            // If the bottom is reached or nearly reached, mark attempt to scroll past end.
             if (scrollTop + windowHeight >= scrollHeight - 1) {
               attemptToScrollPastEnd = true;
             }
 
-            // Scroll by approximately the height of the window
             chrome.scripting.executeScript(
               {
                 target: { tabId: tabId },
-                func: (windowHeight) => window.scrollBy(0, windowHeight),
-                args: [windowHeight],
+                func: (windowHeight, scrollTop) => {
+                  function findOutermostOverflowElement() {
+                    try {
+                      const elementsToCheck = [document.body];
+
+                      while (elementsToCheck.length > 0) {
+                        const currentElement = elementsToCheck.shift();
+
+                        const computedStyle =
+                          window.getComputedStyle(currentElement);
+                        if (
+                          computedStyle.overflow === 'scroll' ||
+                          computedStyle.overflow === 'auto'
+                        ) {
+                          if (computedStyle.display !== 'none') {
+                            var hasVerticalScrollbar =
+                              currentElement.scrollHeight >
+                              currentElement.clientHeight;
+                            if (hasVerticalScrollbar) return currentElement;
+                          }
+                        }
+
+                        const childElements = currentElement.children;
+                        for (let i = 0; i < childElements.length; i++) {
+                          // @ts-ignore
+                          elementsToCheck.push(childElements?.[i]);
+                        }
+                      }
+
+                      return null;
+                    } catch (err) {
+                      console.error(err);
+                      return null;
+                    }
+                  }
+                  const outermostOverflow = findOutermostOverflowElement();
+                  // Scroll the outermost element
+                  if (outermostOverflow) {
+                    const newScrollPosition =
+                      scrollTop + outermostOverflow.clientHeight;
+                    outermostOverflow.scrollTo(0, newScrollPosition);
+                  } else {
+                    window.scrollBy(0, windowHeight);
+                  }
+                },
+                args: [windowHeight, scrollTop],
               },
               () => {
                 // Give the page a moment to react to the scroll

@@ -22,6 +22,10 @@ const Index = () => {
         </button>
         <button
           className={style.button}
+          style={{
+            borderRight: '1px solid #2A2C33',
+            borderLeft: '1px solid #2A2C33',
+          }}
           onClick={() => {
             showModalByType(ModalActionEnum.CAPTURE_SCREENSHOT);
           }}
