@@ -1,6 +1,7 @@
 .tui-image-editor {
   width: 100% !important;
   height: -webkit-fill-available !important;
+  top: 0 !important;
 }
 
 .tui-image-editor-help-menu {
