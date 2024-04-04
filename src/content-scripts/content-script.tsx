@@ -1,53 +1,53 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import '../assets/injection-main.css';
-import InjectedApp from '../injected-ui/index';
+// import React from 'react';
+// import { createRoot } from 'react-dom/client';
+// import '../assets/injection-main.css';
+// import InjectedApp from '../injected-ui/index';
 
-const injectScript = (file, node, cb) => {
-  const scriptId = 'inject-script-id'; // Unique ID for the script element
-  if (document.getElementById(scriptId)) {
-    cb(); // Call callback immediately if already injected
-    return;
-  }
-  const th = document.getElementsByTagName(node)[0];
-  const s = document.createElement('script');
-  s.id = scriptId;
-  s.setAttribute('type', 'module');
-  s.setAttribute('src', file);
+// const injectScript = (file, node, cb) => {
+//   const scriptId = 'inject-script-id'; // Unique ID for the script element
+//   if (document.getElementById(scriptId)) {
+//     cb(); // Call callback immediately if already injected
+//     return;
+//   }
+//   const th = document.getElementsByTagName(node)[0];
+//   const s = document.createElement('script');
+//   s.id = scriptId;
+//   s.setAttribute('type', 'module');
+//   s.setAttribute('src', file);
 
-  s.onload = cb;
+//   s.onload = cb;
 
-  th.appendChild(s);
+//   th.appendChild(s);
 
-  window.addEventListener('message', async (event) => {
-    if (event.source === window && event.data.type) {
-      try {
-        if (chrome.runtime?.id) await chrome.runtime.sendMessage(event.data);
-      } catch (error) {}
-    }
-  });
-};
+//   window.addEventListener('message', async (event) => {
+//     if (event.source === window && event.data.type) {
+//       try {
+//         if (chrome.runtime?.id) await chrome.runtime.sendMessage(event.data);
+//       } catch (error) {}
+//     }
+//   });
+// };
 
-(async () => {
-  const rootElement = document.createElement('div');
-  rootElement.id = 'cross-check-content-script';
-  document.body.appendChild(rootElement);
-  createRoot(document.getElementById('cross-check-content-script')).render(
-    <React.StrictMode>
-      <InjectedApp />
-    </React.StrictMode>
-  );
-})();
+// (async () => {
+//   const rootElement = document.createElement('div');
+//   rootElement.id = 'cross-check-content-script';
+//   document.body.appendChild(rootElement);
+//   createRoot(document.getElementById('cross-check-content-script')).render(
+//     <React.StrictMode>
+//       <InjectedApp />
+//     </React.StrictMode>
+//   );
+// })();
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === 'startDevtoolsCapture') {
-    injectScript(chrome.runtime.getURL('assets/inject.js'), 'body', () => {
-      window.postMessage(
-        { type: 'FROM_EXTENSION', action: message.action },
-        '*'
-      );
-    });
-  } else if (message.action === 'stopDevtoolsCapture') {
-    window.postMessage({ type: 'FROM_EXTENSION', action: message.action }, '*');
-  }
-});
+// chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+//   if (message.action === 'startDevtoolsCapture') {
+//     injectScript(chrome.runtime.getURL('assets/inject.js'), 'body', () => {
+//       window.postMessage(
+//         { type: 'FROM_EXTENSION', action: message.action },
+//         '*'
+//       );
+//     });
+//   } else if (message.action === 'stopDevtoolsCapture') {
+//     window.postMessage({ type: 'FROM_EXTENSION', action: message.action }, '*');
+//   }
+// });

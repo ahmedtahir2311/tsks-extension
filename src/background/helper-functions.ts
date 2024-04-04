@@ -137,23 +137,24 @@ export const showModalByType = async (request, sender) => {
     const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
 
-    const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
-      format: 'png',
-    });
     if (request.data.type === 'captureScreenShot') {
+      const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
+        format: 'png',
+      });
       chrome.tabs.sendMessage(activeTab.id, {
         action: request.data.type,
         data: { type: request.type, captureUrl: url },
         extensionSetting: extensionSetting,
       });
+    } else if ((request.data.type = 'captureFullPageScreenshot')) {
+      captureFullPage(activeTab.id, activeTab?.windowId, (images) => {
+        chrome.tabs.sendMessage(activeTab.id, {
+          action: request.data.type,
+          data: { type: request.type, imageUrls: images },
+          extensionSetting: extensionSetting,
+        });
+      });
     }
-    // else if ((request.data.type = 'screenRecording')) {
-    //   chrome.tabs.sendMessage(activeTab.id, {
-    //     action: request.data.type,
-    //     data: { type: request.type, captureUrl: url },
-    //     extensionSetting: extensionSetting,
-    //   });
-    // }
   };
 
   // Event listener for tab update
@@ -180,6 +181,109 @@ export const showModalByType = async (request, sender) => {
     }
   );
 };
+
+function findOutermostOverflowElement() {
+  const elementsToCheck = [document.body];
+
+  while (elementsToCheck.length > 0) {
+    const currentElement = elementsToCheck.shift();
+
+    const computedStyle = window.getComputedStyle(currentElement);
+    if (
+      computedStyle.overflow === 'scroll' ||
+      computedStyle.overflow === 'auto'
+    ) {
+      return currentElement;
+    }
+
+    const childElements = currentElement.children;
+    for (let i = 0; i < childElements.length; i++) {
+      elementsToCheck.push(childElements?.[i]);
+    }
+  }
+
+  return null;
+}
+
+function captureFullPage(tabId, windowId, callback) {
+  let images = [];
+  let attemptToScrollPastEnd = false;
+
+  function scrollToTop(cb) {
+    chrome.scripting.executeScript(
+      {
+        target: { tabId: tabId },
+        func: () => {
+          const outermostOverflow = findOutermostOverflowElement();
+          if (outermostOverflow) {
+            outermostOverflow.scrollTo({
+              top: 0,
+            });
+          }
+          window.scrollTo(0, 0);
+        },
+      },
+      cb
+    );
+  }
+
+  function scrollAndCapture() {
+    chrome.scripting.executeScript(
+      {
+        target: { tabId: tabId },
+        func: () => ({
+          scrollHeight: document.body.scrollHeight,
+          scrollTop:
+            document.documentElement.scrollTop || document.body.scrollTop,
+          windowHeight: window.innerHeight,
+        }),
+      },
+      ([result]) => {
+        const { scrollHeight, scrollTop, windowHeight } = result.result;
+
+        chrome.tabs.captureVisibleTab(
+          windowId,
+          { format: 'png' },
+          (dataUrl) => {
+            images.push(dataUrl);
+
+            // Have we attempted to scroll past the end already? If so, we're done.
+            if (attemptToScrollPastEnd) {
+              callback(images);
+              return;
+            }
+
+            // If the bottom is reached or nearly reached, mark attempt to scroll past end.
+            if (scrollTop + windowHeight >= scrollHeight - 1) {
+              attemptToScrollPastEnd = true;
+            }
+
+            // Scroll by approximately the height of the window
+            chrome.scripting.executeScript(
+              {
+                target: { tabId: tabId },
+                func: (windowHeight) => window.scrollBy(0, windowHeight),
+                args: [windowHeight],
+              },
+              () => {
+                // Give the page a moment to react to the scroll
+                setTimeout(() => {
+                  if (attemptToScrollPastEnd) {
+                    callback(images); // If this was our check after attempting to scroll past the end, we're truly done.
+                  } else {
+                    scrollAndCapture(); // Otherwise, attempt the next capture.
+                  }
+                }, 1000); // Adjust timeout as necessary to ensure the page has time to scroll/load
+              }
+            );
+          }
+        );
+      }
+    );
+  }
+
+  scrollToTop(() => scrollAndCapture());
+}
 
 export const sendSettingData = async (request, sender) => {
   return chrome.storage.local.set({ extensionData: request.data });

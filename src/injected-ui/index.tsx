@@ -26,6 +26,15 @@ export default function App() {
             },
           });
           break;
+        case 'captureFullPageScreenshot':
+          setUiState({
+            ui: 'captureScreenShot',
+            state: {
+              imageUrls: request.data.imageUrls,
+              extensionData: request?.extensionSetting,
+            },
+          });
+          break;
         case 'saveVideo':
           setUiState({
             ui: 'saveVideo',

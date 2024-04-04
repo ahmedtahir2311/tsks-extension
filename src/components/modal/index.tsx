@@ -18,7 +18,9 @@ const Modal = ({
         <div className={style.crossIcon} onClick={handleClose}>
           <NewCrossIcon />
         </div>
-        <div style={{ width: '100%', marginBottom: '10px' }}>{children}</div>
+        <div style={{ width: '100%', marginBottom: '20px', height: '100%' }}>
+          {children}
+        </div>
 
         <div className={style.modalFooter}>
           <div className={style.downloadButton}>

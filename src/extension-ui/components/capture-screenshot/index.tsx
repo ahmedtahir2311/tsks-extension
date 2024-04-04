@@ -1,20 +1,42 @@
-import React from "react";
-import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot-icon";
-import { showModalByType } from "../../../common";
+import CaptureScreenshot from '../../../assets/icons/capture-screenshot.svg';
+import { showModalByType } from '../../../common';
 
-import style from "./capture-screenshot.module.scss";
-import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
+import style from './capture-screenshot.module.scss';
+import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
 
 const Index = () => {
   return (
-    <div
-      className={style.customContainer}
-      onClick={() => {
-        showModalByType(ModalActionEnum.CAPTURE_SCREENSHOT);
-      }}
-    >
-      <CaptureScreenshotIcon />
-      <p className={style.containerText}>Capture Screenshot</p>
+    <div className={style.dottedLine}>
+      <div className={style.titleContainer}>
+        <img src={CaptureScreenshot} />
+        <p>Capture Screenshot</p>
+      </div>
+      <div className={style.buttonsGroup}>
+        <button
+          className={style.button}
+          onClick={() => {
+            showModalByType(ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT);
+          }}
+        >
+          Selected Area
+        </button>
+        <button
+          className={style.button}
+          onClick={() => {
+            showModalByType(ModalActionEnum.CAPTURE_SCREENSHOT);
+          }}
+        >
+          Visible Area
+        </button>
+        <button
+          className={style.button}
+          onClick={() => {
+            showModalByType(ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT);
+          }}
+        >
+          Full Page
+        </button>
+      </div>
     </div>
   );
 };

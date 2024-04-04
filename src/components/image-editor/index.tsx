@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import TuiImageEditor from 'tui-image-editor';
-import { TwitterPicker } from 'react-color';
 
 import ArrowIcon from '../../assets/icons/arrowIcon';
 import DrawIcon from '../../assets/icons/drawIcon';
@@ -14,10 +13,10 @@ import CircleIcon from '../../assets/icons/circleIcon';
 
 import style from './style.module.scss';
 import IconButton from './icon-button';
-import ColorIcon from '../../assets/icons/color';
 
 import 'tui-image-editor/dist/tui-image-editor.css';
 import './imageEditor.css';
+import ColorPicker from '../color-picker';
 
 const ImageEditor = ({ base64Image, onSave }) => {
   const rootEl = useRef<any>(null);
@@ -25,7 +24,8 @@ const ImageEditor = ({ base64Image, onSave }) => {
   const [isModified, setIsModified] = useState(false);
   const [selectedTool, setSelectedTool] = useState(null);
   const [showColorPicker, setShowColorPicker] = useState(false);
-  const [selectedColor, setSelectedColor] = useState('#F96E6E');
+  const [selectedColor, setSelectedColor] = useState('#E61B1B');
+  const [isUndoStackEmpty, setIsUndoStackEmpty] = useState(true);
 
   const includeUI = {
     uiSize: {
@@ -66,6 +66,10 @@ const ImageEditor = ({ base64Image, onSave }) => {
   }, [base64Image]);
 
   useEffect(() => {
+    setIsUndoStackEmpty(imageEditorInst?.current?.isEmptyUndoStack());
+  }, [imageEditorInst?.current]);
+
+  useEffect(() => {
     if (isModified) {
       const resultImage = imageEditorInst.current.toDataURL();
       onSave(resultImage);
@@ -79,15 +83,6 @@ const ImageEditor = ({ base64Image, onSave }) => {
 
   const btnsList = [
     {
-      name: 'Color',
-      icon: ColorIcon, // Assuming you have an appropriate icon
-      tooltipText: 'Color',
-      onClick: () => {
-        setShowColorPicker(!showColorPicker); // Toggle color picker visibility
-      },
-      style: showColorPicker ? { backgroundColor: '#F3F3F3' } : {}, // Highlight when active
-    },
-    {
       name: 'Draw',
       icon: DrawIcon,
       tooltipText: 'Draw',
@@ -96,6 +91,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
         imageEditorInst.current.startDrawingMode('FREE_DRAWING', {
           color: selectedColor,
         });
+        imageEditorInst?.current?.changeCursor(DrawIcon);
         setSelectedTool('Draw');
       },
     },
@@ -205,7 +201,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
       name: 'Undo',
       icon: UndoIcon,
       tooltipText: 'Undo',
+      style: {
+        cursor: isUndoStackEmpty ? 'not-allowed' : 'pointer',
+      },
       onClick: () => {
+        if (isUndoStackEmpty) return;
         imageEditorInst.current
           .undo()
           .then()
@@ -232,30 +232,63 @@ const ImageEditor = ({ base64Image, onSave }) => {
   ];
 
   return (
-    <div style={{ position: 'relative', flex: 1 }}>
+    <div style={{ position: 'relative', flex: 1, height: '100%' }}>
       <div ref={rootEl} />
       <div className={style.imageWrapper}>
         <div className={style.iconContainer}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              style={{
+                cursor: 'pointer',
+                border: `2px solid #676565`,
+                borderRadius: '50%',
+              }}
+              onClick={() => {
+                setShowColorPicker(!showColorPicker);
+                imageEditorInst?.current?.stopDrawingMode();
+                imageEditorInst.current?.discardSelection();
+              }}
+            >
+              <circle cx="12" cy="12" r="12" fill={selectedColor} />
+            </svg>
+            <span
+              style={{
+                border: '1px solid rgb(214, 214, 214)',
+                height: '20px',
+                marginLeft: '10px',
+              }}
+            />
+          </div>
+
           {btnsList.map((btn) => (
             <IconButton
               key={btn.name}
               onClick={btn.onClick}
               Icon={btn.icon}
-              style={getToolStyle(btn.name)}
+              style={{ ...getToolStyle(btn.name), ...btn.style }}
               tooltip={btn.tooltipText}
             />
           ))}
-        </div>{' '}
-        {showColorPicker && (
-          <div className={style.colorPickerContainer}>
-            <TwitterPicker
-              onChangeComplete={(color) => {
+          {showColorPicker && (
+            <ColorPicker
+              selectedColor={selectedColor}
+              onClick={(clr) => {
+                setSelectedColor(clr);
                 setShowColorPicker(false);
-                setSelectedColor(color.hex);
               }}
             />
-          </div>
-        )}
+          )}
+        </div>{' '}
       </div>
     </div>
   );
