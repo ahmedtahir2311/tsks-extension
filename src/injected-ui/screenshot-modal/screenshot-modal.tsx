@@ -107,6 +107,21 @@ function ScreenshotUI(props) {
       });
   };
 
+  const downloadImage = () => {
+    // Create a link element
+    const link = document.createElement('a');
+    // Set the href to the base64 string
+    link.href = editedImage;
+    // Set the download attribute with a filename
+    link.download = 'downloaded_image.png';
+    // Append the link to the body
+    document.body.appendChild(link);
+    // Simulate a click on the link
+    link.click();
+    // Remove the link from the body
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="crosscheck-modal" style={{ position: 'relative' }}>
       <Modal
@@ -114,6 +129,7 @@ function ScreenshotUI(props) {
         handleClose={props.reset}
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
+        handleDownload={downloadImage}
       >
         {imageForEditor && (
           <ImageEditor base64Image={imageForEditor} onSave={setEditedImage} />

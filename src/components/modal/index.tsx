@@ -10,6 +10,7 @@ const Modal = ({
   children,
   handleCreate,
   isSubmitting,
+  handleDownload,
 }) => {
   if (!isModalOpen) return null;
   return (
@@ -23,7 +24,7 @@ const Modal = ({
         </div>
 
         <div className={style.modalFooter}>
-          <div className={style.downloadButton}>
+          <div className={style.downloadButton} onClick={handleDownload}>
             <DownloadIcon />
           </div>
 

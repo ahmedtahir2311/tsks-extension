@@ -104,6 +104,21 @@ function VideoUI(props) {
     }
   };
 
+  const downloadVideo = () => {
+    // Create a link element
+    const link = document.createElement('a');
+    // Set the href to the base64 string
+    link.href = props.data;
+    // Set the download attribute with a filename
+    link.download = 'downloaded_video.mp4';
+    // Append the link to the body
+    document.body.appendChild(link);
+    // Simulate a click on the link
+    link.click();
+    // Remove the link from the body
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="crosscheck-modal" style={{ position: 'relative' }}>
       <Modal
@@ -111,6 +126,7 @@ function VideoUI(props) {
         handleClose={props.reset}
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
+        handleDownload={downloadVideo}
       >
         <video
           width={'100%'}
