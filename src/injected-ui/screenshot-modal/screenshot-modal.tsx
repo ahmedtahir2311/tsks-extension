@@ -24,7 +24,6 @@ function ScreenshotUI(props) {
 
   useEffect(() => {
     if (props?.imageUrls?.length > 0) {
-      console.log(props.imageUrls);
       mergeAndOpenInEditor(props?.imageUrls);
     }
   }, [props?.imageUrls]);
@@ -101,6 +100,7 @@ function ScreenshotUI(props) {
         const mergedImageDataUrl = canvas.toDataURL('image/png');
         // Pass the merged image data URL to the ImageEditor component
         setImageForEditor(mergedImageDataUrl);
+        setEditedImage(mergedImageDataUrl);
       })
       .catch((error) => {
         console.error('Failed to load images:', error);
