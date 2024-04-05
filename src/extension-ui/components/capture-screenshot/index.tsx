@@ -1,23 +1,53 @@
-import CaptureScreenshot from '../../../assets/icons/capture-screenshot.svg';
-import { showModalByType } from '../../../common';
+import { useState } from 'react';
 
+import Dropdown from '../../../components/drop-down';
+
+import { screenshotAction } from '../../../common';
+import CaptureScreenshotIcon from '../../../assets/icons/capture-screenshot.svg';
 import style from './capture-screenshot.module.scss';
 import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
 
-const Index = () => {
+const CaptureScreenshot = () => {
+  const [selectedDelay, setSelectedDelay] = useState<number>(0);
+
+  const handleSelect = (value: number) => {
+    setSelectedDelay(value);
+  };
+
+  const handleSelectedArea = () => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        {
+          action: 'startSelection',
+          data: { delay: selectedDelay },
+        },
+        () => {
+          window.close();
+        }
+      );
+    });
+  };
+
   return (
     <div className={style.dottedLine}>
       <div className={style.titleContainer}>
-        <img src={CaptureScreenshot} />
-        <p>Capture Screenshot</p>
+        <div className={style.titleOnly}>
+          <img src={CaptureScreenshotIcon} />
+          <p>Capture Screenshot</p>
+        </div>
+
+        <Dropdown
+          defaultValue={0}
+          options={options}
+          noOptionsHeader={false}
+          optionsHeader="Delay"
+          label={`${selectedDelay}s delay`}
+          onSelect={handleSelect}
+        />
       </div>
       <div className={style.buttonsGroup}>
-        <button
-          className={style.button}
-          onClick={() => {
-            showModalByType(ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT);
-          }}
-        >
+        <button className={style.button} onClick={handleSelectedArea}>
           Selected Area
         </button>
         <button
@@ -27,7 +57,11 @@ const Index = () => {
             borderLeft: '1px solid #2A2C33',
           }}
           onClick={() => {
-            showModalByType(ModalActionEnum.CAPTURE_SCREENSHOT);
+            screenshotAction({
+              delay: selectedDelay,
+              type: ModalActionEnum.CAPTURE_SCREENSHOT,
+            });
+            window.close();
           }}
         >
           Visible Area
@@ -35,7 +69,11 @@ const Index = () => {
         <button
           className={style.button}
           onClick={() => {
-            showModalByType(ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT);
+            screenshotAction({
+              delay: selectedDelay,
+              type: ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT,
+            });
+            window.close();
           }}
         >
           Full Page
@@ -45,4 +83,10 @@ const Index = () => {
   );
 };
 
-export default Index;
+export default CaptureScreenshot;
+
+const options = [
+  { label: '0 seconds', value: 0 },
+  { label: '3 seconds', value: 3 },
+  { label: '5 seconds', value: 5 },
+];

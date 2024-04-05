@@ -5,14 +5,19 @@
 
   .titleContainer {
     display: flex;
-    gap: 10px;
     align-items: center;
     margin-bottom: 10px;
+    justify-content: space-between;
+    .titleOnly {
+      display: flex;
+      gap: 10px;
+      align-items: center;
 
-    p {
-      font-size: 15px;
-      font-weight: 600;
-      color: #2a2c33;
+      p {
+        font-size: 15px;
+        font-weight: 600;
+        color: #2a2c33;
+      }
     }
   }
 

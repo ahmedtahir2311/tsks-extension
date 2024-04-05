@@ -13,10 +13,10 @@ import {
   getInternetSpeedCategory,
   getBrowserInfo,
   getCurrentTabURL,
-  showModalByType as showModal,
   sendSettingData as sendSettings,
   getSettingData as getSettings,
   checkChecks as checkChecksData,
+  captureAndSendMessage,
 } from './helper-functions';
 import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
 
@@ -148,7 +148,24 @@ const showModalByType = async (request, sender) => {
       target: 'offscreen',
     });
   }
-  return await showModal(request, sender);
+};
+
+const screenshotAction = async (request, sender) => {
+  // Query for active tab
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      const activeTab = tabs[0];
+      // If the tab is already loaded, capture screenshot and send message
+      captureAndSendMessage(
+        activeTab,
+        request.data.type,
+        request.data.delay,
+        request?.data?.selectionDimensions,
+        request?.data?.croppedImageUrl
+      );
+    }
+  );
 };
 
 const sendSettingData = async (request, sender) => {
@@ -223,4 +240,5 @@ export default {
   recordingStarted,
   irregularEvents,
   toggleRecording,
+  screenshotAction,
 };
