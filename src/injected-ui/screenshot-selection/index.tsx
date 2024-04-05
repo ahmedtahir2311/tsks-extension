@@ -65,19 +65,65 @@ function ScreenshotSelection(props) {
 
   return (
     <div ref={overlayRef} className={style.overlay}>
+      <div
+        style={{
+          position: 'absolute',
+          top: `${selectionDimensions.y}px`, // Adjust position to compensate for border
+          left: `${selectionDimensions.x}px`, // Adjust position to compensate for border
+          width: `${selectionDimensions.width}px`, // Subtract border width to maintain selection size
+          height: `${selectionDimensions.height}px`, // Subtract border height to maintain selection size
+          border: `${2.5}px dashed #E25E3E`,
+          boxSizing: 'border-box', // Ensure border is included in dimensions
+          pointerEvents: 'none', // Ensure this doesn't interfere with selection
+        }}
+      ></div>
       {isSelectingRef.current && (
-        <div
-          style={{
-            left: `${selectionDimensions.x}px`,
-            top: `${selectionDimensions.y}px`,
-            width: `${selectionDimensions.width}px`,
-            height: `${selectionDimensions.height}px`,
-            backgroundColor: '#0719522e', // Green background
-            border: '2px dashed white', // White dashed border
-            position: 'absolute',
-            pointerEvents: 'none', // Ignore the selection box in event capturing
-          }}
-        ></div>
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: `${selectionDimensions.y}px`,
+              backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            }}
+          ></div>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: `calc(100vh - ${
+                selectionDimensions.y + selectionDimensions.height
+              }px)`,
+              backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            }}
+          ></div>
+          <div
+            style={{
+              position: 'absolute',
+              top: `${selectionDimensions.y}px`,
+              left: 0,
+              width: `${selectionDimensions.x}px`,
+              height: `${selectionDimensions.height}px`,
+              backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            }}
+          ></div>
+          <div
+            style={{
+              position: 'absolute',
+              top: `${selectionDimensions.y}px`,
+              right: 0,
+              width: `calc(100vw - ${
+                selectionDimensions.x + selectionDimensions.width
+              }px)`,
+              height: `${selectionDimensions.height}px`,
+              backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            }}
+          ></div>
+        </>
       )}
     </div>
   );

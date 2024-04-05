@@ -217,7 +217,7 @@ export const captureAndSendMessage = async (
               },
             });
           });
-      }, delay * 1000);
+      }, delay * 1000 || 300);
       break;
     case 'screenshotCropped':
       chrome.tabs.sendMessage(activeTab.id, {
