@@ -4,6 +4,40 @@
   top: 0 !important;
 }
 
+.tui-image-editor-canvas-container {
+  max-width: 100% !important;
+  height: 100% !important;
+  overflow-y: auto;
+  max-height: none !important;
+}
+
+.tui-image-editor-canvas-container > canvas {
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+.tui-image-editor-canvas-container::-webkit-scrollbar {
+  /* Target WebKit browsers */
+  -webkit-appearance: none !important; /* Override defaults */
+  width: 20px !important; /* Set scrollbar width */
+}
+
+.tui-image-editor-canvas-container::-webkit-scrollbar-thumb {
+  border-radius: 6px !important; /* Style the thumb (optional) */
+  background-color: rgba(
+    0,
+    0,
+    0,
+    0.5
+  ) !important; /* Set thumb color (optional) */
+}
+
+.tui-image-editor-canvas-container {
+  /* Target normal scrollbar */
+  scrollbar-width: thin !important; /* Enable for other browsers */
+}
+
 .tui-image-editor-help-menu {
   display: none !important;
 }
