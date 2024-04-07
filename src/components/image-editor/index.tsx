@@ -15,7 +15,7 @@ import style from './style.module.scss';
 import IconButton from './icon-button';
 
 import 'tui-image-editor/dist/tui-image-editor.css';
-import './imageEditor.css';
+import './image-editor.css';
 import ColorPicker from '../color-picker';
 
 const ImageEditor = ({ base64Image, onSave }) => {
@@ -49,6 +49,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
             name: 'Sample Image',
           },
           ...includeUI,
+          menuBarPosition: 'none',
         },
         cssMaxWidth: window.innerWidth - 250,
         cssMaxHeight: window.innerHeight,
@@ -232,8 +233,13 @@ const ImageEditor = ({ base64Image, onSave }) => {
   ];
 
   return (
-    <div style={{ position: 'relative', flex: 1, height: '100%' }}>
-      <div ref={rootEl} />
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+      }}
+    >
       <div className={style.imageWrapper}>
         <div className={style.iconContainer}>
           <div
@@ -289,6 +295,9 @@ const ImageEditor = ({ base64Image, onSave }) => {
             />
           )}
         </div>{' '}
+      </div>
+      <div id="crosscheck-image-editor" style={{ height: '100%' }}>
+        <div ref={rootEl} />
       </div>
     </div>
   );

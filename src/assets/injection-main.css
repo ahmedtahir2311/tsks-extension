@@ -8,12 +8,9 @@
   margin: 0 !important;
 }
 .w-json-view-container .w-rjv .w-rjv-inner {
-display: flex !important;
-align-items: baseline !important;
+  display: flex !important;
+  align-items: baseline !important;
 }
-.w-rjv-wrap{
+.w-rjv-wrap {
   padding-left: 0px !important;
-}
-.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-button .color-picker-value + label{
-  color: #8a8a8a !important;
 }

@@ -28,6 +28,25 @@ function ScreenshotUI(props) {
     }
   }, [props?.imageUrls]);
 
+  const copyImageToClipboard = async () => {
+    if (!navigator.clipboard || !window.ClipboardItem) {
+      console.error('Clipboard API not available');
+      return;
+    }
+
+    try {
+      const response = await fetch(editedImage);
+      const blob = await response.blob();
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          [blob.type]: blob,
+        }),
+      ]);
+    } catch (error) {
+      console.error('Failed to copy image:', error);
+    }
+  };
+
   const onSubmit = async () => {
     try {
       setIsSubmitting(true);
