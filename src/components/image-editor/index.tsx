@@ -25,7 +25,6 @@ const ImageEditor = ({ base64Image, onSave }) => {
   const [selectedTool, setSelectedTool] = useState(null);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [selectedColor, setSelectedColor] = useState('#E61B1B');
-  const [isUndoStackEmpty, setIsUndoStackEmpty] = useState(true);
 
   const includeUI = {
     uiSize: {
@@ -65,10 +64,6 @@ const ImageEditor = ({ base64Image, onSave }) => {
       }
     };
   }, [base64Image]);
-
-  useEffect(() => {
-    setIsUndoStackEmpty(imageEditorInst?.current?.isEmptyUndoStack());
-  }, [imageEditorInst?.current]);
 
   useEffect(() => {
     if (isModified) {
@@ -188,32 +183,34 @@ const ImageEditor = ({ base64Image, onSave }) => {
         setSelectedTool('Text');
       },
     },
-    {
-      name: 'Crop',
-      icon: CropIcon,
-      tooltipText: 'Crop',
-      onClick: () => {
-        imageEditorInst.current?.stopDrawingMode();
-        imageEditorInst.current?.startDrawingMode('CROPPER');
-        setSelectedTool('Crop');
-      },
-    },
+    // {
+    //   name: 'Crop',
+    //   icon: CropIcon,
+    //   tooltipText: 'Crop',
+    //   onClick: () => {
+    //     imageEditorInst.current?.stopDrawingMode();
+    //     imageEditorInst.current?.startDrawingMode('CROPPER');
+    //     setSelectedTool('Crop');
+    //   },
+    // },
     {
       name: 'Undo',
       icon: UndoIcon,
       tooltipText: 'Undo',
       style: {
-        cursor: isUndoStackEmpty ? 'not-allowed' : 'pointer',
+        cursor: imageEditorInst?.current?.isEmptyUndoStack()
+          ? 'not-allowed'
+          : 'pointer',
       },
       onClick: () => {
-        if (isUndoStackEmpty) return;
+        if (imageEditorInst?.current?.isEmptyUndoStack()) return;
         imageEditorInst.current
           .undo()
           .then()
           .catch((error) => {
             console.error('Undo failed:', error);
           });
-        () => setIsModified(true);
+        setIsModified(true);
       },
     },
     {

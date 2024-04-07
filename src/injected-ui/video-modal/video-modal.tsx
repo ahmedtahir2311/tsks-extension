@@ -128,39 +128,43 @@ function VideoUI(props) {
         isSubmitting={isSubmitting}
         handleDownload={downloadVideo}
       >
-        <video
-          width={'100%'}
-          ref={videoRef}
-          onLoadedMetadata={handleMetadataLoaded}
-          onDurationChange={handleDurationChange}
-          onTimeUpdate={handleTimeUpdate}
-        >
-          <source src={props.data} type="video/mp4" />
-        </video>
+        <div>
+          <video
+            width={'100%'}
+            ref={videoRef}
+            onLoadedMetadata={handleMetadataLoaded}
+            onDurationChange={handleDurationChange}
+            onTimeUpdate={handleTimeUpdate}
+            style={{
+              borderRadius: '10px',
+            }}
+          >
+            <source src={props.data} type="video/mp4" />
+          </video>
 
-        <p
-          style={{
-            textAlign: 'center',
-          }}
-        >
-          {duration.toFixed(2)}
-        </p>
+          <p
+            style={{
+              textAlign: 'center',
+            }}
+          >
+            {duration.toFixed(2)}
+          </p>
 
-        <div className={style.flexClass}>
-          <button onClick={togglePlayPause} className={style.btnClass}>
-            {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
-          </button>
-          <div className={style.progress}>
-            <div
-              style={{
-                height: '40px',
-                width: '2px',
-                backgroundColor: 'red',
-                position: 'absolute',
-                left: `${markerPosition}%`,
-                // transition: duration > 0 ? 'left 0.5s ease' : 'none',
-              }}
-            ></div>
+          <div className={style.flexClass}>
+            <button onClick={togglePlayPause} className={style.btnClass}>
+              {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <div className={style.progress}>
+              <div
+                style={{
+                  height: '40px',
+                  width: '2px',
+                  backgroundColor: 'red',
+                  position: 'absolute',
+                  left: `${markerPosition}%`,
+                }}
+              ></div>
+            </div>
           </div>
         </div>
       </Modal>

@@ -12,6 +12,7 @@
 }
 
 .modalContent {
+  position: relative;
   background-color: white;
   width: 80%;
   min-width: 450px;
@@ -42,6 +43,12 @@
 .crossIcon {
   cursor: pointer;
   align-self: flex-end;
+  background: #2a2c33;
+  padding: 7px 8px;
+  border-radius: 50%;
+  position: absolute;
+  right: -16px;
+  top: -16px;
   svg {
     transition: transform 0.3s ease;
   }
