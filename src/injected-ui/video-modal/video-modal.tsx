@@ -82,6 +82,7 @@ function VideoUI(props) {
         preview: props?.preview,
         mediaType: 'Recording',
         mediaSource: props.data,
+        duration,
         ...(formattedTrimValues.length && {
           startTime: formattedTrimValues[0],
           endTime: formattedTrimValues[1],
