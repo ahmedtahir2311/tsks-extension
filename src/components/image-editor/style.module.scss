@@ -2,22 +2,21 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  position: absolute;
-  top: 0;
+  margin: 20px 0px;
   width: 100%;
   .iconContainer {
-    position: relative; /* Ensure relative positioning for child elements */
+    position: relative;
   }
 
   .colorPickerContainer {
     position: absolute;
-    top: 100%; /* Place below the icon container */
-    left: 45%; /* Align to center horizontally */
+    top: 100%;
+    left: 45%;
     @media (max-width: 1400px) {
       left: 40%;
     }
-    transform: translateX(-50%); /* Offset to compensate for own width */
-    z-index: 1000; /* Ensure visibility on top */
+    transform: translateX(-50%);
+    z-index: 1000;
   }
 }
 .iconContainer {
@@ -28,6 +27,6 @@
   width: 100%;
   box-shadow: 0px 4px 4px 0px #00000040;
   border-radius: 10px;
-  padding: 10px 20px; /* Note: Converted to shorthand */
+  padding: 10px 20px;
   position: relative;
 }

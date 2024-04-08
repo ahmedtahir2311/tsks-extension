@@ -104,6 +104,21 @@ function VideoUI(props) {
     }
   };
 
+  const downloadVideo = () => {
+    // Create a link element
+    const link = document.createElement('a');
+    // Set the href to the base64 string
+    link.href = props.data;
+    // Set the download attribute with a filename
+    link.download = 'downloaded_video.mp4';
+    // Append the link to the body
+    document.body.appendChild(link);
+    // Simulate a click on the link
+    link.click();
+    // Remove the link from the body
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="crosscheck-modal" style={{ position: 'relative' }}>
       <Modal
@@ -111,40 +126,53 @@ function VideoUI(props) {
         handleClose={props.reset}
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
+        handleDownload={downloadVideo}
       >
-        <video
-          width={'100%'}
-          ref={videoRef}
-          onLoadedMetadata={handleMetadataLoaded}
-          onDurationChange={handleDurationChange}
-          onTimeUpdate={handleTimeUpdate}
-        >
-          <source src={props.data} type="video/mp4" />
-        </video>
-
-        <p
+        <div
           style={{
-            textAlign: 'center',
+            width: '100%',
+            height: 'calc( 100% - 68px )',
           }}
         >
-          {duration.toFixed(2)}
-        </p>
-
-        <div className={style.flexClass}>
-          <button onClick={togglePlayPause} className={style.btnClass}>
-            {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
-          </button>
-          <div className={style.progress}>
-            <div
-              style={{
-                height: '40px',
-                width: '2px',
-                backgroundColor: 'red',
-                position: 'absolute',
-                left: `${markerPosition}%`,
-                // transition: duration > 0 ? 'left 0.5s ease' : 'none',
-              }}
-            ></div>
+          <video
+            ref={videoRef}
+            onLoadedMetadata={handleMetadataLoaded}
+            onDurationChange={handleDurationChange}
+            onTimeUpdate={handleTimeUpdate}
+            style={{
+              borderRadius: '10px',
+              width: '100%',
+              height: '100%',
+            }}
+          >
+            <source src={props.data} type="video/mp4" />
+          </video>
+        </div>
+        <div>
+          {' '}
+          <p
+            style={{
+              textAlign: 'center',
+              margin: '0px',
+            }}
+          >
+            {duration.toFixed(2)}
+          </p>
+          <div className={style.flexClass}>
+            <button onClick={togglePlayPause} className={style.btnClass}>
+              {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <div className={style.progress}>
+              <div
+                style={{
+                  height: '40px',
+                  width: '2px',
+                  backgroundColor: 'red',
+                  position: 'absolute',
+                  left: `${markerPosition}%`,
+                }}
+              ></div>
+            </div>
           </div>
         </div>
       </Modal>

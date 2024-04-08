@@ -1,15 +1,35 @@
-import React, { useState } from "react";
-import ScreenRecordingIcon from "../../../assets/icons/screen-recording-icon";
-import style from "./screen-recording.module.scss";
-import { showModalByType } from "../../../common";
-import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
+import { showModalByType } from '../../../common';
+
+import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
+import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
+
+import style from './screen-recording.module.scss';
 
 const Index = () => {
-
   return (
-    <div className={style.customContainer} onClick={() => showModalByType(ModalActionEnum.START_SCREEN_RECORDING)}>
-      <ScreenRecordingIcon />
-      <p className={style.containerText}>Start Tab Recording</p>
+    <div className={style.dottedLine}>
+      <div className={style.titleContainer}>
+        <img src={ScreenRecordingIcon} />
+        <p>Screen Recording</p>
+      </div>
+      <div className={style.buttonsGroup}>
+        <button
+          className={style.button}
+          onClick={() =>
+            showModalByType(ModalActionEnum.START_SCREEN_RECORDING)
+          }
+        >
+          Current Tab
+        </button>
+        <button
+          className={style.button}
+          style={{
+            borderLeft: '1px solid #2A2C33',
+          }}
+        >
+          Full Screen
+        </button>
+      </div>
     </div>
   );
 };

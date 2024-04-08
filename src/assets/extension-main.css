@@ -19,14 +19,10 @@
   margin: 0 !important;
 }
 
-.tui-image-editor-header {
-  display: none !important;
-}
 ::-webkit-scrollbar {
   width: 15px;
   /* Remove scrollbar space */
-  background: #D6D6D6
-;
+  background: #d6d6d6;
   /* Optional: just make scrollbar invisible */
   height: 0px;
   border-radius: 0px;
@@ -48,117 +44,48 @@
   height: 5px;
   border-radius: 8px;
 }
-.tui-image-editor-container .tui-image-editor-main-container {
-background-color: white !important;
-}
-.tui-image-editor-menu{
-     position: absolute !important;
-    top: 0px !important;
-    left: 0px !important;
-    z-index: 70 !important;
-    border: 1px solid transparent !important; 
-     background: transparent !important; 
-     background-color: transparent !important;
-    max-width: 450px !important;
-    width: 100% !important;
-    height: 60px !important;
-}
+
 .tie-btn-crop {
   background: transparent !important;
   background-color: transparent !important;
   position: absolute !important;
   right: 129px !important;
-    height: 41px;
-    width: 30px;
+  height: 41px;
+  width: 30px;
 }
 .tie-btn-resize {
-
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-flip  {
+.tie-btn-flip {
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-rotate  {
+.tie-btn-rotate {
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-draw  {
+.tie-btn-draw {
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-shape  {
+.tie-btn-shape {
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-icon  {
+.tie-btn-icon {
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-text  {
+.tie-btn-text {
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-mask  {
+.tie-btn-mask {
   display: none !important;
   visibility: hidden !important;
 }
-.tie-btn-filter  {
+.tie-btn-filter {
   display: none !important;
   visibility: hidden !important;
-}
-
-.tui-image-editor-menu-text{
-  z-index: 999 !important;
-
-  position: absolute !important;
-  top: 70px !important;
-  justify-self: center !important;
-  width: 100% !important;
-}
-.tui-image-editor-menu-crop{
-  z-index: 999 !important;
-  position: absolute !important;
-  top: 70px !important;
-  justify-self: center !important;
-  width: 100% !important;
-  background: transparent !important;
-  background-color: transparent !important;
-}
-.tui-image-editor-menu-shape{
-  z-index: 999 !important;
-
-  position: absolute !important;
-  top: 70px !important;
-  justify-self: center !important;
-  width: 100% !important;
-}
-.tui-image-editor-menu-draw{
-  z-index: 999 !important;
-
-  position: absolute !important;
-  top: 70px !important;
-  justify-self: center !important;
-  width: 100% !important;
-}
-.tui-image-editor-submenu-style{
-  display: none !important;
-}
-
-.tui-image-editor-container .tui-image-editor-menu > .tui-image-editor-item[tooltip-content]:hover:before, .tui-image-editor-container .tui-image-editor-help-menu > .tui-image-editor-item[tooltip-content]:hover:before{
-  
-  display: none !important;
-}
-
-.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-button .color-picker-value + label{
-  color: #8a8a8a !important;
-}
-.tui-image-editor-container .tui-image-editor-submenu .tui-image-editor-button > label, .tui-image-editor-container .tui-image-editor-range-wrap.tui-image-editor-newline.short label, .tui-image-editor-container .tui-image-editor-range-wrap.tui-image-editor-newline.short label > span{
-  color: #8a8a8a !important;
-
-}
-.tui-image-editor-container .color-picker-value{
-  height: 22px !important;
-  width: 22px !important;
 }

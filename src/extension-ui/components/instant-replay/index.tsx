@@ -1,62 +1,93 @@
 import { useEffect, useState } from 'react';
-import InstantReplayIcon from '../../../assets/icons/instant-replay-icon';
-import style from './instant-replay.module.scss';
+
 import { HomeProps } from '../../pages/home/home';
-import { addUrl } from '../../../api/v1/api-services';
+import { addUrl, updateExtension } from '../../../api/v1/api-services';
+
+import InstantReplayIcon from '../../../assets/icons/instant-replay-time.svg';
+import InstantReplayDisabled from '../../../assets/icons/instant-replay-time-disabled.svg';
+
+import style from './instant-replay.module.scss';
 
 const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
-  const [showAlwaysEnableSpan, setShowAlwaysEnableSpan] =
-    useState<boolean>(true);
-  const [currentTabUrl, setCurrentTabUrl] = useState<string>('');
+  const [state, setState] = useState('not-available');
 
   useEffect(() => {
-    const logActiveTabUrl = async () => {
+    const getInstantReplayState = async () => {
       const tabs = await chrome.tabs.query({
         active: true,
         currentWindow: true,
       });
       if (tabs.length > 0) {
         const activeTabUrl: string = tabs[0].url;
-        setCurrentTabUrl(activeTabUrl);
-        const matchedUrl: string = extensionSetting?.alwaysEnableUrls.find(
-          (url) => activeTabUrl.startsWith(url)
-        );
-        setShowAlwaysEnableSpan(!matchedUrl);
+        let newState = 'not-available';
+        if (!extensionSetting?.instantReplay) {
+          newState = 'disabled';
+        } else if (
+          extensionSetting?.alwaysEnableUrls
+            .map((url) => activeTabUrl.startsWith(url))
+            .includes(true)
+        ) {
+          newState = 'available';
+        }
+        setState(newState);
       }
     };
 
-    logActiveTabUrl();
-  }, [extensionSetting?.alwaysEnableUrls]);
+    getInstantReplayState();
+  }, [extensionSetting?.alwaysEnableUrls, extensionSetting?.instantReplay]);
 
-  const handleEnableUrlClick = async () => {
-    if (currentTabUrl) {
+  const handleTurnOn = async () => {
+    try {
+      await updateExtension({
+        ...extensionSetting,
+        instantReplay: true,
+      });
+      onUrlAddition();
+      setState('available');
+    } catch (error) {}
+  };
+
+  const handleEnableUrl = async () => {
+    const tabs = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    if (tabs.length) {
+      const activeTabUrl: string = tabs[0].url;
+      const parsedUrl = new URL(activeTabUrl);
+      const url = { newUrl: parsedUrl.origin };
       try {
-        const url = { newUrl: currentTabUrl };
-        const res = await addUrl(url);
-        onUrlAddition(res);
-      } catch (error) {
-        console.log('error:', error);
-      }
+        await addUrl(url);
+        onUrlAddition();
+        setState('available');
+      } catch (error) {}
     }
   };
 
   return (
-    <div className={style.outerContainer}>
-      <div
-        className={`${
-          !extensionSetting?.instantReplay || showAlwaysEnableSpan
-            ? style.disabled
-            : style.customContainer
-        }`}
-      >
-        <InstantReplayIcon />
-        <p className={style.containerText}>Instant Replay</p>
+    <div
+      className={`${style.dottedLine} ${
+        state !== 'available' && style['not-available']
+      }`}
+    >
+      <div className={style.titleContainer}>
+        <img
+          src={
+            state === 'available' ? InstantReplayIcon : InstantReplayDisabled
+          }
+        />
+        <p>Instant Replay</p>
+        {state === 'not-available' && (
+          <p className={style.text} onClick={handleEnableUrl}>
+            Enable for this site
+          </p>
+        )}
+        {state === 'disabled' && (
+          <p className={style.text} onClick={handleTurnOn}>
+            Turn on
+          </p>
+        )}
       </div>
-      {showAlwaysEnableSpan && (
-        <span className={style.spanClass} onClick={handleEnableUrlClick}>
-          Enable for this site
-        </span>
-      )}
     </div>
   );
 };

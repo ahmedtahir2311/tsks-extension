@@ -3,18 +3,17 @@ import React from 'react';
 const ArrowDownStockIcon = () => {
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
       fill="none"
+      xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        d="M4.5 6.75L9 11.25L13.5 6.75"
+        d="M4 6L8 10L12 6"
         stroke="#2A2C33"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
     </svg>
   );

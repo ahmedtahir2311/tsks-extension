@@ -1,0 +1,60 @@
+#crosscheck-image-editor .tui-image-editor-canvas-container {
+  height: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: max-content !important;
+}
+
+#crosscheck-image-editor .tui-image-editor-canvas-container > canvas {
+  height: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: max-content !important;
+}
+
+#crosscheck-image-editor .tui-image-editor-controls,
+#crosscheck-image-editor .tui-image-editor-submenu,
+#crosscheck-image-editor .tui-image-editor-header,
+#crosscheck-image-editor .tui-image-editor-help-menu {
+  display: none !important;
+}
+
+#crosscheck-image-editor .tui-image-editor-main-container {
+  height: 100% !important;
+  background-color: #f1f0f0 !important;
+}
+
+#crosscheck-image-editor .tui-image-editor-container .tui-image-editor-main {
+  top: 0 !important;
+}
+
+.tui-image-editor-container {
+  height: 100% !important;
+}
+
+#crosscheck-image-editor .tui-image-editor {
+  height: max-content !important;
+  width: 100% !important;
+}
+
+#crosscheck-image-editor
+  .tui-image-editor-container
+  .tui-image-editor-wrap
+  .tui-image-editor-size-wrap
+  .tui-image-editor-align-wrap {
+  display: flex !important;
+}
+
+#crosscheck-image-editor .tui-image-editor-wrap::-webkit-scrollbar {
+  width: 16px; /* Example width */
+}
+
+#crosscheck-image-editor .tui-image-editor-wrap::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+  border-radius: 0;
+}
+
+#crosscheck-image-editor .tui-image-editor-wrap::-webkit-scrollbar-thumb {
+  background-color: #c1c1c1;
+  border-radius: 0px;
+}

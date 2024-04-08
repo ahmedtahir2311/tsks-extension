@@ -10,6 +10,7 @@ const Modal = ({
   children,
   handleCreate,
   isSubmitting,
+  handleDownload,
 }) => {
   if (!isModalOpen) return null;
   return (
@@ -18,10 +19,12 @@ const Modal = ({
         <div className={style.crossIcon} onClick={handleClose}>
           <NewCrossIcon />
         </div>
-        <div style={{ width: '100%', marginBottom: '10px' }}>{children}</div>
+        <div style={{ width: '100%', marginBottom: '20px', height: '80vh' }}>
+          {children}
+        </div>
 
         <div className={style.modalFooter}>
-          <div className={style.downloadButton}>
+          <div className={style.downloadButton} onClick={handleDownload}>
             <DownloadIcon />
           </div>
 

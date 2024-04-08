@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import ScreenRecording from './screen-recording/screen-recording';
 import ScreenshotUI from './screenshot-modal/screenshot-modal';
 import VideoUI from './video-modal/video-modal';
+import ScreenshotSelection from './screenshot-selection';
 
 export default function App() {
   const [uiState, setUiState] = useState({ ui: 'default', state: {} });
@@ -9,6 +10,14 @@ export default function App() {
   useEffect(() => {
     function handleMessages(request) {
       switch (request?.action) {
+        case 'startSelection':
+          setUiState({
+            ui: 'startSelection',
+            state: {
+              ...request.data,
+            },
+          });
+          break;
         case 'recordingStarted':
           setUiState({
             ui: 'recordingStarted',
@@ -22,6 +31,15 @@ export default function App() {
             ui: 'captureScreenShot',
             state: {
               data: request.data.captureUrl,
+              extensionData: request?.extensionSetting,
+            },
+          });
+          break;
+        case 'captureFullPageScreenshot':
+          setUiState({
+            ui: 'captureScreenShot',
+            state: {
+              imageUrls: request.data.imageUrls,
               extensionData: request?.extensionSetting,
             },
           });
@@ -55,6 +73,9 @@ export default function App() {
 
   return (
     <div>
+      {uiState.ui === 'startSelection' && (
+        <ScreenshotSelection {...uiState.state} reset={reset} />
+      )}
       {uiState.ui === 'recordingStarted' && (
         <ScreenRecording {...uiState.state} reset={reset} />
       )}

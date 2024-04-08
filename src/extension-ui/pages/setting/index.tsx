@@ -13,6 +13,7 @@ import {
 import { ModeEnum } from '../../../enums/ModeEnums.enum';
 import { testUrlsArray } from '../../../utils/test-data/test-urls';
 import { ExtensionSettingsTypes } from '../../../types/extension-data-types';
+import Dropdown from '../../../components/drop-down';
 
 export interface SettingProps {
   token: string;
@@ -92,14 +93,6 @@ const Setting = ({
     ? testUrlsArray
     : extensionData?.alwaysEnableUrls;
 
-  const options = [
-    { label: '1 minute', value: 1 },
-    { label: '2 minutes', value: 2 },
-    { label: '3 minutes', value: 3 },
-    { label: '4 minutes', value: 4 },
-    { label: '5 minutes', value: 5 },
-  ];
-
   return (
     <form className={style.body}>
       <div className={style.topDiv}>
@@ -146,34 +139,14 @@ const Setting = ({
           </div>
           <div className={style.toggleRow}>
             <span className={style.rowSpan}>Instant Replay duration</span>
-            <div
-              className={style.menuDiv}
-              onClick={() => setOpenMenu(!openMenu)}
-            >
-              <span>
-                {extensionData?.replayDuration &&
-                  `${extensionData?.replayDuration} minutes`}{' '}
-              </span>
-              <div style={{ rotate: openMenu ? '180deg' : '' }}>
-                <ArrowDownStockIcon />
-              </div>
-
-              {openMenu && (
-                <div className={style.menu}>
-                  {options?.map((ele) => (
-                    <span
-                      key={ele.value}
-                      onClick={() => handleSelect(ele.value)}
-                    >
-                      {ele.label}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+            <Dropdown
+              label={`${extensionData?.replayDuration} minutes`}
+              options={options}
+              onSelect={handleSelect}
+            />
           </div>
           <div className={style.toggleRow}>
-            <span className={style.rowSpan}>Capture inactive envents</span>
+            <span className={style.rowSpan}>Capture inactive events</span>
             <div>
               {' '}
               <Switch
@@ -230,3 +203,11 @@ const Setting = ({
 };
 
 export default Setting;
+
+const options = [
+  { label: '1 minute', value: 1 },
+  { label: '2 minutes', value: 2 },
+  { label: '3 minutes', value: 3 },
+  { label: '4 minutes', value: 4 },
+  { label: '5 minutes', value: 5 },
+];

@@ -130,56 +130,302 @@ export function getInternetSpeedCategory() {
   }
 }
 
-//showing of Modal on the Base of Types
-export const showModalByType = async (request, sender) => {
-  // Function to capture screenshot and send message
-  const captureAndSendMessage = async (activeTab) => {
-    const extensionData = await chrome.storage.local.get('extensionData');
-    const extensionSetting = extensionData?.extensionData || {};
+// Function to capture screenshot and send message
+export const captureAndSendMessage = async (
+  activeTab,
+  type,
+  delay,
+  selectionDimensions,
+  croppedScreenshot
+) => {
+  const extensionData = await chrome.storage.local.get('extensionData');
+  const extensionSetting = extensionData?.extensionData || {};
+  switch (type) {
+    case 'captureScreenShot':
+      setTimeout(() => {
+        chrome.tabs
+          .captureVisibleTab(activeTab?.windowId, {
+            format: 'png',
+          })
+          .then((capturedUrl) => {
+            chrome.tabs.sendMessage(activeTab.id, {
+              action: type,
+              data: { type: type, captureUrl: capturedUrl },
+              extensionSetting: extensionSetting,
+            });
+          })
+          .catch((error) => {
+            // Handle any errors that occur during capture
+            console.error('Error capturing the tab: ', error);
+          });
+      }, delay * 1000);
+      break;
+    case 'captureFullPageScreenshot':
+      setTimeout(() => {
+        captureFullPage(activeTab.id, activeTab?.windowId, (images) => {
+          chrome.tabs.sendMessage(activeTab.id, {
+            action: type,
+            data: { type: type, imageUrls: images },
+            extensionSetting: extensionSetting,
+          });
+        });
+      }, delay * 1000);
+      break;
+    case 'captureSelectedArea':
+      setTimeout(() => {
+        chrome.tabs
+          .captureVisibleTab(activeTab?.windowId, {
+            format: 'png',
+          })
+          .then((capturedUrl) => {
+            chrome.scripting.executeScript({
+              target: { tabId: activeTab.id },
+              args: [capturedUrl, selectionDimensions],
+              func: (capturedUrl, selectionDimensions) => {
+                const img = new Image();
+                img.src = capturedUrl;
+                img.onload = () => {
+                  const scalingFactor = window.devicePixelRatio || 1;
+                  const canvas = document.createElement('canvas');
 
-    const url = await chrome.tabs.captureVisibleTab(activeTab?.windowId, {
-      format: 'png',
-    });
-    if (request.data.type === 'captureScreenShot') {
+                  canvas.width = selectionDimensions.width * scalingFactor;
+                  canvas.height = selectionDimensions.height * scalingFactor;
+                  const ctx = canvas.getContext('2d');
+
+                  ctx.drawImage(
+                    img,
+                    selectionDimensions.x * scalingFactor,
+                    selectionDimensions.y * scalingFactor,
+                    selectionDimensions.width * scalingFactor,
+                    selectionDimensions.height * scalingFactor,
+                    0,
+                    0,
+                    selectionDimensions.width * scalingFactor,
+                    selectionDimensions.height * scalingFactor
+                  );
+
+                  const croppedImageUrl = canvas.toDataURL();
+                  chrome.runtime.sendMessage({
+                    action: 'screenshotAction',
+                    data: {
+                      type: 'screenshotCropped',
+                      croppedImageUrl: croppedImageUrl,
+                    },
+                  });
+                  return croppedImageUrl;
+                };
+              },
+            });
+          });
+      }, delay * 1000 || 300);
+      break;
+    case 'screenshotCropped':
       chrome.tabs.sendMessage(activeTab.id, {
-        action: request.data.type,
-        data: { type: request.type, captureUrl: url },
+        action: 'captureScreenShot',
+        data: { type: type, captureUrl: croppedScreenshot },
         extensionSetting: extensionSetting,
       });
-    }
-    // else if ((request.data.type = 'screenRecording')) {
-    //   chrome.tabs.sendMessage(activeTab.id, {
-    //     action: request.data.type,
-    //     data: { type: request.type, captureUrl: url },
-    //     extensionSetting: extensionSetting,
-    //   });
-    // }
-  };
-
-  // Event listener for tab update
-  const tabUpdateListener = (tabId, changeInfo, tab) => {
-    if (changeInfo.status === 'complete') {
-      // If the tab is fully loaded, remove listener and capture screenshot
-      chrome.tabs.onUpdated.removeListener(tabUpdateListener);
-      captureAndSendMessage(tab);
-    }
-  };
-
-  // Query for active tab
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      const activeTab = tabs[0];
-      if (activeTab?.status === 'complete') {
-        // If the tab is already loaded, capture screenshot and send message
-        captureAndSendMessage(activeTab);
-      } else {
-        // If the tab is not yet loaded, wait for tab update event
-        chrome.tabs.onUpdated.addListener(tabUpdateListener);
-      }
-    }
-  );
+      break;
+    default:
+      break;
+  }
 };
+
+function captureFullPage(tabId, windowId, callback) {
+  let images = [];
+  let attemptToScrollPastEnd = false;
+
+  function scrollToTop(cb) {
+    chrome.scripting.executeScript(
+      {
+        target: { tabId: tabId },
+        func: () => {
+          function findOutermostOverflowElement() {
+            try {
+              const elementsToCheck = [document.body];
+
+              while (elementsToCheck.length > 0) {
+                const currentElement = elementsToCheck.shift();
+
+                const computedStyle = window.getComputedStyle(currentElement);
+                if (
+                  computedStyle.overflow === 'scroll' ||
+                  computedStyle.overflow === 'auto'
+                ) {
+                  if (computedStyle.display !== 'none') {
+                    var hasVerticalScrollbar =
+                      currentElement.scrollHeight > currentElement.clientHeight;
+                    if (hasVerticalScrollbar) return currentElement;
+                  }
+                }
+
+                const childElements = currentElement.children;
+                for (let i = 0; i < childElements.length; i++) {
+                  // @ts-ignore
+                  elementsToCheck.push(childElements?.[i]);
+                }
+              }
+
+              return null;
+            } catch (err) {
+              console.error(err);
+              return null;
+            }
+          }
+          const outermostOverflow = findOutermostOverflowElement();
+          if (outermostOverflow) {
+            outermostOverflow.scrollTo(0, 0);
+          } else {
+            window.scrollTo(0, 0);
+          }
+        },
+      },
+      cb
+    );
+  }
+
+  function scrollAndCapture() {
+    chrome.scripting.executeScript(
+      {
+        target: { tabId: tabId },
+        func: () => {
+          function findOutermostOverflowElement() {
+            try {
+              const elementsToCheck = [document.body];
+
+              while (elementsToCheck.length > 0) {
+                const currentElement = elementsToCheck.shift();
+
+                const computedStyle = window.getComputedStyle(currentElement);
+                if (
+                  computedStyle.overflow === 'scroll' ||
+                  computedStyle.overflow === 'auto'
+                ) {
+                  if (computedStyle.display !== 'none') {
+                    var hasVerticalScrollbar =
+                      currentElement.scrollHeight > currentElement.clientHeight;
+                    if (hasVerticalScrollbar) return currentElement;
+                  }
+                }
+
+                const childElements = currentElement.children;
+                for (let i = 0; i < childElements.length; i++) {
+                  // @ts-ignore
+                  elementsToCheck.push(childElements?.[i]);
+                }
+              }
+
+              return null;
+            } catch (err) {
+              console.error(err);
+              return null;
+            }
+          }
+          const outermostOverflow = findOutermostOverflowElement();
+
+          let data = {
+            scrollHeight: document.body.scrollHeight,
+            scrollTop:
+              document.documentElement.scrollTop || document.body.scrollTop,
+            windowHeight: window.innerHeight,
+          };
+
+          if (outermostOverflow) {
+            data.scrollHeight = outermostOverflow.scrollHeight;
+            data.scrollTop = outermostOverflow.scrollTop;
+            data.windowHeight = outermostOverflow.clientHeight;
+          }
+
+          return data;
+        },
+      },
+      ([result]) => {
+        const { scrollHeight, scrollTop, windowHeight } = result.result;
+
+        chrome.tabs.captureVisibleTab(
+          windowId,
+          { format: 'png' },
+          (dataUrl) => {
+            images.push(dataUrl);
+
+            if (attemptToScrollPastEnd) {
+              callback(images);
+              return;
+            }
+
+            if (scrollTop + windowHeight >= scrollHeight - 1) {
+              attemptToScrollPastEnd = true;
+            }
+
+            chrome.scripting.executeScript(
+              {
+                target: { tabId: tabId },
+                func: (windowHeight, scrollTop) => {
+                  function findOutermostOverflowElement() {
+                    try {
+                      const elementsToCheck = [document.body];
+
+                      while (elementsToCheck.length > 0) {
+                        const currentElement = elementsToCheck.shift();
+
+                        const computedStyle =
+                          window.getComputedStyle(currentElement);
+                        if (
+                          computedStyle.overflow === 'scroll' ||
+                          computedStyle.overflow === 'auto'
+                        ) {
+                          if (computedStyle.display !== 'none') {
+                            var hasVerticalScrollbar =
+                              currentElement.scrollHeight >
+                              currentElement.clientHeight;
+                            if (hasVerticalScrollbar) return currentElement;
+                          }
+                        }
+
+                        const childElements = currentElement.children;
+                        for (let i = 0; i < childElements.length; i++) {
+                          // @ts-ignore
+                          elementsToCheck.push(childElements?.[i]);
+                        }
+                      }
+
+                      return null;
+                    } catch (err) {
+                      console.error(err);
+                      return null;
+                    }
+                  }
+                  const outermostOverflow = findOutermostOverflowElement();
+                  // Scroll the outermost element
+                  if (outermostOverflow) {
+                    const newScrollPosition =
+                      scrollTop + outermostOverflow.clientHeight;
+                    outermostOverflow.scrollTo(0, newScrollPosition);
+                  } else {
+                    window.scrollBy(0, windowHeight);
+                  }
+                },
+                args: [windowHeight, scrollTop],
+              },
+              () => {
+                // Give the page a moment to react to the scroll
+                setTimeout(() => {
+                  if (attemptToScrollPastEnd) {
+                    callback(images); // If this was our check after attempting to scroll past the end, we're truly done.
+                  } else {
+                    scrollAndCapture(); // Otherwise, attempt the next capture.
+                  }
+                }, 1000); // Adjust timeout as necessary to ensure the page has time to scroll/load
+              }
+            );
+          }
+        );
+      }
+    );
+  }
+
+  scrollToTop(() => scrollAndCapture());
+}
 
 export const sendSettingData = async (request, sender) => {
   return chrome.storage.local.set({ extensionData: request.data });
