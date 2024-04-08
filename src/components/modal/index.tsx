@@ -19,7 +19,7 @@ const Modal = ({
         <div className={style.crossIcon} onClick={handleClose}>
           <NewCrossIcon />
         </div>
-        <div style={{ width: '100%', marginBottom: '20px', height: '100%' }}>
+        <div style={{ width: '100%', marginBottom: '20px', height: '80vh' }}>
           {children}
         </div>
 

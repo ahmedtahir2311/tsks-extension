@@ -128,28 +128,36 @@ function VideoUI(props) {
         isSubmitting={isSubmitting}
         handleDownload={downloadVideo}
       >
-        <div>
+        <div
+          style={{
+            width: '100%',
+            height: 'calc( 100% - 68px )',
+          }}
+        >
           <video
-            width={'100%'}
             ref={videoRef}
             onLoadedMetadata={handleMetadataLoaded}
             onDurationChange={handleDurationChange}
             onTimeUpdate={handleTimeUpdate}
             style={{
               borderRadius: '10px',
+              width: '100%',
+              height: '100%',
             }}
           >
             <source src={props.data} type="video/mp4" />
           </video>
-
+        </div>
+        <div>
+          {' '}
           <p
             style={{
               textAlign: 'center',
+              margin: '0px',
             }}
           >
             {duration.toFixed(2)}
           </p>
-
           <div className={style.flexClass}>
             <button onClick={togglePlayPause} className={style.btnClass}>
               {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
