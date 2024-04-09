@@ -1,6 +1,3 @@
-// .baseTrimmerContainer{
-//   margin-bottom: 20px !important;
-// }
 .duration {
   color: #2a2c33;
   text-align: center;
@@ -8,7 +5,18 @@
   font-size: 13px;
   font-weight: 300;
   line-height: 15px;
-  padding-bottom: 20px;
+  margin-top: 10px;
+}
+
+.videoContainer {
+  width: 100%;
+  height: calc(100% - 68px);
+  video {
+    border-radius: 10px;
+    width: 100%;
+    height: 100%;
+    background: #f1f0f0;
+  }
 }
 
 .flexClass {

@@ -1,64 +1,87 @@
-import React, { useRef, useState, useEffect } from 'react';
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
-import './style.module.css';
+import { useEffect, useRef } from 'react';
+import styles from './style.module.scss';
+import useTrimHandles from './use-trim-handle';
 
-// interface BaseTrimmerProps {
-//   startTime: string;
-//   endTime: string;
-//   onChange: (newValues: number[]) => void;
-//   playHeadChange: (newValues: number) => void;
-//   playPause: () => void;
-//   setIsPlaying: (val) => void;
-//   isPlaying: boolean;
-//   videoLength?: number | null;
-//   onDurationchange?: (value: number) => void;
-//   currentTime: number;
-// }
+const Trimmer = ({ duration, videoRef, onTrimUpdate }) => {
+  const playheadRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const { trim, handleMouseDown } = useTrimHandles(
+    progressBarRef,
+    onTrimUpdate
+  );
 
-const BaseTrimmer: React.FC = (
-  {
-    // startTime,
-    // endTime,
-    // onChange,
-    // playPause,
-    // isPlaying,
-    // videoLength,
-    // onDurationchange,
-    // currentTime,
-    // setIsPlaying,
-    // playHeadChange,
-  }
-) => {
-  const [progress, setProgress] = useState(50); // Assuming 50% progress for the example
+  // Update playhead position based on video currentTime
+  useEffect(() => {
+    const handleTimeUpdate = () => {
+      if (!videoRef.current) return;
+      const progress = (videoRef.current.currentTime / duration) * 100;
+      playheadRef.current.style.left = `${progress}%`;
+    };
 
-  const formatTime = (seconds) => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+    videoRef.current.addEventListener('timeupdate', handleTimeUpdate);
+    return () =>
+      videoRef.current.removeEventListener('timeupdate', handleTimeUpdate);
+  }, [videoRef, duration]);
+
+  const onMouseDownPlayhead = () => {
+    const onMouseMove = (e) => {
+      const progressBarBounds = progressBarRef.current.getBoundingClientRect();
+      const position =
+        ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;
+      playheadRef.current.style.left = `${position}%`;
+      videoRef.current.currentTime = (position / 100) * duration;
+    };
+
+    const onMouseUp = () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
   };
 
-  // Total duration in seconds for the example
-  const totalDuration = 300; // 5 minutes
-
   return (
-    <div className="media-progress-bar">
-      <div className="progress-time">
-        {formatTime((totalDuration * progress) / 100)}
+    <div className={styles.videoPlayer}>
+      <div
+        className={styles.progressBar}
+        ref={progressBarRef}
+        onClick={(event) => {
+          const progressBarBounds =
+            progressBarRef.current.getBoundingClientRect();
+          const position =
+            ((event.clientX - progressBarBounds.left) /
+              progressBarBounds.width) *
+            100;
+          videoRef.current.currentTime = (position / 100) * duration;
+        }}
+      >
+        <div
+          className={styles.trimmedArea}
+          style={{ left: `${trim.start}%`, width: `${trim.end - trim.start}%` }}
+        ></div>
+        <div
+          className={styles.playhead}
+          ref={playheadRef}
+          onMouseDown={onMouseDownPlayhead}
+        ></div>
+        <div
+          className={`${styles.trimHandle} ${styles.startHandle}`}
+          style={{ left: `${trim.start}%` }}
+          onMouseDown={handleMouseDown('start')}
+        >
+          {/* <span /> */}
+        </div>
+        <div
+          className={`${styles.trimHandle} ${styles.endHandle}`}
+          style={{ left: `${trim.end}%` }}
+          onMouseDown={handleMouseDown('end')}
+        >
+          {/* <span /> */}
+        </div>
       </div>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        value={progress}
-        className="slider"
-        id="myRange"
-        // @ts-ignore
-        onChange={(e) => setProgress(e.target.value)}
-      />
-      <div className="total-duration">{formatTime(totalDuration)}</div>
     </div>
   );
 };
 
-export default BaseTrimmer;
+export default Trimmer;

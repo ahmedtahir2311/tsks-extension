@@ -1,0 +1,51 @@
+// style.module.scss
+.videoPlayer {
+  width: 100%;
+  .progressBar {
+    width: 100%;
+    height: 30px;
+    background-color: #d9d9d9; // Lighter color for non-trimmed area
+    position: relative;
+    cursor: pointer;
+    box-sizing: border-box;
+    border: 1px solid #2a2c33;
+    border-radius: 5px;
+
+    .playhead {
+      top: -8px;
+      width: 2px;
+      height: 46px;
+      position: absolute;
+      left: 0;
+      background-color: #e25e3e;
+      z-index: 4;
+    }
+
+    .trimHandle {
+      position: absolute;
+      cursor: ew-resize;
+      width: 21px;
+      height: 36px;
+      border: 1px solid #2a2c33;
+      top: -4px;
+      background: white;
+      border-radius: 5px;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .trimHandle::after {
+      border: 1px dashed #2a2c33;
+      height: 28px;
+      content: '';
+    }
+
+    .trimmedArea {
+      position: absolute;
+      height: 100%;
+      background-color: #fff; // Grey color for trimmed area
+      z-index: 1;
+    }
+  }
+}
