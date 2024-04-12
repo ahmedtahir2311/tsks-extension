@@ -10,8 +10,6 @@ import {
   removeUrl,
   updateExtension,
 } from '../../../api/v1/api-services';
-import { ModeEnum } from '../../../enums/ModeEnums.enum';
-import { testUrlsArray } from '../../../utils/test-data/test-urls';
 import { ExtensionSettingsTypes } from '../../../types/extension-data-types';
 import Dropdown from '../../../components/drop-down';
 
@@ -89,9 +87,7 @@ const Setting = ({
     }
   };
 
-  let UrlArray = Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI)
-    ? testUrlsArray
-    : extensionData?.alwaysEnableUrls;
+  let UrlArray = extensionData?.alwaysEnableUrls;
 
   return (
     <form className={style.body}>

@@ -1,20 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Checkbox, CustomButton, TextField } from '../../../components';
 import { login } from '../../../api/v1/api-services';
-import { setAuthHeader } from '../../../api/axios-config';
 
 import style from '../../extension-menu.module.scss';
-import Logo from '../../../assets/icons/logo';
 import { storeToken } from '../../../utils/access-token-util';
+import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
 
 const InAppLogin = ({ setIsManualAuth }) => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    setError,
-  } = useForm();
+  const { register, handleSubmit } = useForm();
 
   const [password, setPassword] = useState(false);
 
@@ -120,7 +114,7 @@ const InAppLogin = ({ setIsManualAuth }) => {
         />
         <div style={{ width: '100%', textAlign: 'end' }}>
           <a
-            href="https://www.app-dev.crosscheck.cloud/forgot-password"
+            href={`${CROSSCHECK_WEBSITE}/forgot-password`}
             style={{ textDecoration: 'none', color: '#000' }}
             target="_blank"
           >

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../constants/secrets';
 import {
   clearConsoles,
   clearNetworkRequests,
@@ -448,25 +449,22 @@ export const checkChecks = async (request, sender) => {
     if (token?.accessToken) {
       headers['Authorization'] = token.accessToken;
     }
-    const res = await fetch(
-      'https://api-dev.crosscheck.cloud/api/checks/create-check',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          ...request.data,
-          generalInfo: {
-            ...generalInfo,
-            ...request.data.generalInfo,
-          },
-          consoles,
-          network: networkRequests,
-          actions: userActions,
-          tabs,
-          metaInfo,
-        }),
-        headers: headers,
-      }
-    );
+    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+      method: 'POST',
+      body: JSON.stringify({
+        ...request.data,
+        generalInfo: {
+          ...generalInfo,
+          ...request.data.generalInfo,
+        },
+        consoles,
+        network: networkRequests,
+        actions: userActions,
+        tabs,
+        metaInfo,
+      }),
+      headers: headers,
+    });
     const responseData = await res.json();
 
     if (res.ok) {

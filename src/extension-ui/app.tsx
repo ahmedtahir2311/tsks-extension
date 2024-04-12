@@ -11,17 +11,11 @@ import { getExtensionData, getPesonalInfo } from '../api/v1/api-services';
 import style from './extension-menu.module.scss';
 import { sendSettingData } from '../common';
 import { ModeEnum } from '../enums/ModeEnums.enum';
-import { testAccessToken } from '../utils/test-access-token';
 import { storeDataChromeStorage, storeToken } from '../utils/access-token-util';
 import InAppLogin from './pages/in-app-login';
-// import InjectedApp from '../injected-ui/app';
 
 const App = () => {
-  const [accessToken, setAccessToken] = useState<string>(
-    Boolean(import.meta.env.MODE === ModeEnum.EXTENSION_UI)
-      ? testAccessToken
-      : ''
-  );
+  const [accessToken, setAccessToken] = useState<string>('');
   const [extensionData, setExtensionData] = useState(null);
   const [isManualAuth, setIsManualAuth] = useState<boolean>(false);
 

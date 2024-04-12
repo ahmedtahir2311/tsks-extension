@@ -1,3 +1,4 @@
+import { CROSSCHECK_WEBSITE } from '../constants/secrets';
 import store from '../store/store';
 import {
   processRequestDetails,
@@ -25,13 +26,7 @@ export default () => {
 
   chrome.runtime.onMessageExternal.addListener(
     async (request, sender, sendResponse) => {
-      if (
-        ![
-          'https://app.crosscheck.cloud',
-          'https://app-dev.crosscheck.cloud',
-          'http://localhost:3000',
-        ].includes(sender.origin)
-      ) {
+      if (![CROSSCHECK_WEBSITE].includes(sender.origin)) {
         return null; // Unauthorized origin
       } else {
         try {

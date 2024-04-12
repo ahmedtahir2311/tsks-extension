@@ -1,12 +1,9 @@
 import axios from 'axios';
 import { ModeEnum } from '../enums/ModeEnums.enum';
+import { API_BASE_URL } from '../constants/secrets';
 
 const client = axios.create({
-  baseURL:
-    //  import.meta.env.VITE_BACKEND_URL,
-    //    process.env.REACT_APP_API_URL ||
-    // "http://localhost:8080",
-    'https://api-dev.crosscheck.cloud',
+  baseURL: API_BASE_URL,
 });
 
 export const setAuthHeader = (token) => {
@@ -22,7 +19,6 @@ client.interceptors.request.use(async (config) => {
   if (import.meta.env.MODE === ModeEnum.EXTENSION_UI) {
     token = localStorage.getItem('accessToken');
   } else {
-    
     token = await chrome.storage.local
       .get('accessToken')
       .then((x) => x.accessToken)
