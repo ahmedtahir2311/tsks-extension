@@ -51,6 +51,15 @@ async function startRecording(streamId, preview) {
     },
   });
 
+  navigator.mediaDevices
+    .getUserMedia({ audio: true })
+    .then((stream) => {
+      console.log('stream', stream);
+    })
+    .catch((err) => {
+      console.log('err', err);
+    });
+
   // Continue to play the captured audio to the user.
   const output = new AudioContext();
   const source = output.createMediaStreamSource(media);
@@ -95,11 +104,6 @@ async function startDesktopRecording(streamId, preview) {
     audio: true,
     video: true,
   });
-
-  // Continue to play the captured audio to the user.
-  // const output = new AudioContext();
-  // const source = output.createMediaStreamSource(media);
-  // source.connect(output.destination);
 
   // Start recording.
   recorder = new MediaRecorder(media, { mimeType: 'video/webm' });

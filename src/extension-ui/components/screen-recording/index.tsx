@@ -4,13 +4,30 @@ import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
 import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
 
 import style from './screen-recording.module.scss';
+import MicOffIcon from '../../../assets/icons/mic-off-icon';
 
 const Index = () => {
   return (
     <div className={style.dottedLine}>
       <div className={style.titleContainer}>
-        <img src={ScreenRecordingIcon} />
-        <p>Screen Recording</p>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+          }}
+        >
+          <img src={ScreenRecordingIcon} />
+          <p>Screen Recording</p>
+        </div>
+
+        <button
+          onClick={() => {
+            navigator.mediaDevices.getUserMedia({ audio: true });
+          }}
+        >
+          <MicOffIcon />
+        </button>
       </div>
       <div className={style.buttonsGroup}>
         <button
@@ -26,6 +43,9 @@ const Index = () => {
           style={{
             borderLeft: '1px solid #2A2C33',
           }}
+          onClick={() =>
+            showModalByType(ModalActionEnum.START_FULL_SCREEN_RECORDING)
+          }
         >
           Full Screen
         </button>

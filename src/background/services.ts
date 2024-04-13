@@ -147,6 +147,25 @@ const showModalByType = async (request, sender) => {
       type: 'stop-recording',
       target: 'offscreen',
     });
+  } else if (request.data.type === 'startFullScreenRecording') {
+    //@ts-ignore
+    const existingContexts = await chrome.runtime.getContexts({});
+    const offscreenDocument = existingContexts.find(
+      (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
+    );
+    if (!offscreenDocument) {
+      await chrome.offscreen.createDocument({
+        url: 'offscreen.html',
+        //@ts-ignore
+        reasons: ['USER_MEDIA'],
+        justification: 'Recording from chrome.tabCapture API',
+      });
+    }
+
+    chrome.runtime.sendMessage({
+      type: 'start-desktop-recording',
+      target: 'offscreen',
+    });
   }
 };
 
