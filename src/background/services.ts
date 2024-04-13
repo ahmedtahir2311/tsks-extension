@@ -149,21 +149,25 @@ const showModalByType = async (request, sender) => {
     });
   } else if (request.data.type === 'startFullScreenRecording') {
     //@ts-ignore
-    const existingContexts = await chrome.runtime.getContexts({});
-    const offscreenDocument = existingContexts.find(
-      (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
-    );
-    if (!offscreenDocument) {
-      await chrome.offscreen.createDocument({
-        url: 'offscreen.html',
-        //@ts-ignore
-        reasons: ['USER_MEDIA'],
-        justification: 'Recording from chrome.tabCapture API',
-      });
-    }
+    // const existingContexts = await chrome.runtime.getContexts({});
+    // const offscreenDocument = existingContexts.find(
+    //   (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
+    // );
+    // if (!offscreenDocument) {
+    //   await chrome.offscreen.createDocument({
+    //     url: 'offscreen.html',
+    //     //@ts-ignore
+    //     reasons: ['USER_MEDIA'],
+    //     justification: 'Recording from chrome.tabCapture API',
+    //   });
+    // }
 
+    // chrome.runtime.sendMessage({
+    //   type: 'start-desktop-recording',
+    //   target: 'offscreen',
+    // });
     chrome.runtime.sendMessage({
-      type: 'start-desktop-recording',
+      type: 'toggle-desktop-recording',
       target: 'offscreen',
     });
   }

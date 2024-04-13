@@ -23,7 +23,10 @@ const Index = () => {
 
         <button
           onClick={() => {
-            navigator.mediaDevices.getUserMedia({ audio: true });
+            // chrome.tabs.create({
+            //   url: chrome.runtime.getURL('permissions.html'),
+            // });
+            showModalByType(ModalActionEnum.START_FULL_SCREEN_RECORDING);
           }}
         >
           <MicOffIcon />
