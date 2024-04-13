@@ -15,34 +15,12 @@
   border-radius: 10px;
 }
 
+body {
+  margin: 0;
+}
+
 .extension-root p {
   margin: 0 !important;
-}
-
-::-webkit-scrollbar {
-  width: 15px;
-  /* Remove scrollbar space */
-  background: #d6d6d6;
-  /* Optional: just make scrollbar invisible */
-  height: 0px;
-  border-radius: 0px;
-  padding: 3px !important;
-}
-
-/* Optional: show position indicator in red */
-::-webkit-scrollbar-thumb {
-  background: #797979;
-  border-radius: 0px;
-  display: none;
-}
-
-::-webkit-scrollbar:vertical {
-  width: 12px;
-  /* Remove scrollbar space */
-  background: transparent;
-  /* Optional: just make scrollbar invisible */
-  height: 5px;
-  border-radius: 8px;
 }
 
 .tie-btn-crop {

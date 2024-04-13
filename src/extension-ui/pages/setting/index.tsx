@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ArrowDownStockIcon from '../../../assets/icons/arrow-down-stock-icon';
 import BackArrowIcon from '../../../assets/icons/back-arrow-icon';
 import CrossIcon from '../../../assets/icons/cross-icon';
 import style from './setting.module.scss';
@@ -95,9 +94,13 @@ const Setting = ({
         <div className={style.img} onClick={() => navigate('/')}>
           <BackArrowIcon />
         </div>
-        <span>Setting</span>
+        <span>Settings</span>
       </div>
-      <div>
+      <div
+        style={{
+          width: '100%',
+        }}
+      >
         <div className={style.toggleSection}>
           <div className={style.toggleRow}>
             <span className={style.rowSpan}>Open captures in new tab</span>
@@ -172,14 +175,13 @@ const Setting = ({
           />
         </div>
         <div className={style.urlsDiv}>
-          {UrlArray?.map((page, index) => (
+          {UrlArray?.map((page) => (
             <div className={style.urlRow}>
-              <span>{page}</span>
+              <span title={page}>{page}</span>
               <div
-                style={{ width: '18px', height: '18px' }}
+                style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                 onClick={() => removeUrlFunc(page)}
               >
-                {' '}
                 <CrossIcon />
               </div>
             </div>

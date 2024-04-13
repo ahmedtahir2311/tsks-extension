@@ -4,6 +4,7 @@
   align-items: flex-start;
   gap: 20px;
   height: fit-content;
+  width: 100%;
 
   .topDiv {
     display: flex;
@@ -36,7 +37,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
+  height: 24px;
   .rowSpan {
     color: #2d2d32;
     font-size: 13px;
@@ -52,13 +53,18 @@
   gap: 10px;
 }
 
+.textFieldClass {
+  max-width: 277px !important;
+}
+
 .textFieldWrapper {
   margin-top: 10px !important;
+  flex: 2;
+  max-width: 277px;
 
   input {
     height: 14px !important;
-    width: 207px !important;
-    max-width: 207px;
+    width: -webkit-fill-available !important;
     margin-top: 10px !important;
     padding: 10px 35px 10px 10px !important;
   }
@@ -85,7 +91,8 @@
   border-radius: 5px !important;
   border: 1px solid #2a2c33 !important;
   background: transparent !important;
-  max-width: 43px !important;
+  min-width: 63px !important;
+  max-width: 63px !important;
   max-height: 35px !important;
 }
 
@@ -96,22 +103,17 @@
   padding-right: 5px;
 
   &::-webkit-scrollbar {
-    width: 15px;
-    /* Remove scrollbar space */
-    background: #d6d6d6 !important;
-    /* Optional: just make scrollbar invisible */
-    height: 10px !important;
-    border-radius: 8px !important;
-    padding: 0px !important;
-    margin: 5px !important;
+    width: 16px;
   }
 
-  /* Optional: show position indicator in red */
   &::-webkit-scrollbar-thumb {
-    background: #a1a1a1 !important;
-    border-radius: 8px !important;
-    display: block !important;
-    padding: 4px !important;
+    background-color: #c1c1c1;
+    border-radius: 0px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: #f1f1f1;
+    border-radius: 0;
   }
 }
 
@@ -134,7 +136,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    width: 175px;
+    max-width: 300px;
   }
 }
 

@@ -23,7 +23,8 @@
     "webRequest",
     "tabCapture",
     "scripting",
-    "offscreen"
+    "offscreen",
+    "desktopCapture"
   ],
 
   "background": {
