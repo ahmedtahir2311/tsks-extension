@@ -5,8 +5,28 @@ import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
 
 import style from './screen-recording.module.scss';
 import MicOffIcon from '../../../assets/icons/mic-off-icon';
+import { useEffect, useState } from 'react';
+import MicOnIcon from '../../../assets/icons/mic-icon';
 
 const Index = () => {
+  const [audioPermission, setAudioPermission] = useState(false);
+
+  useEffect(() => {
+    navigator.permissions
+      // @ts-ignore
+      .query({ name: 'microphone' })
+      .then(function (result) {
+        if (result.state === 'granted') {
+          setAudioPermission(true);
+        } else {
+          setAudioPermission(false);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  }, []);
+
   return (
     <div className={style.dottedLine}>
       <div className={style.titleContainer}>
@@ -21,16 +41,19 @@ const Index = () => {
           <p>Screen Recording</p>
         </div>
 
-        <button
+        <div
+          style={{
+            cursor: 'pointer',
+          }}
           onClick={() => {
-            // chrome.tabs.create({
-            //   url: chrome.runtime.getURL('permissions.html'),
-            // });
-            showModalByType(ModalActionEnum.START_FULL_SCREEN_RECORDING);
+            if (!audioPermission)
+              chrome.tabs.create({
+                url: chrome.runtime.getURL('permissions.html'),
+              });
           }}
         >
-          <MicOffIcon />
-        </button>
+          {audioPermission ? <MicOnIcon /> : <MicOffIcon />}
+        </div>
       </div>
       <div className={style.buttonsGroup}>
         <button

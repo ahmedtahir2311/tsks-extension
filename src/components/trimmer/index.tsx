@@ -67,14 +67,14 @@ const Trimmer = ({ duration, videoRef, onTrimUpdate }) => {
         ></div>
         <div
           className={`${styles.trimHandle} ${styles.startHandle}`}
-          style={{ left: `${trim.start}%` }}
+          style={{ left: `calc(${trim.start}% - 10px )` }}
           onMouseDown={handleMouseDown('start')}
         >
           {/* <span /> */}
         </div>
         <div
           className={`${styles.trimHandle} ${styles.endHandle}`}
-          style={{ left: `${trim.end}%` }}
+          style={{ right: `calc(${100 - trim.end}% - 12px)` }}
           onMouseDown={handleMouseDown('end')}
         >
           {/* <span /> */}

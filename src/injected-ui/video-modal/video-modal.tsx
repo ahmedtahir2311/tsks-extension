@@ -80,12 +80,9 @@ function VideoUI(props) {
       };
 
       // Make API call to check checks
-      const {
-        resp: { data },
-      }: any = await checkChecks(body);
+      const { resp }: any = await checkChecks(body);
       setIsSubmitting(false);
-      if (data && props?.extensionData?.openInNewTab)
-        window.open(data?.link, '_blank');
+      if (resp.data) window.open(resp.data, '_blank');
       props.reset();
       return true;
     } catch (error) {
@@ -118,6 +115,7 @@ function VideoUI(props) {
             ref={videoRef}
             onLoadedMetadata={handleMetadataLoaded}
             onDurationChange={handleDurationChange}
+            onClick={togglePlayPause}
           >
             <source src={props.data} type="video/mp4" />
           </video>

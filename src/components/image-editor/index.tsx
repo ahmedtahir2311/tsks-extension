@@ -35,7 +35,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
   };
 
   const selectionStyle = {
-    cornerSize: 5,
+    cornerSize: 4,
     rotatingPointOffset: 20,
   };
 
@@ -86,6 +86,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
         imageEditorInst.current?.discardSelection();
         imageEditorInst.current.startDrawingMode('FREE_DRAWING', {
           color: selectedColor,
+          width: 2,
         });
         imageEditorInst?.current?.changeCursor(DrawIcon);
         setSelectedTool('Draw');
@@ -102,7 +103,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
         imageEditorInst.current.setDrawingShape('rect', {
           fill: 'transparent',
           stroke: selectedColor,
-          strokeWidth: 6,
+          strokeWidth: 2,
         });
         setSelectedTool('Rectangle');
       },
@@ -118,7 +119,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
         imageEditorInst.current.setDrawingShape('circle', {
           fill: 'transparent',
           stroke: selectedColor,
-          strokeWidth: 6,
+          strokeWidth: 2,
         });
         setSelectedTool('Circle');
       },
@@ -132,7 +133,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
         imageEditorInst.current?.discardSelection();
 
         imageEditorInst.current.startDrawingMode('LINE_DRAWING', {
-          width: 20,
+          width: 2,
           color: selectedColor,
           arrowType: {
             tail: 'chevron', // arrow
@@ -149,11 +150,10 @@ const ImageEditor = ({ base64Image, onSave }) => {
         imageEditorInst?.current?.stopDrawingMode();
         imageEditorInst.current?.discardSelection();
         imageEditorInst.current.startDrawingMode('LINE_DRAWING', {
-          width: 20,
+          width: 2,
           color: selectedColor,
           arrowType: {
             tail: 'none',
-            // color: `red`
           },
         });
         setSelectedTool('Line');
@@ -166,15 +166,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
       onClick: () => {
         imageEditorInst.current?.discardSelection();
         imageEditorInst.current
-          .addText('init text', {
+          .addText('', {
             styles: {
               fill: selectedColor,
-              fontSize: 150,
+              fontSize: 24,
               fontWeight: 'bold',
-            },
-            position: {
-              x: 300,
-              y: 300,
             },
           })
           .then((objectProps) => {
@@ -183,16 +179,23 @@ const ImageEditor = ({ base64Image, onSave }) => {
         setSelectedTool('Text');
       },
     },
-    // {
-    //   name: 'Crop',
-    //   icon: CropIcon,
-    //   tooltipText: 'Crop',
-    //   onClick: () => {
-    //     imageEditorInst.current?.stopDrawingMode();
-    //     imageEditorInst.current?.startDrawingMode('CROPPER');
-    //     setSelectedTool('Crop');
-    //   },
-    // },
+    {
+      name: 'Blur',
+      icon: CropIcon,
+      tooltipText: 'Blur',
+      onClick: () => {
+        imageEditorInst?.current?.stopDrawingMode();
+        imageEditorInst.current?.discardSelection();
+        imageEditorInst.current.startDrawingMode('SHAPE');
+        imageEditorInst.current.setDrawingShape('rect', {
+          fill: {
+            type: 'filter',
+            filter: [{ blur: 0.3 }],
+          },
+          strokeWidth: 0,
+        });
+      },
+    },
     {
       name: 'Undo',
       icon: UndoIcon,

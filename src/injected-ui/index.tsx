@@ -3,6 +3,7 @@ import ScreenRecording from './screen-recording/screen-recording';
 import ScreenshotUI from './screenshot-modal/screenshot-modal';
 import VideoUI from './video-modal/video-modal';
 import ScreenshotSelection from './screenshot-selection';
+import ScreenTimer from './screen-timer/screen-timer';
 
 export default function App() {
   const [uiState, setUiState] = useState({ ui: 'default', state: {} });
@@ -31,7 +32,6 @@ export default function App() {
             ui: 'captureScreenShot',
             state: {
               data: request.data.captureUrl,
-              extensionData: request?.extensionSetting,
             },
           });
           break;
@@ -40,7 +40,6 @@ export default function App() {
             ui: 'captureScreenShot',
             state: {
               imageUrls: request.data.imageUrls,
-              extensionData: request?.extensionSetting,
             },
           });
           break;
@@ -52,7 +51,12 @@ export default function App() {
               preview: request?.preview,
             },
           });
-
+          break;
+        case 'startScreenTimer':
+          setUiState({
+            ui: 'startScreenTimer',
+            state: {},
+          });
           break;
         default:
           break;
@@ -85,6 +89,7 @@ export default function App() {
       {uiState.ui === 'saveVideo' && (
         <VideoUI {...uiState.state} reset={reset} />
       )}
+      {uiState.ui === 'startScreenTimer' && <ScreenTimer reset={reset} />}
       {uiState.ui === 'default' && <></>}
     </div>
   );

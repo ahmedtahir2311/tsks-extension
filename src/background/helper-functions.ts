@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../constants/secrets';
+
 import {
   clearConsoles,
   clearNetworkRequests,
@@ -52,37 +53,37 @@ export const platformInfoHandler = async () => {
 export function getBrowserInfo() {
   const userAgent = navigator.userAgent;
   let browserName = navigator.appName;
-  let fullVersion = navigator.appVersion;
-  let versionOffset;
+  let fullVersion = '';
 
-  if ((versionOffset = userAgent.indexOf('OPR')) !== -1) {
+  if (userAgent.includes('OPR/')) {
     browserName = 'Opera';
-    fullVersion = userAgent.substring(versionOffset + 4);
-  } else if ((versionOffset = userAgent.indexOf('Edg')) !== -1) {
+    fullVersion = userAgent.split('OPR/')[1].split(' ')[0];
+  } else if (userAgent.includes('Edg/')) {
     browserName = 'Microsoft Edge';
-    fullVersion = userAgent.substring(versionOffset + 4);
-  } else if (
-    (versionOffset = userAgent.indexOf('MSIE')) !== -1 ||
-    (versionOffset = userAgent.indexOf('Trident')) !== -1
-  ) {
-    browserName = 'Internet Explorer';
-    fullVersion = userAgent.substring(
-      versionOffset + (userAgent.indexOf('Trident') !== -1 ? 11 : 5)
-    );
-  } else if ((versionOffset = userAgent.indexOf('Chrome')) !== -1) {
+    fullVersion = userAgent.split('Edg/')[1].split(' ')[0];
+  } else if (userAgent.includes('Chrome')) {
     browserName = 'Chrome';
-    fullVersion = userAgent.substring(versionOffset + 7);
-  } else if ((versionOffset = userAgent.indexOf('Safari')) !== -1) {
+    fullVersion = userAgent.split('Chrome/')[1].split(' ')[0];
+  } else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) {
     browserName = 'Safari';
-    fullVersion = userAgent.substring(versionOffset + 7);
-  } else if ((versionOffset = userAgent.indexOf('Firefox')) !== -1) {
+    fullVersion = userAgent.split('Version/')[1].split(' ')[0];
+  } else if (userAgent.includes('Firefox')) {
     browserName = 'Firefox';
-    fullVersion = userAgent.substring(versionOffset + 8);
-  } else if ((versionOffset = userAgent.indexOf('Version')) !== -1) {
-    fullVersion = userAgent.substring(versionOffset + 8);
+    fullVersion = userAgent.split('Firefox/')[1].split(' ')[0];
+  } else if (userAgent.includes('MSIE')) {
+    browserName = 'Internet Explorer';
+    fullVersion = userAgent.split('MSIE ')[1].split(';')[0];
+  } else if (userAgent.includes('Trident')) {
+    browserName = 'Internet Explorer';
+    fullVersion = userAgent.split('rv:')[1].split(')')[0];
   } else {
-    fullVersion = userAgent.substring(userAgent.lastIndexOf('/') + 1);
+    fullVersion = 'unknown';
   }
+
+  if (fullVersion == 'unknown' || fullVersion == '') {
+    fullVersion = navigator.appVersion;
+  }
+
   return `${browserName} ${fullVersion}`;
 }
 
@@ -139,8 +140,6 @@ export const captureAndSendMessage = async (
   selectionDimensions,
   croppedScreenshot
 ) => {
-  const extensionData = await chrome.storage.local.get('extensionData');
-  const extensionSetting = extensionData?.extensionData || {};
   switch (type) {
     case 'captureScreenShot':
       setTimeout(() => {
@@ -152,7 +151,6 @@ export const captureAndSendMessage = async (
             chrome.tabs.sendMessage(activeTab.id, {
               action: type,
               data: { type: type, captureUrl: capturedUrl },
-              extensionSetting: extensionSetting,
             });
           })
           .catch((error) => {
@@ -167,7 +165,6 @@ export const captureAndSendMessage = async (
           chrome.tabs.sendMessage(activeTab.id, {
             action: type,
             data: { type: type, imageUrls: images },
-            extensionSetting: extensionSetting,
           });
         });
       }, delay * 1000);
@@ -213,7 +210,6 @@ export const captureAndSendMessage = async (
                       croppedImageUrl: croppedImageUrl,
                     },
                   });
-                  return croppedImageUrl;
                 };
               },
             });
@@ -224,7 +220,6 @@ export const captureAndSendMessage = async (
       chrome.tabs.sendMessage(activeTab.id, {
         action: 'captureScreenShot',
         data: { type: type, captureUrl: croppedScreenshot },
-        extensionSetting: extensionSetting,
       });
       break;
     default:
@@ -439,6 +434,8 @@ export const getSettingData = async (request, sender) => {
 export const checkChecks = async (request, sender) => {
   try {
     const metaInfo = await getMetaInfo(sender);
+    const extensionData = await chrome.storage.local.get('extensionData');
+    const extensionSetting = extensionData?.extensionData || {};
     const { consoles, networkRequests, userActions, tabs } = store.getState();
     const generalInfo = await getAllDataFromModal();
     const token = await chrome.storage.local.get('accessToken');
@@ -472,7 +469,7 @@ export const checkChecks = async (request, sender) => {
       store.dispatch(clearConsoles());
       store.dispatch(clearNetworkRequests());
       store.dispatch(clearUserActions());
-      return responseData; // Return the response if the request was successful
+      return extensionSetting.openInNewTab ? responseData.link : null; // Return the response if the request was successful
     } else {
       return 'No data ';
     }

@@ -12,11 +12,18 @@ const actionHandler = (event) => {
     timeStamp: event.timeStamp,
     ...(event.type === 'keypress' ? { keyPressed: event.key } : {}),
   };
+
   postMessage(
     {
       type: 'USER_ACTION',
       action: 'userActions',
-      details: elementDetails,
+      details: {
+        ...elementDetails,
+        classNames:
+          typeof elementDetails.classNames === 'string'
+            ? elementDetails.classNames
+            : '',
+      },
     },
     '*'
   );
@@ -26,12 +33,10 @@ export function stopCapturingEvents() {
   document.removeEventListener('click', actionHandler, false);
   document.removeEventListener('dblclick', actionHandler, false);
   document.removeEventListener('keypress', actionHandler, false);
-  // document.removeEventListener("popstate", actionHandler, false);
 }
 
 export function startCapturingEvents() {
   document.addEventListener('click', actionHandler, false);
   document.addEventListener('dblclick', actionHandler, false);
   document.addEventListener('keypress', actionHandler, false);
-  // document.addEventListener("popstate", actionHandler, false);
 }

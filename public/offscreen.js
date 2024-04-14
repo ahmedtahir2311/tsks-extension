@@ -1,4 +1,6 @@
 let recorder;
+let micStream;
+let tabStream;
 let data = [];
 
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
@@ -18,11 +20,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
       case 'start-desktop-recording':
         startDesktopRecording(message.data, message.preview);
         break;
-      case 'stop-desktop-recording':
-        stopRecording();
-        sendResponse({ status: 'stopped' });
-        return true;
-      case 'toggle-desktop-recording':
+      case 'toggle-audio-mic':
         toggleAudio();
         sendResponse({ status: recorder.state });
         return true;
@@ -36,7 +34,7 @@ async function startRecording(streamId, preview) {
   if (recorder?.state === 'recording') {
     throw new Error('Called startRecording while recording is in progress.');
   }
-  const tabStream = await navigator.mediaDevices.getUserMedia({
+  tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
       mandatory: {
         chromeMediaSource: 'tab',
@@ -52,7 +50,7 @@ async function startRecording(streamId, preview) {
   });
 
   // Get microphone audio
-  const micStream = await navigator.mediaDevices.getUserMedia({
+  micStream = await navigator.mediaDevices.getUserMedia({
     audio: true, // Only request audio
   });
 
@@ -95,21 +93,63 @@ async function startRecording(streamId, preview) {
   return '';
 }
 
+async function startDesktopRecording(streamId, preview) {
+  if (recorder?.state === 'recording') {
+    throw new Error('Called startRecording while recording is in progress.');
+  }
+  tabStream = await navigator.mediaDevices.getDisplayMedia({
+    audio: true,
+    video: true,
+  });
+
+  // Get microphone audio
+  micStream = await navigator.mediaDevices.getUserMedia({
+    audio: true, // Only request audio
+  });
+
+  // Combine the streams
+  const media = combineAudioStreams(tabStream, micStream);
+
+  // Start recording.
+  recorder = new MediaRecorder(media, { mimeType: 'video/webm' });
+  recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
+  recorder.ondataavailable = (event) => data.push(event.data);
+  recorder.onstop = () => {
+    const blob = new Blob(data, { type: 'video/webm' });
+
+    // Convert blob to data URL
+    const reader = new FileReader();
+    reader.readAsDataURL(blob);
+    reader.onloadend = () => {
+      const base64data = reader.result;
+      chrome.runtime.sendMessage({
+        action: 'saveVideo',
+        data: base64data,
+        preview: preview,
+      });
+    };
+
+    // Clear state ready for next recording
+    recorder = undefined;
+    data = [];
+  };
+  chrome.runtime.sendMessage({
+    action: 'recordingStarted',
+  });
+  recorder.start();
+
+  window.location.hash = 'recording';
+  return '';
+}
+
 async function stopRecording() {
   // Send a message to the content script
-
-  console.log('Stopping recording', recorder);
-
   recorder.stop();
 
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
-
-  recorder.stream.getAudioTracks().forEach((t) => t.stop());
-
-  micStream.stream.getTracks().forEach((t) => t.stop());
-  micStream.stream.getAudioTracks().forEach((t) => t.stop());
-
+  micStream.getTracks().forEach((t) => t.stop());
+  tabStream.getTracks().forEach((t) => t.stop());
   // Update current state in URL
   window.location.hash = '';
 }

@@ -1,0 +1,48 @@
+.logo {
+  width: 183px;
+  height: 57px;
+  margin-bottom: 10px !important;
+}
+
+.title {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 33px;
+  line-height: 39px;
+  text-align: center;
+  color: #2a2c33;
+}
+
+.textFieldWrapper {
+  label {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    color: #2a2c33;
+    font-weight: 500;
+  }
+  input {
+    height: 36px !important;
+    padding: 4px !important;
+  }
+}
+
+.containerClass {
+  margin: 12px 0px;
+}
+
+.btnClass {
+  max-width: 100% !important;
+}
+
+.btnClassStroke {
+  margin-top: 15px !important;
+  max-width: 100% !important;
+  border: 1px solid #2a2c33 !important;
+  background-color: #ffffff !important;
+  color: #2a2c33 !important;
+}
+
+.btnClassName {
+  color: #2a2c33 !important;
+}

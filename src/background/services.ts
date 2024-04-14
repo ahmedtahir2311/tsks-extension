@@ -102,6 +102,62 @@ const receivingResponseBody = async (request, sender) => {
 
 const showModalByType = async (request, sender) => {
   if (request.data.type === 'startScreenRecording') {
+    chrome.tabs.query(
+      { active: true, currentWindow: true },
+      async function (tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+          action: 'startScreenTimer',
+        });
+      }
+    );
+    setTimeout(async () => {
+      //@ts-ignore
+      const existingContexts = await chrome.runtime.getContexts({});
+      const offscreenDocument = existingContexts.find(
+        (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
+      );
+      if (!offscreenDocument) {
+        await chrome.offscreen.createDocument({
+          url: 'offscreen.html',
+          //@ts-ignore
+          reasons: ['USER_MEDIA'],
+          justification: 'Recording from chrome.tabCapture API',
+        });
+      }
+
+      // Get the ID of the active tab dynamically
+      chrome.tabs.query(
+        { active: true, currentWindow: true },
+        async function (tabs) {
+          if (tabs.length > 0) {
+            const windowId = tabs[0]?.windowId;
+            const activeTabId = tabs[0]?.id;
+
+            //@ts-ignore
+            const streamId = await chrome.tabCapture.getMediaStreamId({
+              targetTabId: activeTabId,
+            });
+            const url = await chrome.tabs.captureVisibleTab(windowId, {
+              format: 'png',
+            });
+            chrome.runtime.sendMessage({
+              type: 'start-recording',
+              target: 'offscreen',
+              data: streamId,
+              preview: url,
+            });
+          } else {
+            console.log('No active tabs found.');
+          }
+        }
+      );
+    }, 3000);
+  } else if (request.data.type === 'stopScreenRecording') {
+    chrome.runtime.sendMessage({
+      type: 'stop-recording',
+      target: 'offscreen',
+    });
+  } else if (request.data.type === 'startFullScreenRecording') {
     //@ts-ignore
     const existingContexts = await chrome.runtime.getContexts({});
     const offscreenDocument = existingContexts.find(
@@ -116,58 +172,8 @@ const showModalByType = async (request, sender) => {
       });
     }
 
-    // Get the ID of the active tab dynamically
-    chrome.tabs.query(
-      { active: true, currentWindow: true },
-      async function (tabs) {
-        if (tabs.length > 0) {
-          const windowId = tabs[0]?.windowId;
-          const activeTabId = tabs[0]?.id;
-
-          //@ts-ignore
-          const streamId = await chrome.tabCapture.getMediaStreamId({
-            targetTabId: activeTabId,
-          });
-          const url = await chrome.tabs.captureVisibleTab(windowId, {
-            format: 'png',
-          });
-          chrome.runtime.sendMessage({
-            type: 'start-recording',
-            target: 'offscreen',
-            data: streamId,
-            preview: url,
-          });
-        } else {
-          console.log('No active tabs found.');
-        }
-      }
-    );
-  } else if (request.data.type === 'stopScreenRecording') {
     chrome.runtime.sendMessage({
-      type: 'stop-recording',
-      target: 'offscreen',
-    });
-  } else if (request.data.type === 'startFullScreenRecording') {
-    //@ts-ignore
-    // const existingContexts = await chrome.runtime.getContexts({});
-    // const offscreenDocument = existingContexts.find(
-    //   (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
-    // );
-    // if (!offscreenDocument) {
-    //   await chrome.offscreen.createDocument({
-    //     url: 'offscreen.html',
-    //     //@ts-ignore
-    //     reasons: ['USER_MEDIA'],
-    //     justification: 'Recording from chrome.tabCapture API',
-    //   });
-    // }
-
-    // chrome.runtime.sendMessage({
-    //   type: 'start-desktop-recording',
-    //   target: 'offscreen',
-    // });
-    chrome.runtime.sendMessage({
-      type: 'toggle-desktop-recording',
+      type: 'start-desktop-recording',
       target: 'offscreen',
     });
   }
@@ -217,7 +223,7 @@ const saveVideo = async (request, sender) => {
   );
 };
 
-const recordingStarted = async (request, sender) => {
+const recordingStarted = async () => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
     startDevtoolsCapture(tabs[0].id);
@@ -245,6 +251,13 @@ const toggleRecording = async (request, sender) => {
   }
 };
 
+const toggleAudioMic = async () => {
+  chrome.runtime.sendMessage({
+    type: 'toggle-audio-mic',
+    target: 'offscreen',
+  });
+};
+
 const irregularEvents = async () => {
   return 'Irregular Event received';
 };
@@ -263,5 +276,6 @@ export default {
   recordingStarted,
   irregularEvents,
   toggleRecording,
+  toggleAudioMic,
   screenshotAction,
 };

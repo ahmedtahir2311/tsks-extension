@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Draggable from 'react-draggable';
 
-import { showModalByType, toggleRecording } from '../../common';
+import { showModalByType, toggleAudioMic, toggleRecording } from '../../common';
 
 import DragDropIcon from '../../assets/icons/drag-drop-icon';
 import MicOffIcon from '../../assets/icons/mic-off-icon';
@@ -10,6 +10,7 @@ import ResumeIcon from '../../assets/icons/resume';
 import StopRedIcon from '../../assets/icons/stop-red-icon';
 
 import style from './style.module.scss';
+import MicOnIcon from '../../assets/icons/mic-icon';
 
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -42,6 +43,11 @@ function ScreenRecording(props) {
     setIsActive(!isActive);
   };
 
+  const handleAudioPermission = () => {
+    toggleAudioMic();
+    setAudioPermission(!audioPermission);
+  };
+
   const screenRecordingTime = useMemo(() => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
@@ -66,11 +72,8 @@ function ScreenRecording(props) {
         </div>
         <div className={style.recording_icons}>{screenRecordingTime}</div>
         <div className={style.straightLine}></div>
-        <div
-          className={style.recording_icons}
-          onClick={() => setAudioPermission(!audioPermission)}
-        >
-          <MicOffIcon audioPermission={audioPermission} />
+        <div className={style.recording_icons} onClick={handleAudioPermission}>
+          {audioPermission ? <MicOnIcon isWhite={true} /> : <MicOffIcon />}
         </div>
       </div>
     </Draggable>

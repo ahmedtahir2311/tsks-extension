@@ -57,6 +57,11 @@ const toggleRecording = async () => {
   return resp;
 };
 
+const toggleAudioMic = async () => {
+  const resp = await query.get('toggleAudioMic');
+  return resp;
+};
+
 const sendSettingData = async (data) => {
   const resp = await query.post('sendSettingData', { ...data });
 
@@ -80,4 +85,5 @@ export {
   getSettingData,
   toggleRecording,
   screenshotAction,
+  toggleAudioMic,
 };
