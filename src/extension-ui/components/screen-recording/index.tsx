@@ -59,7 +59,9 @@ const Index = () => {
         <button
           className={style.button}
           onClick={() =>
-            showModalByType(ModalActionEnum.START_SCREEN_RECORDING)
+            showModalByType(ModalActionEnum.START_SCREEN_RECORDING).then(() =>
+              window.close()
+            )
           }
         >
           Current Tab
@@ -70,7 +72,9 @@ const Index = () => {
             borderLeft: '1px solid #2A2C33',
           }}
           onClick={() =>
-            showModalByType(ModalActionEnum.START_FULL_SCREEN_RECORDING)
+            showModalByType(ModalActionEnum.START_FULL_SCREEN_RECORDING).then(
+              () => window.close()
+            )
           }
         >
           Full Screen
