@@ -57,3 +57,19 @@
     transform: rotate(-90deg);
   }
 }
+
+.btnClass {
+  border: 2px solid #e25e3e !important;
+  box-sizing: border-box;
+  background: transparent;
+  border: 2px solid;
+  span {
+    color: #e25e3e !important;
+  }
+  &:hover {
+    background-color: #e25e3e;
+    span {
+      color: white !important;
+    }
+  }
+}

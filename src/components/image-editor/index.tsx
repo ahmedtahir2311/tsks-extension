@@ -8,8 +8,8 @@ import RectangleIcon from '../../assets/icons/rectangleIcon';
 import RedoIcon from '../../assets/icons/redoIcon';
 import AddTextIcon from '../../assets/icons/textIcon';
 import UndoIcon from '../../assets/icons/undoIcon';
-import CropIcon from '../../assets/icons/cropIcon';
 import CircleIcon from '../../assets/icons/circleIcon';
+import BlurIcon from '../../assets/icons/blur-icon';
 
 import style from './style.module.scss';
 import IconButton from './icon-button';
@@ -181,7 +181,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
     },
     {
       name: 'Blur',
-      icon: CropIcon,
+      icon: BlurIcon,
       tooltipText: 'Blur',
       onClick: () => {
         imageEditorInst?.current?.stopDrawingMode();

@@ -146,6 +146,8 @@ function ScreenshotUI(props) {
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
         handleDownload={downloadImage}
+        allowCopy={true}
+        handleCopy={copyImageToClipboard}
       >
         {imageForEditor && (
           <ImageEditor base64Image={imageForEditor} onSave={setEditedImage} />

@@ -11,6 +11,8 @@ const Modal = ({
   handleCreate,
   isSubmitting,
   handleDownload,
+  allowCopy,
+  handleCopy,
 }) => {
   if (!isModalOpen) return null;
   return (
@@ -27,6 +29,14 @@ const Modal = ({
           <div className={style.downloadButton} onClick={handleDownload}>
             <DownloadIcon />
           </div>
+
+          {allowCopy && (
+            <CustomButton
+              text="Copy Image"
+              handleClick={handleCopy}
+              btnClass={style.btnClass}
+            />
+          )}
 
           <CustomButton
             text={'Create'}

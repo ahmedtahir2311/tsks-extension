@@ -109,6 +109,8 @@ function VideoUI(props) {
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
         handleDownload={downloadVideo}
+        allowCopy={false}
+        handleCopy={() => null}
       >
         <div className={style.videoContainer}>
           <video
