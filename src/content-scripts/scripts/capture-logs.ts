@@ -1,3 +1,5 @@
+import { stringify } from 'flatted';
+
 const OriginalConsoleLog = window.console.log;
 const OriginalConsoleError = window.console.error;
 const OriginalConsoleWarn = window.console.warn;
@@ -8,7 +10,7 @@ const OriginalConsoleInfo = window.console.info;
 function sendLog(type, args) {
   const clonedArgs = args.map((arg) => {
     try {
-      return JSON.stringify(arg);
+      return stringify(arg);
     } catch (error) {
       return `Error serializing argument: ${error.message}`;
     }
