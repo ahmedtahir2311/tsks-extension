@@ -57,9 +57,9 @@ function ScreenshotSelection(props) {
 
     return () => {
       // Cleanup event listeners
-      overlayCurrent.removeEventListener('mousedown', startSelection);
-      overlayCurrent.removeEventListener('mousemove', updateSelection);
-      window.removeEventListener('mouseup', completeSelection);
+      overlayCurrent?.removeEventListener('mousedown', startSelection);
+      overlayCurrent?.removeEventListener('mousemove', updateSelection);
+      window?.removeEventListener('mouseup', completeSelection);
     };
   }, [startPosition, selectionDimensions]); // Dependencies include states that are read and updated
 

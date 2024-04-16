@@ -30,9 +30,9 @@ const actionHandler = (event) => {
 };
 
 export function stopCapturingEvents() {
-  document.removeEventListener('click', actionHandler, false);
-  document.removeEventListener('dblclick', actionHandler, false);
-  document.removeEventListener('keypress', actionHandler, false);
+  document?.removeEventListener('click', actionHandler, false);
+  document?.removeEventListener('dblclick', actionHandler, false);
+  document?.removeEventListener('keypress', actionHandler, false);
 }
 
 export function startCapturingEvents() {

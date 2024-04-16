@@ -20,7 +20,7 @@ const Trimmer = ({ duration, videoRef, onTrimUpdate }) => {
 
     videoRef.current.addEventListener('timeupdate', handleTimeUpdate);
     return () =>
-      videoRef.current.removeEventListener('timeupdate', handleTimeUpdate);
+      videoRef?.current?.removeEventListener('timeupdate', handleTimeUpdate);
   }, [videoRef, duration]);
 
   const onMouseDownPlayhead = () => {
@@ -33,8 +33,8 @@ const Trimmer = ({ duration, videoRef, onTrimUpdate }) => {
     };
 
     const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
+      document?.removeEventListener('mousemove', onMouseMove);
+      document?.removeEventListener('mouseup', onMouseUp);
     };
 
     document.addEventListener('mousemove', onMouseMove);

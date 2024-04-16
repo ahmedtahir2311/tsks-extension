@@ -471,10 +471,10 @@ export const checkChecks = async (request, sender) => {
       store.dispatch(clearUserActions());
       return extensionSetting.openInNewTab ? responseData.link : null; // Return the response if the request was successful
     } else {
-      return 'No data ';
+      return null;
     }
   } catch (error) {
-    return 'No data ';
+    return null;
   }
 };
 

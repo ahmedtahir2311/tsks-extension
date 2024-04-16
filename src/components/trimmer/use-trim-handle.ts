@@ -32,8 +32,8 @@ export default function useTrimHandles(progressBarRef, onTrimUpdate) {
     };
 
     const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
+      document?.removeEventListener('mousemove', onMouseMove);
+      document?.removeEventListener('mouseup', onMouseUp);
     };
 
     document.addEventListener('mousemove', onMouseMove);

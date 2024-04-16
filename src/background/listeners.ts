@@ -72,11 +72,11 @@ export default () => {
   });
 
   chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo?.status === 'complete') {
-      if (store.getState().isScreenCaptureOn) {
-        startDevtoolsCapture(tabId);
-      }
+    // if (changeInfo?.status === 'complete') {
+    if (store.getState().isScreenCaptureOn) {
+      startDevtoolsCapture(tabId);
     }
+    // }
   });
 };
 
