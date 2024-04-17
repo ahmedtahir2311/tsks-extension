@@ -56,7 +56,7 @@ const scriptInjection = async (request, sender) => {
 };
 
 const consolingLogs = async (request, sender) => {
-  const timestamp = new Date().toISOString();
+  const timestamp = new Date().getTime();
   store.dispatch(
     addConsole({
       createdAt: timestamp,
@@ -69,7 +69,7 @@ const consolingLogs = async (request, sender) => {
 };
 
 const userActions = async (request, sender) => {
-  const timestamp = new Date().toISOString();
+  const timestamp = new Date().getTime();
   store.dispatch(
     addUserAction({
       createdAt: timestamp,
@@ -211,14 +211,17 @@ const saveVideo = async (request, sender) => {
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
-      const recStartTime = store.getState().recordingStartTime;
-      const recEndTime = new Date().getTime();
+      const videoTimes = {
+        recStartTime: store.getState().recordingStartTime,
+        recEndTime: new Date().getTime(),
+        pauseTimes: store.getState().pauseTimes,
+        resumeTimes: store.getState().resumeTimes,
+      };
       stopDevtoolsCapture(tabs[0].id);
       chrome.tabs.sendMessage(tabs[0].id, {
         action: request.action,
         data: request?.data,
-        recStartTime,
-        recEndTime,
+        ...videoTimes,
       });
     }
   );

@@ -78,6 +78,8 @@ function VideoUI(props) {
         }),
         recStartTime: props.recStartTime,
         recEndTime: props.recEndTime,
+        pauseTimes: props.pauseTimes,
+        resumeTimes: props.resumeTimes,
       };
 
       // Make API call to check checks

@@ -510,7 +510,7 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
     (x) => x.requestId === responseDetails.requestId
   );
   if (indexToUpdate !== -1) {
-    const timestamp = new Date().toISOString();
+    const timestamp = new Date().getTime();
     tabRequests[indexToUpdate] = {
       ...tabRequests[indexToUpdate],
       ...responseDetails,

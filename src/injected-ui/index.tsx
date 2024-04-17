@@ -44,12 +44,21 @@ export default function App() {
           });
           break;
         case 'saveVideo':
+          console.log({
+            data: request?.data,
+            recStartTime: request?.recStartTime,
+            recEndTime: request?.recEndTime,
+            pauseTimes: request?.pauseTimes,
+            resumeTimes: request?.resumeTimes,
+          });
           setUiState({
             ui: 'saveVideo',
             state: {
               data: request?.data,
               recStartTime: request?.recStartTime,
               recEndTime: request?.recEndTime,
+              pauseTimes: request?.pauseTimes,
+              resumeTimes: request?.resumeTimes,
             },
           });
           break;
