@@ -16,7 +16,7 @@ import {
 
 let networkListeners = {};
 
-export function startDevtoolsCapture(tabId) {
+export function startDevtoolsCapture(tabId, enableAudio = false) {
   if (!store.getState().isScreenCaptureOn) {
     store.dispatch(setScreenCaptureOn(true));
     store.dispatch(setRecordingTabId(null));
@@ -38,6 +38,7 @@ export function startDevtoolsCapture(tabId) {
     data: {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
+      enableAudio,
     },
   });
   chrome.tabs.sendMessage(tabId, { action: 'startDevtoolsCapture' });

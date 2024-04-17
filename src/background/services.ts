@@ -145,6 +145,7 @@ const showModalByType = async (request, sender) => {
               target: 'offscreen',
               data: streamId,
               preview: url,
+              enableAudio: request.data.enableAudio,
             });
           } else {
             console.log('No active tabs found.');
@@ -175,6 +176,7 @@ const showModalByType = async (request, sender) => {
     chrome.runtime.sendMessage({
       type: 'start-desktop-recording',
       target: 'offscreen',
+      enableAudio: request.data.enableAudio,
     });
   }
 };
@@ -223,10 +225,10 @@ const saveVideo = async (request, sender) => {
   );
 };
 
-const recordingStarted = async () => {
+const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
-    startDevtoolsCapture(tabs[0].id);
+    startDevtoolsCapture(tabs[0].id, request.enableAudio);
   });
 };
 
@@ -252,11 +254,34 @@ const toggleRecording = async (request, sender) => {
 };
 
 const toggleAudioMic = async () => {
+  const micPerm = await checkMicrophonePermission();
+  if (!micPerm) {
+    chrome.tabs.create({
+      url: chrome.runtime.getURL('permissions.html'),
+    });
+  }
   chrome.runtime.sendMessage({
     type: 'toggle-audio-mic',
     target: 'offscreen',
   });
 };
+
+async function checkMicrophonePermission() {
+  try {
+    // Query the permission status for the microphone
+    // @ts-ignore
+    const result = await navigator.permissions.query({ name: 'microphone' });
+
+    if (result.state === 'granted') {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error('Error checking microphone permission:', error);
+    return false;
+  }
+}
 
 const irregularEvents = async () => {
   return 'Irregular Event received';

@@ -43,7 +43,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/inject.js", "permissions.js"],
+      "resources": ["assets/crosscheck-devtools.js", "permissions.js"],
       "matches": ["<all_urls>"]
     }
   ],

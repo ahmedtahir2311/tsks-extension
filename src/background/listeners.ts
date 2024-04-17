@@ -21,7 +21,7 @@ export default () => {
   });
 
   chrome.runtime.onInstalled.addListener(() => {
-    // initializeDatabase();
+    console.log('Extension installed');
   });
 
   chrome.runtime.onMessageExternal.addListener(

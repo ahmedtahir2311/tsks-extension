@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client';
 import '../assets/injection-main.css';
 import InjectedApp from '../injected-ui/index';
 
+console.info(
+  'Crosscheck Devtools is capturing all logs, and network requests! when you start recording'
+);
+
 const injectScript = (file, node, cb) => {
   const scriptId = 'inject-script-id'; // Unique ID for the script element
   if (document.getElementById(scriptId)) {
@@ -41,12 +45,16 @@ const injectScript = (file, node, cb) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'startDevtoolsCapture') {
-    injectScript(chrome.runtime.getURL('assets/inject.js'), 'body', () => {
-      window.postMessage(
-        { type: 'FROM_EXTENSION', action: message.action },
-        '*'
-      );
-    });
+    injectScript(
+      chrome.runtime.getURL('assets/crosscheck-devtools.js'),
+      'body',
+      () => {
+        window.postMessage(
+          { type: 'FROM_EXTENSION', action: message.action },
+          '*'
+        );
+      }
+    );
   } else if (message.action === 'stopDevtoolsCapture') {
     window.postMessage({ type: 'FROM_EXTENSION', action: message.action }, '*');
   }

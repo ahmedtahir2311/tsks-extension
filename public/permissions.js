@@ -1,5 +1,5 @@
 navigator.mediaDevices
-  .getUserMedia({ audio: true, video: true })
+  .getUserMedia({ audio: true })
   .then(() => {
     // Success! You might want to close the tab
     window.close();

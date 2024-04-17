@@ -10,6 +10,7 @@ import MicOnIcon from '../../../assets/icons/mic-icon';
 
 const Index = () => {
   const [audioPermission, setAudioPermission] = useState(false);
+  const [enableAudio, setEnableAudio] = useState(false);
 
   useEffect(() => {
     navigator.permissions
@@ -46,22 +47,26 @@ const Index = () => {
             cursor: 'pointer',
           }}
           onClick={() => {
-            if (!audioPermission)
+            if (!audioPermission) {
               chrome.tabs.create({
                 url: chrome.runtime.getURL('permissions.html'),
               });
+            } else {
+              setEnableAudio(!enableAudio);
+            }
           }}
         >
-          {audioPermission ? <MicOnIcon /> : <MicOffIcon />}
+          {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
         </div>
       </div>
       <div className={style.buttonsGroup}>
         <button
           className={style.button}
           onClick={() =>
-            showModalByType(ModalActionEnum.START_SCREEN_RECORDING).then(() =>
-              window.close()
-            )
+            showModalByType(
+              ModalActionEnum.START_SCREEN_RECORDING,
+              enableAudio
+            ).then(() => window.close())
           }
         >
           Current Tab
@@ -72,9 +77,10 @@ const Index = () => {
             borderLeft: '1px solid #2A2C33',
           }}
           onClick={() =>
-            showModalByType(ModalActionEnum.START_FULL_SCREEN_RECORDING).then(
-              () => window.close()
-            )
+            showModalByType(
+              ModalActionEnum.START_FULL_SCREEN_RECORDING,
+              enableAudio
+            ).then(() => window.close())
           }
         >
           Full Screen

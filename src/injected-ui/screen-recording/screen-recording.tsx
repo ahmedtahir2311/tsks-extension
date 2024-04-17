@@ -13,7 +13,9 @@ import style from './style.module.scss';
 import MicOnIcon from '../../assets/icons/mic-icon';
 
 function ScreenRecording(props) {
-  const [audioPermission, setAudioPermission] = useState(false);
+  const [audioPermission, setAudioPermission] = useState(
+    props.enableAudio || false
+  );
   const [isActive, setIsActive] = useState(props.initialIsActive || true);
   const [seconds, setSeconds] = useState(props.initialSeconds || 0);
 

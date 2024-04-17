@@ -42,8 +42,8 @@ const getAllDataFromModal = async () => {
   return responseData;
 };
 
-const showModalByType = async (type) => {
-  const resp = await query.post('showModalByType', { type });
+const showModalByType = async (type, enableAudio = null) => {
+  const resp = await query.post('showModalByType', { type, enableAudio });
   return resp;
 };
 
