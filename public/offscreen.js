@@ -57,7 +57,6 @@ async function startRecording(streamId, preview, enableAudio) {
     // Attempt to get microphone audio
     micStream = await navigator.mediaDevices.getUserMedia({
       audio: true,
-      video: true,
     });
   } catch (error) {
     console.warn('Microphone access was not granted.');
@@ -97,18 +96,9 @@ async function startRecording(streamId, preview, enableAudio) {
     data = [];
   };
 
-  console.log('micStream', micStream);
   chrome.runtime.sendMessage({
     action: 'recordingStarted',
     enableAudio: enableAudio,
-  });
-
-  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    chrome.scripting.executeScript({
-      // content.js is the file that will be injected
-      files: ['content.js'],
-      target: { tabId: tabs[0].id },
-    });
   });
 
   recorder.start();
