@@ -69,7 +69,6 @@ function VideoUI(props) {
           country: generalInfo?.geoLocation,
           viewPortSize: generalInfo?.screenDimension,
         },
-        preview: props?.preview,
         mediaType: 'Recording',
         mediaSource: props.data,
         duration,
@@ -77,6 +76,8 @@ function VideoUI(props) {
           startTime: (trimValues.start * duration) / 100,
           endTime: (trimValues.end * duration) / 100,
         }),
+        recStartTime: props.recStartTime,
+        recEndTime: props.recEndTime,
       };
 
       // Make API call to check checks

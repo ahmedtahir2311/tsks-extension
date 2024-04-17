@@ -48,7 +48,8 @@ export default function App() {
             ui: 'saveVideo',
             state: {
               data: request?.data,
-              preview: request?.preview,
+              recStartTime: request?.recStartTime,
+              recEndTime: request?.recEndTime,
             },
           });
           break;

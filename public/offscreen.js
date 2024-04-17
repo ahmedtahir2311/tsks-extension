@@ -7,7 +7,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === 'offscreen') {
     switch (message.type) {
       case 'start-recording':
-        startRecording(message.data, message.preview, message.enableAudio);
+        startRecording(message.data, message.enableAudio);
         break;
       case 'stop-recording':
         stopRecording();
@@ -18,11 +18,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         sendResponse({ status: recorder.state });
         return true;
       case 'start-desktop-recording':
-        startDesktopRecording(
-          message.data,
-          message.preview,
-          message.enableAudio
-        );
+        startDesktopRecording(message.data, message.enableAudio);
         break;
       case 'toggle-audio-mic':
         toggleAudio();
@@ -34,7 +30,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   }
 });
 
-async function startRecording(streamId, preview, enableAudio) {
+async function startRecording(streamId, enableAudio) {
   if (recorder?.state === 'recording') {
     throw new Error('Called startRecording while recording is in progress.');
   }
@@ -87,7 +83,6 @@ async function startRecording(streamId, preview, enableAudio) {
       chrome.runtime.sendMessage({
         action: 'saveVideo',
         data: base64data,
-        preview: preview,
       });
     };
 
@@ -107,7 +102,7 @@ async function startRecording(streamId, preview, enableAudio) {
   return '';
 }
 
-async function startDesktopRecording(streamId, preview, enableAudio) {
+async function startDesktopRecording(streamId, enableAudio) {
   if (recorder?.state === 'recording') {
     throw new Error('Called startRecording while recording is in progress.');
   }
@@ -144,7 +139,6 @@ async function startDesktopRecording(streamId, preview, enableAudio) {
       chrome.runtime.sendMessage({
         action: 'saveVideo',
         data: base64data,
-        preview: preview,
       });
     };
 
