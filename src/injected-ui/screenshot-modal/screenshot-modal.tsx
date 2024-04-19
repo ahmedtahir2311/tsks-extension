@@ -51,12 +51,10 @@ function ScreenshotUI(props) {
     try {
       setIsSubmitting(true);
       const body = {
-        generalInfo: {
-          country: generalInfo?.geoLocation,
-          viewPortSize: generalInfo?.screenDimension,
-        },
-        mediaType: 'Screenshot',
-        mediaSource: editedImage,
+        country: generalInfo?.geoLocation,
+        viewPortSize: generalInfo?.screenDimension,
+        type: 'selectedAreaScreenshot',
+        source: editedImage,
       };
 
       // Make API call to check checks

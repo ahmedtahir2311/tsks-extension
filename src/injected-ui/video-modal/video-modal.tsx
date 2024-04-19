@@ -65,12 +65,10 @@ function VideoUI(props) {
       setIsSubmitting(true);
       const generalInfo = await getAllDataFromModal();
       const body = {
-        generalInfo: {
-          country: generalInfo?.geoLocation,
-          viewPortSize: generalInfo?.screenDimension,
-        },
-        mediaType: 'Recording',
-        mediaSource: props.data,
+        country: generalInfo?.geoLocation,
+        viewPortSize: generalInfo?.screenDimension,
+        type: 'currentTab',
+        source: props.data,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
           startTime: (trimValues.start * duration) / 100,

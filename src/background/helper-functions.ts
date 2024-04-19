@@ -45,7 +45,7 @@ export const platformInfoHandler = async () => {
   };
   const formattedDeviceInfo = `${
     platformNameMap[platformInfo.os] || platformInfo.os
-  } (${platformInfo.arch}) ${getOSVersion()} `;
+  } (${platformInfo.arch}) ${getOSVersion()}`;
   return formattedDeviceInfo;
 };
 
@@ -126,7 +126,7 @@ export function getInternetSpeedCategory() {
     } else if (downlink >= 100) {
       connectionSpeed = 'Fast';
     }
-    return `${connectionSpeed} (${effectiveType}) `;
+    return `${connectionSpeed} (${effectiveType})`;
   } else {
     return `Connection API not supported `;
   }
@@ -433,7 +433,6 @@ export const getSettingData = async (request, sender) => {
 
 export const checkChecks = async (request, sender) => {
   try {
-    const metaInfo = await getMetaInfo(sender);
     const extensionData = await chrome.storage.local.get('extensionData');
     const extensionSetting = extensionData?.extensionData || {};
     const { consoles, networkRequests, userActions, tabs } = store.getState();
@@ -449,16 +448,27 @@ export const checkChecks = async (request, sender) => {
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
       method: 'POST',
       body: JSON.stringify({
-        ...request.data,
-        generalInfo: {
-          ...generalInfo,
-          ...request.data.generalInfo,
+        url: generalInfo.url,
+        device: generalInfo.device,
+        browser: generalInfo.browser,
+        viewPortSize: request.data.viewPortSize,
+        networkSpeed: generalInfo.networkSpeed,
+        country: request.data.country,
+        devtools: {
+          networks: networkRequests,
+          consoles: consoles,
+          actions: userActions,
+          tabs: tabs,
         },
-        consoles,
-        network: networkRequests,
-        actions: userActions,
-        tabs,
-        metaInfo,
+        type: request.data.type,
+        source: request.data.source,
+        duration: request.data.duration,
+        recStartTime: request.data.recStartTime,
+        recEndTime: request.data.recEndTime,
+        pauseTimes: request.data.pauseTimes,
+        resumeTimes: request.data.resumeTimes,
+        startTime: request.data.startTime,
+        endTime: request.data.endTime,
       }),
       headers: headers,
     });
