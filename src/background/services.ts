@@ -105,50 +105,83 @@ const showModalByType = async (request, sender) => {
     chrome.tabs.query(
       { active: true, currentWindow: true },
       async function (tabs) {
-        chrome.tabs.sendMessage(tabs[0].id, {
-          action: 'startScreenTimer',
+        // chrome.tabs.sendMessage(tabs[0].id, {
+        //   action: 'startScreenTimer',
+        // });
+
+        chrome.scripting.executeScript({
+          target: { tabId: tabs[0].id },
+          func: () => {
+            console.log('startScreenTimer');
+
+            function injectIframe() {
+              const iframe = document.createElement('iframe');
+              iframe.style.position = 'fixed';
+              iframe.style.top = '50%';
+              iframe.style.left = '50%';
+              iframe.style.transform = 'translate(-50%, -50%)';
+              iframe.style.height = '80%';
+              iframe.style.width = '60%';
+              iframe.style.border = '0';
+              iframe.style.zIndex = '10000';
+              iframe.style.colorScheme = 'auto';
+              iframe.style.background = 'transparent'; // Set iframe background to transparent
+              iframe.allowTransparency = 'true'; // Ensure older browsers handle transparency
+              iframe.style.backgroundColor = 'transparent';
+
+              iframe.src =
+                chrome.runtime.getURL('index.html') + '#/screen-timer'; // for HashRouter
+
+              document.body.appendChild(iframe);
+            }
+
+            if (!window.frameInjected) {
+              injectIframe();
+              window.frameInjected = true;
+            }
+          },
         });
       }
     );
-    setTimeout(async () => {
-      //@ts-ignore
-      const existingContexts = await chrome.runtime.getContexts({});
-      const offscreenDocument = existingContexts.find(
-        (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
-      );
-      if (!offscreenDocument) {
-        await chrome.offscreen.createDocument({
-          url: 'offscreen.html',
-          //@ts-ignore
-          reasons: ['USER_MEDIA'],
-          justification: 'Recording from chrome.tabCapture API',
-        });
-      }
+    // setTimeout(async () => {
+    //   //@ts-ignore
+    //   const existingContexts = await chrome.runtime.getContexts({});
+    //   const offscreenDocument = existingContexts.find(
+    //     (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
+    //   );
+    //   if (!offscreenDocument) {
+    //     await chrome.offscreen.createDocument({
+    //       url: 'offscreen.html',
+    //       //@ts-ignore
+    //       reasons: ['USER_MEDIA'],
+    //       justification: 'Recording from chrome.tabCapture API',
+    //     });
+    //   }
 
-      // Get the ID of the active tab dynamically
-      chrome.tabs.query(
-        { active: true, currentWindow: true },
-        async function (tabs) {
-          if (tabs.length > 0) {
-            const windowId = tabs[0]?.windowId;
-            const activeTabId = tabs[0]?.id;
+    //   // Get the ID of the active tab dynamically
+    //   chrome.tabs.query(
+    //     { active: true, currentWindow: true },
+    //     async function (tabs) {
+    //       if (tabs.length > 0) {
+    //         const windowId = tabs[0]?.windowId;
+    //         const activeTabId = tabs[0]?.id;
 
-            //@ts-ignore
-            const streamId = await chrome.tabCapture.getMediaStreamId({
-              targetTabId: activeTabId,
-            });
-            chrome.runtime.sendMessage({
-              type: 'start-recording',
-              target: 'offscreen',
-              data: streamId,
-              enableAudio: request.data.enableAudio,
-            });
-          } else {
-            console.log('No active tabs found.');
-          }
-        }
-      );
-    }, 3000);
+    //         //@ts-ignore
+    //         const streamId = await chrome.tabCapture.getMediaStreamId({
+    //           targetTabId: activeTabId,
+    //         });
+    //         chrome.runtime.sendMessage({
+    //           type: 'start-recording',
+    //           target: 'offscreen',
+    //           data: streamId,
+    //           enableAudio: request.data.enableAudio,
+    //         });
+    //       } else {
+    //         console.log('No active tabs found.');
+    //       }
+    //     }
+    //   );
+    // }, 3000);
   } else if (request.data.type === 'stopScreenRecording') {
     chrome.runtime.sendMessage({
       type: 'stop-recording',

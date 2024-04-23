@@ -1,0 +1,42 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 100000000000000;
+  background: transparent;
+  //  rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.circle {
+  width: 150px;
+  height: 150px;
+  background: #e25e3e;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: glow 1s alternate infinite;
+
+  p {
+    font-family: 'Public Sans';
+    font-style: normal;
+    font-weight: 700;
+    margin: 0;
+    font-size: 100px;
+    color: #ffffff;
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: rgb(226 94 62) 0px 0px 10px;
+  }
+  to {
+    box-shadow: rgb(226 94 62) 0px 0px 45px;
+  }
+}

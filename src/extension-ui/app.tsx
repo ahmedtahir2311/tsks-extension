@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
+import { Route, HashRouter as Router, Routes } from 'react-router-dom';
 
 import Home from './pages/home/home';
 import Login from './pages/login';
@@ -13,6 +13,7 @@ import { sendSettingData } from '../common';
 import { ModeEnum } from '../enums/ModeEnums.enum';
 import { storeDataChromeStorage, storeToken } from '../utils/access-token-util';
 import InAppLogin from './pages/in-app-login';
+import ScreenTimer from './pages/screen-timer/screen-timer';
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>('');
@@ -93,48 +94,53 @@ const App = () => {
   return (
     <div className={style.body}>
       <Router>
-        {import.meta.env.MODE === ModeEnum.INJECTED_UI ? (
-          // <InjectedApp />
-          <></>
-        ) : (
-          <Routes>
-            {accessToken ? (
-              <>
+        <Routes>
+          {accessToken ? (
+            <>
+              <Route
+                path="/"
+                element={
+                  <Home
+                    onUrlAddition={fetchData}
+                    extensionSetting={extensionData}
+                  />
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <Setting
+                    token={accessToken}
+                    setExtensionData={setExtensionData}
+                    extensionData={extensionData}
+                    fetchData={fetchData}
+                  />
+                }
+              />
+              <Route
+                path="/screen-timer"
+                element={
+                  <ScreenTimer
+                    extensionData={{
+                      hi: 'hassan',
+                    }}
+                  />
+                }
+              />
+            </>
+          ) : (
+            <>
+              {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT ? (
                 <Route
                   path="/"
-                  element={
-                    <Home
-                      onUrlAddition={fetchData}
-                      extensionSetting={extensionData}
-                    />
-                  }
+                  element={<InAppLogin setIsManualAuth={setIsManualAuth} />}
                 />
-                <Route
-                  path="/settings"
-                  element={
-                    <Setting
-                      token={accessToken}
-                      setExtensionData={setExtensionData}
-                      extensionData={extensionData}
-                      fetchData={fetchData}
-                    />
-                  }
-                />
-              </>
-            ) : (
-              <>
-                {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT ? (
-                  <Route
-                    path="/"
-                    element={<InAppLogin setIsManualAuth={setIsManualAuth} />}
-                  />
-                ) : (
-                  <Route path="/" element={<Login />} />
-                )}
-              </>
-            )}
-          </Routes>
-        )}
+              ) : (
+                <Route path="/" element={<Login />} />
+              )}
+            </>
+          )}
+        </Routes>
       </Router>
     </div>
   );
