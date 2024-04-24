@@ -5,6 +5,7 @@ import {
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
+  storeRedirectURI,
   updateNetworkRequest,
 } from "../store/actions";
 import store from "../store/store";
@@ -314,15 +315,20 @@ const setStoreData = async (request, sender) => {
 };
 
 const showPage = async (request, sender) => {
-  const lastActiveTab = (await getStoreData()).lastActiveTab;
+  const states = await getStoreData();
 
+  const lastActiveTab = states.lastActiveTab;
+  const delay = states.delay;
   console.log(lastActiveTab, lastActiveTab, request, sender);
+  if (delay) {
+    store.dispatch(storeRedirectURI(request.data.type));
+  }
   chrome.tabs.sendMessage(
     lastActiveTab, // Tab ID
     {
       action: "showIframeAndReroute",
       showIframe: request.data.show,
-      route: request.data.type,
+      route: delay ? "/delay" : request.data.type,
     }
   );
 };

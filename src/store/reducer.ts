@@ -24,6 +24,7 @@ import {
   STORE_PERSONAL_INFO,
   STORE_DELAY,
   STORE_LAST_ACTIVE_TAB,
+  STORE_REDIRECT_URI,
 } from "./actions";
 
 const initialState = {
@@ -45,6 +46,7 @@ const initialState = {
   accessToken: "",
   delay: 0,
   lastActiveTab: 0,
+  redirectURI: "",
 };
 
 function appReducer(state = initialState, action) {
@@ -162,6 +164,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         lastActiveTab: action.payload,
+      };
+    case STORE_REDIRECT_URI:
+      return {
+        ...state,
+        redirectURI: action.payload,
       };
 
     default:

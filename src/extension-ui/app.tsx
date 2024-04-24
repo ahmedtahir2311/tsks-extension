@@ -4,6 +4,7 @@ import { Route, HashRouter as Router, Routes } from "react-router-dom";
 import Home from "./pages/home/home";
 import Login from "./pages/login";
 import Setting from "./pages/setting";
+import DelayTimer from "./pages/screen-timer";
 
 import { setAuthHeader } from "../api/axios-config";
 import { getExtensionData, getPesonalInfo } from "../api/v1/api-services";
@@ -169,6 +170,7 @@ const App = () => {
                   />
                 }
               />
+              <Route path="/delay" element={<DelayTimer />} />
             </>
           ) : (
             <>

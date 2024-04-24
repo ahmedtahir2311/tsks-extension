@@ -24,6 +24,7 @@ export const STORE_PERSONAL_INFO = "STORE_PERSONAL_INFO";
 export const STORE_DELAY = "STORE_DELAY";
 
 export const STORE_LAST_ACTIVE_TAB = "STORE_LAST_ACTIVE_TAB";
+export const STORE_REDIRECT_URI = "STORE_REDIRECT_URI";
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -135,6 +136,12 @@ export const storeDelay = (payload) => {
 export const storeLastActiveTab = (payload) => {
   return {
     type: STORE_LAST_ACTIVE_TAB,
+    payload,
+  };
+};
+export const storeRedirectURI = (payload) => {
+  return {
+    type: STORE_REDIRECT_URI,
     payload,
   };
 };
