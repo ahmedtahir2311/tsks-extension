@@ -1,8 +1,8 @@
 import { getStoreData, setStoreData } from "../common";
 
 export const reduxStore = {
-  get: async () => {
-    return await getStoreData();
+  get: async (prop = "") => {
+    return await getStoreData(prop);
   },
 
   set: async (body) => {

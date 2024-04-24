@@ -1,17 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useState } from "react";
 
-import Dropdown from '../../../components/drop-down';
+import Dropdown from "../../../components/drop-down";
 
-import { screenshotAction } from '../../../common';
-import CaptureScreenshotIcon from '../../../assets/icons/capture-screenshot.svg';
-import style from './capture-screenshot.module.scss';
-import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
+import { screenshotAction } from "../../../common";
+import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
+import style from "./capture-screenshot.module.scss";
+import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
+import { reduxStore } from "../../../utils/redux-store";
+import { STORE_DELAY } from "../../../store/actions";
 
 const CaptureScreenshot = () => {
   const [selectedDelay, setSelectedDelay] = useState<number>(0);
 
+  useEffect(() => {
+    const fetchDelay = async () => {
+      const delay = await reduxStore.get("delay");
+      setSelectedDelay(delay);
+    };
+
+    fetchDelay();
+  }, []);
+
   const handleSelect = (value: number) => {
     setSelectedDelay(value);
+
+    reduxStore.set({
+      type: STORE_DELAY,
+      payload: value,
+    });
   };
 
   const handleSelectedArea = () => {
@@ -19,7 +35,7 @@ const CaptureScreenshot = () => {
       chrome.tabs.sendMessage(
         tabs[0].id,
         {
-          action: 'startSelection',
+          action: "startSelection",
           data: { delay: selectedDelay },
         },
         () => {
@@ -38,7 +54,7 @@ const CaptureScreenshot = () => {
         </div>
 
         <Dropdown
-          defaultValue={0}
+          defaultValue={selectedDelay}
           options={options}
           noOptionsHeader={false}
           optionsHeader="Delay"
@@ -53,8 +69,8 @@ const CaptureScreenshot = () => {
         <button
           className={style.button}
           style={{
-            borderRight: '1px solid #2A2C33',
-            borderLeft: '1px solid #2A2C33',
+            borderRight: "1px solid #2A2C33",
+            borderLeft: "1px solid #2A2C33",
           }}
           onClick={() => {
             screenshotAction({
@@ -86,7 +102,7 @@ const CaptureScreenshot = () => {
 export default CaptureScreenshot;
 
 const options = [
-  { label: '0 seconds', value: 0 },
-  { label: '3 seconds', value: 3 },
-  { label: '5 seconds', value: 5 },
+  { label: "0 seconds", value: 0 },
+  { label: "3 seconds", value: 3 },
+  { label: "5 seconds", value: 5 },
 ];

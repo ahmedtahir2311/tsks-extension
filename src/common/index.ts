@@ -81,9 +81,9 @@ const showIframe = async (body) => {
   return { resp };
 };
 
-const getStoreData = async () => {
+const getStoreData = async (type) => {
   const resp = await query.get("getStoreData");
-  return (resp as any).data || {};
+  return type ? (resp as any).data[type] : (resp as any).data || {};
 };
 const setStoreData = async (body) => {
   const resp = await query.post("setStoreData", body);

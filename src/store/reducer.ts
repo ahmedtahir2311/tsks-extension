@@ -22,6 +22,7 @@ import {
   STORE_EXTENSION_SETTINGS,
   STORE_LOCATION,
   STORE_PERSONAL_INFO,
+  STORE_DELAY,
 } from "./actions";
 
 const initialState = {
@@ -36,10 +37,12 @@ const initialState = {
   consoles: [],
   tabs: [],
 
+  //ahmed
   user: {},
   extensionSetting: {},
   location: {},
   accessToken: "",
+  delay: 0,
 };
 
 function appReducer(state = initialState, action) {
@@ -147,6 +150,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         user: action.payload,
+      };
+    case STORE_DELAY:
+      return {
+        ...state,
+        delay: action.payload,
       };
 
     default:

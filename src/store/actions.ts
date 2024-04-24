@@ -21,6 +21,7 @@ export const STORE_ACCESS_TOKEN = "STORE_ACCESS_TOKEN";
 export const STORE_EXTENSION_SETTINGS = "STORE_EXTENSION_SETTINGS";
 export const STORE_LOCATION = "STORE_LOCATION";
 export const STORE_PERSONAL_INFO = "STORE_PERSONAL_INFO";
+export const STORE_DELAY = "STORE_DELAY";
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -122,6 +123,12 @@ export const storePersonalInfo = (payload) => {
     payload,
   };
 };
+export const storeDelay = (payload) => {
+  return {
+    type: STORE_DELAY,
+    payload,
+  };
+};
 
 // this need to be set because of generic FUnction in Service
 export default {
@@ -129,4 +136,5 @@ export default {
   STORE_EXTENSION_SETTINGS: storeExtensionSetting,
   STORE_LOCATION: storeLocation,
   STORE_PERSONAL_INFO: storePersonalInfo,
+  STORE_DELAY: storeDelay,
 };
