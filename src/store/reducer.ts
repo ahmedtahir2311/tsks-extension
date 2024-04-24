@@ -30,24 +30,6 @@ const initialState = {
   consoles: [],
   tabs: [],
 };
-const initialState2 = {
-  userSetting: {},
-  tabs: {
-    tab1: {
-      isScreenCaptureOn: false,
-      recordingTabId: null,
-      recordingStartTime: null,
-      isRecording: false,
-      pauseTimes: [],
-      resumeTimes: [],
-      networkRequests: [],
-      userActions: [],
-      consoles: [],
-      tabs: [],
-    },
-  },
-  lastActiveTab: "",
-};
 
 function appReducer(state = initialState, action) {
   switch (action.type) {

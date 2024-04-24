@@ -51,7 +51,6 @@ export default () => {
   );
 
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    console.log(request);
     const operation = async () => {
       try {
         let result;
@@ -169,30 +168,3 @@ export const removeNetworkRequestListeners = (listeners) => {
     chrome.webRequest.onCompleted.removeListener(listeners.onCompletedListener);
   }
 };
-
-//#ahmed: //creating a tabs Create For Store
-
-chrome.tabs.onCreated.addListener((tab) => {
-  const tabID = tab.id;
-  // checkTabInStore(tabID);
-});
-
-// chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-//   if (changeInfo.status === 'complete') {
-//     const tabID = tabId;
-//     checkTabInStore(tabID);
-//   }
-// });
-
-// Function to check if the tab exists in the Redux store
-// function checkTabInStore(tabID) {
-//   // Assuming you have access to your Redux store here
-//   const state = yourReduxStore.getState();
-//   if (state[tabID]) {
-//     // Tab exists in the Redux store
-//     console.log(`Tab with ID ${tabID} exists in the Redux store`);
-//   } else {
-//     // Tab doesn't exist in the Redux store
-//     console.log(`Tab with ID ${tabID} doesn't exist in the Redux store`);
-//   }
-// }
