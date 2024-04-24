@@ -1,12 +1,12 @@
-import { CROSSCHECK_WEBSITE } from '../constants/secrets';
-import store from '../store/store';
+import { CROSSCHECK_WEBSITE } from "../constants/secrets";
+import store from "../store/store";
 import {
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
-} from './helper-functions';
-import { startDevtoolsCapture } from './scripts';
-import allServices from './services';
+} from "./helper-functions";
+import { startDevtoolsCapture } from "./scripts";
+import allServices from "./services";
 
 let tabsCaptured = [];
 
@@ -21,7 +21,7 @@ export default () => {
   });
 
   chrome.runtime.onInstalled.addListener(() => {
-    console.log('Extension installed');
+    console.log("Extension installed");
   });
 
   chrome.runtime.onMessageExternal.addListener(
@@ -33,7 +33,7 @@ export default () => {
           if (request && request.token) {
             await chrome.storage.local.set({ accessToken: request.token });
             chrome.runtime.sendMessage(
-              { message: 'AUTH_TOKEN', token: request.token },
+              { message: "AUTH_TOKEN", token: request.token },
               (response) => {
                 if (response?.reply) {
                   sendResponse({ success: true, message: response.reply });
@@ -42,8 +42,8 @@ export default () => {
             );
           }
         } catch (error) {
-          console.error('Error handling external message:', error);
-          sendResponse({ success: false, message: 'Error handling message' });
+          console.error("Error handling external message:", error);
+          sendResponse({ success: false, message: "Error handling message" });
         }
         return true; // Indicates asynchronous response
       }
@@ -51,6 +51,7 @@ export default () => {
   );
 
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    console.log(request);
     const operation = async () => {
       try {
         let result;
@@ -61,8 +62,8 @@ export default () => {
         }
         sendResponse({ data: result });
       } catch (error) {
-        console.error('Error handling message:', error);
-        sendResponse({ error: 'Internal server error' });
+        console.error("Error handling message:", error);
+        sendResponse({ error: "Internal server error" });
       }
     };
 
@@ -134,20 +135,20 @@ export const captureNetworkRequests = () => {
 
   chrome.webRequest.onBeforeRequest.addListener(
     listeners.onBeforeRequestListener,
-    { urls: ['<all_urls>'] },
-    ['requestBody', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestBody", "extraHeaders"]
   );
 
   chrome.webRequest.onBeforeSendHeaders.addListener(
     listeners.onBeforeSendHeadersListener,
-    { urls: ['<all_urls>'] },
-    ['requestHeaders', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestHeaders", "extraHeaders"]
   );
 
   chrome.webRequest.onCompleted.addListener(
     listeners.onCompletedListener,
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
+    { urls: ["<all_urls>"] },
+    ["responseHeaders"]
   );
 
   return listeners;
@@ -168,3 +169,30 @@ export const removeNetworkRequestListeners = (listeners) => {
     chrome.webRequest.onCompleted.removeListener(listeners.onCompletedListener);
   }
 };
+
+//#ahmed: //creating a tabs Create For Store
+
+chrome.tabs.onCreated.addListener((tab) => {
+  const tabID = tab.id;
+  // checkTabInStore(tabID);
+});
+
+// chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+//   if (changeInfo.status === 'complete') {
+//     const tabID = tabId;
+//     checkTabInStore(tabID);
+//   }
+// });
+
+// Function to check if the tab exists in the Redux store
+// function checkTabInStore(tabID) {
+//   // Assuming you have access to your Redux store here
+//   const state = yourReduxStore.getState();
+//   if (state[tabID]) {
+//     // Tab exists in the Redux store
+//     console.log(`Tab with ID ${tabID} exists in the Redux store`);
+//   } else {
+//     // Tab doesn't exist in the Redux store
+//     console.log(`Tab with ID ${tabID} doesn't exist in the Redux store`);
+//   }
+// }

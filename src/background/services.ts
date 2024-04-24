@@ -6,8 +6,8 @@ import {
   setRecordingStartTime,
   setResumeRecording,
   updateNetworkRequest,
-} from '../store/actions';
-import store from '../store/store';
+} from "../store/actions";
+import store from "../store/store";
 import {
   platformInfoHandler,
   getInternetSpeedCategory,
@@ -17,8 +17,8 @@ import {
   getSettingData as getSettings,
   checkChecks as checkChecksData,
   captureAndSendMessage,
-} from './helper-functions';
-import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
+} from "./helper-functions";
+import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
 export const receivingRequest = async (request) => {
   store.dispatch(updateNetworkRequest([...request.data]));
@@ -94,14 +94,14 @@ const receivingResponseBody = async (request, sender) => {
   if (recordToUpdate) {
     store.getState().networkRequests[recordToUpdate].response =
       request.responseText;
-    return 'Updated';
+    return "Updated";
   }
 
-  return 'Record not found';
+  return "Record not found";
 };
 
 const showModalByType = async (request, sender) => {
-  if (request.data.type === 'startScreenRecording') {
+  if (request.data.type === "startScreenRecording") {
     chrome.tabs.query(
       { active: true, currentWindow: true },
       async function (tabs) {
@@ -112,33 +112,7 @@ const showModalByType = async (request, sender) => {
         chrome.scripting.executeScript({
           target: { tabId: tabs[0].id },
           func: () => {
-            console.log('startScreenTimer');
-
-            function injectIframe() {
-              const iframe = document.createElement('iframe');
-              iframe.style.position = 'fixed';
-              iframe.style.top = '50%';
-              iframe.style.left = '50%';
-              iframe.style.transform = 'translate(-50%, -50%)';
-              iframe.style.height = '80%';
-              iframe.style.width = '60%';
-              iframe.style.border = '0';
-              iframe.style.zIndex = '10000';
-              iframe.style.colorScheme = 'auto';
-              iframe.style.background = 'transparent'; // Set iframe background to transparent
-              iframe.allowTransparency = 'true'; // Ensure older browsers handle transparency
-              iframe.style.backgroundColor = 'transparent';
-
-              iframe.src =
-                chrome.runtime.getURL('index.html') + '#/screen-timer'; // for HashRouter
-
-              document.body.appendChild(iframe);
-            }
-
-            if (!window.frameInjected) {
-              injectIframe();
-              window.frameInjected = true;
-            }
+            console.log("startScreenTimer");
           },
         });
       }
@@ -182,29 +156,29 @@ const showModalByType = async (request, sender) => {
     //     }
     //   );
     // }, 3000);
-  } else if (request.data.type === 'stopScreenRecording') {
+  } else if (request.data.type === "stopScreenRecording") {
     chrome.runtime.sendMessage({
-      type: 'stop-recording',
-      target: 'offscreen',
+      type: "stop-recording",
+      target: "offscreen",
     });
-  } else if (request.data.type === 'startFullScreenRecording') {
+  } else if (request.data.type === "startFullScreenRecording") {
     //@ts-ignore
     const existingContexts = await chrome.runtime.getContexts({});
     const offscreenDocument = existingContexts.find(
-      (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
+      (c) => c.contextType === "OFFSCREEN_DOCUMENT"
     );
     if (!offscreenDocument) {
       await chrome.offscreen.createDocument({
-        url: 'offscreen.html',
+        url: "offscreen.html",
         //@ts-ignore
-        reasons: ['USER_MEDIA'],
-        justification: 'Recording from chrome.tabCapture API',
+        reasons: ["USER_MEDIA"],
+        justification: "Recording from chrome.tabCapture API",
       });
     }
 
     chrome.runtime.sendMessage({
-      type: 'start-desktop-recording',
-      target: 'offscreen',
+      type: "start-desktop-recording",
+      target: "offscreen",
       enableAudio: request.data.enableAudio,
     });
   }
@@ -274,11 +248,11 @@ const toggleRecording = async (request, sender) => {
   ) {
     chrome.runtime.sendMessage(
       {
-        type: 'toggle-recording',
-        target: 'offscreen',
+        type: "toggle-recording",
+        target: "offscreen",
       },
       (res) => {
-        if (res.status === 'paused') {
+        if (res.status === "paused") {
           store.dispatch(setPauseRecording());
         } else {
           store.dispatch(setResumeRecording());
@@ -292,12 +266,12 @@ const toggleAudioMic = async () => {
   const micPerm = await checkMicrophonePermission();
   if (!micPerm) {
     chrome.tabs.create({
-      url: chrome.runtime.getURL('permissions.html'),
+      url: chrome.runtime.getURL("permissions.html"),
     });
   }
   chrome.runtime.sendMessage({
-    type: 'toggle-audio-mic',
-    target: 'offscreen',
+    type: "toggle-audio-mic",
+    target: "offscreen",
   });
 };
 
@@ -305,21 +279,21 @@ async function checkMicrophonePermission() {
   try {
     // Query the permission status for the microphone
     // @ts-ignore
-    const result = await navigator.permissions.query({ name: 'microphone' });
+    const result = await navigator.permissions.query({ name: "microphone" });
 
-    if (result.state === 'granted') {
+    if (result.state === "granted") {
       return true;
     } else {
       return false;
     }
   } catch (error) {
-    console.error('Error checking microphone permission:', error);
+    console.error("Error checking microphone permission:", error);
     return false;
   }
 }
 
 const irregularEvents = async () => {
-  return 'Irregular Event received';
+  return "Irregular Event received";
 };
 
 export default {

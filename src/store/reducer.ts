@@ -16,7 +16,7 @@ import {
   SET_RESUME_RECORDING,
   CLEAR_RESUME_RECORDING,
   CLEAR_PAUSE_RECORDING,
-} from './actions';
+} from "./actions";
 
 const initialState = {
   isScreenCaptureOn: false,
@@ -29,6 +29,24 @@ const initialState = {
   userActions: [],
   consoles: [],
   tabs: [],
+};
+const initialState2 = {
+  userSetting: {},
+  tabs: {
+    tab1: {
+      isScreenCaptureOn: false,
+      recordingTabId: null,
+      recordingStartTime: null,
+      isRecording: false,
+      pauseTimes: [],
+      resumeTimes: [],
+      networkRequests: [],
+      userActions: [],
+      consoles: [],
+      tabs: [],
+    },
+  },
+  lastActiveTab: "",
 };
 
 function appReducer(state = initialState, action) {

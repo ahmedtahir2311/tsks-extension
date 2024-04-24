@@ -10,6 +10,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  pointer-events: all;
 }
 
 .circle {
@@ -23,7 +24,7 @@
   animation: glow 1s alternate infinite;
 
   p {
-    font-family: 'Public Sans';
+    font-family: "Public Sans";
     font-style: normal;
     font-weight: 700;
     margin: 0;

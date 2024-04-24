@@ -4,7 +4,7 @@
 import {
   getGeolocationDetails,
   getScreenDimensions,
-} from '../background/helper-functions';
+} from "../background/helper-functions";
 
 const query = {
   get: (url) => {
@@ -43,37 +43,41 @@ const getAllDataFromModal = async () => {
 };
 
 const showModalByType = async (type, enableAudio = null) => {
-  const resp = await query.post('showModalByType', { type, enableAudio });
+  const resp = await query.post("showModalByType", { type, enableAudio });
   return resp;
 };
 
 const screenshotAction = async (data) => {
-  const resp = await query.post('screenshotAction', { ...data });
+  const resp = await query.post("screenshotAction", { ...data });
   return resp;
 };
 
 const toggleRecording = async () => {
-  const resp = await query.get('toggleRecording');
+  const resp = await query.get("toggleRecording");
   return resp;
 };
 
 const toggleAudioMic = async () => {
-  const resp = await query.get('toggleAudioMic');
+  const resp = await query.get("toggleAudioMic");
   return resp;
 };
 
 const sendSettingData = async (data) => {
-  const resp = await query.post('sendSettingData', { ...data });
+  const resp = await query.post("sendSettingData", { ...data });
 
   return resp;
 };
 const getSettingData = async () => {
-  const resp = await query.get('getSettingData');
+  const resp = await query.get("getSettingData");
   return resp;
 };
 
 const checkChecks = async (body) => {
-  const resp = await query.post('checkChecks', body);
+  const resp = await query.post("checkChecks", body);
+  return { resp };
+};
+const showIframe = async (body) => {
+  const resp = await query.post("showIframe", body);
   return { resp };
 };
 
@@ -86,4 +90,5 @@ export {
   toggleRecording,
   screenshotAction,
   toggleAudioMic,
+  showIframe,
 };
