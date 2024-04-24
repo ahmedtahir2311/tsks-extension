@@ -16,6 +16,12 @@ import {
   SET_RESUME_RECORDING,
   CLEAR_RESUME_RECORDING,
   CLEAR_PAUSE_RECORDING,
+
+  //ahmed's
+  STORE_ACCESS_TOKEN,
+  STORE_EXTENSION_SETTINGS,
+  STORE_LOCATION,
+  STORE_PERSONAL_INFO,
 } from "./actions";
 
 const initialState = {
@@ -29,6 +35,11 @@ const initialState = {
   userActions: [],
   consoles: [],
   tabs: [],
+
+  user: {},
+  extensionSetting: {},
+  location: {},
+  accessToken: "",
 };
 
 function appReducer(state = initialState, action) {
@@ -116,6 +127,28 @@ function appReducer(state = initialState, action) {
         ...state,
         tabs: [],
       };
+    //ahmed
+    case STORE_ACCESS_TOKEN:
+      return {
+        ...state,
+        accessToken: action.payload,
+      };
+    case STORE_EXTENSION_SETTINGS:
+      return {
+        ...state,
+        extensionSetting: action.payload,
+      };
+    case STORE_LOCATION:
+      return {
+        ...state,
+        location: action.payload,
+      };
+    case STORE_PERSONAL_INFO:
+      return {
+        ...state,
+        user: action.payload,
+      };
+
     default:
       return state;
   }

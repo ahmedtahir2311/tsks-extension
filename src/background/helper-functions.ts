@@ -426,6 +426,7 @@ function captureFullPage(tabId, windowId, callback) {
 export const sendSettingData = async (request, sender) => {
   return chrome.storage.local.set({ extensionData: request.data });
 };
+
 export const getSettingData = async (request, sender) => {
   const data = await chrome.storage.local.get("extensionData");
   return data.extensionData;

@@ -14,6 +14,13 @@ import { ModeEnum } from "../enums/ModeEnums.enum";
 import { storeDataChromeStorage, storeToken } from "../utils/access-token-util";
 import InAppLogin from "./pages/in-app-login";
 import ScreenTimer from "./pages/injected-ui/screen-timer";
+import { reduxStore } from "../utils/redux-store";
+import {
+  STORE_ACCESS_TOKEN,
+  STORE_EXTENSION_SETTINGS,
+  STORE_LOCATION,
+  STORE_PERSONAL_INFO,
+} from "../store/actions";
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>("");
@@ -25,6 +32,10 @@ const App = () => {
       const accessToken: any = await storeToken.get();
       if (accessToken) {
         setAccessToken(accessToken);
+        await reduxStore.set({
+          type: STORE_ACCESS_TOKEN,
+          payload: accessToken,
+        });
         setAuthHeader(accessToken);
       } else {
         await handleTokenRetrieval();
@@ -36,6 +47,10 @@ const App = () => {
         if (message.message === "AUTH_TOKEN") {
           const accessToken = message.token;
           storeToken.set(accessToken);
+          reduxStore.set({
+            type: STORE_ACCESS_TOKEN,
+            payload: accessToken,
+          });
           setAccessToken(accessToken);
           setAuthHeader(accessToken);
           sendResponse({ reply: "Login success" });
@@ -59,19 +74,29 @@ const App = () => {
   const getPersonalInformation = async () => {
     try {
       const data = await getPesonalInfo();
-      storeDataChromeStorage.set("personalData", data?.data?.user);
+      //REMOVE: storeDataChromeStorage.set("personalData", data?.data?.user);
+
+      reduxStore.set({
+        type: STORE_PERSONAL_INFO,
+        payload: data?.data?.user,
+      });
       return data;
     } catch (error) {
       console.log(error);
     }
   };
+
   const getGeolocationDetails = async () => {
     try {
       const response = await fetch("http://ip-api.com/json");
       const data = await response.json();
       const { city, country } = data;
       const location = `${country}`;
-      storeDataChromeStorage.set("location", location);
+      //REMOVE storeDataChromeStorage.set("location", location);
+      reduxStore.set({
+        type: STORE_LOCATION,
+        payload: location,
+      });
       return location;
     } catch (error) {
       console.error("Error fetching location details:", error);
@@ -79,13 +104,20 @@ const App = () => {
     }
   };
 
+  const setSettingDataHandler = async (extension) => {
+    setExtensionData(extension);
+    reduxStore.set({
+      type: STORE_EXTENSION_SETTINGS,
+      payload: extension,
+    });
+  };
+
   const fetchData = async () => {
     try {
       const {
         data: { extension },
       } = await getExtensionData();
-      setExtensionData(extension);
-      sendSettingData(extension);
+      setSettingDataHandler(extension);
     } catch (error) {
       console.error(error);
     }
@@ -111,7 +143,7 @@ const App = () => {
                 element={
                   <Setting
                     token={accessToken}
-                    setExtensionData={setExtensionData}
+                    setExtensionData={setSettingDataHandler}
                     extensionData={extensionData}
                     fetchData={fetchData}
                   />
@@ -142,6 +174,13 @@ const App = () => {
           )}
         </Routes>
       </Router>
+      <button
+        onClick={async () => {
+          console.log(await reduxStore.get());
+        }}
+      >
+        Get States
+      </button>
     </div>
   );
 };

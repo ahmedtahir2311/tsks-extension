@@ -17,8 +17,6 @@ export interface HomeProps {
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   const navigate = useNavigate();
 
-  // const [Iframe, setIframe] = useState(false);
-
   const showIframe = async () => {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
       // Ensure there is at least one tab

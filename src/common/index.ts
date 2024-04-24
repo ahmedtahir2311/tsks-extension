@@ -81,6 +81,15 @@ const showIframe = async (body) => {
   return { resp };
 };
 
+const getStoreData = async () => {
+  const resp = await query.get("getStoreData");
+  return (resp as any).data || {};
+};
+const setStoreData = async (body) => {
+  const resp = await query.post("setStoreData", body);
+  return resp;
+};
+
 export {
   checkChecks,
   showModalByType,
@@ -91,4 +100,6 @@ export {
   screenshotAction,
   toggleAudioMic,
   showIframe,
+  getStoreData,
+  setStoreData,
 };

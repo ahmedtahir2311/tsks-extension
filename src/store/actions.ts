@@ -1,20 +1,26 @@
 // actions.js
-export const SET_SCREEN_CAPTURE_ON = 'SET_SCREEN_CAPTURE_ON';
-export const SET_RECORDING_TAB_ID = 'SET_RECORDING_TAB_ID';
-export const ADD_NETWORK_REQUEST = 'ADD_NETWORK_REQUEST';
-export const CLEAR_NETWORK_REQUESTS = 'CLEAR_NETWORK_REQUESTS';
-export const ADD_USER_ACTION = 'ADD_USER_ACTION';
-export const CLEAR_USER_ACTIONS = 'CLEAR_USER_ACTIONS';
-export const ADD_CONSOLE = 'ADD_CONSOLE';
-export const CLEAR_CONSOLES = 'CLEAR_CONSOLES';
-export const ADD_TAB = 'ADD_TAB';
-export const CLEAR_TABS = 'CLEAR_TABS';
-export const UPDATE_NETWORK_REQUEST = 'UPDATE_NETWORK_REQUEST';
-export const SET_RECORDING_START_TIME = 'SET_RECORDING_START_TIME';
-export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
-export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
-export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
-export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
+export const SET_SCREEN_CAPTURE_ON = "SET_SCREEN_CAPTURE_ON";
+export const SET_RECORDING_TAB_ID = "SET_RECORDING_TAB_ID";
+export const ADD_NETWORK_REQUEST = "ADD_NETWORK_REQUEST";
+export const CLEAR_NETWORK_REQUESTS = "CLEAR_NETWORK_REQUESTS";
+export const ADD_USER_ACTION = "ADD_USER_ACTION";
+export const CLEAR_USER_ACTIONS = "CLEAR_USER_ACTIONS";
+export const ADD_CONSOLE = "ADD_CONSOLE";
+export const CLEAR_CONSOLES = "CLEAR_CONSOLES";
+export const ADD_TAB = "ADD_TAB";
+export const CLEAR_TABS = "CLEAR_TABS";
+export const UPDATE_NETWORK_REQUEST = "UPDATE_NETWORK_REQUEST";
+export const SET_RECORDING_START_TIME = "SET_RECORDING_START_TIME";
+export const SET_PAUSE_RECORDING = "SET_PAUSE_RECORDING";
+export const SET_RESUME_RECORDING = "SET_RESUME_RECORDING";
+export const CLEAR_PAUSE_RECORDING = "CLEAR_PAUSE_RECORDING";
+export const CLEAR_RESUME_RECORDING = "CLEAR_RESUME_RECORDING";
+
+//ahmed's
+export const STORE_ACCESS_TOKEN = "STORE_ACCESS_TOKEN";
+export const STORE_EXTENSION_SETTINGS = "STORE_EXTENSION_SETTINGS";
+export const STORE_LOCATION = "STORE_LOCATION";
+export const STORE_PERSONAL_INFO = "STORE_PERSONAL_INFO";
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -89,3 +95,38 @@ export const addTab = (request) => ({
 export const clearTabs = () => ({
   type: CLEAR_USER_ACTIONS,
 });
+
+//Ahmed 's
+
+export const storeAccessToken = (payload) => {
+  return {
+    type: STORE_ACCESS_TOKEN,
+    payload,
+  };
+};
+export const storeExtensionSetting = (payload) => {
+  return {
+    type: STORE_EXTENSION_SETTINGS,
+    payload,
+  };
+};
+export const storeLocation = (payload) => {
+  return {
+    type: STORE_LOCATION,
+    payload,
+  };
+};
+export const storePersonalInfo = (payload) => {
+  return {
+    type: STORE_PERSONAL_INFO,
+    payload,
+  };
+};
+
+// this need to be set because of generic FUnction in Service
+export default {
+  STORE_ACCESS_TOKEN: storeAccessToken,
+  STORE_EXTENSION_SETTINGS: storeExtensionSetting,
+  STORE_LOCATION: storeLocation,
+  STORE_PERSONAL_INFO: storePersonalInfo,
+};

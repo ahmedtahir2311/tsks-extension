@@ -20,6 +20,8 @@ import {
 } from "./helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
+import reduxActionsCaller from "../store/actions";
+
 export const receivingRequest = async (request) => {
   store.dispatch(updateNetworkRequest([...request.data]));
 };
@@ -105,16 +107,16 @@ const showModalByType = async (request, sender) => {
     chrome.tabs.query(
       { active: true, currentWindow: true },
       async function (tabs) {
+        console.log(tabs);
         // chrome.tabs.sendMessage(tabs[0].id, {
         //   action: 'startScreenTimer',
         // });
-
-        chrome.scripting.executeScript({
-          target: { tabId: tabs[0].id },
-          func: () => {
-            console.log("startScreenTimer");
-          },
-        });
+        // chrome.scripting.executeScript({
+        //   target: { tabId: tabs[0].id },
+        //   func: () => {
+        //     console.log("startScreenTimer");
+        //   },
+        // });
       }
     );
     // setTimeout(async () => {
@@ -296,6 +298,21 @@ const irregularEvents = async () => {
   return "Irregular Event received";
 };
 
+//ahmed
+const getStoreData = async () => {
+  return store.getState();
+};
+const setStoreData = async (request, sender) => {
+  if (reduxActionsCaller[request.data.type]) {
+    return store.dispatch(
+      reduxActionsCaller[request.data.type](request.data.payload)
+    );
+  } else {
+    console.log("Action Not available");
+    return "Action Not available";
+  }
+};
+
 export default {
   getAllDataFromModal,
   scriptInjection,
@@ -312,4 +329,6 @@ export default {
   toggleRecording,
   toggleAudioMic,
   screenshotAction,
+  getStoreData,
+  setStoreData,
 };

@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import { HomeProps } from '../../pages/home/home';
-import { addUrl, updateExtension } from '../../../api/v1/api-services';
+import { HomeProps } from "../../pages/home/home";
+import { addUrl, updateExtension } from "../../../api/v1/api-services";
 
-import InstantReplayIcon from '../../../assets/icons/instant-replay-time.svg';
-import InstantReplayDisabled from '../../../assets/icons/instant-replay-time-disabled.svg';
+import InstantReplayIcon from "../../../assets/icons/instant-replay-time.svg";
+import InstantReplayDisabled from "../../../assets/icons/instant-replay-time-disabled.svg";
 
-import style from './instant-replay.module.scss';
+import style from "./instant-replay.module.scss";
 
 const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
-  const [state, setState] = useState('not-available');
+  const [state, setState] = useState("not-available");
 
   useEffect(() => {
     const getInstantReplayState = async () => {
@@ -19,15 +19,15 @@ const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
       });
       if (tabs.length > 0) {
         const activeTabUrl: string = tabs[0].url;
-        let newState = 'not-available';
+        let newState = "not-available";
         if (!extensionSetting?.instantReplay) {
-          newState = 'disabled';
+          newState = "disabled";
         } else if (
           extensionSetting?.alwaysEnableUrls
             .map((url) => activeTabUrl.startsWith(url))
             .includes(true)
         ) {
-          newState = 'available';
+          newState = "available";
         }
         setState(newState);
       }
@@ -43,7 +43,7 @@ const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
         instantReplay: true,
       });
       onUrlAddition();
-      setState('available');
+      setState("available");
     } catch (error) {}
   };
 
@@ -59,7 +59,7 @@ const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
       try {
         await addUrl(url);
         onUrlAddition();
-        setState('available');
+        setState("available");
       } catch (error) {}
     }
   };
@@ -67,22 +67,22 @@ const InstantReplay = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   return (
     <div
       className={`${style.dottedLine} ${
-        state !== 'available' && style['not-available']
+        state !== "available" && style["not-available"]
       }`}
     >
       <div className={style.titleContainer}>
         <img
           src={
-            state === 'available' ? InstantReplayIcon : InstantReplayDisabled
+            state === "available" ? InstantReplayIcon : InstantReplayDisabled
           }
         />
         <p>Instant Replay</p>
-        {state === 'not-available' && (
+        {state === "not-available" && (
           <p className={style.text} onClick={handleEnableUrl}>
             Enable for this site
           </p>
         )}
-        {state === 'disabled' && (
+        {state === "disabled" && (
           <p className={style.text} onClick={handleTurnOn}>
             Turn on
           </p>
