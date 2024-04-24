@@ -314,20 +314,15 @@ const setStoreData = async (request, sender) => {
 };
 
 const showPage = async (request, sender) => {
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      const activeTab = tabs[0];
-      // If the tab is already loaded, capture screenshot and send message
+  const lastActiveTab = (await getStoreData()).lastActiveTab;
 
-      console.log({ activeTab, request, sender });
-      //   captureAndSendMessage(
-      //     activeTab,
-      //     request.data.type,
-      //     request.data.delay,
-      //     request?.data?.selectionDimensions,
-      //     request?.data?.croppedImageUrl
-      //   );
+  console.log(lastActiveTab, lastActiveTab, request, sender);
+  chrome.tabs.sendMessage(
+    lastActiveTab, // Tab ID
+    {
+      action: "showIframeAndReroute",
+      showIframe: request.data.show,
+      route: request.data.type,
     }
   );
 };

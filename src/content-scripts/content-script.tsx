@@ -86,6 +86,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "iframe") {
     iframeToggle(message.showIframe);
   }
+  console.log(message);
+  if (message.action === "showIframeAndReroute") {
+    iframe.src = chrome.runtime.getURL("index.html") + `#${message.route}`;
+
+    console.log(message.route);
+    iframeToggle(message.showIframe);
+  }
 
   if (message.action === "startDevtoolsCapture") {
     injectScript(
