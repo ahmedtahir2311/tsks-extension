@@ -23,6 +23,8 @@ export const STORE_LOCATION = "STORE_LOCATION";
 export const STORE_PERSONAL_INFO = "STORE_PERSONAL_INFO";
 export const STORE_DELAY = "STORE_DELAY";
 
+export const STORE_LAST_ACTIVE_TAB = "STORE_LAST_ACTIVE_TAB";
+
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
   payload: isOn,
@@ -97,8 +99,7 @@ export const clearTabs = () => ({
   type: CLEAR_USER_ACTIONS,
 });
 
-//Ahmed 's
-
+//Ahmed 's Used by Extension
 export const storeAccessToken = (payload) => {
   return {
     type: STORE_ACCESS_TOKEN,
@@ -126,6 +127,14 @@ export const storePersonalInfo = (payload) => {
 export const storeDelay = (payload) => {
   return {
     type: STORE_DELAY,
+    payload,
+  };
+};
+
+//Ahmed's used background Script
+export const storeLastActiveTab = (payload) => {
+  return {
+    type: STORE_LAST_ACTIVE_TAB,
     payload,
   };
 };

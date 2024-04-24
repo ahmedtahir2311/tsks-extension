@@ -80,6 +80,10 @@ const showIframe = async (body) => {
   const resp = await query.post("showIframe", body);
   return { resp };
 };
+const showPage = async (body) => {
+  const resp = await query.post("showPage", body);
+  return { resp };
+};
 
 const getStoreData = async (type) => {
   const resp = await query.get("getStoreData");
@@ -102,4 +106,5 @@ export {
   showIframe,
   getStoreData,
   setStoreData,
+  showPage,
 };

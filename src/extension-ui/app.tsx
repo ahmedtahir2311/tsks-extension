@@ -159,6 +159,16 @@ const App = () => {
                   />
                 }
               />
+              <Route
+                path="/screen-shot"
+                element={
+                  <ScreenTimer
+                    extensionData={{
+                      hi: "Hi this is Screen Shot UI ",
+                    }}
+                  />
+                }
+              />
             </>
           ) : (
             <>

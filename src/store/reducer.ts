@@ -23,6 +23,7 @@ import {
   STORE_LOCATION,
   STORE_PERSONAL_INFO,
   STORE_DELAY,
+  STORE_LAST_ACTIVE_TAB,
 } from "./actions";
 
 const initialState = {
@@ -43,6 +44,7 @@ const initialState = {
   location: {},
   accessToken: "",
   delay: 0,
+  lastActiveTab: 0,
 };
 
 function appReducer(state = initialState, action) {
@@ -155,6 +157,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         delay: action.payload,
+      };
+    case STORE_LAST_ACTIVE_TAB:
+      return {
+        ...state,
+        lastActiveTab: action.payload,
       };
 
     default:

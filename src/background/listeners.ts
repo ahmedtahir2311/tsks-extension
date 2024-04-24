@@ -1,4 +1,5 @@
 import { CROSSCHECK_WEBSITE } from "../constants/secrets";
+import { storeLastActiveTab } from "../store/actions";
 import store from "../store/store";
 import {
   processRequestDetails,
@@ -13,6 +14,7 @@ let tabsCaptured = [];
 export default () => {
   // Event listener for tab activation
   chrome.tabs.onActivated.addListener((tab) => {
+    store.dispatch(storeLastActiveTab(tab.tabId));
     chrome.tabs.get(tab.tabId, (openedTab) => {
       if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);

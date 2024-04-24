@@ -313,6 +313,25 @@ const setStoreData = async (request, sender) => {
   }
 };
 
+const showPage = async (request, sender) => {
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      const activeTab = tabs[0];
+      // If the tab is already loaded, capture screenshot and send message
+
+      console.log({ activeTab, request, sender });
+      //   captureAndSendMessage(
+      //     activeTab,
+      //     request.data.type,
+      //     request.data.delay,
+      //     request?.data?.selectionDimensions,
+      //     request?.data?.croppedImageUrl
+      //   );
+    }
+  );
+};
+
 export default {
   getAllDataFromModal,
   scriptInjection,
@@ -331,4 +350,5 @@ export default {
   screenshotAction,
   getStoreData,
   setStoreData,
+  showPage,
 };

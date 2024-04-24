@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import Dropdown from "../../../components/drop-down";
 
-import { screenshotAction } from "../../../common";
+import { screenshotAction, showPage } from "../../../common";
 import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
 import style from "./capture-screenshot.module.scss";
 import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
@@ -85,7 +85,7 @@ const CaptureScreenshot = () => {
         <button
           className={style.button}
           onClick={() => {
-            screenshotAction({
+            showPage({
               delay: selectedDelay,
               type: ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT,
             });
