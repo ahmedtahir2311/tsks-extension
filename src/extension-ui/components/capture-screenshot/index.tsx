@@ -5,7 +5,11 @@ import Dropdown from "../../../components/drop-down";
 import { screenshotAction, showPage } from "../../../common";
 import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
 import style from "./capture-screenshot.module.scss";
-import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
+import {
+  ModalActionEnum,
+  ModalRoutesEnum,
+  ModalSubActionEnum,
+} from "../../../enums/ModalActionEnum.enum";
 import { reduxStore } from "../../../utils/redux-store";
 import { STORE_DELAY } from "../../../store/actions";
 
@@ -75,10 +79,12 @@ const CaptureScreenshot = () => {
           onClick={() => {
             showPage({
               delay: selectedDelay,
-              type: ModalActionEnum.CAPTURE_SCREENSHOT_MODAL,
+              route: ModalRoutesEnum.CAPTURE_SCREENSHOT_MODAL,
               show: true,
+              type: ModalActionEnum.CAPTURE_SCREENSHOT,
+              subAction: ModalSubActionEnum.CAPTURE_SCREENSHOT_VISIBLE_AREA,
             });
-            // window.close();/
+            window.close();
           }}
         >
           Visible Area

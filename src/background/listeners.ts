@@ -14,7 +14,11 @@ let tabsCaptured = [];
 export default () => {
   // Event listener for tab activation
   chrome.tabs.onActivated.addListener((tab) => {
-    store.dispatch(storeLastActiveTab(tab.tabId));
+    store.dispatch(
+      storeLastActiveTab({ tabId: tab.tabId, windowId: tab.windowId })
+    );
+
+    //TODO#remove
     chrome.tabs.get(tab.tabId, (openedTab) => {
       if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);

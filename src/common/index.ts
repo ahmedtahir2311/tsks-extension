@@ -84,6 +84,10 @@ const showPage = async (body) => {
   const resp = await query.post("showPage", body);
   return { resp };
 };
+const showRedirectionPage = async () => {
+  const resp = await query.get("showRedirectionPage");
+  return resp;
+};
 
 const getStoreData = async (type) => {
   const resp = await query.get("getStoreData");
@@ -107,4 +111,5 @@ export {
   getStoreData,
   setStoreData,
   showPage,
+  showRedirectionPage,
 };

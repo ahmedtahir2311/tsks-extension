@@ -52,14 +52,14 @@ function injectIframe() {
   iframe.style.top = "50%";
   iframe.style.left = "50%";
   iframe.style.transform = "translate(-50%, -50%)";
-  iframe.style.height = "80%";
-  iframe.style.width = "60%";
+  iframe.style.height = "100vh";
+  iframe.style.width = "100vw";
   iframe.style.border = "0";
   iframe.style.zIndex = "10000";
   iframe.style.colorScheme = "auto";
   iframe.style.background = "transparent"; // Set iframe background to transparent
   (iframe as any).allowTransparency = "true"; // Ensure older browsers handle transparency
-  iframe.style.backgroundColor = "transparent";
+  iframe.style.backgroundColor = "#00000050";
   iframe.style.pointerEvents = "none";
 
   iframe.src = chrome.runtime.getURL("index.html") + "#/injected-ui"; // for HashRouter

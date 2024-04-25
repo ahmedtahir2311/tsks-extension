@@ -25,6 +25,7 @@ import {
   STORE_DELAY,
   STORE_LAST_ACTIVE_TAB,
   STORE_REDIRECT_URI,
+  STORE_CAPTURE_URL,
 } from "./actions";
 
 const initialState = {
@@ -42,11 +43,13 @@ const initialState = {
   //ahmed
   user: {},
   extensionSetting: {},
-  location: {},
+  location: "",
   accessToken: "",
   delay: 0,
   lastActiveTab: 0,
+  lastActiveWindow: 0,
   redirectURI: "",
+  captureURL: "",
 };
 
 function appReducer(state = initialState, action) {
@@ -163,12 +166,18 @@ function appReducer(state = initialState, action) {
     case STORE_LAST_ACTIVE_TAB:
       return {
         ...state,
-        lastActiveTab: action.payload,
+        lastActiveTab: action.payload.tabId,
+        lastActiveWindow: action.payload.windowId,
       };
     case STORE_REDIRECT_URI:
       return {
         ...state,
         redirectURI: action.payload,
+      };
+    case STORE_CAPTURE_URL:
+      return {
+        ...state,
+        captureURL: action.payload,
       };
 
     default:

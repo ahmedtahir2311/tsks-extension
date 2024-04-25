@@ -5,6 +5,7 @@ import {
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
+  storeDelay,
   storeRedirectURI,
   updateNetworkRequest,
 } from "../store/actions";
@@ -18,6 +19,9 @@ import {
   getSettingData as getSettings,
   checkChecks as checkChecksData,
   captureAndSendMessage,
+
+  //ahmed
+  captureAndStoreInRedux,
 } from "./helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
@@ -300,6 +304,10 @@ const irregularEvents = async () => {
 };
 
 //ahmed
+// const captureAndSendMessage = () => {
+
+// }
+
 const getStoreData = async () => {
   return store.getState();
 };
@@ -318,17 +326,50 @@ const showPage = async (request, sender) => {
   const states = await getStoreData();
 
   const lastActiveTab = states.lastActiveTab;
+  const lastActiveWindow = states.lastActiveWindow;
   const delay = states.delay;
-  console.log(lastActiveTab, lastActiveTab, request, sender);
   if (delay) {
-    store.dispatch(storeRedirectURI(request.data.type));
+    store.dispatch(storeRedirectURI(request.data.route));
+  }
+
+  if (request.data.type) {
+    await delay;
+    captureAndStoreInRedux(
+      lastActiveTab,
+      lastActiveWindow,
+      request.data.type,
+      request.data.subAction,
+      delay
+    );
   }
   chrome.tabs.sendMessage(
     lastActiveTab, // Tab ID
     {
       action: "showIframeAndReroute",
       showIframe: request.data.show,
-      route: delay ? "/delay" : request.data.type,
+      route: delay ? "/delay" : request.data.route,
+    }
+  );
+};
+
+const showRedirectionPage = async (request, sender) => {
+  const states = await getStoreData();
+
+  const lastActiveTab = states.lastActiveTab;
+  const delay = states.delay;
+  const redirectURI = states.redirectURI;
+
+  if (redirectURI || delay) {
+    store.dispatch(storeDelay(0));
+    store.dispatch(storeRedirectURI(""));
+  }
+
+  chrome.tabs.sendMessage(
+    lastActiveTab, // Tab ID
+    {
+      action: "showIframeAndReroute",
+      showIframe: true,
+      route: redirectURI,
     }
   );
 };
@@ -352,4 +393,5 @@ export default {
   getStoreData,
   setStoreData,
   showPage,
+  showRedirectionPage,
 };

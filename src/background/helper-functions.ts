@@ -1,10 +1,12 @@
 import { API_BASE_URL } from "../constants/secrets";
+import CaptureScreenshot from "../extension-ui/components/capture-screenshot";
 
 import {
   clearConsoles,
   clearNetworkRequests,
   clearUserActions,
   setRecordingTabId,
+  storeCaptureUrl,
 } from "../store/actions";
 import store from "../store/store";
 import { storeDataChromeStorage } from "../utils/access-token-util";
@@ -529,5 +531,44 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
     };
 
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
+  }
+};
+
+//ahmed
+export const captureAndStoreInRedux = async (
+  lastActiveTab,
+  lastActiveWindow,
+  action,
+  subAction,
+  delay
+) => {
+  console.log("here", {
+    lastActiveWindow,
+    lastActiveTab,
+    action,
+    subAction,
+    delay,
+  });
+
+  switch (subAction) {
+    case "captureVisibleArea":
+      setTimeout(() => {
+        chrome.tabs
+          .captureVisibleTab(lastActiveWindow, {
+            format: "png",
+          })
+          .then((capturedUrl) => {
+            console.log({ capturedUrl });
+            store.dispatch(storeCaptureUrl(capturedUrl));
+          })
+          .catch((error) => {
+            // Handle any errors that occur during capture
+            console.error("Error capturing the tab: ", error);
+          });
+      }, delay * 1000);
+      break;
+
+    default:
+      break;
   }
 };
