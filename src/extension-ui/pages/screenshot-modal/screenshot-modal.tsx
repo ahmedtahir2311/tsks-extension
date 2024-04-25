@@ -6,22 +6,24 @@ import { GeneralInfoType } from "../../../types/general-info";
 import { reduxStore } from "../../../utils/redux-store";
 
 function ScreenshotUI(props) {
-  const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
+  // const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
   const [imageForEditor, setImageForEditor] = useState<string>("");
   const [editedImage, setEditedImage] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getAllDataFromModal();
-        setGeneralInfo(data);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-    fetchData();
-  }, []);
+  //TODO#REMOVE
+  // No need As It is Already stored in Redux
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const data = await getAllDataFromModal();
+  //       setGeneralInfo(data);
+  //     } catch (error) {
+  //       console.error("Error fetching data:", error);
+  //     }
+  //   };
+  //   fetchData();
+  // }, []);
 
   useEffect(() => {
     (async () => {
@@ -63,8 +65,8 @@ function ScreenshotUI(props) {
     try {
       setIsSubmitting(true);
       const body = {
-        country: generalInfo?.geoLocation,
-        viewPortSize: generalInfo?.screenDimension,
+        // country: generalInfo?.geoLocation,
+        // viewPortSize: generalInfo?.screenDimension,
         type: "selectedAreaScreenshot",
         source: editedImage,
       };

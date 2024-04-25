@@ -367,7 +367,7 @@ const showPage = async (request, sender) => {
   }
 };
 
-const closeAlreadyOpenPage = async () => {
+export const closeAlreadyOpenPage = async () => {
   const states = await getStoreData();
   const lastActiveTab = states.lastActiveTab;
   await chrome.tabs.sendMessage(lastActiveTab, {

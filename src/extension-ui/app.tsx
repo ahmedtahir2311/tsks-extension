@@ -4,26 +4,27 @@ import { Route, HashRouter as Router, Routes } from "react-router-dom";
 import Home from "./pages/home/home";
 import Login from "./pages/login";
 import Setting from "./pages/setting";
+import InAppLogin from "./pages/in-app-login";
+
+//iframe Screens
 import DelayTimer from "./pages/screen-timer";
 import ScreenShotModal from "./pages/screenshot-modal/screenshot-modal";
-
 import Blank from "./pages/after-delay-screen";
+
 import { setAuthHeader } from "../api/axios-config";
 import { getExtensionData, getPesonalInfo } from "../api/v1/api-services";
-
-import style from "./extension-menu.module.scss";
-import { sendSettingData } from "../common";
-import { ModeEnum } from "../enums/ModeEnums.enum";
-import { storeDataChromeStorage, storeToken } from "../utils/access-token-util";
-import InAppLogin from "./pages/in-app-login";
-import ScreenTimer from "./pages/injected-ui/screen-timer";
 import { reduxStore } from "../utils/redux-store";
 import {
   STORE_ACCESS_TOKEN,
   STORE_EXTENSION_SETTINGS,
-  STORE_LOCATION,
+  STORE_GENERAL_INFO,
   STORE_PERSONAL_INFO,
 } from "../store/actions";
+import { ModeEnum } from "../enums/ModeEnums.enum";
+import { getAllDataFromModal } from "../common";
+import { storeToken } from "../utils/access-token-util";
+
+import style from "./extension-menu.module.scss";
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>("");
@@ -96,9 +97,11 @@ const App = () => {
       const { city, country } = data;
       const location = `${country}`;
       //REMOVE storeDataChromeStorage.set("location", location);
+
+      const generalInfo = await getAllDataFromModal();
       reduxStore.set({
-        type: STORE_LOCATION,
-        payload: location,
+        type: STORE_GENERAL_INFO,
+        payload: { ...generalInfo, location },
       });
       return location;
     } catch (error) {
@@ -152,16 +155,7 @@ const App = () => {
                   />
                 }
               />
-              <Route
-                path="/injected-ui"
-                element={
-                  <ScreenTimer
-                    extensionData={{
-                      hi: "hassan",
-                    }}
-                  />
-                }
-              />
+              <Route path="/injected-ui" element={<Blank />} />
               <Route path="/screen-shot" element={<ScreenShotModal />} />
               <Route path="/delay" element={<DelayTimer />} />
               <Route path="/blank" element={<Blank />} />

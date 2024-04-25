@@ -10,7 +10,12 @@ import {
 } from "../store/actions";
 import store from "../store/store";
 import { storeDataChromeStorage } from "../utils/access-token-util";
-import { getMetaInfo, receivingRequest, getAllDataFromModal } from "./services";
+import {
+  getMetaInfo,
+  receivingRequest,
+  getAllDataFromModal,
+  closeAlreadyOpenPage,
+} from "./services";
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -434,62 +439,65 @@ export const getSettingData = async (request, sender) => {
   return data.extensionData;
 };
 
-export const checkChecks = async (request, sender) => {
-  try {
-    const extensionData = await chrome.storage.local.get("extensionData");
-    const extensionSetting = extensionData?.extensionData || {};
-    const { consoles, networkRequests, userActions, tabs } = store.getState();
-    const generalInfo = await getAllDataFromModal();
-    const token = await chrome.storage.local.get("accessToken");
-    const headers = {
-      "Content-Type": "application/json",
-    };
+// export const checkChecks = async (request, sender) => {
+//   try {
+//     const extensionData = await chrome.storage.local.get("extensionData");
+//     const extensionSetting = extensionData?.extensionData || {};
+//     const { consoles, networkRequests, userActions, tabs } = store.getState();
+//     const generalInfo = await getAllDataFromModal();
+//     const token = await chrome.storage.local.get("accessToken");
+//     const headers = {
+//       "Content-Type": "application/json",
+//     };
 
-    if (token?.accessToken) {
-      headers["Authorization"] = token.accessToken;
-    }
-    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-      method: "POST",
-      body: JSON.stringify({
-        url: generalInfo.url,
-        device: generalInfo.device,
-        browser: generalInfo.browser,
-        viewPortSize: request.data.viewPortSize,
-        networkSpeed: generalInfo.networkSpeed,
-        country: request.data.country,
-        devtools: {
-          networks: networkRequests,
-          consoles: consoles,
-          actions: userActions,
-          tabs: tabs,
-        },
-        type: request.data.type,
-        source: request.data.source,
-        duration: request.data.duration,
-        recStartTime: request.data.recStartTime,
-        recEndTime: request.data.recEndTime,
-        pauseTimes: request.data.pauseTimes,
-        resumeTimes: request.data.resumeTimes,
-        startTime: request.data.startTime,
-        endTime: request.data.endTime,
-      }),
-      headers: headers,
-    });
-    const responseData = await res.json();
+//     if (token?.accessToken) {
+//       headers["Authorization"] = token.accessToken;
+//     }
+//     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+//       method: "POST",
+//       body: JSON.stringify({
+//         url: generalInfo.url,
+//         device: generalInfo.device,
+//         browser: generalInfo.browser,
+//         viewPortSize: request.data.viewPortSize,
+//         networkSpeed: generalInfo.networkSpeed,
+//         country: request.data.country,
+//         devtools: {
+//           networks: networkRequests,
+//           consoles: consoles,
+//           actions: userActions,
+//           tabs: tabs,
+//         },
+//         type: request.data.type,
+//         source: request.data.source,
+//         duration: request.data.duration,
+//         recStartTime: request.data.recStartTime,
+//         recEndTime: request.data.recEndTime,
+//         pauseTimes: request.data.pauseTimes,
+//         resumeTimes: request.data.resumeTimes,
+//         startTime: request.data.startTime,
+//         endTime: request.data.endTime,
+//       }),
+//       headers: headers,
+//     });
+//     const responseData = await res.json();
 
-    if (res.ok) {
-      store.dispatch(setRecordingTabId(null));
-      store.dispatch(clearConsoles());
-      store.dispatch(clearNetworkRequests());
-      store.dispatch(clearUserActions());
-      return extensionSetting.openInNewTab ? responseData.link : null; // Return the response if the request was successful
-    } else {
-      return null;
-    }
-  } catch (error) {
-    return null;
-  }
-};
+//     if (res.ok) {
+//       store.dispatch(setRecordingTabId(null));
+//       store.dispatch(clearConsoles());
+//       store.dispatch(clearNetworkRequests());
+//       store.dispatch(clearUserActions());
+//       store.dispatch(storeCaptureUrl(""));
+
+//       closeAlreadyOpenPage();
+//       return extensionSetting.openInNewTab ? responseData.link : null; // Return the response if the request was successful
+//     } else {
+//       return null;
+//     }
+//   } catch (error) {
+//     return null;
+//   }
+// };
 
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
@@ -574,58 +582,69 @@ export const captureAndStoreInRedux = async (
   }
 };
 
-export const checkNewCheck = async (request, sender) => {
+export const checkChecks = async (request, sender) => {
   try {
-    const extensionData = await chrome.storage.local.get("extensionData");
-    const extensionSetting = extensionData?.extensionData || {};
-    const { consoles, networkRequests, userActions, tabs } = store.getState();
-    const generalInfo = await getAllDataFromModal();
+    const states = store.getState();
+
+    const {
+      consoles,
+      networkRequests,
+      userActions,
+      tabs,
+      extensionSetting,
+      accessToken,
+      generalInfo,
+    } = states;
+    // const generalInfo = await getAllDataFromModal();
     const token = await chrome.storage.local.get("accessToken");
-    // const headers = {
-    //   "Content-Type": "application/json",
-    // };
+    const headers = {
+      "Content-Type": "application/json",
+    };
 
-    // if (token?.accessToken) {
-    //   headers["Authorization"] = token.accessToken;
-    // }
-    // const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-    //   method: "POST",
-    //   body: JSON.stringify({
-    //     url: generalInfo.url,
-    //     device: generalInfo.device,
-    //     browser: generalInfo.browser,
-    //     viewPortSize: request.data.viewPortSize,
-    //     networkSpeed: generalInfo.networkSpeed,
-    //     country: request.data.country,
-    //     devtools: {
-    //       networks: networkRequests,
-    //       consoles: consoles,
-    //       actions: userActions,
-    //       tabs: tabs,
-    //     },
-    //     type: request.data.type,
-    //     source: request.data.source,
-    //     duration: request.data.duration,
-    //     recStartTime: request.data.recStartTime,
-    //     recEndTime: request.data.recEndTime,
-    //     pauseTimes: request.data.pauseTimes,
-    //     resumeTimes: request.data.resumeTimes,
-    //     startTime: request.data.startTime,
-    //     endTime: request.data.endTime,
-    //   }),
-    //   headers: headers,
-    // });
-    // const responseData = await res.json();
+    if (token?.accessToken) {
+      headers["Authorization"] = token.accessToken;
+    }
+    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+      method: "POST",
+      body: JSON.stringify({
+        url: generalInfo.url,
+        device: generalInfo.device,
+        browser: generalInfo.browser,
+        viewPortSize: generalInfo.screenDimension,
+        networkSpeed: generalInfo.networkSpeed,
+        country: generalInfo.location || generalInfo.geoLocation,
+        devtools: {
+          networks: networkRequests,
+          consoles: consoles,
+          actions: userActions,
+          tabs: tabs,
+        },
+        type: request.data.type,
+        source: request.data.source,
+        duration: request.data.duration,
+        recStartTime: request.data.recStartTime,
+        recEndTime: request.data.recEndTime,
+        pauseTimes: request.data.pauseTimes,
+        resumeTimes: request.data.resumeTimes,
+        startTime: request.data.startTime,
+        endTime: request.data.endTime,
+      }),
+      headers: headers,
+    });
+    const responseData = await res.json();
 
-    // if (res.ok) {
-    //   store.dispatch(setRecordingTabId(null));
-    //   store.dispatch(clearConsoles());
-    //   store.dispatch(clearNetworkRequests());
-    //   store.dispatch(clearUserActions());
-    //   return extensionSetting.openInNewTab ? responseData.link : null; // Return the response if the request was successful
-    // } else {
-    //   return null;
-    // }
+    if (res.ok) {
+      store.dispatch(setRecordingTabId(null));
+      store.dispatch(clearConsoles());
+      store.dispatch(clearNetworkRequests());
+      store.dispatch(clearUserActions());
+      store.dispatch(clearUserActions());
+      store.dispatch(storeCaptureUrl(""));
+
+      return extensionSetting.openInNewTab ? responseData.link : null; // Return the response if the request was successful
+    } else {
+      return null;
+    }
   } catch (error) {
     return null;
   }

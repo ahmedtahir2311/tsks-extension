@@ -26,6 +26,7 @@ import {
   STORE_LAST_ACTIVE_TAB,
   STORE_REDIRECT_URI,
   STORE_CAPTURE_URL,
+  STORE_GENERAL_INFO,
 } from "./actions";
 
 const initialState = {
@@ -43,6 +44,7 @@ const initialState = {
   //ahmed
   user: {},
   extensionSetting: {},
+  generalInfo: {},
   location: "",
   accessToken: "",
   delay: 0,
@@ -178,6 +180,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         captureURL: action.payload,
+      };
+    case STORE_GENERAL_INFO:
+      return {
+        ...state,
+        generalInfo: { ...state.generalInfo, ...action.payload },
       };
 
     default:

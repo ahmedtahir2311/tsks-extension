@@ -1,5 +1,5 @@
 import { CROSSCHECK_WEBSITE } from "../constants/secrets";
-import { storeLastActiveTab } from "../store/actions";
+import { storeGeneralInfo, storeLastActiveTab } from "../store/actions";
 import store from "../store/store";
 import {
   processRequestDetails,
@@ -7,7 +7,7 @@ import {
   updateRequestHeaders,
 } from "./helper-functions";
 import { startDevtoolsCapture } from "./scripts";
-import allServices from "./services";
+import allServices, { getAllDataFromModal } from "./services";
 
 let tabsCaptured = [];
 
@@ -26,8 +26,11 @@ export default () => {
     });
   });
 
-  chrome.runtime.onInstalled.addListener(() => {
+  chrome.runtime.onInstalled.addListener(async () => {
     console.log("Extension installed");
+
+    const res = await getAllDataFromModal();
+    store.dispatch(storeGeneralInfo(res));
   });
 
   chrome.runtime.onMessageExternal.addListener(
