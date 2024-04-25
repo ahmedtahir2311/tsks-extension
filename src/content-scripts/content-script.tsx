@@ -59,7 +59,6 @@ function injectIframe() {
   iframe.style.colorScheme = "auto";
   iframe.style.background = "transparent"; // Set iframe background to transparent
   (iframe as any).allowTransparency = "true"; // Ensure older browsers handle transparency
-  iframe.style.backgroundColor = "#00000050";
   iframe.style.pointerEvents = "none";
 
   iframe.src = chrome.runtime.getURL("index.html") + "#/injected-ui"; // for HashRouter

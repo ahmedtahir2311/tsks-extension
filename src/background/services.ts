@@ -322,18 +322,26 @@ const setStoreData = async (request, sender) => {
   }
 };
 
+const closeAlreadyOpenIframe = async (lastActiveTab) => {
+  await chrome.tabs.sendMessage(lastActiveTab, {
+    action: "iframe",
+    showIframe: false,
+  });
+};
+
 const showPage = async (request, sender) => {
   const states = await getStoreData();
 
   const lastActiveTab = states.lastActiveTab;
   const lastActiveWindow = states.lastActiveWindow;
   const delay = states.delay;
+  closeAlreadyOpenIframe(lastActiveTab);
+
   if (delay) {
     store.dispatch(storeRedirectURI(request.data.route));
   }
 
   if (request.data.type) {
-    await delay;
     captureAndStoreInRedux(
       lastActiveTab,
       lastActiveWindow,
@@ -342,14 +350,22 @@ const showPage = async (request, sender) => {
       delay
     );
   }
-  chrome.tabs.sendMessage(
-    lastActiveTab, // Tab ID
-    {
-      action: "showIframeAndReroute",
-      showIframe: request.data.show,
-      route: delay ? "/delay" : request.data.route,
-    }
-  );
+  //this is becasue it should not take time to show delay screen if any delay already selected
+  let sec = 1; // should be one to show page if delay is zero , as it immediacy show modal Screen
+  if (delay) {
+    sec = 0;
+  }
+
+  setTimeout(() => {
+    chrome.tabs.sendMessage(
+      lastActiveTab, // Tab ID
+      {
+        action: "showIframeAndReroute",
+        showIframe: request.data.show,
+        route: delay ? "/delay" : request.data.route,
+      }
+    );
+  }, sec * 1000);
 };
 
 const showRedirectionPage = async (request, sender) => {
@@ -359,19 +375,23 @@ const showRedirectionPage = async (request, sender) => {
   const delay = states.delay;
   const redirectURI = states.redirectURI;
 
-  if (redirectURI || delay) {
-    store.dispatch(storeDelay(0));
-    store.dispatch(storeRedirectURI(""));
-  }
+  await closeAlreadyOpenIframe(lastActiveTab);
 
-  chrome.tabs.sendMessage(
-    lastActiveTab, // Tab ID
-    {
-      action: "showIframeAndReroute",
-      showIframe: true,
-      route: redirectURI,
+  setTimeout(() => {
+    if (redirectURI || delay) {
+      store.dispatch(storeDelay(0));
+      store.dispatch(storeRedirectURI(""));
     }
-  );
+
+    chrome.tabs.sendMessage(
+      lastActiveTab, // Tab ID
+      {
+        action: "showIframeAndReroute",
+        showIframe: true,
+        route: redirectURI,
+      }
+    );
+  }, 1000);
 };
 
 export default {

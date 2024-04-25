@@ -565,7 +565,7 @@ export const captureAndStoreInRedux = async (
             // Handle any errors that occur during capture
             console.error("Error capturing the tab: ", error);
           });
-      }, delay * 1000);
+      }, (delay + 1) * 1000);
       break;
 
     default:
