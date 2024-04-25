@@ -322,12 +322,7 @@ const setStoreData = async (request, sender) => {
   }
 };
 
-const closeAlreadyOpenIframe = async (lastActiveTab) => {
-  await chrome.tabs.sendMessage(lastActiveTab, {
-    action: "iframe",
-    showIframe: false,
-  });
-};
+const closeAlreadyOpenIframe = async (lastActiveTab) => {};
 
 const showPage = async (request, sender) => {
   const states = await getStoreData();
@@ -339,59 +334,46 @@ const showPage = async (request, sender) => {
 
   if (delay) {
     store.dispatch(storeRedirectURI(request.data.route));
-  }
-
-  if (request.data.type) {
-    captureAndStoreInRedux(
-      lastActiveTab,
-      lastActiveWindow,
-      request.data.type,
-      request.data.subAction,
-      delay
-    );
-  }
-  //this is becasue it should not take time to show delay screen if any delay already selected
-  let sec = 1; // should be one to show page if delay is zero , as it immediacy show modal Screen
-  if (delay) {
-    sec = 0;
-  }
-
-  setTimeout(() => {
-    chrome.tabs.sendMessage(
+    await chrome.tabs.sendMessage(
       lastActiveTab, // Tab ID
       {
         action: "showIframeAndReroute",
         showIframe: request.data.show,
-        route: delay ? "/delay" : request.data.route,
+        route: "/delay",
       }
     );
-  }, sec * 1000);
-};
+  }
 
-const showRedirectionPage = async (request, sender) => {
-  const states = await getStoreData();
-
-  const lastActiveTab = states.lastActiveTab;
-  const delay = states.delay;
-  const redirectURI = states.redirectURI;
-
-  await closeAlreadyOpenIframe(lastActiveTab);
-
-  setTimeout(() => {
-    if (redirectURI || delay) {
-      store.dispatch(storeDelay(0));
-      store.dispatch(storeRedirectURI(""));
-    }
-
-    chrome.tabs.sendMessage(
+  const callback = async () => {
+    await chrome.tabs.sendMessage(
       lastActiveTab, // Tab ID
       {
         action: "showIframeAndReroute",
-        showIframe: true,
-        route: redirectURI,
+        showIframe: request.data.show,
+        route: request.data.route,
       }
     );
-  }, 1000);
+  };
+
+  if (request.data.type) {
+    await captureAndStoreInRedux(
+      lastActiveTab,
+      lastActiveWindow,
+      request.data.type,
+      request.data.subAction,
+      delay,
+      callback
+    );
+  }
+};
+
+const closeAlreadyOpenPage = async () => {
+  const states = await getStoreData();
+  const lastActiveTab = states.lastActiveTab;
+  await chrome.tabs.sendMessage(lastActiveTab, {
+    action: "iframe",
+    showIframe: false,
+  });
 };
 
 export default {
@@ -413,5 +395,5 @@ export default {
   getStoreData,
   setStoreData,
   showPage,
-  showRedirectionPage,
+  showRedirectionPage: closeAlreadyOpenPage,
 };

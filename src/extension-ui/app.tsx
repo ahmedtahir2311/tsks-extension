@@ -5,6 +5,8 @@ import Home from "./pages/home/home";
 import Login from "./pages/login";
 import Setting from "./pages/setting";
 import DelayTimer from "./pages/screen-timer";
+import ScreenShotModal from "./pages/screenshot-modal/screenshot-modal";
+
 import Blank from "./pages/after-delay-screen";
 import { setAuthHeader } from "../api/axios-config";
 import { getExtensionData, getPesonalInfo } from "../api/v1/api-services";
@@ -160,16 +162,7 @@ const App = () => {
                   />
                 }
               />
-              <Route
-                path="/screen-shot"
-                element={
-                  <ScreenTimer
-                    extensionData={{
-                      hi: "Hi this is Screen Shot UI ",
-                    }}
-                  />
-                }
-              />
+              <Route path="/screen-shot" element={<ScreenShotModal />} />
               <Route path="/delay" element={<DelayTimer />} />
               <Route path="/blank" element={<Blank />} />
             </>
