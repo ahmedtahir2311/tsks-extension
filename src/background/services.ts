@@ -5,6 +5,7 @@ import {
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
+  storeCaptureUrl,
   storeDelay,
   storeRedirectURI,
   updateNetworkRequest,
@@ -322,18 +323,15 @@ const setStoreData = async (request, sender) => {
   }
 };
 
-const closeAlreadyOpenIframe = async (lastActiveTab) => {};
-
 const showPage = async (request, sender) => {
-  const states = await getStoreData();
+  const states = store.getState();
 
   const lastActiveTab = states.lastActiveTab;
   const lastActiveWindow = states.lastActiveWindow;
   const delay = states.delay;
-  closeAlreadyOpenIframe(lastActiveTab);
+  closeAlreadyOpenPage();
 
   if (delay) {
-    store.dispatch(storeRedirectURI(request.data.route));
     await chrome.tabs.sendMessage(
       lastActiveTab, // Tab ID
       {
@@ -345,6 +343,8 @@ const showPage = async (request, sender) => {
   }
 
   const callback = async () => {
+    console.log("i am callback =====");
+
     await chrome.tabs.sendMessage(
       lastActiveTab, // Tab ID
       {
@@ -356,24 +356,47 @@ const showPage = async (request, sender) => {
   };
 
   if (request.data.type) {
+    const selectionDimensions = request.data.selectionDimensions;
+    console.log("i am selectionDimensions ===== ", selectionDimensions);
+
     await captureAndStoreInRedux(
       lastActiveTab,
       lastActiveWindow,
-      request.data.type,
       request.data.subAction,
       delay,
-      callback
+      callback,
+      selectionDimensions
     );
   }
 };
 
 export const closeAlreadyOpenPage = async () => {
-  const states = await getStoreData();
+  const states = store.getState();
   const lastActiveTab = states.lastActiveTab;
   await chrome.tabs.sendMessage(lastActiveTab, {
     action: "iframe",
     showIframe: false,
   });
+};
+
+// this is  a  stand Along function that is called only when a selected area is scripted from FrontedEnd
+const scriptingComplete = async (request, sender) => {
+  const state = store.getState();
+  const { lastActiveTab } = state;
+  const delay = 0;
+  store.dispatch(storeCaptureUrl(request.data.croppedImageUrl));
+  store.dispatch(storeDelay(delay));
+
+  const selectionDimensions = {};
+
+  await captureAndStoreInRedux(
+    lastActiveTab,
+    0,
+    request.data.subAction,
+    0,
+    () => {},
+    selectionDimensions
+  );
 };
 
 export default {
@@ -396,4 +419,5 @@ export default {
   setStoreData,
   showPage,
   showRedirectionPage: closeAlreadyOpenPage,
+  scriptingComplete,
 };

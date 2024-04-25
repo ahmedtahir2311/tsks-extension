@@ -8,7 +8,9 @@ export enum ModalActionEnum {
 }
 export enum ModalRoutesEnum {
   CAPTURE_SCREENSHOT_MODAL = "/screen-shot",
+  CAPTURE_SCREENSHOT_SELECTION = "/screen-shot-selection",
 }
 export enum ModalSubActionEnum {
   CAPTURE_SCREENSHOT_VISIBLE_AREA = "captureVisibleArea",
+  CAPTURE_SCREENSHOT_SELECTION_AREA = "captureSelectionArea",
 }

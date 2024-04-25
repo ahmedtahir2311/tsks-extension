@@ -7,6 +7,7 @@ import {
   clearUserActions,
   setRecordingTabId,
   storeCaptureUrl,
+  storeDelay,
 } from "../store/actions";
 import store from "../store/store";
 import { storeDataChromeStorage } from "../utils/access-token-util";
@@ -210,6 +211,7 @@ export const captureAndSendMessage = async (
                   );
 
                   const croppedImageUrl = canvas.toDataURL();
+                  // console.log({ croppedImageUrl });
                   chrome.runtime.sendMessage({
                     action: "screenshotAction",
                     data: {
@@ -224,6 +226,8 @@ export const captureAndSendMessage = async (
       }, delay * 1000 || 300);
       break;
     case "screenshotCropped":
+      console.log("called in");
+
       chrome.tabs.sendMessage(activeTab.id, {
         action: "captureScreenShot",
         data: { type: type, captureUrl: croppedScreenshot },
@@ -546,19 +550,11 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
 export const captureAndStoreInRedux = async (
   lastActiveTab,
   lastActiveWindow,
-  action,
   subAction,
   delay,
-  callback
+  callback,
+  selectionDimensions
 ) => {
-  console.log("here", {
-    lastActiveWindow,
-    lastActiveTab,
-    action,
-    subAction,
-    delay,
-  });
-
   switch (subAction) {
     case "captureVisibleArea":
       setTimeout(() => {
@@ -568,15 +564,74 @@ export const captureAndStoreInRedux = async (
           })
           .then((capturedUrl) => {
             store.dispatch(storeCaptureUrl(capturedUrl));
+            store.dispatch(storeDelay(0));
             callback();
           })
           .catch((error) => {
             // Handle any errors that occur during capture
             console.error("Error capturing the tab: ", error);
           });
-      }, delay * 1000);
+      }, (delay + 0.5) * 1000);
+      break;
+    case "captureSelectionArea":
+      setTimeout(() => {
+        chrome.tabs
+          .captureVisibleTab(lastActiveWindow, {
+            format: "png",
+          })
+          .then(async (capturedUrl) => {
+            await chrome.scripting.executeScript({
+              target: { tabId: lastActiveTab },
+              args: [capturedUrl, selectionDimensions],
+              func: (capturedUrl, selectionDimensions) => {
+                const img = new Image();
+                img.src = capturedUrl;
+                img.onload = () => {
+                  const scalingFactor = window.devicePixelRatio || 1;
+                  const canvas = document.createElement("canvas");
+
+                  canvas.width = selectionDimensions.width * scalingFactor;
+                  canvas.height = selectionDimensions.height * scalingFactor;
+                  const ctx = canvas.getContext("2d");
+
+                  ctx.drawImage(
+                    img,
+                    selectionDimensions.x * scalingFactor,
+                    selectionDimensions.y * scalingFactor,
+                    selectionDimensions.width * scalingFactor,
+                    selectionDimensions.height * scalingFactor,
+                    0,
+                    0,
+                    selectionDimensions.width * scalingFactor,
+                    selectionDimensions.height * scalingFactor
+                  );
+
+                  const croppedImageUrl = canvas.toDataURL();
+                  //these Scripting is done on the Content of Webpage and it send a msg to background script
+                  chrome.runtime.sendMessage({
+                    action: "scriptingComplete",
+                    data: {
+                      subAction: "screenshotCropped",
+                      croppedImageUrl: croppedImageUrl,
+                    },
+                  });
+                };
+              },
+            });
+          });
+      }, (delay + 0.5) * 1000);
       break;
 
+    //the case after Scripting
+    case "screenshotCropped":
+      await chrome.tabs.sendMessage(
+        lastActiveTab, // Tab ID
+        {
+          action: "showIframeAndReroute",
+          showIframe: true,
+          route: "/screen-shot",
+        }
+      );
     default:
       break;
   }

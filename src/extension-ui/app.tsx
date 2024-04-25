@@ -9,6 +9,7 @@ import InAppLogin from "./pages/in-app-login";
 //iframe Screens
 import DelayTimer from "./pages/screen-timer";
 import ScreenShotModal from "./pages/screenshot-modal/screenshot-modal";
+import ScreenSelection from "./pages/screenshot-selection";
 import Blank from "./pages/after-delay-screen";
 
 import { setAuthHeader } from "../api/axios-config";
@@ -157,6 +158,13 @@ const App = () => {
               />
               <Route path="/injected-ui" element={<Blank />} />
               <Route path="/screen-shot" element={<ScreenShotModal />} />
+              <Route
+                path="/screen-shot-selection"
+                element={
+                  <ScreenSelection />
+                  // <Blank />
+                }
+              />
               <Route path="/delay" element={<DelayTimer />} />
               <Route path="/blank" element={<Blank />} />
             </>

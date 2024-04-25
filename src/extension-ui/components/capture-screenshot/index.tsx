@@ -33,20 +33,36 @@ const CaptureScreenshot = () => {
       payload: value,
     });
   };
+  //remove
+  // const handleSelectedArea = () => {
+  //   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+  //     chrome.tabs.sendMessage(
+  //       tabs[0].id,
+  //       {
+  //         action: "startSelection",
+  //         data: { delay: selectedDelay },
+  //       },
+  //       () => {
+  //         window.close();
+  //       }
+  //     );
+  //   });
+  // };
 
-  const handleSelectedArea = () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        {
-          action: "startSelection",
-          data: { delay: selectedDelay },
-        },
-        () => {
-          window.close();
-        }
-      );
-    });
+  const handleSelectedArea = async () => {
+    const lastActiveTab = await reduxStore.get("lastActiveTab");
+
+    await chrome.tabs.sendMessage(
+      lastActiveTab, // Tab ID
+      {
+        action: "showIframeAndReroute",
+        showIframe: true,
+        route: ModalRoutesEnum.CAPTURE_SCREENSHOT_SELECTION,
+      },
+      () => {
+        window.close();
+      }
+    );
   };
 
   return (
@@ -78,7 +94,6 @@ const CaptureScreenshot = () => {
           }}
           onClick={() => {
             showPage({
-              delay: selectedDelay,
               route: ModalRoutesEnum.CAPTURE_SCREENSHOT_MODAL,
               show: true,
               type: ModalActionEnum.CAPTURE_SCREENSHOT,
