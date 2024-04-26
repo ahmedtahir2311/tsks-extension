@@ -24,9 +24,9 @@ export const STORE_PERSONAL_INFO = "STORE_PERSONAL_INFO";
 export const STORE_DELAY = "STORE_DELAY";
 
 export const STORE_LAST_ACTIVE_TAB = "STORE_LAST_ACTIVE_TAB";
-export const STORE_REDIRECT_URI = "STORE_REDIRECT_URI";
 export const STORE_CAPTURE_URL = "STORE_CAPTURE_URL";
 export const STORE_GENERAL_INFO = "STORE_GENERAL_INFO";
+export const STORE_CAPTURING_STATE = "STORE_CAPTURING_STATE";
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -141,12 +141,7 @@ export const storeLastActiveTab = (payload) => {
     payload,
   };
 };
-export const storeRedirectURI = (payload) => {
-  return {
-    type: STORE_REDIRECT_URI,
-    payload,
-  };
-};
+
 export const storeCaptureUrl = (payload) => {
   return {
     type: STORE_CAPTURE_URL,
@@ -159,6 +154,12 @@ export const storeGeneralInfo = (payload) => {
     payload,
   };
 };
+export const storeCapturingState = (payload) => {
+  return {
+    type: STORE_CAPTURING_STATE,
+    payload,
+  };
+};
 
 // this need to be set because of generic FUnction in Service
 export default {
@@ -168,4 +169,6 @@ export default {
   STORE_PERSONAL_INFO: storePersonalInfo,
   STORE_DELAY: storeDelay,
   STORE_GENERAL_INFO: storeGeneralInfo,
+  STORE_CAPTURING_STATE: storeCapturingState,
+  STORE_CAPTURE_URL: storeCaptureUrl,
 };

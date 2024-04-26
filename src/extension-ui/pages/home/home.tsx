@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import CaptureScreenshot from "../../components/capture-screenshot";
 import ScreenRecording from "../../components/screen-recording";
 import InstantReplay from "../../components/instant-replay";
+import ExtensionCapturing from "../extension-capturing";
 import SettingIcon from "../../../assets/icons/setting-icon";
 import logo from "../../../assets/icons/cross-logo.svg";
 
@@ -9,30 +10,30 @@ import style from "./home.module.scss";
 import { useNavigate } from "react-router-dom";
 import { CROSSCHECK_WEBSITE } from "../../../constants/secrets";
 import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
+import { reduxStore } from "../../../utils/redux-store";
 
 export interface HomeProps {
   extensionSetting: ExtensionSettingsTypes;
   onUrlAddition: () => void;
 }
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
+  const [capturingState, setCapturingState] = useState({
+    isCapturing: false,
+    captured: false,
+  });
+
   const navigate = useNavigate();
 
-  const showIframe = async () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      // Ensure there is at least one tab
-      if (tabs.length > 0) {
-        const activeTabId = tabs[0].id;
+  useEffect(() => {
+    (async () => {
+      const capturingState = await reduxStore.get("capturingState");
+      setCapturingState(capturingState);
+    })();
+  }, []);
 
-        // Send a message to the content script of the active tab
-        chrome.tabs.sendMessage(activeTabId, {
-          action: "iframe",
-          showIframe: true,
-        });
-      }
-    });
-  };
+  console.log(capturingState);
 
-  return (
+  return !capturingState?.isCapturing && !capturingState?.captured ? (
     <>
       <div className={style.customFlexContainer}>
         <img src={logo} alt="logo" className={style.logo} />
@@ -45,11 +46,11 @@ const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
       </div>
 
       <button
-        onClick={() => {
-          showIframe();
+        onClick={async () => {
+          console.log(await reduxStore.get());
         }}
       >
-        Show Iframe
+        get states
       </button>
       <div className={style.lowerDiv}>
         <div
@@ -69,6 +70,13 @@ const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
           Go to App
         </p>
       </div>
+    </>
+  ) : (
+    <>
+      <ExtensionCapturing
+        capturingState={capturingState}
+        setCapturingState={setCapturingState}
+      />
     </>
   );
 };

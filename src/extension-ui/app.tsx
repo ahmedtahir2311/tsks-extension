@@ -156,17 +156,17 @@ const App = () => {
                   />
                 }
               />
+              {/* <Route path="/timer-delay" element={<TimerDelayExtension />} /> */}
+
+              {/* <div className={style.iframe}> */}
               <Route path="/injected-ui" element={<Blank />} />
               <Route path="/screen-shot" element={<ScreenShotModal />} />
               <Route
                 path="/screen-shot-selection"
-                element={
-                  <ScreenSelection />
-                  // <Blank />
-                }
+                element={<ScreenSelection />}
               />
               <Route path="/delay" element={<DelayTimer />} />
-              <Route path="/blank" element={<Blank />} />
+              {/* </div> */}
             </>
           ) : (
             <>
@@ -182,13 +182,6 @@ const App = () => {
           )}
         </Routes>
       </Router>
-      <button
-        onClick={async () => {
-          console.log(await reduxStore.get());
-        }}
-      >
-        Get States
-      </button>
     </div>
   );
 };

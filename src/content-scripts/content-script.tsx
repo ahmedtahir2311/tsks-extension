@@ -69,10 +69,10 @@ function injectIframe() {
 function iframeToggle(toggle) {
   if (iframe && toggle) {
     iframe.style.display = "block";
-    iframe.style.pointerEvents = "all";
+    // iframe.style.pointerEvents = "all";
   } else if (iframe && !toggle) {
     iframe.style.display = "none";
-    iframe.style.pointerEvents = "none";
+    // iframe.style.pointerEvents = "none";
   }
 }
 

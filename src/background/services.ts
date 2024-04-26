@@ -6,8 +6,7 @@ import {
   setRecordingStartTime,
   setResumeRecording,
   storeCaptureUrl,
-  storeDelay,
-  storeRedirectURI,
+  storeCapturingState,
   updateNetworkRequest,
 } from "../store/actions";
 import store from "../store/store";
@@ -330,7 +329,7 @@ const showPage = async (request, sender) => {
   const lastActiveWindow = states.lastActiveWindow;
   const delay = states.delay;
   closeAlreadyOpenPage();
-
+  store.dispatch(storeCapturingState({ isCapturing: true, captured: false }));
   if (delay) {
     await chrome.tabs.sendMessage(
       lastActiveTab, // Tab ID
@@ -343,6 +342,8 @@ const showPage = async (request, sender) => {
   }
 
   const callback = async () => {
+    store.dispatch(storeCapturingState({ isCapturing: false, captured: true }));
+
     await chrome.tabs.sendMessage(
       lastActiveTab, // Tab ID
       {
@@ -379,9 +380,7 @@ export const closeAlreadyOpenPage = async () => {
 const scriptingComplete = async (request, sender) => {
   const state = store.getState();
   const { lastActiveTab } = state;
-  const delay = 0;
   store.dispatch(storeCaptureUrl(request.data.croppedImageUrl));
-  store.dispatch(storeDelay(delay));
 
   const selectionDimensions = {};
 

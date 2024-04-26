@@ -4,12 +4,19 @@ import { checkChecks, getAllDataFromModal } from "../../../common";
 import "../../../assets/extension-main.css";
 import { GeneralInfoType } from "../../../types/general-info";
 import { reduxStore } from "../../../utils/redux-store";
+import { useNavigate } from "react-router-dom";
+import {
+  STORE_CAPTURING_STATE,
+  storeCapturingState,
+} from "../../../store/actions";
 
 function ScreenshotUI(props) {
   // const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
   const [imageForEditor, setImageForEditor] = useState<string>("");
   const [editedImage, setEditedImage] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const navigate = useNavigate();
 
   //TODO#REMOVE
   // No need As It is Already stored in Redux
@@ -155,6 +162,14 @@ function ScreenshotUI(props) {
 
   const onModalClose = async () => {
     const lastActiveTab = await reduxStore.get("lastActiveTab");
+
+    await reduxStore.set({
+      type: STORE_CAPTURING_STATE,
+      payload: {
+        isCapturing: false,
+        captured: false,
+      },
+    });
     await chrome.tabs.sendMessage(lastActiveTab, {
       action: "iframe",
       showIframe: false,

@@ -560,7 +560,7 @@ export const captureAndStoreInRedux = async (
       setTimeout(() => {
         captureFullPage(lastActiveTab, lastActiveWindow, (images) => {
           store.dispatch(storeCaptureUrl(images));
-          store.dispatch(storeDelay(0));
+          // store.dispatch(storeDelay(0));
           callback();
           // chrome.tabs.sendMessage(lastActiveTab, {
           //   action: type,
@@ -578,7 +578,7 @@ export const captureAndStoreInRedux = async (
           })
           .then((capturedUrl) => {
             store.dispatch(storeCaptureUrl(capturedUrl));
-            store.dispatch(storeDelay(0));
+            // store.dispatch(storeDelay(0));
             callback();
           })
           .catch((error) => {

@@ -24,9 +24,9 @@ import {
   STORE_PERSONAL_INFO,
   STORE_DELAY,
   STORE_LAST_ACTIVE_TAB,
-  STORE_REDIRECT_URI,
   STORE_CAPTURE_URL,
   STORE_GENERAL_INFO,
+  STORE_CAPTURING_STATE,
 } from "./actions";
 
 const initialState = {
@@ -50,8 +50,11 @@ const initialState = {
   delay: 0,
   lastActiveTab: 0,
   lastActiveWindow: 0,
-  redirectURI: "",
   captureURL: "",
+  capturingState: {
+    isCapturing: false,
+    captured: false,
+  },
 };
 
 function appReducer(state = initialState, action) {
@@ -171,11 +174,7 @@ function appReducer(state = initialState, action) {
         lastActiveTab: action.payload.tabId,
         lastActiveWindow: action.payload.windowId,
       };
-    case STORE_REDIRECT_URI:
-      return {
-        ...state,
-        redirectURI: action.payload,
-      };
+
     case STORE_CAPTURE_URL:
       return {
         ...state,
@@ -185,6 +184,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         generalInfo: { ...state.generalInfo, ...action.payload },
+      };
+    case STORE_CAPTURING_STATE:
+      return {
+        ...state,
+        capturingState: { ...action.payload },
       };
 
     default:

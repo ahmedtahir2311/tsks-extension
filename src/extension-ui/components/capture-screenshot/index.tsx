@@ -12,9 +12,12 @@ import {
 } from "../../../enums/ModalActionEnum.enum";
 import { reduxStore } from "../../../utils/redux-store";
 import { STORE_DELAY } from "../../../store/actions";
+import { useNavigate } from "react-router-dom";
 
 const CaptureScreenshot = () => {
   const [selectedDelay, setSelectedDelay] = useState<number>(0);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchDelay = async () => {
@@ -48,6 +51,13 @@ const CaptureScreenshot = () => {
   //     );
   //   });
   // };
+
+  const showPageHandler = (props) => {
+    showPage({
+      ...props,
+    });
+    window.close();
+  };
 
   const handleSelectedArea = async () => {
     const lastActiveTab = await reduxStore.get("lastActiveTab");
@@ -93,13 +103,12 @@ const CaptureScreenshot = () => {
             borderLeft: "1px solid #2A2C33",
           }}
           onClick={() => {
-            showPage({
+            showPageHandler({
               route: ModalRoutesEnum.CAPTURE_SCREENSHOT_MODAL,
               show: true,
               type: ModalActionEnum.CAPTURE_SCREENSHOT,
               subAction: ModalSubActionEnum.CAPTURE_SCREENSHOT_VISIBLE_AREA,
             });
-            window.close();
           }}
         >
           Visible Area
