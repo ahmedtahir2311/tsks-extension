@@ -107,9 +107,11 @@ const CaptureScreenshot = () => {
         <button
           className={style.button}
           onClick={() => {
-            screenshotAction({
-              delay: selectedDelay,
-              type: ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT,
+            showPage({
+              route: ModalRoutesEnum.CAPTURE_SCREENSHOT_MODAL,
+              show: true,
+              type: ModalActionEnum.CAPTURE_SCREENSHOT,
+              subAction: ModalSubActionEnum.CAPTURE_SCREENSHOT_FULL_AREA,
             });
             window.close();
           }}

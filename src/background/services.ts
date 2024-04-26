@@ -343,8 +343,6 @@ const showPage = async (request, sender) => {
   }
 
   const callback = async () => {
-    console.log("i am callback =====");
-
     await chrome.tabs.sendMessage(
       lastActiveTab, // Tab ID
       {
@@ -357,8 +355,6 @@ const showPage = async (request, sender) => {
 
   if (request.data.type) {
     const selectionDimensions = request.data.selectionDimensions;
-    console.log("i am selectionDimensions ===== ", selectionDimensions);
-
     await captureAndStoreInRedux(
       lastActiveTab,
       lastActiveWindow,
@@ -379,7 +375,7 @@ export const closeAlreadyOpenPage = async () => {
   });
 };
 
-// this is  a  stand Along function that is called only when a selected area is scripted from FrontedEnd
+// this is  a stand Alone function that is called only when a selected area is scripted from FrontedEnd
 const scriptingComplete = async (request, sender) => {
   const state = store.getState();
   const { lastActiveTab } = state;

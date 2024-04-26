@@ -13,4 +13,5 @@ export enum ModalRoutesEnum {
 export enum ModalSubActionEnum {
   CAPTURE_SCREENSHOT_VISIBLE_AREA = "captureVisibleArea",
   CAPTURE_SCREENSHOT_SELECTION_AREA = "captureSelectionArea",
+  CAPTURE_SCREENSHOT_FULL_AREA = "captureFullArea",
 }

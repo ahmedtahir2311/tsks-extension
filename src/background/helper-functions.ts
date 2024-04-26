@@ -556,6 +556,20 @@ export const captureAndStoreInRedux = async (
   selectionDimensions
 ) => {
   switch (subAction) {
+    case "captureFullArea":
+      setTimeout(() => {
+        captureFullPage(lastActiveTab, lastActiveWindow, (images) => {
+          store.dispatch(storeCaptureUrl(images));
+          store.dispatch(storeDelay(0));
+          callback();
+          // chrome.tabs.sendMessage(lastActiveTab, {
+          //   action: type,
+          //   data: { type: type, imageUrls: images },
+          // });
+        });
+      }, (delay + 0.5) * 1000);
+      break;
+
     case "captureVisibleArea":
       setTimeout(() => {
         chrome.tabs
