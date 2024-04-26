@@ -36,28 +36,6 @@ const CaptureScreenshot = () => {
       payload: value,
     });
   };
-  //remove
-  // const handleSelectedArea = () => {
-  //   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-  //     chrome.tabs.sendMessage(
-  //       tabs[0].id,
-  //       {
-  //         action: "startSelection",
-  //         data: { delay: selectedDelay },
-  //       },
-  //       () => {
-  //         window.close();
-  //       }
-  //     );
-  //   });
-  // };
-
-  const showPageHandler = (props) => {
-    showPage({
-      ...props,
-    });
-    window.close();
-  };
 
   const handleSelectedArea = async () => {
     const lastActiveTab = await reduxStore.get("lastActiveTab");
@@ -103,12 +81,13 @@ const CaptureScreenshot = () => {
             borderLeft: "1px solid #2A2C33",
           }}
           onClick={() => {
-            showPageHandler({
+            showPage({
               route: ModalRoutesEnum.CAPTURE_SCREENSHOT_MODAL,
               show: true,
               type: ModalActionEnum.CAPTURE_SCREENSHOT,
               subAction: ModalSubActionEnum.CAPTURE_SCREENSHOT_VISIBLE_AREA,
             });
+            window.close();
           }}
         >
           Visible Area

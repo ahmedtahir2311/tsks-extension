@@ -8,11 +8,13 @@ import {
   STORE_CAPTURE_URL,
   STORE_CAPTURING_STATE,
 } from "../../../store/actions";
+import { checkChecks } from "../../../common";
 
 const TimerDelayExtension = ({ capturingState, setCapturingState }) => {
   const [searchParams] = useSearchParams();
   const [delay, setDelay] = useState(-1);
   const [URL, setURL] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -120,7 +122,28 @@ const TimerDelayExtension = ({ capturingState, setCapturingState }) => {
     });
   };
 
-  const onCreateCheck = () => {};
+  const onCreateCheck = async () => {
+    try {
+      setIsSubmitting(true);
+      const body = {
+        // country: generalInfo?.geoLocation,
+        // viewPortSize: generalInfo?.screenDimension,
+        type: "selectedAreaScreenshot",
+        source: URL,
+      };
+      // Make API call to check checks
+      const { resp }: any = await checkChecks(body);
+      await onDeleteCheck();
+      setIsSubmitting(false);
+      if (resp.data) window.open(resp.data, "_blank");
+      // props.reset();
+      return true;
+    } catch (error) {
+      console.error("Submit error:", error);
+      setIsSubmitting(false);
+      return false;
+    }
+  };
 
   return capturingState.isCapturing ? (
     <div className={style.main}>
@@ -143,15 +166,15 @@ const TimerDelayExtension = ({ capturingState, setCapturingState }) => {
           text={"Delete Check"}
           btnClass={style.btn}
           handleClick={onDeleteCheck}
-          // disabled={isSubmitting}
+          disabled={isSubmitting}
           // isLoading={isSubmitting}
         />
         <CustomButton
           text={"Create Check"}
           btnClass={style.generalBtn}
-          // handleClick={handleCreate}
-          // disabled={isSubmitting}
-          // isLoading={isSubmitting}
+          handleClick={onCreateCheck}
+          disabled={isSubmitting}
+          isLoading={isSubmitting}
         />
       </div>
     </div>

@@ -381,6 +381,7 @@ const scriptingComplete = async (request, sender) => {
   const state = store.getState();
   const { lastActiveTab } = state;
   store.dispatch(storeCaptureUrl(request.data.croppedImageUrl));
+  store.dispatch(storeCapturingState({ isCapturing: false, captured: true }));
 
   const selectionDimensions = {};
 

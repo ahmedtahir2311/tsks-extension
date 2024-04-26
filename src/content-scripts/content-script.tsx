@@ -69,10 +69,10 @@ function injectIframe() {
 function iframeToggle(toggle) {
   if (iframe && toggle) {
     iframe.style.display = "block";
-    // iframe.style.pointerEvents = "all";
+    iframe.style.pointerEvents = "all";
   } else if (iframe && !toggle) {
     iframe.style.display = "none";
-    // iframe.style.pointerEvents = "none";
+    iframe.style.pointerEvents = "none";
   }
 }
 
@@ -85,11 +85,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "iframe") {
     iframeToggle(message.showIframe);
   }
-  console.log(message);
   if (message.action === "showIframeAndReroute") {
     iframe.src = chrome.runtime.getURL("index.html") + `#${message.route}`;
 
-    console.log(message.route);
     iframeToggle(message.showIframe);
   }
 
