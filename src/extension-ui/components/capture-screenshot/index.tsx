@@ -86,7 +86,7 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
       payload: initialState,
     });
 
-    setSelecting(initialState);
+    setSelecting(false);
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       chrome.tabs.sendMessage(tabs[0].id, {
         action: "reset",
