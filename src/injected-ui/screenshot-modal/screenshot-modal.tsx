@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
-import { ImageEditor, Modal } from '../../components';
-import { checkChecks, getAllDataFromModal } from '../../common';
-import '../../assets/extension-main.css';
-import { GeneralInfoType } from '../../types/general-info';
+import { useEffect, useState } from "react";
+import { ImageEditor, Modal } from "../../components";
+import { checkChecks, getAllDataFromModal } from "../../common";
+import "../../assets/extension-main.css";
+import { GeneralInfoType } from "../../types/general-info";
 
 function ScreenshotUI(props) {
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
   const [editedImage, setEditedImage] = useState<string>(props.data);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  console.log("i am in then ScreenshotUI", { props });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -16,7 +17,7 @@ function ScreenshotUI(props) {
         const data = await getAllDataFromModal();
         setGeneralInfo(data);
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
       }
     };
     fetchData();
@@ -30,7 +31,7 @@ function ScreenshotUI(props) {
 
   const copyImageToClipboard = async () => {
     if (!navigator.clipboard || !window.ClipboardItem) {
-      console.error('Clipboard API not available');
+      console.error("Clipboard API not available");
       return;
     }
 
@@ -43,7 +44,7 @@ function ScreenshotUI(props) {
         }),
       ]);
     } catch (error) {
-      console.error('Failed to copy image:', error);
+      console.error("Failed to copy image:", error);
     }
   };
 
@@ -53,18 +54,18 @@ function ScreenshotUI(props) {
       const body = {
         country: generalInfo?.geoLocation,
         viewPortSize: generalInfo?.screenDimension,
-        type: 'selectedAreaScreenshot',
+        type: "selectedAreaScreenshot",
         source: editedImage,
       };
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
       setIsSubmitting(false);
-      if (resp.data) window.open(resp.data, '_blank');
+      if (resp.data) window.open(resp.data, "_blank");
       props.reset();
       return true;
     } catch (error) {
-      console.error('Submit error:', error);
+      console.error("Submit error:", error);
       setIsSubmitting(false);
       return false;
     }
@@ -74,7 +75,7 @@ function ScreenshotUI(props) {
     const loadImage = (url) => {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = 'Anonymous'; // This might be necessary for loading images from different origins
+        img.crossOrigin = "Anonymous"; // This might be necessary for loading images from different origins
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = url;
@@ -87,8 +88,8 @@ function ScreenshotUI(props) {
     Promise.all(imageLoadPromises)
       .then((images) => {
         // Create a canvas
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
         // Calculate the total height and maximum width of all images
         let totalHeight = 0;
@@ -111,23 +112,23 @@ function ScreenshotUI(props) {
         });
 
         // Convert canvas to a data URL
-        const mergedImageDataUrl = canvas.toDataURL('image/png');
+        const mergedImageDataUrl = canvas.toDataURL("image/png");
         // Pass the merged image data URL to the ImageEditor component
         setImageForEditor(mergedImageDataUrl);
         setEditedImage(mergedImageDataUrl);
       })
       .catch((error) => {
-        console.error('Failed to load images:', error);
+        console.error("Failed to load images:", error);
       });
   };
 
   const downloadImage = () => {
     // Create a link element
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     // Set the href to the base64 string
     link.href = editedImage;
     // Set the download attribute with a filename
-    link.download = 'downloaded_image.png';
+    link.download = "downloaded_image.png";
     // Append the link to the body
     document.body.appendChild(link);
     // Simulate a click on the link
@@ -137,7 +138,7 @@ function ScreenshotUI(props) {
   };
 
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={props.reset}

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import Dropdown from '../../../components/drop-down';
+import Dropdown from "../../../components/drop-down";
 
-import { screenshotAction } from '../../../common';
-import CaptureScreenshotIcon from '../../../assets/icons/capture-screenshot.svg';
-import style from './capture-screenshot.module.scss';
-import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
+import { screenshotAction } from "../../../common";
+import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
+import style from "./capture-screenshot.module.scss";
+import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
 
 const CaptureScreenshot = () => {
   const [selectedDelay, setSelectedDelay] = useState<number>(0);
@@ -19,8 +19,23 @@ const CaptureScreenshot = () => {
       chrome.tabs.sendMessage(
         tabs[0].id,
         {
-          action: 'startSelection',
+          action: "startSelection",
           data: { delay: selectedDelay },
+        },
+        () => {
+          window.close();
+        }
+      );
+    });
+  };
+
+  const handleDelay = ({ fnProps }) => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        {
+          action: "startScreenTimer",
+          data: { delay: selectedDelay, fnProps },
         },
         () => {
           window.close();
@@ -53,14 +68,17 @@ const CaptureScreenshot = () => {
         <button
           className={style.button}
           style={{
-            borderRight: '1px solid #2A2C33',
-            borderLeft: '1px solid #2A2C33',
+            borderRight: "1px solid #2A2C33",
+            borderLeft: "1px solid #2A2C33",
           }}
           onClick={() => {
-            screenshotAction({
-              delay: selectedDelay,
-              type: ModalActionEnum.CAPTURE_SCREENSHOT,
+            handleDelay({
+              fnProps: {
+                delay: selectedDelay,
+                type: ModalActionEnum.CAPTURE_SCREENSHOT,
+              },
             });
+
             window.close();
           }}
         >
@@ -86,7 +104,7 @@ const CaptureScreenshot = () => {
 export default CaptureScreenshot;
 
 const options = [
-  { label: '0 seconds', value: 0 },
-  { label: '3 seconds', value: 3 },
-  { label: '5 seconds', value: 5 },
+  { label: "0 seconds", value: 0 },
+  { label: "3 seconds", value: 3 },
+  { label: "5 seconds", value: 5 },
 ];

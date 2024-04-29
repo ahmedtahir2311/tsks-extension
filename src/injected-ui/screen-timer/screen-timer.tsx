@@ -1,26 +1,23 @@
-import { useEffect, useState } from 'react';
-import style from './screen-timer.module.scss';
+import { useEffect, useState } from "react";
+
+import CountDown from "../../components/countdown";
+import { screenshotAction } from "../../common";
+
+import style from "./screen-timer.module.scss";
 
 function ScreenTimer(props) {
-  const [seconds, setSeconds] = useState(3);
-
   useEffect(() => {
-    const interval = setInterval(() => {
-      setSeconds((seconds) => seconds - 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
+    if (props.fnProps.type) {
+      screenshotAction({ ...props.fnProps });
+    }
+    setTimeout(() => {
+      props.reset();
+    }, props.delay * 1000);
   }, []);
-
-  if (seconds === 0) {
-    props.reset();
-  }
 
   return (
     <div className={style.overlay}>
-      <div className={style.circle}>
-        <p>{seconds}</p>
-      </div>
+      <CountDown delay={props.delay || 0} />
     </div>
   );
 }
