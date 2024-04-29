@@ -78,8 +78,6 @@ const CaptureScreenshot = () => {
                 type: ModalActionEnum.CAPTURE_SCREENSHOT,
               },
             });
-
-            window.close();
           }}
         >
           Visible Area
@@ -87,11 +85,12 @@ const CaptureScreenshot = () => {
         <button
           className={style.button}
           onClick={() => {
-            screenshotAction({
-              delay: selectedDelay,
-              type: ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT,
+            handleDelay({
+              fnProps: {
+                delay: selectedDelay,
+                type: ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT,
+              },
             });
-            window.close();
           }}
         >
           Full Page
