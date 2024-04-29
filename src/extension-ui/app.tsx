@@ -93,48 +93,43 @@ const App = () => {
   return (
     <div className={style.body}>
       <Router>
-        {import.meta.env.MODE === ModeEnum.INJECTED_UI ? (
-          // <InjectedApp />
-          <></>
-        ) : (
-          <Routes>
-            {accessToken ? (
-              <>
+        <Routes>
+          {accessToken ? (
+            <>
+              <Route
+                path="/"
+                element={
+                  <Home
+                    onUrlAddition={fetchData}
+                    extensionSetting={extensionData}
+                  />
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <Setting
+                    token={accessToken}
+                    setExtensionData={setExtensionData}
+                    extensionData={extensionData}
+                    fetchData={fetchData}
+                  />
+                }
+              />
+            </>
+          ) : (
+            <>
+              {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT ? (
                 <Route
                   path="/"
-                  element={
-                    <Home
-                      onUrlAddition={fetchData}
-                      extensionSetting={extensionData}
-                    />
-                  }
+                  element={<InAppLogin setIsManualAuth={setIsManualAuth} />}
                 />
-                <Route
-                  path="/settings"
-                  element={
-                    <Setting
-                      token={accessToken}
-                      setExtensionData={setExtensionData}
-                      extensionData={extensionData}
-                      fetchData={fetchData}
-                    />
-                  }
-                />
-              </>
-            ) : (
-              <>
-                {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT ? (
-                  <Route
-                    path="/"
-                    element={<InAppLogin setIsManualAuth={setIsManualAuth} />}
-                  />
-                ) : (
-                  <Route path="/" element={<Login />} />
-                )}
-              </>
-            )}
-          </Routes>
-        )}
+              ) : (
+                <Route path="/" element={<Login />} />
+              )}
+            </>
+          )}
+        </Routes>
       </Router>
     </div>
   );

@@ -7,9 +7,10 @@ import {
   clearUserActions,
   setRecordingTabId,
 } from "../store/actions";
+
 import store from "../store/store";
 import { storeDataChromeStorage } from "../utils/access-token-util";
-import { getMetaInfo, receivingRequest, getAllDataFromModal } from "./services";
+import { receivingRequest, getAllDataFromModal } from "./services";
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
