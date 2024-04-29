@@ -101,7 +101,7 @@ const showModalByType = async (request, sender) => {
       { active: true, currentWindow: true },
       async function (tabs) {
         chrome.tabs.sendMessage(tabs[0].id, {
-          action: "startScreenTimer",
+          action: "startRecordingTimer",
         });
       }
     );
