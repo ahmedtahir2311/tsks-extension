@@ -76,6 +76,14 @@ const checkChecks = async (body) => {
   const resp = await query.post("checkChecks", body);
   return { resp };
 };
+const dispatchStore = async (body) => {
+  const resp = await query.post("dispatchStore", body);
+  return { resp };
+};
+const getStore = async (body) => {
+  const resp = await query.post("getStore", body);
+  return (resp as any).data;
+};
 
 export {
   checkChecks,
@@ -86,4 +94,6 @@ export {
   toggleRecording,
   screenshotAction,
   toggleAudioMic,
+  dispatchStore,
+  getStore,
 };

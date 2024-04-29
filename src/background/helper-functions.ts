@@ -1,6 +1,7 @@
 import { API_BASE_URL } from "../constants/secrets";
 
 import {
+  capturingState,
   clearConsoles,
   clearNetworkRequests,
   clearUserActions,
@@ -148,6 +149,14 @@ export const captureAndSendMessage = async (
             format: "png",
           })
           .then((capturedUrl) => {
+            store.dispatch(
+              capturingState({
+                isCaptured: true,
+                isDelayed: false,
+                capturedUrl,
+                delay: 0,
+              })
+            );
             chrome.tabs.sendMessage(activeTab.id, {
               action: type,
               data: { type: type, captureUrl: capturedUrl },

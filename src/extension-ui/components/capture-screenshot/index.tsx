@@ -6,6 +6,8 @@ import { screenshotAction } from "../../../common";
 import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
 import style from "./capture-screenshot.module.scss";
 import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
+import { STORE_CAPTURING_STATE } from "../../../store/actions";
+import { reduxStore } from "../../../utils/redux-store.util";
 
 const CaptureScreenshot = () => {
   const [selectedDelay, setSelectedDelay] = useState<number>(0);
@@ -37,7 +39,19 @@ const CaptureScreenshot = () => {
           action: "startScreenTimer",
           data: { delay: selectedDelay, fnProps },
         },
-        () => {
+        async () => {
+          //storing Capturing State
+          await reduxStore.dispatch({
+            type: STORE_CAPTURING_STATE,
+            payload: {
+              isDelayed: true,
+              isCaptured: false,
+              delay: selectedDelay,
+              type: "ScreenShot",
+              URL: "",
+            },
+          });
+
           window.close();
         }
       );

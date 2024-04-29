@@ -68,6 +68,9 @@ export default function App() {
             state: { ...request?.data },
           });
           break;
+        case "reset":
+          reset();
+          break;
         default:
           break;
       }

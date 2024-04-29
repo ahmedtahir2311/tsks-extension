@@ -1,4 +1,4 @@
-import {
+import allActions, {
   addConsole,
   addTab,
   addUserAction,
@@ -7,6 +7,7 @@ import {
   setResumeRecording,
   updateNetworkRequest,
 } from "../store/actions";
+
 import store from "../store/store";
 import {
   platformInfoHandler,
@@ -288,6 +289,26 @@ async function checkMicrophonePermission() {
 const irregularEvents = async () => {
   return "Irregular Event received";
 };
+const dispatchStore = async (request) => {
+  try {
+    const res = store.dispatch(
+      allActions[request.data.type](request.data.payload)
+    );
+    return res;
+  } catch (error) {
+    console.error(error);
+    return "Action Failed";
+  }
+};
+const getStore = async (request) => {
+  try {
+    const states = store.getState();
+    return request.data.get ? states[request.data.get] : states;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+};
 
 export default {
   getAllDataFromModal,
@@ -305,4 +326,6 @@ export default {
   toggleRecording,
   toggleAudioMic,
   screenshotAction,
+  dispatchStore,
+  getStore,
 };
