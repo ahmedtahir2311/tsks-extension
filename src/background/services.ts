@@ -21,6 +21,7 @@ import {
 import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
 
 export const receivingRequest = async (request) => {
+  console.log('Request received:', request.data);
   store.dispatch(updateNetworkRequest([...request.data]));
 };
 
@@ -38,13 +39,12 @@ export const getAllDataFromModal = async () => {
 };
 
 const scriptInjection = async (request, sender) => {
-  if (store.getState().tabs.find((t) => t.tabId === sender.tab.id))
-    store.dispatch(
-      addTab({
-        tabId: sender.tab.id,
-        ...sender,
-      })
-    );
+  store.dispatch(
+    addTab({
+      tabId: sender.tab.id,
+      ...sender,
+    })
+  );
 
   return sender.tab.id;
 };
@@ -224,7 +224,7 @@ const saveVideo = async (request, sender) => {
 const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
-    startDevtoolsCapture(tabs[0].id, request.enableAudio);
+    startDevtoolsCapture(tabs[0].id, request.mode, request.enableAudio);
   });
 };
 

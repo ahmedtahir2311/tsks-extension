@@ -15,6 +15,7 @@ export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
 export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
 export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
 export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
+export const SET_RECORDING_MODE = 'SET_RECORDING_MODE';
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -89,3 +90,10 @@ export const addTab = (request) => ({
 export const clearTabs = () => ({
   type: CLEAR_USER_ACTIONS,
 });
+
+export const setRecordingMode = (mode) => {
+  return {
+    type: SET_RECORDING_MODE,
+    payload: mode,
+  };
+};

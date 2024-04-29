@@ -13,6 +13,10 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         stopRecording();
         sendResponse({ status: 'stopped' });
         return true;
+      case 'discard-recording':
+        discardRecording();
+        sendResponse({ status: 'discarded' });
+        return true;
       case 'toggle-recording':
         togglePauseRecording();
         sendResponse({ status: recorder.state });
@@ -93,6 +97,7 @@ async function startRecording(streamId, enableAudio) {
 
   chrome.runtime.sendMessage({
     action: 'recordingStarted',
+    mode: 'tabRecording',
     enableAudio: enableAudio,
   });
 
@@ -148,6 +153,7 @@ async function startDesktopRecording(streamId, enableAudio) {
   };
   chrome.runtime.sendMessage({
     action: 'recordingStarted',
+    mode: 'desktopRecording',
     enableAudio: enableAudio,
   });
   recorder.start();
@@ -157,6 +163,20 @@ async function startDesktopRecording(streamId, enableAudio) {
 }
 
 async function stopRecording() {
+  // Send a message to the content script
+  recorder.stop();
+
+  // Stopping the tracks makes sure the recording icon in the tab is removed.
+  recorder.stream.getTracks().forEach((t) => t.stop());
+  if (micStream) micStream.getTracks().forEach((t) => t.stop());
+
+  tabStream.getTracks().forEach((t) => t.stop());
+  // Update current state in URL
+  window.location.hash = '';
+}
+
+async function discardRecording() {
+  console.log('stopping recording');
   // Send a message to the content script
   recorder.stop();
 
