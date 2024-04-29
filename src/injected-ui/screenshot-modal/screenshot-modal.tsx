@@ -9,7 +9,6 @@ function ScreenshotUI(props) {
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
   const [editedImage, setEditedImage] = useState<string>(props.data);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  console.log("i am in then ScreenshotUI", { props });
 
   useEffect(() => {
     const fetchData = async () => {

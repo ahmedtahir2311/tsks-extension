@@ -48,7 +48,6 @@ const showModalByType = async (type, enableAudio = null) => {
 };
 
 const screenshotAction = async (data) => {
-  console.log("i am in Common", { data });
   const resp = await query.post("screenshotAction", { ...data });
   return resp;
 };

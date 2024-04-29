@@ -148,12 +148,6 @@ export const captureAndSendMessage = async (
             format: "png",
           })
           .then((capturedUrl) => {
-            console.log("i am in then Helper Function", {
-              capturedUrl,
-              action: type,
-              data: { type: type, captureUrl: capturedUrl },
-            });
-
             chrome.tabs.sendMessage(activeTab.id, {
               action: type,
               data: { type: type, captureUrl: capturedUrl },

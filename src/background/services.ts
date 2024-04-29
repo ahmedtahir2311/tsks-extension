@@ -178,8 +178,6 @@ const showModalByType = async (request, sender) => {
 };
 
 const screenshotAction = async (request, sender) => {
-  console.log("i am in ServiceWorker", { request, sender });
-
   // Query for active tab
   chrome.tabs.query(
     { active: true, currentWindow: true },
