@@ -33,3 +33,16 @@
   height: 57px;
   padding-bottom: 5px;
 }
+
+.inActive {
+  font-size: 18px;
+  color: #333;
+  text-align: center;
+}
+
+.centerGif {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}

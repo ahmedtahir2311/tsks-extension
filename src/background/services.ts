@@ -24,12 +24,6 @@ export const receivingRequest = async (request) => {
   store.dispatch(updateNetworkRequest([...request.data]));
 };
 
-export const getMetaInfo = async (sender) => {
-  const existingTabData: any =
-    store.getState().tabs.find((t) => t.tabId === sender.tab.id) || {};
-  return existingTabData;
-};
-
 export const getAllDataFromModal = async () => {
   const device = await platformInfoHandler();
   const networkSpeed = getInternetSpeedCategory();
