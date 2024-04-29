@@ -4,6 +4,7 @@ import ScreenshotUI from "./screenshot-modal/screenshot-modal";
 import VideoUI from "./video-modal/video-modal";
 import ScreenshotSelection from "./screenshot-selection";
 import ScreenTimer from "./screen-timer/screen-timer";
+import RecordingTimer from "./recording-timer/screen-timer";
 
 export default function App() {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
@@ -68,6 +69,12 @@ export default function App() {
             state: { ...request?.data },
           });
           break;
+        case "startRecordingTimer":
+          setUiState({
+            ui: "startRecordingTimer",
+            state: {},
+          });
+          break;
         case "reset":
           reset();
           break;
@@ -105,6 +112,7 @@ export default function App() {
       {uiState.ui === "startScreenTimer" && (
         <ScreenTimer {...uiState.state} reset={reset} />
       )}
+      {uiState.ui === "startRecordingTimer" && <RecordingTimer reset={reset} />}
       {uiState.ui === "default" && <></>}
     </div>
   );
