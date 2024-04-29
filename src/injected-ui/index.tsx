@@ -1,49 +1,49 @@
-import { useEffect, useState } from 'react';
-import ScreenRecording from './screen-recording/screen-recording';
-import ScreenshotUI from './screenshot-modal/screenshot-modal';
-import VideoUI from './video-modal/video-modal';
-import ScreenshotSelection from './screenshot-selection';
-import ScreenTimer from './screen-timer/screen-timer';
+import { useEffect, useState } from "react";
+import ScreenRecording from "./screen-recording/screen-recording";
+import ScreenshotUI from "./screenshot-modal/screenshot-modal";
+import VideoUI from "./video-modal/video-modal";
+import ScreenshotSelection from "./screenshot-selection";
+import ScreenTimer from "./screen-timer/screen-timer";
 
 export default function App() {
-  const [uiState, setUiState] = useState({ ui: 'default', state: {} });
+  const [uiState, setUiState] = useState({ ui: "default", state: {} });
 
   useEffect(() => {
     function handleMessages(request) {
       switch (request?.action) {
-        case 'startSelection':
+        case "startSelection":
           setUiState({
-            ui: 'startSelection',
+            ui: "startSelection",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'recordingStarted':
+        case "recordingStarted":
           setUiState({
-            ui: 'recordingStarted',
+            ui: "recordingStarted",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'captureScreenShot':
+        case "captureScreenShot":
           setUiState({
-            ui: 'captureScreenShot',
+            ui: "captureScreenShot",
             state: {
               data: request.data.captureUrl,
             },
           });
           break;
-        case 'captureFullPageScreenshot':
+        case "captureFullPageScreenshot":
           setUiState({
-            ui: 'captureScreenShot',
+            ui: "captureScreenShot",
             state: {
               imageUrls: request.data.imageUrls,
             },
           });
           break;
-        case 'saveVideo':
+        case "saveVideo":
           console.log({
             data: request?.data,
             recStartTime: request?.recStartTime,
@@ -52,7 +52,7 @@ export default function App() {
             resumeTimes: request?.resumeTimes,
           });
           setUiState({
-            ui: 'saveVideo',
+            ui: "saveVideo",
             state: {
               data: request?.data,
               recStartTime: request?.recStartTime,
@@ -62,11 +62,14 @@ export default function App() {
             },
           });
           break;
-        case 'startScreenTimer':
+        case "startScreenTimer":
           setUiState({
-            ui: 'startScreenTimer',
-            state: {},
+            ui: "startScreenTimer",
+            state: { ...request?.data },
           });
+          break;
+        case "reset":
+          reset();
           break;
         default:
           break;
@@ -80,27 +83,29 @@ export default function App() {
 
   const reset = () => {
     setUiState({
-      ui: 'default',
+      ui: "default",
       state: {},
     });
   };
 
   return (
     <div>
-      {uiState.ui === 'startSelection' && (
+      {uiState.ui === "startSelection" && (
         <ScreenshotSelection {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'recordingStarted' && (
+      {uiState.ui === "recordingStarted" && (
         <ScreenRecording {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'captureScreenShot' && (
+      {uiState.ui === "captureScreenShot" && (
         <ScreenshotUI {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'saveVideo' && (
+      {uiState.ui === "saveVideo" && (
         <VideoUI {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'startScreenTimer' && <ScreenTimer reset={reset} />}
-      {uiState.ui === 'default' && <></>}
+      {uiState.ui === "startScreenTimer" && (
+        <ScreenTimer {...uiState.state} reset={reset} />
+      )}
+      {uiState.ui === "default" && <></>}
     </div>
   );
 }
