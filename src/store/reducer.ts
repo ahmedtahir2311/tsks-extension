@@ -17,9 +17,11 @@ import {
   CLEAR_RESUME_RECORDING,
   CLEAR_PAUSE_RECORDING,
   STORE_CAPTURING_STATE,
-} from "./actions";
+  SET_RECORDING_MODE,
+} from './actions';
 
 const initialState = {
+  recordingMode: null,
   isScreenCaptureOn: false,
   recordingTabId: null,
   recordingStartTime: null,
@@ -37,8 +39,8 @@ const initialState = {
     isDelayed: false,
     isCaptured: false,
     delay: 0,
-    type: "",
-    URL: "",
+    type: '',
+    URL: '',
   },
 };
 
@@ -50,6 +52,13 @@ function appReducer(state = initialState, action) {
         isScreenCaptureOn: action.payload,
         isRecording: action.payload,
       };
+
+    case SET_RECORDING_MODE: {
+      return {
+        ...state,
+        recordingMode: action.payload,
+      };
+    }
     case SET_RECORDING_TAB_ID:
       return {
         ...state,

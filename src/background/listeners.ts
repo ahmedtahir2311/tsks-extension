@@ -5,7 +5,7 @@ import {
   processResponseDetails,
   updateRequestHeaders,
 } from './helper-functions';
-import { startDevtoolsCapture } from './scripts';
+import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
 import allServices from './services';
 
 let tabsCaptured = [];
@@ -16,6 +16,13 @@ export default () => {
     chrome.tabs.get(tab.tabId, (openedTab) => {
       if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);
+
+        if (
+          store.getState().recordingMode === 'desktopRecording' &&
+          !(openedTab.url.includes('chrome://') || openedTab.url === '')
+        ) {
+          startDevtoolsCapture(openedTab.id, null);
+        }
       }
     });
   });
@@ -74,9 +81,33 @@ export default () => {
   chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     // if (changeInfo?.status === 'complete') {
     if (store.getState().isScreenCaptureOn) {
-      startDevtoolsCapture(tabId);
+      startDevtoolsCapture(tabId, null);
     }
     // }
+  });
+
+  chrome.tabs.onRemoved.addListener((tabId) => {
+    const recordingTabId = store.getState().recordingTabId;
+    const mode = store.getState().recordingMode;
+    if (recordingTabId === tabId && mode === 'tabRecording') {
+      stopDevtoolsCapture(tabId);
+      chrome.runtime.sendMessage({
+        type: 'discard-recording',
+        target: 'offscreen',
+      });
+    }
+  });
+
+  chrome.tabs.onRemoved.addListener((tabId) => {
+    const recordingTabId = store.getState().recordingTabId;
+    const mode = store.getState().recordingMode;
+    if (recordingTabId === tabId && mode === 'tabRecording') {
+      stopDevtoolsCapture(tabId);
+      chrome.runtime.sendMessage({
+        type: 'discard-recording',
+        target: 'offscreen',
+      });
+    }
   });
 };
 
@@ -90,9 +121,10 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onBeforeRequestListener = (requestDetails) => {
+    const activeTabs = store.getState().tabs;
     if (
       store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
+      activeTabs.find((t) => t.tabId === requestDetails.tabId)
     ) {
       const { tabId } = requestDetails;
 
@@ -107,9 +139,10 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onBeforeSendHeadersListener = (requestDetails) => {
+    const activeTabs = store.getState().tabs;
     if (
       store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
+      activeTabs.find((t) => t.tabId === requestDetails.tabId)
     ) {
       const { tabId } = requestDetails;
 
@@ -120,9 +153,10 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onCompletedListener = async (responseDetails) => {
+    const activeTabs = store.getState().tabs;
     if (
       store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === responseDetails.tabId
+      activeTabs.find((t) => t.tabId === responseDetails.tabId)
     ) {
       const { tabId } = responseDetails;
 
