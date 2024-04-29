@@ -32,6 +32,8 @@ const initialState = {
   tabs: [],
 
   capturingState: {
+    isSelecting: false,
+
     isDelayed: false,
     isCaptured: false,
     delay: 0,

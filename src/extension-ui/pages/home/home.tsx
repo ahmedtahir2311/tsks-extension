@@ -19,6 +19,8 @@ export interface HomeProps {
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   const navigate = useNavigate();
   const [capturingState, setCapturingState] = useState({
+    isSelecting: false,
+
     isDelayed: false,
     isCaptured: false,
     delay: 0,
@@ -43,11 +45,15 @@ const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
         <>
           <div className={style.customFlexContainer}>
             <img src={logo} alt="logo" className={style.logo} />
-            <CaptureScreenshot />
+            <CaptureScreenshot
+              isSelecting={!!capturingState.isSelecting}
+              setSelecting={setCapturingState}
+            />
             <ScreenRecording />
             <InstantReplay
               onUrlAddition={onUrlAddition}
               extensionSetting={extensionSetting}
+              // isSelecting={capturingState.isSelecting}
             />
           </div>
           <div className={style.lowerDiv}>

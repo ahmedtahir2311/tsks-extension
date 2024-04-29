@@ -122,6 +122,8 @@ const TimerDelayExtension = ({ capturingState, setCapturingState }) => {
 
   const onDeleteCheck = async () => {
     const initialState = {
+      isSelecting: false,
+
       isDelayed: false,
       isCaptured: false,
       delay: 0,

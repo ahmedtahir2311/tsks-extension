@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import style from "./screenshot-selection.module.scss";
 import { screenshotAction } from "../../common";
 import CountDown from "../../components/countdown";
+import { reduxStore } from "../../utils/redux-store.util";
+import { STORE_CAPTURING_STATE } from "../../store/actions";
 
 function ScreenshotSelection(props) {
   const overlayRef = useRef(null);
@@ -39,10 +41,24 @@ function ScreenshotSelection(props) {
       }
     };
 
-    const completeSelection = () => {
+    const completeSelection = async () => {
       if (!isSelectingRef.current) return; // Check ref to ensure we were selecting
       isSelectingRef.current = false; // Update ref on mouseup
-      // Use the selection dimensions as needed
+      // Use the selection dimensions as needed;
+
+      //storing Capturing State
+      await reduxStore.dispatch({
+        type: STORE_CAPTURING_STATE,
+        payload: {
+          isSelecting: false,
+
+          isDelayed: true,
+          isCaptured: false,
+          delay: props.delay,
+          type: "ScreenShot",
+          URL: "",
+        },
+      });
       screenshotAction({
         delay: props.delay,
         type: "captureSelectedArea",

@@ -151,6 +151,8 @@ export const captureAndSendMessage = async (
           .then((capturedUrl) => {
             store.dispatch(
               capturingState({
+                isSelecting: false,
+
                 isCaptured: true,
                 isDelayed: false,
                 capturedUrl,
@@ -171,6 +173,16 @@ export const captureAndSendMessage = async (
     case "captureFullPageScreenshot":
       setTimeout(() => {
         captureFullPage(activeTab.id, activeTab?.windowId, (images) => {
+          store.dispatch(
+            capturingState({
+              isSelecting: false,
+
+              isCaptured: true,
+              isDelayed: false,
+              capturedUrl: images,
+              delay: 0,
+            })
+          );
           chrome.tabs.sendMessage(activeTab.id, {
             action: type,
             data: { type: type, imageUrls: images },
@@ -226,6 +238,16 @@ export const captureAndSendMessage = async (
       }, delay * 1000 || 300);
       break;
     case "screenshotCropped":
+      store.dispatch(
+        capturingState({
+          isSelecting: false,
+
+          isCaptured: true,
+          isDelayed: false,
+          capturedUrl: croppedScreenshot,
+          delay: 0,
+        })
+      );
       chrome.tabs.sendMessage(activeTab.id, {
         action: "captureScreenShot",
         data: { type: type, captureUrl: croppedScreenshot },
