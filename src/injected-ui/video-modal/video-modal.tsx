@@ -17,6 +17,7 @@ function VideoUI(props) {
     end: 100,
   });
   const [duration, setDuration] = useState(0);
+  const [initialDuration, setInitialDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
   useEffect(() => {
@@ -39,12 +40,14 @@ function VideoUI(props) {
         event.target.currentTime = Number.MAX_SAFE_INTEGER;
       }, 100);
     } else {
+      setInitialDuration(videoDuration);
       setDuration(videoDuration);
     }
   };
 
   const handleDurationChange = (event) => {
     if (event.target.duration !== Infinity) {
+      setInitialDuration(event.target.duration);
       setDuration(event.target.duration);
     }
   };
@@ -110,6 +113,14 @@ function VideoUI(props) {
     });
   }, []);
 
+  useEffect(() => {
+    const trimPercent = (trimValues.end - trimValues.start) / 100;
+
+    const newSeconds = trimPercent * initialDuration;
+
+    setDuration(newSeconds);
+  }, [trimValues]);
+
   return (
     <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
@@ -132,7 +143,7 @@ function VideoUI(props) {
           </video>
         </div>
         <div>
-          <p className={style.duration}>{duration.toFixed(2)} seconds </p>
+          <p className={style.duration}>{duration.toFixed(2)} seconds</p>
           <div className={style.flexClass}>
             <button onClick={togglePlayPause} className={style.btnClass}>
               {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
