@@ -3,6 +3,8 @@ import { ImageEditor, Modal } from "../../components";
 import { checkChecks, getAllDataFromModal } from "../../common";
 import "../../assets/extension-main.css";
 import { GeneralInfoType } from "../../types/general-info";
+import { reduxStore } from "../../utils/redux-store.util";
+import { STORE_CAPTURING_STATE } from "../../store/actions";
 
 function ScreenshotUI(props) {
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
@@ -61,7 +63,7 @@ function ScreenshotUI(props) {
       const { resp }: any = await checkChecks(body);
       setIsSubmitting(false);
       if (resp.data) window.open(resp.data, "_blank");
-      props.reset();
+      closeHandler();
       return true;
     } catch (error) {
       console.error("Submit error:", error);
@@ -136,11 +138,29 @@ function ScreenshotUI(props) {
     document.body.removeChild(link);
   };
 
+  const closeHandler = async () => {
+    const initialState = {
+      isSelecting: false,
+
+      isDelayed: false,
+      isCaptured: false,
+      delay: 0,
+      type: "",
+      capturedUrl: "",
+    };
+    await reduxStore.dispatch({
+      type: STORE_CAPTURING_STATE,
+      payload: initialState,
+    });
+
+    props.reset();
+  };
+
   return (
     <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
-        handleClose={props.reset}
+        handleClose={closeHandler}
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
         handleDownload={downloadImage}

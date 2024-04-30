@@ -29,11 +29,6 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
             type: STORE_CAPTURING_STATE,
             payload: {
               isSelecting: true,
-              isDelayed: false,
-              isCaptured: false,
-              delay: 0,
-              type: "",
-              URL: "",
             },
           });
           window.close();
@@ -56,12 +51,8 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
             type: STORE_CAPTURING_STATE,
             payload: {
               isDelayed: true,
-              isCaptured: false,
-              isSelecting: false,
-
               delay: selectedDelay,
-              type: "ScreenShot",
-              URL: "",
+              type: "Screenshot",
             },
           });
 
@@ -86,7 +77,7 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
       payload: initialState,
     });
 
-    setSelecting(initialState);
+    setSelecting(false);
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       chrome.tabs.sendMessage(tabs[0].id, {
         action: "reset",

@@ -18,7 +18,7 @@ import {
   CLEAR_PAUSE_RECORDING,
   STORE_CAPTURING_STATE,
   SET_RECORDING_MODE,
-} from './actions';
+} from "./actions";
 
 const initialState = {
   recordingMode: null,
@@ -34,13 +34,23 @@ const initialState = {
   tabs: [],
 
   capturingState: {
-    isSelecting: false,
+    //for Recording
+    isRecording: false,
+    isPaused: false,
+    isRecorded: false,
+    totalSeconds: 0,
+    enableMic: false,
+    videoURL: "",
 
+    //universal
     isDelayed: false,
-    isCaptured: false,
     delay: 0,
-    type: '',
-    URL: '',
+    type: "",
+
+    //screenshot
+    isSelecting: false,
+    isCaptured: false,
+    capturedUrl: "",
   },
 };
 

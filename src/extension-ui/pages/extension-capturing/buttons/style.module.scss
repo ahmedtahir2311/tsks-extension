@@ -1,0 +1,104 @@
+.frame {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+
+  .wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .delete-wrapper {
+    gap: 10px;
+    padding: 10px;
+    background-color: #d6d6d6;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+    cursor: pointer;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .icon-wrapper {
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    background-color: #d6d6d6;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+    cursor: pointer;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .img {
+    position: relative;
+    width: 24px;
+    height: 24px;
+  }
+  .line {
+    position: relative;
+    width: 1px;
+    height: 20px;
+    object-fit: cover;
+  }
+  .div {
+    gap: 20px;
+    padding: 0px 0px 0px 20px;
+    background-color: #879dff33;
+    border-radius: 5px;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+  .div-2 {
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    background-color: #f96e6e33;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+
+  .time-wrapper {
+    gap: 5px;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .time {
+    position: relative;
+    width: fit-content;
+    margin-top: -1px;
+    font-family: var(--desktop-headings-h3-font-family);
+    font-weight: var(--desktop-headings-h3-font-weight);
+    color: #f96e6e;
+    font-size: var(--desktop-headings-h3-font-size);
+    text-align: center;
+    letter-spacing: var(--desktop-headings-h3-letter-spacing);
+    line-height: var(--desktop-headings-h3-line-height);
+    white-space: nowrap;
+    font-style: var(--desktop-headings-h3-font-style);
+  }
+}

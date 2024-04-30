@@ -8,12 +8,13 @@ import {
   setRecordingTabId,
   setScreenCaptureOn,
   setRecordingMode,
-} from '../store/actions';
-import store from '../store/store';
+  capturingState,
+} from "../store/actions";
+import store from "../store/store";
 import {
   captureNetworkRequests,
   removeNetworkRequestListeners,
-} from './listeners';
+} from "./listeners";
 
 let networkListeners = {};
 
@@ -35,15 +36,26 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     store.getState().resumeTimes
   );
 
+  store.dispatch(
+    capturingState({
+      isRecording: true,
+      totalSeconds: totalSeconds,
+      enableMic: enableAudio,
+      delay: 0,
+      isDelayed: false,
+      type: "Recording",
+    })
+  );
+
   chrome.tabs.sendMessage(tabId, {
-    action: 'recordingStarted',
+    action: "recordingStarted",
     data: {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
       enableAudio,
     },
   });
-  chrome.tabs.sendMessage(tabId, { action: 'startDevtoolsCapture' });
+  chrome.tabs.sendMessage(tabId, { action: "startDevtoolsCapture" });
 }
 
 export function stopDevtoolsCapture(tabId) {
@@ -53,7 +65,7 @@ export function stopDevtoolsCapture(tabId) {
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
-  chrome.tabs.sendMessage(tabId, { action: 'stopDevtoolsCapture' });
+  chrome.tabs.sendMessage(tabId, { action: "stopDevtoolsCapture" });
 }
 
 function calculateActiveSeconds(

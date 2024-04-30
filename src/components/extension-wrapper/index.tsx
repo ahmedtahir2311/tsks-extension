@@ -7,9 +7,8 @@ import logo from "../../assets/icons/cross-logo.svg";
 
 import style from "./extension-wrapper.module.scss";
 import gif from "../../assets/videos/browser.gif";
-import TimerDelayExtension from "../../extension-ui/components/extension-capturing";
 
-const ExtensionWrapper = ({ children, capturingState, setCapturingState }) => {
+const ExtensionWrapper = ({ children }) => {
   const navigate = useNavigate();
   const [isTabEmpty, setIsTabEmpty] = useState(false);
 
@@ -26,12 +25,7 @@ const ExtensionWrapper = ({ children, capturingState, setCapturingState }) => {
     });
   }, []);
 
-  return capturingState.isDelayed || capturingState.isCaptured ? (
-    <TimerDelayExtension
-      capturingState={capturingState}
-      setCapturingState={setCapturingState}
-    />
-  ) : (
+  return (
     <>
       <div className={style.customFlexContainer}>
         <img src={logo} alt="logo" className={style.logo} />

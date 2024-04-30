@@ -49,3 +49,25 @@
 .button:hover {
   background-color: #0719521a;
 }
+
+.disabled {
+  border-radius: 10px;
+  border: 0.5px dashed var(--Strokes-Stroke-E, #8b909a);
+  background: var(--background-background-b-hover, #f3f3f3);
+  pointer-events: none;
+  img {
+    -webkit-filter: grayscale(100%); /* Safari 6.0 - 9.0 */
+    filter: grayscale(100%) !important;
+  }
+  p {
+    color: var(--fonts-fonr-e-placeholder, #8b909a) !important;
+  }
+  .buttonsGroup {
+    border-color: #8b909a;
+
+    button {
+      background: var(--background-background-b-hover, #f3f3f3);
+      color: var(--fonts-fonr-e-placeholder, #8b909a);
+    }
+  }
+}

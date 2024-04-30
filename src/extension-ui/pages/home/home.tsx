@@ -6,41 +6,47 @@ import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
 import { ExtensionWrapper } from "../../../components";
 import { useEffect, useState } from "react";
 import { reduxStore } from "../../../utils/redux-store.util";
+import { useNavigate } from "react-router-dom";
 
 export interface HomeProps {
   extensionSetting: ExtensionSettingsTypes;
   onUrlAddition: () => void;
+  isSelecting?: boolean;
 }
 
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
-  const [capturingState, setCapturingState] = useState({
-    isSelecting: false,
-
-    isDelayed: false,
-    isCaptured: false,
-    delay: 0,
-    type: "",
-    URL: "",
-  });
+  const [isSelecting, setIsSelecting] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     (async () => {
       const capturingState = await reduxStore.getStates("capturingState");
-      setCapturingState(capturingState);
+      const {
+        isSelecting,
+        isDelayed,
+        isCaptured,
+        isRecording,
+        isPaused,
+        isRecorded,
+      } = capturingState;
+      if (isSelecting) {
+        setIsSelecting(true);
+      }
+      if (isDelayed || isCaptured || isRecording || isPaused || isRecorded) {
+        navigate("/extension-capturing");
+      }
     })();
   }, []);
 
   return (
-    <ExtensionWrapper
-      capturingState={capturingState}
-      setCapturingState={setCapturingState}
-    >
+    <ExtensionWrapper>
       <CaptureScreenshot
-        isSelecting={!!capturingState.isSelecting}
-        setSelecting={setCapturingState}
+        isSelecting={isSelecting}
+        setSelecting={setIsSelecting}
       />
-      <ScreenRecording />
+      <ScreenRecording isSelecting={isSelecting} />
       <InstantReplay
+        isSelecting={isSelecting}
         onUrlAddition={onUrlAddition}
         extensionSetting={extensionSetting}
       />

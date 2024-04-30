@@ -1,23 +1,23 @@
-import { showModalByType } from '../../../common';
+import { showModalByType } from "../../../common";
 
-import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
-import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
+import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
+import ScreenRecordingIcon from "../../../assets/icons/screen-recording.svg";
 
-import style from './screen-recording.module.scss';
-import MicOffIcon from '../../../assets/icons/mic-off-icon';
-import { useEffect, useState } from 'react';
-import MicOnIcon from '../../../assets/icons/mic-icon';
+import style from "./screen-recording.module.scss";
+import MicOffIcon from "../../../assets/icons/mic-off-icon";
+import { useEffect, useState } from "react";
+import MicOnIcon from "../../../assets/icons/mic-icon";
 
-const Index = () => {
+const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
 
   useEffect(() => {
     navigator.permissions
       // @ts-ignore
-      .query({ name: 'microphone' })
+      .query({ name: "microphone" })
       .then(function (result) {
-        if (result.state === 'granted') {
+        if (result.state === "granted") {
           setAudioPermission(true);
         } else {
           setAudioPermission(false);
@@ -29,13 +29,13 @@ const Index = () => {
   }, []);
 
   return (
-    <div className={style.dottedLine}>
+    <div className={`${style.dottedLine} ${isSelecting && style.disabled}`}>
       <div className={style.titleContainer}>
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
           }}
         >
           <img src={ScreenRecordingIcon} />
@@ -44,12 +44,13 @@ const Index = () => {
 
         <div
           style={{
-            cursor: 'pointer',
+            cursor: "pointer",
+            display: isSelecting ? "none" : "block",
           }}
           onClick={() => {
             if (!audioPermission) {
               chrome.tabs.create({
-                url: chrome.runtime.getURL('permissions.html'),
+                url: chrome.runtime.getURL("permissions.html"),
               });
             } else {
               setEnableAudio(!enableAudio);
@@ -74,7 +75,7 @@ const Index = () => {
         <button
           className={style.button}
           style={{
-            borderLeft: '1px solid #2A2C33',
+            borderLeft: "1px solid #2A2C33",
           }}
           onClick={() =>
             showModalByType(

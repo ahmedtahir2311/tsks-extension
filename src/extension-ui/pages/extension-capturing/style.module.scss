@@ -31,6 +31,50 @@
       height: 200px;
     }
   }
+  .videoContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1 0 0;
+    align-self: stretch;
+    position: relative;
+    video {
+      border-radius: 10px;
+      width: 350px;
+      height: 200px;
+      background: #f1f0f0;
+      cursor: pointer;
+    }
+    .duration {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background-color: #2a2c33;
+      padding: 10px;
+      color: white;
+      width: max-content !important;
+      border-radius: 10px;
+      text-align: center;
+      width: 100%;
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 15px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      .play {
+        svg {
+          width: 20px;
+          height: 20px;
+          path {
+            stroke: white;
+          }
+        }
+      }
+    }
+  }
 
   .btnWrapper {
     display: flex;
@@ -50,6 +94,12 @@
       }
       &:hover {
         background-color: #e25e3e;
+
+        svg {
+          path {
+            stroke: white;
+          }
+        }
         span {
           color: white !important;
         }
