@@ -7,6 +7,7 @@ import {
   setRecordingStartTime,
   setRecordingTabId,
   setScreenCaptureOn,
+  setRecordingMode,
 } from '../store/actions';
 import store from '../store/store';
 import {
@@ -16,9 +17,10 @@ import {
 
 let networkListeners = {};
 
-export function startDevtoolsCapture(tabId, enableAudio = false) {
+export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
   if (!store.getState().isScreenCaptureOn) {
     store.dispatch(setScreenCaptureOn(true));
+    if (mode) store.dispatch(setRecordingMode(mode));
     store.dispatch(setRecordingTabId(null));
     store.dispatch(clearConsoles());
     store.dispatch(clearNetworkRequests());
@@ -46,6 +48,7 @@ export function startDevtoolsCapture(tabId, enableAudio = false) {
 
 export function stopDevtoolsCapture(tabId) {
   removeNetworkRequestListeners(networkListeners);
+  store.dispatch(setRecordingMode(null));
   store.dispatch(setRecordingStartTime(null));
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
