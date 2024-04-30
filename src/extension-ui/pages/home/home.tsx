@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 export interface HomeProps {
   extensionSetting: ExtensionSettingsTypes;
   onUrlAddition: () => void;
+  isSelecting: Boolean;
 }
 
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
@@ -37,8 +38,9 @@ const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
         isSelecting={isSelecting}
         setSelecting={setIsSelecting}
       />
-      <ScreenRecording />
+      <ScreenRecording isSelecting={isSelecting} />
       <InstantReplay
+        isSelecting={isSelecting}
         onUrlAddition={onUrlAddition}
         extensionSetting={extensionSetting}
       />

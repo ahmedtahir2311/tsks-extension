@@ -14,35 +14,26 @@ const ExtensionCapturing = () => {
     isCaptured: false,
     delay: 0,
     type: "",
-    URL: "",
+    capturedUrl: "",
   });
 
   useEffect(() => {
     (async () => {
       const capturingState = await reduxStore.getStates("capturingState");
+      console.log("i am redux Capturing State", { capturingState });
       setCapturingState(capturingState);
     })();
   }, []);
 
-  const { isDelayed, isCaptured, delay, type, URL } = capturingState;
-
   return (
     <div className={style.main}>
-      <Text
-        type={type}
-        states={{
-          isDelayed,
-          isCaptured,
-        }}
-      />
-      <View
-        delay={delay}
-        states={{
-          isDelayed,
-          isCaptured,
-        }}
-        capturedUrl={URL}
-      />
+      <Text type={capturingState.type} states={{ ...capturingState }} />
+      {(capturingState.delay || capturingState.capturedUrl) && (
+        <View
+          states={{ ...capturingState }}
+          capturedUrl={capturingState.capturedUrl}
+        />
+      )}
       <Buttons setCapturingState={setCapturingState} />
     </div>
   );

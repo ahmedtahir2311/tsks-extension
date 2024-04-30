@@ -153,11 +153,11 @@ export const captureAndSendMessage = async (
             store.dispatch(
               capturingState({
                 isSelecting: false,
-
                 isCaptured: true,
                 isDelayed: false,
                 capturedUrl,
                 delay: 0,
+                type: "Screenshot",
               })
             );
             chrome.tabs.sendMessage(activeTab.id, {
@@ -182,6 +182,7 @@ export const captureAndSendMessage = async (
               isDelayed: false,
               capturedUrl: images,
               delay: 0,
+              type: "Screenshot",
             })
           );
           chrome.tabs.sendMessage(activeTab.id, {
@@ -242,11 +243,11 @@ export const captureAndSendMessage = async (
       store.dispatch(
         capturingState({
           isSelecting: false,
-
           isCaptured: true,
           isDelayed: false,
           capturedUrl: croppedScreenshot,
           delay: 0,
+          type: "Screenshot",
         })
       );
       chrome.tabs.sendMessage(activeTab.id, {

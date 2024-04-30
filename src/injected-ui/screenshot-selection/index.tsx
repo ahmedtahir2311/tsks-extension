@@ -51,12 +51,11 @@ function ScreenshotSelection(props) {
         type: STORE_CAPTURING_STATE,
         payload: {
           isSelecting: false,
-
           isDelayed: true,
           isCaptured: false,
           delay: props.delay,
-          type: "ScreenShot",
-          URL: "",
+          type: "Screenshot",
+          capturedUrl: "",
         },
       });
       screenshotAction({

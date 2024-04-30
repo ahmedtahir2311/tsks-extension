@@ -6,10 +6,13 @@ import { STORE_CAPTURING_STATE } from "../../../../store/actions";
 import { CustomButton } from "../../../../components";
 import { GeneralInfoType } from "../../../../types/general-info";
 import { checkChecks, getAllDataFromModal } from "../../../../common";
+import { useNavigate } from "react-router-dom";
 
 const Buttons = ({ setCapturingState }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -31,7 +34,7 @@ const Buttons = ({ setCapturingState }) => {
       isCaptured: false,
       delay: 0,
       type: "",
-      URL: "",
+      capturedUrl: "",
     };
     await reduxStore.dispatch({
       type: STORE_CAPTURING_STATE,
@@ -43,6 +46,7 @@ const Buttons = ({ setCapturingState }) => {
         action: "reset",
         data: {},
       });
+      navigate("/");
     });
   };
 

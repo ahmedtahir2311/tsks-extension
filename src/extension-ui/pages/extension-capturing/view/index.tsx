@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 
 import style from "../style.module.scss";
+import { reduxStore } from "../../../../utils/redux-store.util";
 
-const View = ({ delay: _delay, states, capturedUrl }) => {
+const View = ({ states, capturedUrl }) => {
   const { isDelayed, isCaptured } = states;
 
   const [URL, setURL] = useState("");
@@ -10,7 +11,10 @@ const View = ({ delay: _delay, states, capturedUrl }) => {
 
   useEffect(() => {
     (async () => {
-      if (_delay) {
+      const state = await reduxStore.getStates("capturingState");
+      const delay = state.delay;
+      if (delay) {
+        console.log("I am Setting Delay ");
         setDelay(delay);
       }
     })();
@@ -36,7 +40,7 @@ const View = ({ delay: _delay, states, capturedUrl }) => {
     }
 
     (async () => {
-      if (!delay || isCaptured) {
+      if (isCaptured) {
         const captureURL = capturedUrl;
         if (typeof captureURL === "object" && captureURL.length > 0) {
           mergeAndOpenInEditor(captureURL);

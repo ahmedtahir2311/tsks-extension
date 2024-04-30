@@ -33,12 +33,11 @@ const initialState = {
 
   capturingState: {
     isSelecting: false,
-
     isDelayed: false,
     isCaptured: false,
     delay: 0,
     type: "",
-    URL: "",
+    capturedUrl: "",
   },
 };
 

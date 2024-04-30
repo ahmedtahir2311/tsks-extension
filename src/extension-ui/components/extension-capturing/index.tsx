@@ -128,7 +128,7 @@ const TimerDelayExtension = ({ capturingState, setCapturingState }) => {
       isCaptured: false,
       delay: 0,
       type: "",
-      URL: "",
+      capturedUrl: "",
     };
     await reduxStore.dispatch({
       type: STORE_CAPTURING_STATE,
