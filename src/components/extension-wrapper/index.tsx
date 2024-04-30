@@ -7,7 +7,6 @@ import logo from "../../assets/icons/cross-logo.svg";
 
 import style from "./extension-wrapper.module.scss";
 import gif from "../../assets/videos/browser.gif";
-import TimerDelayExtension from "../../extension-ui/components/extension-capturing";
 
 const ExtensionWrapper = ({ children }) => {
   const navigate = useNavigate();

@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 export interface HomeProps {
   extensionSetting: ExtensionSettingsTypes;
   onUrlAddition: () => void;
-  isSelecting: Boolean;
+  isSelecting?: boolean;
 }
 
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
