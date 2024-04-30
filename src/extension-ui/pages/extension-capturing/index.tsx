@@ -57,8 +57,8 @@ const ExtensionCapturing = () => {
       <Buttons
         states={{ ...capturingState }}
         setCapturingState={setCapturingState}
-        // isActive={isActive}
-        // setIsActive={setIsActive}
+        isActive={isActive}
+        setIsActive={setIsActive}
       />
     </div>
   );

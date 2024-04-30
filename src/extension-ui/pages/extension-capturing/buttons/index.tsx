@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from "react";
 
 import { reduxStore } from "../../../../utils/redux-store.util";
-import { STORE_CAPTURING_STATE } from "../../../../store/actions";
+import actions, { STORE_CAPTURING_STATE } from "../../../../store/actions";
 import { CustomButton } from "../../../../components";
 import { GeneralInfoType } from "../../../../types/general-info";
 import {
   checkChecks,
   getAllDataFromModal,
   showModalByType,
+  stopRecordingFromExtension,
+  toggleMicFromExtension,
+  toggleRecording,
+  toggleRecordingFromExtension,
 } from "../../../../common";
 import { useNavigate } from "react-router-dom";
 
 import DelIcon from "../../../../assets/icons/del";
 
+import MicOnIcon from "../../../../assets/icons/mic-icon";
 import MicOffIcon from "../../../../assets/icons/mic-off-icon";
 import PausePurpleIcon from "../../../../assets/icons/pause-purple-icon";
 import ResumeIcon from "../../../../assets/icons/resume";
@@ -20,12 +25,13 @@ import StopRedIcon from "../../../../assets/icons/stop-red-icon";
 
 import style from "../style.module.scss";
 import style2 from "./style.module.scss";
-const Buttons = ({ setCapturingState, states }) => {
+const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
 
   const navigate = useNavigate();
-  const { isRecording, isPaused, isCaptured, isRecorded } = states;
+  const { isRecording, isPaused, isCaptured, isRecorded, enableMic } = states;
+  const [audioPermission, setAudioPermission] = useState(enableMic || false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -41,12 +47,22 @@ const Buttons = ({ setCapturingState, states }) => {
 
   const onDeleteCheck = async () => {
     const initialState = {
-      isSelecting: false,
+      //for Recording
+      isRecording: false,
+      isPaused: false,
+      isRecorded: false,
+      totalSeconds: 0,
+      enableMic: false,
+      videoURL: "",
 
+      //universal
       isDelayed: false,
-      isCaptured: false,
       delay: 0,
       type: "",
+
+      //screenshot
+      isSelecting: false,
+      isCaptured: false,
       capturedUrl: "",
     };
     await reduxStore.dispatch({
@@ -93,14 +109,32 @@ const Buttons = ({ setCapturingState, states }) => {
 
   //for Recording
   const handleStopRecording = () => {
-    showModalByType("stopScreenRecording");
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: "reset",
-        data: {},
-      });
-    });
+    stopRecordingFromExtension();
+    window.close();
   };
+
+  const handlePause = async () => {
+    toggleRecordingFromExtension();
+
+    setCapturingState((pre) => ({
+      ...pre,
+      isRecording: !isActive ? true : false,
+      isPaused: isActive ? true : false,
+    }));
+
+    setIsActive((pre) => !pre);
+  };
+
+  const handleAudioPermission = () => {
+    toggleMicFromExtension();
+    setCapturingState((pre) => ({
+      ...pre,
+      enableMic: !audioPermission ? true : false,
+    }));
+    setAudioPermission((pre) => !pre);
+  };
+
+  const handleDeleteRecording = () => {};
 
   return isCaptured || isRecorded ? (
     <div className={style.btnWrapper}>
@@ -128,14 +162,14 @@ const Buttons = ({ setCapturingState, states }) => {
         <div className={style2["delete-wrapper"]}>
           <DelIcon />
         </div>
-        <div className={style2["icon-wrapper"]}>
-          <MicOffIcon />
+        <div className={style2["icon-wrapper"]} onClick={handleAudioPermission}>
+          {audioPermission ? <MicOnIcon /> : <MicOffIcon />}
         </div>
       </div>
       <img className={style2.line} src="img/line-262.svg" alt="line" />
-      <div className={style2.div}>
-        <PausePurpleIcon />
-        <div className={style2["div-2"]}>
+      <div className={style2.div} onClick={handlePause}>
+        {isActive ? <PausePurpleIcon /> : <ResumeIcon />}
+        <div className={style2["div-2"]} onClick={handleStopRecording}>
           <StopRedIcon />
           <div className={style2["time-wrapper"]}>
             <div className={style2.time}>Stop Recording</div>

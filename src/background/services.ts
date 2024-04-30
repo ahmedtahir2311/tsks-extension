@@ -222,6 +222,19 @@ const saveVideo = async (request, sender) => {
         resumeTimes: store.getState().resumeTimes,
       };
       stopDevtoolsCapture(tabs[0].id);
+
+      store.dispatch(
+        capturingState({
+          isRecording: false,
+          isPaused: false,
+          totalSeconds: 0,
+          enableMic: false,
+          isRecorded: true,
+          videoURL: request?.data,
+          type: "Recording",
+        })
+      );
+
       chrome.tabs.sendMessage(tabs[0].id, {
         action: request.action,
         data: request?.data,
@@ -250,13 +263,43 @@ const toggleRecording = async (request, sender) => {
       },
       (res) => {
         if (res.status === "paused") {
+          console.log("toggleRecording in serviice");
           store.dispatch(setPauseRecording());
+          store.dispatch(
+            capturingState({
+              isRecording: false,
+              isPaused: true,
+            })
+          );
         } else {
+          console.log("toggleRecording in serviice");
+
           store.dispatch(setResumeRecording());
+          store.dispatch(
+            capturingState({
+              isRecording: true,
+              isPaused: false,
+            })
+          );
         }
       }
     );
   }
+};
+
+const toggleRecordingFromExtension = async (request, sender) => {
+  const recordingTabId = store.getState().recordingTabId;
+  console.log(recordingTabId);
+  return await chrome.tabs.sendMessage(recordingTabId, {
+    action: "toggleRecording",
+  });
+};
+
+const stopRecordingFromExtension = async (request, sender) => {
+  const recordingTabId = store.getState().recordingTabId;
+  await chrome.tabs.sendMessage(recordingTabId, {
+    action: "stopRecording",
+  });
 };
 
 const toggleAudioMic = async () => {
@@ -269,6 +312,18 @@ const toggleAudioMic = async () => {
   chrome.runtime.sendMessage({
     type: "toggle-audio-mic",
     target: "offscreen",
+  });
+
+  store.dispatch(
+    capturingState({
+      enableMic: true,
+    })
+  );
+};
+const toggleMicFromExtension = async () => {
+  const recordingTabId = store.getState().recordingTabId;
+  await chrome.tabs.sendMessage(recordingTabId, {
+    action: "audioPermission",
   });
 };
 
@@ -331,4 +386,7 @@ export default {
   screenshotAction,
   dispatchStore,
   getStore,
+  toggleRecordingFromExtension,
+  stopRecordingFromExtension,
+  toggleMicFromExtension,
 };

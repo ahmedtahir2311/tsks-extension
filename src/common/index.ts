@@ -53,12 +53,21 @@ const screenshotAction = async (data) => {
 };
 
 const toggleRecording = async () => {
+  console.log("toggleRecording in Common");
   const resp = await query.get("toggleRecording");
+  return resp;
+};
+const toggleRecordingFromExtension = async () => {
+  const resp = await query.get("toggleRecordingFromExtension");
   return resp;
 };
 
 const toggleAudioMic = async () => {
   const resp = await query.get("toggleAudioMic");
+  return resp;
+};
+const toggleMicFromExtension = async () => {
+  const resp = await query.get("toggleMicFromExtension");
   return resp;
 };
 
@@ -85,6 +94,11 @@ const getStore = async (body) => {
   return (resp as any).data;
 };
 
+const stopRecordingFromExtension = async () => {
+  const resp = await query.get("stopRecordingFromExtension");
+  return resp;
+};
+
 export {
   checkChecks,
   showModalByType,
@@ -96,4 +110,7 @@ export {
   toggleAudioMic,
   dispatchStore,
   getStore,
+  toggleRecordingFromExtension,
+  stopRecordingFromExtension,
+  toggleMicFromExtension,
 };

@@ -104,7 +104,11 @@ const View = ({ states, isActive, setIsActive }) => {
       <p className={style.timer}>{screenRecordingTime}</p>
     </div>
   ) : isRecorded ? (
-    <>Recorded</>
+    <div className={style.imgWrapper}>
+      {/* <img src={URL} alt="img" />
+       */}
+      Video has been Recorded
+    </div>
   ) : (
     <></>
   );

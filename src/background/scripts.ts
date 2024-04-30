@@ -46,7 +46,6 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       type: "Recording",
     })
   );
-  console.log(totalSeconds, enableAudio);
 
   chrome.tabs.sendMessage(tabId, {
     action: "recordingStarted",

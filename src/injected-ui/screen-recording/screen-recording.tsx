@@ -52,13 +52,13 @@ function ScreenRecording(props) {
   };
 
   const handlePause = () => {
+    setIsActive((pre) => !pre);
     toggleRecording();
-    setIsActive(!isActive);
   };
 
   const handleAudioPermission = () => {
     toggleAudioMic();
-    setAudioPermission(!audioPermission);
+    setAudioPermission((pre) => !pre);
   };
 
   const screenRecordingTime = useMemo(() => {
@@ -68,6 +68,21 @@ function ScreenRecording(props) {
       .toString()
       .padStart(2, "0")}`;
   }, [seconds]);
+
+  useEffect(() => {
+    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+      if (message.action === "toggleRecording") {
+        console.log("toggleRecording");
+        handlePause();
+      }
+      if (message.action === "audioPermission") {
+        handleAudioPermission();
+      }
+      if (message.action === "stopRecording") {
+        handleStopRecording();
+      }
+    });
+  }, []);
 
   return (
     <Draggable handle=".drag-handle">

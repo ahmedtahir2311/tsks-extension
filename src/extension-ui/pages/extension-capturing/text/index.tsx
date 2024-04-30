@@ -3,7 +3,7 @@ import React, { useMemo } from "react";
 import style from "../style.module.scss";
 
 const Text = ({ type, states }) => {
-  const { isDelayed, isCaptured, isRecording, isPaused } = states;
+  const { isDelayed, isCaptured, isRecording, isPaused, isRecorded } = states;
 
   const text = useMemo(() => {
     switch (true) {
@@ -13,9 +13,10 @@ const Text = ({ type, states }) => {
           : `Recording will start in`;
 
       case isCaptured:
-        return type === "Screenshot"
-          ? `Screenshot Captured `
-          : `Video Recorded`;
+        return `Screenshot Captured `;
+
+      case isRecorded:
+        return `Video Recorded`;
 
       case isRecording:
         return `Recording...`;
@@ -26,7 +27,7 @@ const Text = ({ type, states }) => {
       default:
         return "Default text";
     }
-  }, [type]);
+  }, [type, isDelayed, isCaptured, isRecording, isPaused, isRecorded]);
 
   return <p className={style.text}> {text} </p>;
 };

@@ -40,6 +40,7 @@ const initialState = {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
+    videoURL: "",
 
     //universal
     isDelayed: false,
