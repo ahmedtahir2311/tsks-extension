@@ -62,7 +62,7 @@ const App = () => {
       storeDataChromeStorage.set("personalData", data?.data?.user);
       return data;
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
   const getGeolocationDetails = async () => {

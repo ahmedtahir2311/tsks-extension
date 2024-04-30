@@ -250,7 +250,6 @@ const saveVideo = async (request, sender) => {
 };
 
 const discardVideo = async (request, sender) => {
-  console.log("I am DisCarded");
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
@@ -308,7 +307,6 @@ const toggleRecording = async (request, sender) => {
       },
       (res) => {
         if (res.status === "paused") {
-          console.log("toggleRecording in serviice");
           store.dispatch(setPauseRecording());
           store.dispatch(
             capturingState({
@@ -317,8 +315,6 @@ const toggleRecording = async (request, sender) => {
             })
           );
         } else {
-          console.log("toggleRecording in serviice");
-
           store.dispatch(setResumeRecording());
           store.dispatch(
             capturingState({
@@ -334,7 +330,6 @@ const toggleRecording = async (request, sender) => {
 
 const toggleRecordingFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
-  console.log(recordingTabId);
   return await chrome.tabs.sendMessage(recordingTabId, {
     action: "toggleRecording",
   });

@@ -30,7 +30,6 @@ const View = ({ states, isActive, setIsActive }) => {
         const state = await reduxStore.getStates("capturingState");
         const delay = state.delay;
         if (delay) {
-          console.log("I am Setting Delay ");
           setDelay(delay);
         }
       })();

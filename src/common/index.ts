@@ -53,7 +53,6 @@ const screenshotAction = async (data) => {
 };
 
 const toggleRecording = async () => {
-  console.log("toggleRecording in Common");
   const resp = await query.get("toggleRecording");
   return resp;
 };

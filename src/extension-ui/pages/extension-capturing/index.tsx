@@ -28,7 +28,6 @@ const ExtensionCapturing = () => {
   useEffect(() => {
     (async () => {
       const capturingState = await reduxStore.getStates("capturingState");
-      console.log("i am redux Capturing State", { capturingState });
       setCapturingState(capturingState);
     })();
   }, []);

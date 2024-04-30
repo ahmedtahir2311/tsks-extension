@@ -194,7 +194,6 @@ async function stopRecording() {
 }
 
 async function discardRecording() {
-  console.log("stopping recording");
   recorder.onstop = () => {
     chrome.runtime.sendMessage({
       action: "discardVideo",
