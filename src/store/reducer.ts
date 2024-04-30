@@ -34,11 +34,21 @@ const initialState = {
   tabs: [],
 
   capturingState: {
-    isSelecting: false,
+    //for Recording
+    isRecording: false,
+    isPaused: false,
+    isRecorded: false,
+    totalSeconds: 0,
+    enableMic: false,
+
+    //universal
     isDelayed: false,
-    isCaptured: false,
     delay: 0,
     type: "",
+
+    //screenshot
+    isSelecting: false,
+    isCaptured: false,
     capturedUrl: "",
   },
 };

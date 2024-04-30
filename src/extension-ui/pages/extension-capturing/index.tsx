@@ -9,6 +9,12 @@ import style from "./style.module.scss";
 
 const ExtensionCapturing = () => {
   const [capturingState, setCapturingState] = useState({
+    isRecording: false,
+    isPaused: false,
+    isRecorded: false,
+    totalSeconds: 0,
+    enableMic: false,
+
     isSelecting: false,
     isDelayed: false,
     isCaptured: false,
@@ -16,6 +22,8 @@ const ExtensionCapturing = () => {
     type: "",
     capturedUrl: "",
   });
+
+  const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -25,16 +33,33 @@ const ExtensionCapturing = () => {
     })();
   }, []);
 
+  //for Video Recording
+  useEffect(() => {
+    setIsActive(capturingState.isRecording);
+  }, [capturingState.isRecording]);
+
   return (
     <div className={style.main}>
       <Text type={capturingState.type} states={{ ...capturingState }} />
-      {(capturingState.delay || capturingState.capturedUrl) && (
+
+      {(capturingState.isDelayed ||
+        capturingState.isCaptured ||
+        capturingState.isRecording ||
+        capturingState.isPaused ||
+        capturingState.isRecorded) && (
         <View
           states={{ ...capturingState }}
-          capturedUrl={capturingState.capturedUrl}
+          isActive={isActive}
+          setIsActive={setIsActive}
         />
       )}
-      <Buttons setCapturingState={setCapturingState} />
+
+      <Buttons
+        states={{ ...capturingState }}
+        setCapturingState={setCapturingState}
+        // isActive={isActive}
+        // setIsActive={setIsActive}
+      />
     </div>
   );
 };

@@ -1,16 +1,18 @@
-import { useState, useEffect, useMemo } from 'react';
-import Draggable from 'react-draggable';
+import { useState, useEffect, useMemo } from "react";
+import Draggable from "react-draggable";
 
-import { showModalByType, toggleAudioMic, toggleRecording } from '../../common';
+import { showModalByType, toggleAudioMic, toggleRecording } from "../../common";
 
-import DragDropIcon from '../../assets/icons/drag-drop-icon';
-import MicOffIcon from '../../assets/icons/mic-off-icon';
-import PausePurpleIcon from '../../assets/icons/pause-purple-icon';
-import ResumeIcon from '../../assets/icons/resume';
-import StopRedIcon from '../../assets/icons/stop-red-icon';
+import DragDropIcon from "../../assets/icons/drag-drop-icon";
+import MicOffIcon from "../../assets/icons/mic-off-icon";
+import PausePurpleIcon from "../../assets/icons/pause-purple-icon";
+import ResumeIcon from "../../assets/icons/resume";
+import StopRedIcon from "../../assets/icons/stop-red-icon";
 
-import style from './style.module.scss';
-import MicOnIcon from '../../assets/icons/mic-icon';
+import style from "./style.module.scss";
+import MicOnIcon from "../../assets/icons/mic-icon";
+import { reduxStore } from "../../utils/redux-store.util";
+import { STORE_CAPTURING_STATE, capturingState } from "../../store/actions";
 
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(
@@ -27,7 +29,16 @@ function ScreenRecording(props) {
     let interval = null;
     if (isActive) {
       interval = setInterval(() => {
-        setSeconds((seconds) => seconds + 1);
+        setSeconds((seconds) => {
+          reduxStore.dispatch({
+            type: STORE_CAPTURING_STATE,
+            payload: {
+              totalSeconds: seconds + 1,
+            },
+          });
+
+          return seconds + 1;
+        });
       }, 1000);
     } else if (!isActive && seconds !== 0) {
       clearInterval(interval);
@@ -36,7 +47,7 @@ function ScreenRecording(props) {
   }, [isActive, seconds]);
 
   const handleStopRecording = () => {
-    showModalByType('stopScreenRecording');
+    showModalByType("stopScreenRecording");
     props.reset();
   };
 
@@ -53,9 +64,9 @@ function ScreenRecording(props) {
   const screenRecordingTime = useMemo(() => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds
+    return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
       .toString()
-      .padStart(2, '0')}`;
+      .padStart(2, "0")}`;
   }, [seconds]);
 
   return (

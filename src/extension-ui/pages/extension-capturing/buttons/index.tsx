@@ -1,18 +1,31 @@
 import React, { useEffect, useState } from "react";
 
-import style from "../style.module.scss";
 import { reduxStore } from "../../../../utils/redux-store.util";
 import { STORE_CAPTURING_STATE } from "../../../../store/actions";
 import { CustomButton } from "../../../../components";
 import { GeneralInfoType } from "../../../../types/general-info";
-import { checkChecks, getAllDataFromModal } from "../../../../common";
+import {
+  checkChecks,
+  getAllDataFromModal,
+  showModalByType,
+} from "../../../../common";
 import { useNavigate } from "react-router-dom";
 
-const Buttons = ({ setCapturingState }) => {
+import DelIcon from "../../../../assets/icons/del";
+
+import MicOffIcon from "../../../../assets/icons/mic-off-icon";
+import PausePurpleIcon from "../../../../assets/icons/pause-purple-icon";
+import ResumeIcon from "../../../../assets/icons/resume";
+import StopRedIcon from "../../../../assets/icons/stop-red-icon";
+
+import style from "../style.module.scss";
+import style2 from "./style.module.scss";
+const Buttons = ({ setCapturingState, states }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
 
   const navigate = useNavigate();
+  const { isRecording, isPaused, isCaptured, isRecorded } = states;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -77,7 +90,19 @@ const Buttons = ({ setCapturingState }) => {
       return false;
     }
   };
-  return (
+
+  //for Recording
+  const handleStopRecording = () => {
+    showModalByType("stopScreenRecording");
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      chrome.tabs.sendMessage(tabs[0].id, {
+        action: "reset",
+        data: {},
+      });
+    });
+  };
+
+  return isCaptured || isRecorded ? (
     <div className={style.btnWrapper}>
       <CustomButton
         text={"Delete Check"}
@@ -85,7 +110,9 @@ const Buttons = ({ setCapturingState }) => {
         handleClick={onDeleteCheck}
         disabled={isSubmitting}
         // isLoading={isSubmitting}
+        startCompo={<DelIcon />}
       />
+
       <CustomButton
         text={"Create Check"}
         btnClass={style.generalBtn}
@@ -94,6 +121,30 @@ const Buttons = ({ setCapturingState }) => {
         isLoading={isSubmitting}
       />
     </div>
+  ) : isRecording || isPaused ? (
+    <div className={style2.frame}>
+      <div className={style2.wrapper}>
+        {" "}
+        <div className={style2["delete-wrapper"]}>
+          <DelIcon />
+        </div>
+        <div className={style2["icon-wrapper"]}>
+          <MicOffIcon />
+        </div>
+      </div>
+      <img className={style2.line} src="img/line-262.svg" alt="line" />
+      <div className={style2.div}>
+        <PausePurpleIcon />
+        <div className={style2["div-2"]}>
+          <StopRedIcon />
+          <div className={style2["time-wrapper"]}>
+            <div className={style2.time}>Stop Recording</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <></>
   );
 };
 

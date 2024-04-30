@@ -50,6 +50,12 @@
       }
       &:hover {
         background-color: #e25e3e;
+
+        svg {
+          path {
+            stroke: white;
+          }
+        }
         span {
           color: white !important;
         }

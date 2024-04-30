@@ -21,12 +21,18 @@ const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   useEffect(() => {
     (async () => {
       const capturingState = await reduxStore.getStates("capturingState");
-      const { isSelecting, isDelayed, isCaptured, isRecording, isPaused } =
-        capturingState;
+      const {
+        isSelecting,
+        isDelayed,
+        isCaptured,
+        isRecording,
+        isPaused,
+        isRecorded,
+      } = capturingState;
       if (isSelecting) {
         setIsSelecting(true);
       }
-      if (isDelayed || isCaptured || isRecording || isPaused) {
+      if (isDelayed || isCaptured || isRecording || isPaused || isRecorded) {
         navigate("/extension-capturing");
       }
     })();

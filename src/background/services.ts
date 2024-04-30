@@ -2,6 +2,7 @@ import allActions, {
   addConsole,
   addTab,
   addUserAction,
+  capturingState,
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
@@ -22,7 +23,7 @@ import {
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
 export const receivingRequest = async (request) => {
-  console.log('Request received:', request.data);
+  console.log("Request received:", request.data);
   store.dispatch(updateNetworkRequest([...request.data]));
 };
 
@@ -100,6 +101,14 @@ const showModalByType = async (request, sender) => {
     chrome.tabs.query(
       { active: true, currentWindow: true },
       async function (tabs) {
+        store.dispatch(
+          capturingState({
+            isDelayed: true,
+            delay: 3,
+            type: "Recording",
+          })
+        );
+
         chrome.tabs.sendMessage(tabs[0].id, {
           action: "startRecordingTimer",
         });

@@ -60,7 +60,7 @@
     filter: grayscale(100%) !important;
   }
   p {
-    color: var(--fonts-fonr-e-placeholder, #8b909a);
+    color: var(--fonts-fonr-e-placeholder, #8b909a) !important;
   }
   .buttonsGroup {
     border-color: #8b909a;
