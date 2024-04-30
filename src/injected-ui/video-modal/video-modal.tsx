@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { Modal } from '../../components';
-import { checkChecks, getAllDataFromModal } from '../../common';
-import '../../assets/extension-main.css';
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
+import { useEffect, useRef, useState } from "react";
+import { Modal } from "../../components";
+import { checkChecks, getAllDataFromModal } from "../../common";
+import "../../assets/extension-main.css";
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
 
-import style from './style.module.scss';
-import Trimmer from '../../components/trimmer';
+import style from "./style.module.scss";
+import Trimmer from "../../components/trimmer";
 
 function VideoUI(props) {
   const videoRef = useRef(null);
@@ -67,7 +67,7 @@ function VideoUI(props) {
       const body = {
         country: generalInfo?.geoLocation,
         viewPortSize: generalInfo?.screenDimension,
-        type: 'currentTab',
+        type: "currentTab",
         source: props.data,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
@@ -83,27 +83,35 @@ function VideoUI(props) {
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
       setIsSubmitting(false);
-      if (resp.data) window.open(resp.data, '_blank');
+      if (resp.data) window.open(resp.data, "_blank");
       props.reset();
       return true;
     } catch (error) {
-      console.error('Submit error:', error);
+      console.error("Submit error:", error);
       setIsSubmitting(false);
       return false;
     }
   };
 
   const downloadVideo = () => {
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = props.data;
-    link.download = 'downloaded_video.mp4';
+    link.download = "downloaded_video.mp4";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
+  useEffect(() => {
+    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+      if (message.action === "submitVideo") {
+        onSubmit();
+      }
+    });
+  }, []);
+
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={props.reset}

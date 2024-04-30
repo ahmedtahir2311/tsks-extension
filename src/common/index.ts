@@ -101,6 +101,10 @@ const deleteRecordingFromExtension = async () => {
   const resp = await query.get("deleteRecordingFromExtension");
   return resp;
 };
+const submitVideoFromExtension = async () => {
+  const resp = await query.get("submitVideoFromExtension");
+  return resp;
+};
 
 export {
   checkChecks,
@@ -117,4 +121,5 @@ export {
   stopRecordingFromExtension,
   toggleMicFromExtension,
   deleteRecordingFromExtension,
+  submitVideoFromExtension,
 };

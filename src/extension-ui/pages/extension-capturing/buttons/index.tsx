@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
 
 import { reduxStore } from "../../../../utils/redux-store.util";
-import actions, { STORE_CAPTURING_STATE } from "../../../../store/actions";
+import actions, {
+  STORE_CAPTURING_STATE,
+  capturingState,
+} from "../../../../store/actions";
 import { CustomButton } from "../../../../components";
 import { GeneralInfoType } from "../../../../types/general-info";
 import {
@@ -9,6 +12,7 @@ import {
   deleteRecordingFromExtension,
   getAllDataFromModal,
   stopRecordingFromExtension,
+  submitVideoFromExtension,
   toggleMicFromExtension,
   toggleRecordingFromExtension,
 } from "../../../../common";
@@ -29,7 +33,15 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
 
   const navigate = useNavigate();
-  const { isRecording, isPaused, isCaptured, isRecorded, enableMic } = states;
+  const {
+    isRecording,
+    isPaused,
+    isCaptured,
+    isRecorded,
+    enableMic,
+    type,
+    capturedUrl,
+  } = states;
   const [audioPermission, setAudioPermission] = useState(enableMic || false);
 
   useEffect(() => {
@@ -85,19 +97,14 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
         country: generalInfo?.geoLocation,
         viewPortSize: generalInfo?.screenDimension,
         type: "selectedAreaScreenshot",
-        source: URL,
+        source: capturedUrl,
       };
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
-      await onDeleteCheck();
       setIsSubmitting(false);
       if (resp.data) window.open(resp.data, "_blank");
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        chrome.tabs.sendMessage(tabs[0].id, {
-          action: "reset",
-          data: {},
-        });
-      });
+      await onDeleteCheck();
+
       return true;
     } catch (error) {
       console.error("Submit error:", error);
@@ -164,6 +171,11 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     navigate("/");
   };
 
+  const onVideoSubmit = async () => {
+    await submitVideoFromExtension();
+    await onDeleteCheck();
+  };
+
   return isCaptured || isRecorded ? (
     <div className={style.btnWrapper}>
       <CustomButton
@@ -177,7 +189,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       <CustomButton
         text={"Create Check"}
         btnClass={style.generalBtn}
-        handleClick={onCreateCheck}
+        handleClick={type === "Screenshot" ? onCreateCheck : onVideoSubmit}
         disabled={isSubmitting}
         isLoading={isSubmitting}
       />

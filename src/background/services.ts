@@ -334,6 +334,12 @@ const toggleRecordingFromExtension = async (request, sender) => {
     action: "toggleRecording",
   });
 };
+const submitVideoFromExtension = async (request, sender) => {
+  const recordingTabId = store.getState().recordingTabId;
+  return await chrome.tabs.sendMessage(recordingTabId, {
+    action: "submitVideo",
+  });
+};
 
 const stopRecordingFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
@@ -437,4 +443,5 @@ export default {
   stopRecordingFromExtension,
   toggleMicFromExtension,
   deleteRecordingFromExtension,
+  submitVideoFromExtension,
 };
