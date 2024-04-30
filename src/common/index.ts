@@ -98,6 +98,10 @@ const stopRecordingFromExtension = async () => {
   const resp = await query.get("stopRecordingFromExtension");
   return resp;
 };
+const deleteRecordingFromExtension = async () => {
+  const resp = await query.get("deleteRecordingFromExtension");
+  return resp;
+};
 
 export {
   checkChecks,
@@ -113,4 +117,5 @@ export {
   toggleRecordingFromExtension,
   stopRecordingFromExtension,
   toggleMicFromExtension,
+  deleteRecordingFromExtension,
 };

@@ -6,11 +6,10 @@ import { CustomButton } from "../../../../components";
 import { GeneralInfoType } from "../../../../types/general-info";
 import {
   checkChecks,
+  deleteRecordingFromExtension,
   getAllDataFromModal,
-  showModalByType,
   stopRecordingFromExtension,
   toggleMicFromExtension,
-  toggleRecording,
   toggleRecordingFromExtension,
 } from "../../../../common";
 import { useNavigate } from "react-router-dom";
@@ -134,7 +133,36 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     setAudioPermission((pre) => !pre);
   };
 
-  const handleDeleteRecording = () => {};
+  const handleDeleteRecording = async () => {
+    await deleteRecordingFromExtension();
+
+    const initialState = {
+      //for Recording
+      isRecording: false,
+      isPaused: false,
+      isRecorded: false,
+      totalSeconds: 0,
+      enableMic: false,
+      videoURL: "",
+
+      //universal
+      isDelayed: false,
+      delay: 0,
+      type: "",
+
+      //screenshot
+      isSelecting: false,
+      isCaptured: false,
+      capturedUrl: "",
+    };
+
+    await reduxStore.dispatch({
+      type: STORE_CAPTURING_STATE,
+      payload: initialState,
+    });
+    setCapturingState(initialState);
+    navigate("/");
+  };
 
   return isCaptured || isRecorded ? (
     <div className={style.btnWrapper}>
@@ -143,7 +171,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
         btnClass={style.btn}
         handleClick={onDeleteCheck}
         disabled={isSubmitting}
-        // isLoading={isSubmitting}
         startCompo={<DelIcon />}
       />
 
@@ -159,7 +186,10 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     <div className={style2.frame}>
       <div className={style2.wrapper}>
         {" "}
-        <div className={style2["delete-wrapper"]}>
+        <div
+          className={style2["delete-wrapper"]}
+          onClick={handleDeleteRecording}
+        >
           <DelIcon />
         </div>
         <div className={style2["icon-wrapper"]} onClick={handleAudioPermission}>

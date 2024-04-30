@@ -158,6 +158,11 @@ const showModalByType = async (request, sender) => {
       type: "stop-recording",
       target: "offscreen",
     });
+  } else if (request.data.type === "discardScreenRecording") {
+    chrome.runtime.sendMessage({
+      type: "discard-recording",
+      target: "offscreen",
+    });
   } else if (request.data.type === "startFullScreenRecording") {
     //@ts-ignore
     const existingContexts = await chrome.runtime.getContexts({});
@@ -239,6 +244,46 @@ const saveVideo = async (request, sender) => {
         action: request.action,
         data: request?.data,
         ...videoTimes,
+      });
+    }
+  );
+};
+
+const discardVideo = async (request, sender) => {
+  console.log("I am DisCarded");
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      stopDevtoolsCapture(tabs[0].id);
+
+      const initialState = {
+        //for Recording
+        isRecording: false,
+        isPaused: false,
+        isRecorded: false,
+        totalSeconds: 0,
+        enableMic: false,
+        videoURL: "",
+
+        //universal
+        isDelayed: false,
+        delay: 0,
+        type: "",
+
+        //screenshot
+        isSelecting: false,
+        isCaptured: false,
+        capturedUrl: "",
+      };
+      store.dispatch(
+        capturingState({
+          initialState,
+        })
+      );
+
+      chrome.tabs.sendMessage(tabs[0].id, {
+        action: "reset",
+        data: {},
       });
     }
   );
@@ -326,6 +371,12 @@ const toggleMicFromExtension = async () => {
     action: "audioPermission",
   });
 };
+const deleteRecordingFromExtension = async () => {
+  const recordingTabId = store.getState().recordingTabId;
+  await chrome.tabs.sendMessage(recordingTabId, {
+    action: "discardRecording",
+  });
+};
 
 async function checkMicrophonePermission() {
   try {
@@ -379,6 +430,7 @@ export default {
   getSettingData,
   checkChecks,
   saveVideo,
+  discardVideo,
   recordingStarted,
   irregularEvents,
   toggleRecording,
@@ -389,4 +441,5 @@ export default {
   toggleRecordingFromExtension,
   stopRecordingFromExtension,
   toggleMicFromExtension,
+  deleteRecordingFromExtension,
 };

@@ -50,6 +50,10 @@ function ScreenRecording(props) {
     showModalByType("stopScreenRecording");
     props.reset();
   };
+  const handleDiscardRecording = () => {
+    showModalByType("discardScreenRecording");
+    props.reset();
+  };
 
   const handlePause = () => {
     setIsActive((pre) => !pre);
@@ -72,7 +76,6 @@ function ScreenRecording(props) {
   useEffect(() => {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (message.action === "toggleRecording") {
-        console.log("toggleRecording");
         handlePause();
       }
       if (message.action === "audioPermission") {
@@ -80,6 +83,9 @@ function ScreenRecording(props) {
       }
       if (message.action === "stopRecording") {
         handleStopRecording();
+      }
+      if (message.action === "discardRecording") {
+        handleDiscardRecording();
       }
     });
   }, []);
