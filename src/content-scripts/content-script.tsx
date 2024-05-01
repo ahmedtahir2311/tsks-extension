@@ -1,4 +1,5 @@
 import React from 'react';
+import { record } from 'rrweb';
 import { createRoot } from 'react-dom/client';
 import '../assets/injection-main.css';
 import InjectedApp from '../injected-ui/index';
@@ -36,6 +37,13 @@ const injectScript = (file, node, cb) => {
   const rootElement = document.createElement('div');
   rootElement.id = 'cross-check-content-script';
   document.body.appendChild(rootElement);
+  chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
+    const currentDomain = window.location.hostname;
+    if (
+      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+    )
+      handleReplayRecording();
+  });
   createRoot(document.getElementById('cross-check-content-script')).render(
     <React.StrictMode>
       <InjectedApp />
@@ -59,3 +67,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     window.postMessage({ type: 'FROM_EXTENSION', action: message.action }, '*');
   }
 });
+
+const handleReplayRecording = () => {
+  record({
+    emit: (event) => {
+      chrome.runtime.sendMessage({
+        action: 'recordInstantReplayEvent',
+        event,
+      });
+    },
+  });
+};

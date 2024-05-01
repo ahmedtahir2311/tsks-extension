@@ -17,6 +17,7 @@ export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
 export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
 export const STORE_CAPTURING_STATE = 'STORE_CAPTURING_STATE';
 export const SET_RECORDING_MODE = 'SET_RECORDING_MODE';
+export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -106,4 +107,14 @@ export const setRecordingMode = (mode) => {
 
 export default {
   STORE_CAPTURING_STATE: capturingState,
+};
+
+export const recordNewEvent = (event, tabId) => {
+  return {
+    type: RECORD_NEW_EVENT,
+    payload: {
+      event,
+      tabId,
+    },
+  };
 };

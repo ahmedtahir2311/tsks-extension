@@ -18,7 +18,8 @@ import {
   CLEAR_PAUSE_RECORDING,
   STORE_CAPTURING_STATE,
   SET_RECORDING_MODE,
-} from "./actions";
+  RECORD_NEW_EVENT,
+} from './actions';
 
 const initialState = {
   recordingMode: null,
@@ -32,6 +33,7 @@ const initialState = {
   userActions: [],
   consoles: [],
   tabs: [],
+  instantReplays: {},
 
   capturingState: {
     //for Recording
@@ -40,22 +42,33 @@ const initialState = {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
-    videoURL: "",
+    videoURL: '',
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: "",
+    type: '',
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: "",
+    capturedUrl: '',
   },
 };
 
 function appReducer(state = initialState, action) {
   switch (action.type) {
+    case RECORD_NEW_EVENT:
+      return {
+        ...state,
+        instantReplays: {
+          ...state.instantReplays,
+          [action.payload.tabId]: [
+            ...(state.instantReplays?.[action.payload.tabId] || []),
+            action.payload.event,
+          ],
+        },
+      };
     case SET_SCREEN_CAPTURE_ON:
       return {
         ...state,
