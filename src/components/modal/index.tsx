@@ -1,8 +1,8 @@
-import style from "./modal.module.scss";
-import NewCrossIcon from "../../assets/icons/new-cross-icon";
-import DownloadIcon from "../../assets/icons/download-icon";
+import style from './modal.module.scss';
+import NewCrossIcon from '../../assets/icons/new-cross-icon';
+import DownloadIcon from '../../assets/icons/download-icon';
 
-import { Comments, CustomButton } from "../../components";
+import { Comments, CustomButton } from '../../components';
 
 const Modal = ({
   isModalOpen,
@@ -15,6 +15,7 @@ const Modal = ({
   handleCopy,
   allowComments = false,
   onCommentSubmit = () => {},
+  allowDownload = true,
 }) => {
   if (!isModalOpen) return null;
   return (
@@ -29,11 +30,11 @@ const Modal = ({
         </div>
         <div
           style={{
-            width: "100%",
-            marginBottom: "20px",
-            height: "80vh",
-            display: "flex",
-            alignItems: "flex-start",
+            width: '100%',
+            marginBottom: '20px',
+            height: '80vh',
+            display: 'flex',
+            alignItems: 'flex-start',
           }}
         >
           <div className={style.children}> {children}</div>
@@ -53,9 +54,11 @@ const Modal = ({
 
         {!allowComments && (
           <div className={style.modalFooter}>
-            <div className={style.downloadButton} onClick={handleDownload}>
-              <DownloadIcon />
-            </div>
+            {allowDownload && (
+              <div className={style.downloadButton} onClick={handleDownload}>
+                <DownloadIcon />
+              </div>
+            )}
 
             {allowCopy && (
               <CustomButton
@@ -66,7 +69,7 @@ const Modal = ({
             )}
 
             <CustomButton
-              text={"Create"}
+              text={'Create'}
               handleClick={handleCreate}
               disabled={isSubmitting}
               isLoading={isSubmitting}
