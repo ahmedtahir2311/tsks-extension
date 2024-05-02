@@ -8,6 +8,10 @@ import PauseIcon from "../../assets/icons/pause-icon";
 import style from "./style.module.scss";
 import Trimmer from "../../components/trimmer";
 
+import { toast } from "react-toastify";
+import { reduxStore } from "../../utils/redux-store.util";
+import { STORE_CAPTURING_STATE } from "../../store/actions";
+
 function VideoUI(props) {
   const videoRef = useRef(null);
 
@@ -85,12 +89,19 @@ function VideoUI(props) {
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
-      setIsSubmitting(false);
-      if (resp.data) window.open(resp.data, "_blank");
-      props.reset();
-      return true;
+      if (resp.data.msg) {
+        setIsSubmitting(false);
+        toast.success(resp.data.msg);
+        if (resp.data.link) window.open(resp.data.link, "_blank");
+        closeHandler();
+        return true;
+      } else if (resp.data.error) {
+        throw new Error(resp.data.error);
+      }
     } catch (error) {
       console.error("Submit error:", error);
+      console.log({ error });
+      toast.error(error.message);
       setIsSubmitting(false);
       return false;
     }
@@ -121,11 +132,39 @@ function VideoUI(props) {
     setDuration(newSeconds);
   }, [trimValues]);
 
+  const closeHandler = async () => {
+    const initialState = {
+      //for Recording
+      isRecording: false,
+      isPaused: false,
+      isRecorded: false,
+      totalSeconds: 0,
+      enableMic: false,
+      videoURL: "",
+
+      //universal
+      isDelayed: false,
+      delay: 0,
+      type: "",
+
+      //screenshot
+      isSelecting: false,
+      isCaptured: false,
+      capturedUrl: "",
+    };
+    await reduxStore.dispatch({
+      type: STORE_CAPTURING_STATE,
+      payload: initialState,
+    });
+
+    props.reset();
+  };
+
   return (
     <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
-        handleClose={props.reset}
+        handleClose={closeHandler}
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
         handleDownload={downloadVideo}

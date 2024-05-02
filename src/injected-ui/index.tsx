@@ -5,6 +5,10 @@ import VideoUI from "./video-modal/video-modal";
 import ScreenshotSelection from "./screenshot-selection";
 import ScreenTimer from "./screen-timer/screen-timer";
 import RecordingTimer from "./recording-timer/screen-timer";
+import style from "./app.module.scss";
+
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function App() {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
@@ -107,6 +111,20 @@ export default function App() {
       )}
       {uiState.ui === "startRecordingTimer" && <RecordingTimer reset={reset} />}
       {uiState.ui === "default" && <></>}
+
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+        className={style.toaster}
+      />
     </div>
   );
 }
