@@ -105,7 +105,20 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       if (resp.data.msg) {
         setIsSubmitting(false);
         toast.success(resp.data.msg);
-        if (resp.data.link) window.open(resp.data.link, "_blank");
+        if (resp.data.link) {
+          navigator.clipboard
+            .writeText(resp.data.link)
+            .then(() => {
+              // Success message if link is copied successfully
+              toast.info("Link copied to clipboard");
+            })
+            .catch((error) => {
+              // Error message if copying to clipboard fails
+              console.error("Copy to clipboard error:", error);
+              toast.error("Failed to copy link to clipboard");
+            });
+          window.open(resp.data.link, "_blank");
+        }
         await onDeleteCheck();
         return true;
       } else if (resp.data.error) {
