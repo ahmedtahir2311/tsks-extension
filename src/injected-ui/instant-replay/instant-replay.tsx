@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import rrwebPlayer from "rrweb-player";
 
 import { Modal } from "../../components";
-import { checkChecks, getAllDataFromModal } from "../../common";
+import { checkChecks } from "../../common";
 import "../../assets/extension-main.css";
 import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";

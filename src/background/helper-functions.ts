@@ -471,7 +471,7 @@ export const checkChecks = async (request, sender) => {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
     const { consoles, networkRequests, userActions, tabs } = store.getState();
-    const generalInfo = await getAllDataFromModal();
+    const deviceInfo = states.deviceInfo;
     const token = await chrome.storage.local.get("accessToken");
     const AuthorizationToken = token.accessToken || states.accessToken;
     const headers = {
@@ -484,12 +484,12 @@ export const checkChecks = async (request, sender) => {
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
       method: "POST",
       body: JSON.stringify({
-        url: generalInfo.url,
-        device: generalInfo.device,
-        browser: generalInfo.browser,
-        viewPortSize: request.data.viewPortSize,
-        networkSpeed: generalInfo.networkSpeed,
-        country: request.data.country,
+        url: deviceInfo.url,
+        device: deviceInfo.device,
+        browser: deviceInfo.browser,
+        viewPortSize: deviceInfo.viewPortSize,
+        networkSpeed: deviceInfo.networkSpeed,
+        country: deviceInfo.country,
         devtools: {
           networks: networkRequests,
           consoles: consoles,

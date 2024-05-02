@@ -80,8 +80,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     try {
       setIsSubmitting(true);
       const body = {
-        // country: generalInfo?.geoLocation,
-        // viewPortSize: generalInfo?.screenDimension,
         type: "selectedAreaScreenshot",
         source: capturedUrl,
       };

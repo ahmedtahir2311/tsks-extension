@@ -72,7 +72,7 @@ const App = () => {
 
       await reduxStore.dispatch({
         type: PERSONAL_INFO,
-        payload: { ...data },
+        payload: data.data.user,
       });
       // storeDataChromeStorage.set("personalData", data?.data?.user);
       return data;

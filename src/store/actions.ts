@@ -22,6 +22,7 @@ export const PERSONAL_INFO = "PERSONAL_INFO";
 export const DEVICE_INFO = "DEVICE_INFO";
 export const STORE_TOKEN = "STORE_TOKEN";
 export const EXTENSION_SETTINGS = "EXTENSION_SETTINGS";
+export const TABS_INFO = "TABS_INFO";
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -130,6 +131,9 @@ export const recordNewEvent = (event, tabId) => {
 
 export const setToken = (payload) => {
   return { type: STORE_TOKEN, payload: payload };
+};
+export const setTabsData = (payload) => {
+  return { type: TABS_INFO, payload: payload };
 };
 export default {
   STORE_CAPTURING_STATE: capturingState,

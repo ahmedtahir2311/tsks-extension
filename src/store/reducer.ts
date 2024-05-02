@@ -23,6 +23,7 @@ import {
   DEVICE_INFO,
   STORE_TOKEN,
   EXTENSION_SETTINGS,
+  TABS_INFO,
 } from "./actions";
 
 const initialState = {
@@ -40,7 +41,7 @@ const initialState = {
   instantReplays: {},
 
   lastActiveTabId: 0,
-  lastActiveTabWindow: 0,
+  lastActiveWindowId: 0,
   accessToken: "",
   extensionSettings: {},
   deviceInfo: {},
@@ -193,6 +194,12 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         extensionSettings: action.payload,
+      };
+    case TABS_INFO:
+      return {
+        ...state,
+        lastActiveTabId: action.payload.lastActiveTabId,
+        lastActiveWindowId: action.payload.lastActiveWindowId,
       };
 
     default:
