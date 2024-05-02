@@ -5,6 +5,7 @@ import "../../assets/extension-main.css";
 import { GeneralInfoType } from "../../types/general-info";
 import { reduxStore } from "../../utils/redux-store.util";
 import { STORE_CAPTURING_STATE } from "../../store/actions";
+import { toast } from "react-toastify";
 
 function ScreenshotUI(props) {
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
@@ -61,12 +62,32 @@ function ScreenshotUI(props) {
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
-      setIsSubmitting(false);
-      if (resp.data) window.open(resp.data, "_blank");
-      closeHandler();
-      return true;
+      if (resp.data.msg) {
+        setIsSubmitting(false);
+        toast.success(resp.data.msg);
+        if (resp.data.link) {
+          navigator.clipboard
+            .writeText(resp.data.link)
+            .then(() => {
+              // Success message if link is copied successfully
+              toast.info("Link copied to clipboard");
+            })
+            .catch((error) => {
+              // Error message if copying to clipboard fails
+              console.error("Copy to clipboard error:", error);
+              toast.error("Failed to copy link to clipboard");
+            });
+          window.open(resp.data.link, "_blank");
+        }
+        closeHandler();
+        return true;
+      } else if (resp.data.error) {
+        throw new Error(resp.data.error);
+      }
     } catch (error) {
       console.error("Submit error:", error);
+      console.log({ error });
+      toast.error(error.message);
       setIsSubmitting(false);
       return false;
     }
@@ -140,12 +161,22 @@ function ScreenshotUI(props) {
 
   const closeHandler = async () => {
     const initialState = {
-      isSelecting: false,
+      //for Recording
+      isRecording: false,
+      isPaused: false,
+      isRecorded: false,
+      totalSeconds: 0,
+      enableMic: false,
+      videoURL: "",
 
+      //universal
       isDelayed: false,
-      isCaptured: false,
       delay: 0,
       type: "",
+
+      //screenshot
+      isSelecting: false,
+      isCaptured: false,
       capturedUrl: "",
     };
     await reduxStore.dispatch({

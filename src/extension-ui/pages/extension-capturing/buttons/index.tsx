@@ -28,6 +28,7 @@ import StopRedIcon from "../../../../assets/icons/stop-red-icon";
 
 import style from "../style.module.scss";
 import style2 from "./style.module.scss";
+import { toast } from "react-toastify";
 const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
@@ -101,13 +102,32 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       };
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
-      setIsSubmitting(false);
-      if (resp.data) window.open(resp.data, "_blank");
-      await onDeleteCheck();
-
-      return true;
+      if (resp.data.msg) {
+        setIsSubmitting(false);
+        toast.success(resp.data.msg);
+        if (resp.data.link) {
+          navigator.clipboard
+            .writeText(resp.data.link)
+            .then(() => {
+              // Success message if link is copied successfully
+              toast.info("Link copied to clipboard");
+            })
+            .catch((error) => {
+              // Error message if copying to clipboard fails
+              console.error("Copy to clipboard error:", error);
+              toast.error("Failed to copy link to clipboard");
+            });
+          window.open(resp.data.link, "_blank");
+        }
+        await onDeleteCheck();
+        return true;
+      } else if (resp.data.error) {
+        throw new Error(resp.data.error);
+      }
     } catch (error) {
       console.error("Submit error:", error);
+      console.log({ error });
+      toast.error(error.message);
       setIsSubmitting(false);
       return false;
     }

@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { Modal } from '../../components';
-import { checkChecks, getAllDataFromModal } from '../../common';
-import '../../assets/extension-main.css';
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
+import { useEffect, useRef, useState } from "react";
+import { Modal } from "../../components";
+import { checkChecks, getAllDataFromModal } from "../../common";
+import "../../assets/extension-main.css";
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
 
-import style from './style.module.scss';
-import Trimmer from '../../components/trimmer';
+import style from "./style.module.scss";
+import Trimmer from "../../components/trimmer";
+
+import { toast } from "react-toastify";
+import { reduxStore } from "../../utils/redux-store.util";
+import { STORE_CAPTURING_STATE } from "../../store/actions";
 
 function VideoUI(props) {
   const videoRef = useRef(null);
@@ -70,7 +74,7 @@ function VideoUI(props) {
       const body = {
         country: generalInfo?.geoLocation,
         viewPortSize: generalInfo?.screenDimension,
-        type: 'currentTab',
+        type: "currentTab",
         source: props.data,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
@@ -85,21 +89,41 @@ function VideoUI(props) {
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
-      setIsSubmitting(false);
-      if (resp.data) window.open(resp.data, '_blank');
-      props.reset();
-      return true;
+      if (resp.data.msg) {
+        setIsSubmitting(false);
+        toast.success(resp.data.msg);
+        if (resp.data.link) {
+          navigator.clipboard
+            .writeText(resp.data.link)
+            .then(() => {
+              // Success message if link is copied successfully
+              toast.info("Link copied to clipboard");
+            })
+            .catch((error) => {
+              // Error message if copying to clipboard fails
+              console.error("Copy to clipboard error:", error);
+              toast.error("Failed to copy link to clipboard");
+            });
+          window.open(resp.data.link, "_blank");
+        }
+        closeHandler();
+        return true;
+      } else if (resp.data.error) {
+        throw new Error(resp.data.error);
+      }
     } catch (error) {
-      console.error('Submit error:', error);
+      console.error("Submit error:", error);
+      console.log({ error });
+      toast.error(error.message);
       setIsSubmitting(false);
       return false;
     }
   };
 
   const downloadVideo = () => {
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = props.data;
-    link.download = 'downloaded_video.mp4';
+    link.download = "downloaded_video.mp4";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -107,7 +131,7 @@ function VideoUI(props) {
 
   useEffect(() => {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      if (message.action === 'submitVideo') {
+      if (message.action === "submitVideo") {
         onSubmit();
       }
     });
@@ -121,11 +145,39 @@ function VideoUI(props) {
     setDuration(newSeconds);
   }, [trimValues]);
 
+  const closeHandler = async () => {
+    const initialState = {
+      //for Recording
+      isRecording: false,
+      isPaused: false,
+      isRecorded: false,
+      totalSeconds: 0,
+      enableMic: false,
+      videoURL: "",
+
+      //universal
+      isDelayed: false,
+      delay: 0,
+      type: "",
+
+      //screenshot
+      isSelecting: false,
+      isCaptured: false,
+      capturedUrl: "",
+    };
+    await reduxStore.dispatch({
+      type: STORE_CAPTURING_STATE,
+      payload: initialState,
+    });
+
+    props.reset();
+  };
+
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
-        handleClose={props.reset}
+        handleClose={closeHandler}
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
         handleDownload={downloadVideo}

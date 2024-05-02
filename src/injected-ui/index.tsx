@@ -1,61 +1,65 @@
-import { useEffect, useState } from 'react';
-import ScreenRecording from './screen-recording/screen-recording';
-import ScreenshotUI from './screenshot-modal/screenshot-modal';
-import VideoUI from './video-modal/video-modal';
-import ScreenshotSelection from './screenshot-selection';
-import ScreenTimer from './screen-timer/screen-timer';
-import RecordingTimer from './recording-timer/screen-timer';
-import InstantReplay from './instant-replay/instant-replay';
+import { useEffect, useState } from "react";
+import ScreenRecording from "./screen-recording/screen-recording";
+import ScreenshotUI from "./screenshot-modal/screenshot-modal";
+import VideoUI from "./video-modal/video-modal";
+import ScreenshotSelection from "./screenshot-selection";
+import ScreenTimer from "./screen-timer/screen-timer";
+import RecordingTimer from "./recording-timer/screen-timer";
+import InstantReplay from "./instant-replay/instant-replay";
+import style from "./app.module.scss";
+
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function App() {
-  const [uiState, setUiState] = useState({ ui: 'default', state: {} });
+  const [uiState, setUiState] = useState({ ui: "default", state: {} });
 
   useEffect(() => {
     function handleMessages(request) {
       switch (request?.action) {
-        case 'startSelection':
+        case "startSelection":
           setUiState({
-            ui: 'startSelection',
+            ui: "startSelection",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'recordingStarted':
+        case "recordingStarted":
           setUiState({
-            ui: 'recordingStarted',
+            ui: "recordingStarted",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'captureScreenShot':
+        case "captureScreenShot":
           setUiState({
-            ui: 'captureScreenShot',
+            ui: "captureScreenShot",
             state: {
               data: request.data.captureUrl,
             },
           });
           break;
-        case 'captureFullPageScreenshot':
+        case "captureFullPageScreenshot":
           setUiState({
-            ui: 'captureScreenShot',
+            ui: "captureScreenShot",
             state: {
               imageUrls: request.data.imageUrls,
             },
           });
           break;
-        case 'showInstantReplayPlayer':
+        case "showInstantReplayPlayer":
           setUiState({
-            ui: 'showInstantReplayPlayer',
+            ui: "showInstantReplayPlayer",
             state: {
               events: request.data,
             },
           });
           break;
-        case 'saveVideo':
+        case "saveVideo":
           setUiState({
-            ui: 'saveVideo',
+            ui: "saveVideo",
             state: {
               data: request?.data,
               recStartTime: request?.recStartTime,
@@ -65,19 +69,19 @@ export default function App() {
             },
           });
           break;
-        case 'startScreenTimer':
+        case "startScreenTimer":
           setUiState({
-            ui: 'startScreenTimer',
+            ui: "startScreenTimer",
             state: { ...request?.data },
           });
           break;
-        case 'startRecordingTimer':
+        case "startRecordingTimer":
           setUiState({
-            ui: 'startRecordingTimer',
+            ui: "startRecordingTimer",
             state: {},
           });
           break;
-        case 'reset':
+        case "reset":
           reset();
           break;
         default:
@@ -92,33 +96,47 @@ export default function App() {
 
   const reset = () => {
     setUiState({
-      ui: 'default',
+      ui: "default",
       state: {},
     });
   };
 
   return (
     <div>
-      {uiState.ui === 'startSelection' && (
+      {uiState.ui === "startSelection" && (
         <ScreenshotSelection {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'recordingStarted' && (
+      {uiState.ui === "recordingStarted" && (
         <ScreenRecording {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'captureScreenShot' && (
+      {uiState.ui === "captureScreenShot" && (
         <ScreenshotUI {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'saveVideo' && (
+      {uiState.ui === "saveVideo" && (
         <VideoUI {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'showInstantReplayPlayer' && (
+      {uiState.ui === "showInstantReplayPlayer" && (
         <InstantReplay {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'startScreenTimer' && (
+      {uiState.ui === "startScreenTimer" && (
         <ScreenTimer {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === 'startRecordingTimer' && <RecordingTimer reset={reset} />}
-      {uiState.ui === 'default' && <></>}
+      {uiState.ui === "startRecordingTimer" && <RecordingTimer reset={reset} />}
+      {uiState.ui === "default" && <></>}
+
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+        className={style.toaster}
+      />
     </div>
   );
 }
