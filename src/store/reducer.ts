@@ -19,7 +19,12 @@ import {
   STORE_CAPTURING_STATE,
   SET_RECORDING_MODE,
   RECORD_NEW_EVENT,
-} from './actions';
+  PERSONAL_INFO,
+  DEVICE_INFO,
+  STORE_TOKEN,
+  EXTENSION_SETTINGS,
+  TABS_INFO,
+} from "./actions";
 
 const initialState = {
   recordingMode: null,
@@ -35,6 +40,12 @@ const initialState = {
   tabs: [],
   instantReplays: {},
 
+  lastActiveTabId: 0,
+  lastActiveWindowId: 0,
+  accessToken: "",
+  extensionSettings: {},
+  deviceInfo: {},
+  personalInfo: {},
   capturingState: {
     //for Recording
     isRecording: false,
@@ -42,17 +53,17 @@ const initialState = {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
-    videoURL: '',
+    videoURL: "",
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: '',
+    type: "",
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: '',
+    capturedUrl: "",
   },
 };
 
@@ -164,6 +175,33 @@ function appReducer(state = initialState, action) {
         ...state,
         capturingState: { ...state.capturingState, ...action.payload },
       };
+    case PERSONAL_INFO:
+      return {
+        ...state,
+        personalInfo: action.payload,
+      };
+    case DEVICE_INFO:
+      return {
+        ...state,
+        deviceInfo: { ...state.deviceInfo, ...action.payload },
+      };
+    case STORE_TOKEN:
+      return {
+        ...state,
+        accessToken: action.payload,
+      };
+    case EXTENSION_SETTINGS:
+      return {
+        ...state,
+        extensionSettings: action.payload,
+      };
+    case TABS_INFO:
+      return {
+        ...state,
+        lastActiveTabId: action.payload.lastActiveTabId,
+        lastActiveWindowId: action.payload.lastActiveWindowId,
+      };
+
     default:
       return state;
   }

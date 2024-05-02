@@ -1,29 +1,15 @@
 import { useEffect, useState } from "react";
 import { ImageEditor, Modal } from "../../components";
-import { checkChecks, getAllDataFromModal } from "../../common";
+import { checkChecks } from "../../common";
 import "../../assets/extension-main.css";
-import { GeneralInfoType } from "../../types/general-info";
 import { reduxStore } from "../../utils/redux-store.util";
 import { STORE_CAPTURING_STATE } from "../../store/actions";
 import { toast } from "react-toastify";
 
 function ScreenshotUI(props) {
-  const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
   const [editedImage, setEditedImage] = useState<string>(props.data);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getAllDataFromModal();
-        setGeneralInfo(data);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-    fetchData();
-  }, []);
 
   useEffect(() => {
     if (props?.imageUrls?.length > 0) {
@@ -50,14 +36,22 @@ function ScreenshotUI(props) {
     }
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async ({
+    comment,
+    file,
+  }: {
+    comment?: string;
+    file?: any;
+  }) => {
     try {
       setIsSubmitting(true);
+
+      console.log(comment, file);
       const body = {
-        country: generalInfo?.geoLocation,
-        viewPortSize: generalInfo?.screenDimension,
         type: "selectedAreaScreenshot",
         source: editedImage,
+        ...(comment ? { comment } : {}),
+        ...(file.length ? { file } : {}),
       };
 
       // Make API call to check checks
@@ -197,6 +191,7 @@ function ScreenshotUI(props) {
         handleDownload={downloadImage}
         allowCopy={true}
         handleCopy={copyImageToClipboard}
+        allowComments
       >
         {imageForEditor && (
           <ImageEditor base64Image={imageForEditor} onSave={setEditedImage} />

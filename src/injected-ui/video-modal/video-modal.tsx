@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "../../components";
-import { checkChecks, getAllDataFromModal } from "../../common";
+import { checkChecks } from "../../common";
 import "../../assets/extension-main.css";
 import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";
@@ -67,13 +67,16 @@ function VideoUI(props) {
     }
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async ({
+    comment,
+    file,
+  }: {
+    comment?: string;
+    file?: any;
+  }) => {
     try {
       setIsSubmitting(true);
-      const generalInfo = await getAllDataFromModal();
       const body = {
-        country: generalInfo?.geoLocation,
-        viewPortSize: generalInfo?.screenDimension,
         type: "currentTab",
         source: props.data,
         duration,
@@ -85,6 +88,8 @@ function VideoUI(props) {
         recEndTime: props.recEndTime,
         pauseTimes: props.pauseTimes,
         resumeTimes: props.resumeTimes,
+        ...(comment ? { comment } : {}),
+        ...(file.length ? { file } : {}),
       };
 
       // Make API call to check checks
@@ -132,7 +137,7 @@ function VideoUI(props) {
   useEffect(() => {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (message.action === "submitVideo") {
-        onSubmit();
+        onSubmit({});
       }
     });
   }, []);
@@ -183,6 +188,7 @@ function VideoUI(props) {
         handleDownload={downloadVideo}
         allowCopy={false}
         handleCopy={() => null}
+        allowComments
       >
         <div className={style.videoContainer}>
           <video

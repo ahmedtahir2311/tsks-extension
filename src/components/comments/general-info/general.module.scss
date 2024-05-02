@@ -1,0 +1,90 @@
+.generalDiv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  h6 {
+    color: var(--Font-A, #2d2d32);
+    font-feature-settings: "clig" off, "liga" off;
+    font-family: Public Sans;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+  }
+
+  .generalInfo {
+    height: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .infoFlex {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .innerP {
+      width: 150px;
+      color: var(--Font-A, #2d2d32);
+      font-family: Public Sans;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+    }
+  }
+}
+
+.textSm {
+  font-family: Public Sans;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 15px;
+  letter-spacing: 0em;
+  max-width: 1020px;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+  margin-left: 10px;
+}
+
+.userInfo_container {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  p {
+    font-family: "Public Sans";
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 300;
+    line-height: normal;
+  }
+
+  img {
+    height: 30px;
+    width: 30px;
+    border-radius: 30px;
+  }
+  span {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(85deg, #e25e3e, #e24872, #a44e86 98.49%);
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 900;
+  }
+
+  font-size: 13px;
+}
+.url_tag {
+  cursor: pointer !important;
+}

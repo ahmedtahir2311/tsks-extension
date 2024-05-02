@@ -23,6 +23,9 @@
   flex-direction: column;
   align-items: flex-end;
 }
+.modalContent2 {
+  width: 90%;
+}
 
 .modalFooter {
   align-self: flex-end;
@@ -72,4 +75,15 @@
       color: white !important;
     }
   }
+}
+
+.children {
+  width: 70%;
+  height: 100%;
+}
+.comments {
+  width: 30%;
+  height: 100%;
+  border-left: 1px solid var(--Strokes-Stroke-A, #d6d6d6);
+  padding: 10px;
 }

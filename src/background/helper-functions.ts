@@ -5,6 +5,7 @@ import {
   clearConsoles,
   clearNetworkRequests,
   clearUserActions,
+  setExtensionSettings,
   setRecordingTabId,
 } from "../store/actions";
 
@@ -457,42 +458,46 @@ function captureFullPage(tabId, windowId, callback) {
 }
 
 export const sendSettingData = async (request, sender) => {
-  return chrome.storage.local.set({ extensionData: request.data });
+  return store.dispatch(setExtensionSettings(request.data));
 };
+
 export const getSettingData = async (request, sender) => {
-  const data = await chrome.storage.local.get("extensionData");
-  return data.extensionData;
+  const states = store.getState();
+  return states.extensionSettings;
 };
 
 export const checkChecks = async (request, sender) => {
   try {
-    const extensionData = await chrome.storage.local.get("extensionData");
-    const extensionSetting = extensionData?.extensionData || {};
+    const states = store.getState();
+    const extensionSetting = states?.extensionSettings || {};
     const { consoles, networkRequests, userActions, tabs } = store.getState();
-    const generalInfo = await getAllDataFromModal();
+    const deviceInfo = states.deviceInfo;
     const token = await chrome.storage.local.get("accessToken");
+    const AuthorizationToken = token.accessToken || states.accessToken;
     const headers = {
       "Content-Type": "application/json",
     };
 
     if (token?.accessToken) {
-      headers["Authorization"] = token.accessToken;
+      headers["Authorization"] = AuthorizationToken;
     }
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
       method: "POST",
       body: JSON.stringify({
-        url: generalInfo.url,
-        device: generalInfo.device,
-        browser: generalInfo.browser,
-        viewPortSize: request.data.viewPortSize,
-        networkSpeed: generalInfo.networkSpeed,
-        country: request.data.country,
+        url: deviceInfo.url,
+        device: deviceInfo.device,
+        browser: deviceInfo.browser,
+        viewPortSize: deviceInfo.viewPortSize,
+        networkSpeed: deviceInfo.networkSpeed,
+        country: deviceInfo.country,
         devtools: {
           networks: networkRequests,
           consoles: consoles,
           actions: userActions,
           tabs: tabs,
         },
+        ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
+        ...(request?.data?.file.length ? { file: request.data?.file } : {}),
         type: request.data.type,
         source: request.data.source,
         duration: request.data.duration,

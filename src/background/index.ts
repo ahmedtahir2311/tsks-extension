@@ -3,4 +3,4 @@ import listeners from "./listeners";
 
 listeners();
 //
-// store.subscribe(() => console.log(store.getState()));
+store.subscribe(() => console.log(store.getState()));
