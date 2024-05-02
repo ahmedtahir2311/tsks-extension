@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
-import styles from './style.module.scss';
-import useTrimHandles from './use-trim-handle';
+import { useEffect, useRef } from "react";
+import styles from "./style.module.scss";
+import useTrimHandles from "./use-trim-handle";
 
 const Trimmer = ({
   duration,
@@ -21,21 +21,24 @@ const Trimmer = ({
   useEffect(() => {
     const handleTimeUpdate = () => {
       if (!videoRef.current) return;
-      const progress = (currentTime / duration) * 100;
+      const progress =
+        ((type === "video" ? videoRef.current.currentTime : currentTime) /
+          duration) *
+        100;
       playheadRef.current.style.left = `${progress}%`;
     };
 
-    if (type === 'video') {
-      videoRef.current.addEventListener('timeupdate', handleTimeUpdate);
+    if (type === "video") {
+      videoRef.current.addEventListener("timeupdate", handleTimeUpdate);
     } else {
       videoRef.current?.addEventListener(
-        'ui-update-progress',
+        "ui-update-progress",
         handleTimeUpdate
       );
     }
     return () => {
-      if (type === 'video') {
-        videoRef?.current?.removeEventListener('timeupdate', handleTimeUpdate);
+      if (type === "video") {
+        videoRef?.current?.removeEventListener("timeupdate", handleTimeUpdate);
       }
     };
   }, [videoRef, duration, currentTime]);
@@ -46,16 +49,18 @@ const Trimmer = ({
       const position =
         ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;
       playheadRef.current.style.left = `${position}%`;
-      updateCurrentTime((position / 100) * duration);
+      type === "video"
+        ? (videoRef.current.currentTime = (position / 100) * duration)
+        : updateCurrentTime((position / 100) * duration);
     };
 
     const onMouseUp = () => {
-      document?.removeEventListener('mousemove', onMouseMove);
-      document?.removeEventListener('mouseup', onMouseUp);
+      document?.removeEventListener("mousemove", onMouseMove);
+      document?.removeEventListener("mouseup", onMouseUp);
     };
 
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
   };
 
   return (
@@ -70,8 +75,9 @@ const Trimmer = ({
             ((event.clientX - progressBarBounds.left) /
               progressBarBounds.width) *
             100;
-          // videoRef.current.currentTime = (position / 100) * duration;
-          updateCurrentTime((position / 100) * duration);
+          type === "video"
+            ? (videoRef.current.currentTime = (position / 100) * duration)
+            : updateCurrentTime((position / 100) * duration);
         }}
       >
         <div
@@ -86,12 +92,12 @@ const Trimmer = ({
         <div
           className={`${styles.trimHandle} ${styles.startHandle}`}
           style={{ left: `calc(${trim.start}% - 10px )` }}
-          onMouseDown={handleMouseDown('start')}
+          onMouseDown={handleMouseDown("start")}
         ></div>
         <div
           className={`${styles.trimHandle} ${styles.endHandle}`}
           style={{ right: `calc(${100 - trim.end}% - 12px)` }}
-          onMouseDown={handleMouseDown('end')}
+          onMouseDown={handleMouseDown("end")}
         ></div>
       </div>
     </div>
