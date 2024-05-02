@@ -190,6 +190,9 @@ function VideoUI(props) {
             onLoadedMetadata={handleMetadataLoaded}
             onDurationChange={handleDurationChange}
             onClick={togglePlayPause}
+            onEnded={() => {
+              setIsPlaying(false);
+            }}
           >
             <source src={props.data} type="video/mp4" />
           </video>
