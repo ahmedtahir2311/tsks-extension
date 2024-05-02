@@ -60,10 +60,7 @@ function VideoUI(props) {
   const onSubmit = async () => {
     try {
       setIsSubmitting(true);
-      const generalInfo = await getAllDataFromModal();
       const body = {
-        country: generalInfo?.geoLocation,
-        viewPortSize: generalInfo?.screenDimension,
         type: "currentTab",
         source: props.data,
         duration,

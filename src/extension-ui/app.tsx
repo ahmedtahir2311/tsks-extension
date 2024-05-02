@@ -9,13 +9,13 @@ import { setAuthHeader } from "../api/axios-config";
 import { getExtensionData, getPesonalInfo } from "../api/v1/api-services";
 
 import style from "./extension-menu.module.scss";
-import { sendSettingData } from "../common";
+import { getAllDataFromModal, sendSettingData } from "../common";
 import { ModeEnum } from "../enums/ModeEnums.enum";
 import { storeDataChromeStorage, storeToken } from "../utils/access-token-util";
 import InAppLogin from "./pages/in-app-login";
 import ExtensionCapturing from "./pages/extension-capturing";
 import { reduxStore } from "../utils/redux-store.util";
-import { STORE_TOKEN } from "../store/actions";
+import { DEVICE_INFO, PERSONAL_INFO, STORE_TOKEN } from "../store/actions";
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>("");
@@ -61,15 +61,20 @@ const App = () => {
   useEffect(() => {
     if (accessToken) {
       fetchData();
-      // getGeolocationDetails();
-      // getPersonalInformation();
+      getGeolocationDetails();
+      getPersonalInformation();
     }
   }, [accessToken]);
 
   const getPersonalInformation = async () => {
     try {
       const data = await getPesonalInfo();
-      storeDataChromeStorage.set("personalData", data?.data?.user);
+
+      await reduxStore.dispatch({
+        type: PERSONAL_INFO,
+        payload: { ...data },
+      });
+      // storeDataChromeStorage.set("personalData", data?.data?.user);
       return data;
     } catch (error) {
       console.error(error);
@@ -81,7 +86,14 @@ const App = () => {
       const data = await response.json();
       const { country } = data;
       const location = `${country}`;
-      storeDataChromeStorage.set("location", location);
+      const generalInfo = await getAllDataFromModal();
+
+      await reduxStore.dispatch({
+        type: DEVICE_INFO,
+        payload: { ...generalInfo },
+      });
+
+      // storeDataChromeStorage.set("location", location);
       return location;
     } catch (error) {
       console.error("Error fetching location details:", error);

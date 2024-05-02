@@ -194,6 +194,7 @@ function appReducer(state = initialState, action) {
         ...state,
         extensionSettings: action.payload,
       };
+
     default:
       return state;
   }

@@ -6,11 +6,9 @@ import actions, {
   capturingState,
 } from "../../../../store/actions";
 import { CustomButton } from "../../../../components";
-import { GeneralInfoType } from "../../../../types/general-info";
 import {
   checkChecks,
   deleteRecordingFromExtension,
-  getAllDataFromModal,
   stopRecordingFromExtension,
   submitVideoFromExtension,
   toggleMicFromExtension,
@@ -31,7 +29,6 @@ import style2 from "./style.module.scss";
 import { toast } from "react-toastify";
 const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [generalInfo, setGeneralInfo] = useState<GeneralInfoType>();
 
   const navigate = useNavigate();
   const {
@@ -44,18 +41,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     capturedUrl,
   } = states;
   const [audioPermission, setAudioPermission] = useState(enableMic || false);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getAllDataFromModal();
-        setGeneralInfo(data);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-    fetchData();
-  }, []);
 
   const onDeleteCheck = async () => {
     const initialState = {
@@ -95,8 +80,8 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     try {
       setIsSubmitting(true);
       const body = {
-        country: generalInfo?.geoLocation,
-        viewPortSize: generalInfo?.screenDimension,
+        // country: generalInfo?.geoLocation,
+        // viewPortSize: generalInfo?.screenDimension,
         type: "selectedAreaScreenshot",
         source: capturedUrl,
       };
