@@ -13,6 +13,7 @@ const Modal = ({
   handleDownload,
   allowCopy,
   handleCopy,
+  allowDownload = true,
 }) => {
   if (!isModalOpen) return null;
   return (
@@ -26,9 +27,11 @@ const Modal = ({
         </div>
 
         <div className={style.modalFooter}>
-          <div className={style.downloadButton} onClick={handleDownload}>
-            <DownloadIcon />
-          </div>
+          {allowDownload && (
+            <div className={style.downloadButton} onClick={handleDownload}>
+              <DownloadIcon />
+            </div>
+          )}
 
           {allowCopy && (
             <CustomButton
