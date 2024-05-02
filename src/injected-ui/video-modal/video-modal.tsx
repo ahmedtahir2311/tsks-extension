@@ -67,7 +67,13 @@ function VideoUI(props) {
     }
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async ({
+    comment,
+    file,
+  }: {
+    comment?: string;
+    file?: any;
+  }) => {
     try {
       setIsSubmitting(true);
       const body = {
@@ -82,6 +88,8 @@ function VideoUI(props) {
         recEndTime: props.recEndTime,
         pauseTimes: props.pauseTimes,
         resumeTimes: props.resumeTimes,
+        ...(comment ? { comment } : {}),
+        ...(file.length ? { file } : {}),
       };
 
       // Make API call to check checks
@@ -129,7 +137,7 @@ function VideoUI(props) {
   useEffect(() => {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (message.action === "submitVideo") {
-        onSubmit();
+        onSubmit({});
       }
     });
   }, []);
@@ -180,6 +188,7 @@ function VideoUI(props) {
         handleDownload={downloadVideo}
         allowCopy={false}
         handleCopy={() => null}
+        allowComments
       >
         <div className={style.videoContainer}>
           <video

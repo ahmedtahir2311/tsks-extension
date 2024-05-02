@@ -22,6 +22,7 @@ export default () => {
         })
       );
       store.dispatch(setDeviceInfo({ url: openedTab.url }));
+
       if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);
 

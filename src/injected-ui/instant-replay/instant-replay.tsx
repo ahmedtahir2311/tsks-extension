@@ -57,7 +57,13 @@ function VideoUI(props) {
     };
   }, [props.events]);
 
-  const onSubmit = async () => {
+  const onSubmit = async ({
+    comment,
+    file,
+  }: {
+    comment?: string;
+    file?: any;
+  }) => {
     try {
       setIsSubmitting(true);
       const body = {
@@ -72,6 +78,8 @@ function VideoUI(props) {
         recEndTime: props.recEndTime,
         pauseTimes: props.pauseTimes,
         resumeTimes: props.resumeTimes,
+        ...(comment ? { comment } : {}),
+        ...(file.length ? { file } : {}),
       };
 
       // Make API call to check checks
@@ -122,6 +130,7 @@ function VideoUI(props) {
         handleDownload={downloadVideo}
         allowCopy={false}
         handleCopy={() => null}
+        allowComments
       >
         <div className={style.videoContainer}>
           <div ref={playerRef} className={style.rrwebPlayer} />

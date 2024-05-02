@@ -45,6 +45,8 @@ function ScreenshotUI(props) {
   }) => {
     try {
       setIsSubmitting(true);
+
+      console.log(comment, file);
       const body = {
         type: "selectedAreaScreenshot",
         source: editedImage,
