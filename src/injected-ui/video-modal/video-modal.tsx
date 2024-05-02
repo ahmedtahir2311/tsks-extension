@@ -204,10 +204,10 @@ function VideoUI(props) {
               duration={duration}
               videoRef={videoRef}
               onTrimUpdate={setTrimValues}
-              currentTime={videoRef.current.currentTime}
-              updateCurrentTime={(time) =>
-                (videoRef.current.currentTime = time)
-              }
+              currentTime={videoRef?.current?.currentTime || 0}
+              updateCurrentTime={(time) => {
+                videoRef.current.currentTime = time;
+              }}
               type="video"
             />
           </div>

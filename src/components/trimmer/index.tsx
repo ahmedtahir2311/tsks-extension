@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
-import styles from './style.module.scss';
-import useTrimHandles from './use-trim-handle';
+import { useEffect, useRef } from "react";
+import styles from "./style.module.scss";
+import useTrimHandles from "./use-trim-handle";
 
 const Trimmer = ({
   duration,
@@ -25,17 +25,17 @@ const Trimmer = ({
       playheadRef.current.style.left = `${progress}%`;
     };
 
-    if (type === 'video') {
-      videoRef.current.addEventListener('timeupdate', handleTimeUpdate);
+    if (type === "video") {
+      videoRef.current.addEventListener("timeupdate", handleTimeUpdate);
     } else {
       videoRef.current?.addEventListener(
-        'ui-update-progress',
+        "ui-update-progress",
         handleTimeUpdate
       );
     }
     return () => {
-      if (type === 'video') {
-        videoRef?.current?.removeEventListener('timeupdate', handleTimeUpdate);
+      if (type === "video") {
+        videoRef?.current?.removeEventListener("timeupdate", handleTimeUpdate);
       }
     };
   }, [videoRef, duration, currentTime]);
@@ -50,12 +50,12 @@ const Trimmer = ({
     };
 
     const onMouseUp = () => {
-      document?.removeEventListener('mousemove', onMouseMove);
-      document?.removeEventListener('mouseup', onMouseUp);
+      document?.removeEventListener("mousemove", onMouseMove);
+      document?.removeEventListener("mouseup", onMouseUp);
     };
 
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
   };
 
   return (
@@ -86,12 +86,12 @@ const Trimmer = ({
         <div
           className={`${styles.trimHandle} ${styles.startHandle}`}
           style={{ left: `calc(${trim.start}% - 10px )` }}
-          onMouseDown={handleMouseDown('start')}
+          onMouseDown={handleMouseDown("start")}
         ></div>
         <div
           className={`${styles.trimHandle} ${styles.endHandle}`}
           style={{ right: `calc(${100 - trim.end}% - 12px)` }}
-          onMouseDown={handleMouseDown('end')}
+          onMouseDown={handleMouseDown("end")}
         ></div>
       </div>
     </div>
