@@ -21,6 +21,8 @@ import {
   RECORD_NEW_EVENT,
   PERSONAL_INFO,
   DEVICE_INFO,
+  STORE_TOKEN,
+  EXTENSION_SETTINGS,
 } from "./actions";
 
 const initialState = {
@@ -37,6 +39,10 @@ const initialState = {
   tabs: [],
   instantReplays: {},
 
+  lastActiveTabId: 0,
+  lastActiveTabWindow: 0,
+  accessToken: "",
+  extensionSettings: {},
   deviceInfo: {},
   personalInfo: {},
   capturingState: {
@@ -177,6 +183,16 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         deviceInfo: { ...state.deviceInfo, ...action.payload },
+      };
+    case STORE_TOKEN:
+      return {
+        ...state,
+        accessToken: action.payload,
+      };
+    case EXTENSION_SETTINGS:
+      return {
+        ...state,
+        extensionSettings: action.payload,
       };
     default:
       return state;

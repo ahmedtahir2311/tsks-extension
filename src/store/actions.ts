@@ -20,6 +20,8 @@ export const SET_RECORDING_MODE = "SET_RECORDING_MODE";
 export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
 export const PERSONAL_INFO = "PERSONAL_INFO";
 export const DEVICE_INFO = "DEVICE_INFO";
+export const STORE_TOKEN = "STORE_TOKEN";
+export const EXTENSION_SETTINGS = "EXTENSION_SETTINGS";
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -112,6 +114,9 @@ export const setPersonalInfo = (payload) => {
 export const setDeviceInfo = (payload) => {
   return { type: DEVICE_INFO, payload: payload };
 };
+export const setExtensionSettings = (payload) => {
+  return { type: EXTENSION_SETTINGS, payload: payload };
+};
 
 export const recordNewEvent = (event, tabId) => {
   return {
@@ -123,8 +128,12 @@ export const recordNewEvent = (event, tabId) => {
   };
 };
 
+export const setToken = (payload) => {
+  return { type: STORE_TOKEN, payload: payload };
+};
 export default {
   STORE_CAPTURING_STATE: capturingState,
+  STORE_TOKEN: setToken,
   PERSONAL_INFO: setPersonalInfo,
   DEVICE_INFO: setDeviceInfo,
 };

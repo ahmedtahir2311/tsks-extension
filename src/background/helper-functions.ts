@@ -5,6 +5,7 @@ import {
   clearConsoles,
   clearNetworkRequests,
   clearUserActions,
+  setExtensionSettings,
   setRecordingTabId,
 } from "../store/actions";
 
@@ -457,26 +458,28 @@ function captureFullPage(tabId, windowId, callback) {
 }
 
 export const sendSettingData = async (request, sender) => {
-  return chrome.storage.local.set({ extensionData: request.data });
+  return store.dispatch(setExtensionSettings(request.data));
 };
+
 export const getSettingData = async (request, sender) => {
-  const data = await chrome.storage.local.get("extensionData");
-  return data.extensionData;
+  const states = store.getState();
+  return states.extensionSettings;
 };
 
 export const checkChecks = async (request, sender) => {
   try {
-    const extensionData = await chrome.storage.local.get("extensionData");
-    const extensionSetting = extensionData?.extensionData || {};
+    const states = store.getState();
+    const extensionSetting = states?.extensionSettings || {};
     const { consoles, networkRequests, userActions, tabs } = store.getState();
     const generalInfo = await getAllDataFromModal();
     const token = await chrome.storage.local.get("accessToken");
+    const AuthorizationToken = token.accessToken || states.accessToken;
     const headers = {
       "Content-Type": "application/json",
     };
 
     if (token?.accessToken) {
-      headers["Authorization"] = token.accessToken;
+      headers["Authorization"] = AuthorizationToken;
     }
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
       method: "POST",
