@@ -36,12 +36,20 @@ function ScreenshotUI(props) {
     }
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async ({
+    comment,
+    file,
+  }: {
+    comment?: string;
+    file?: any;
+  }) => {
     try {
       setIsSubmitting(true);
       const body = {
         type: "selectedAreaScreenshot",
         source: editedImage,
+        ...(comment ? { comment } : {}),
+        ...(file.length ? { file } : {}),
       };
 
       // Make API call to check checks
@@ -181,6 +189,7 @@ function ScreenshotUI(props) {
         handleDownload={downloadImage}
         allowCopy={true}
         handleCopy={copyImageToClipboard}
+        allowComments
       >
         {imageForEditor && (
           <ImageEditor base64Image={imageForEditor} onSave={setEditedImage} />

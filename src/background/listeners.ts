@@ -14,15 +14,14 @@ let tabsCaptured = [];
 export default () => {
   // Event listener for tab activation
   chrome.tabs.onActivated.addListener((tab) => {
-    console.log("activated", { ...tab });
-
-    store.dispatch(
-      setTabsData({
-        lastActiveTabId: tab.tabId,
-        lastActiveWindowId: tab.windowId,
-      })
-    );
     chrome.tabs.get(tab.tabId, (openedTab) => {
+      store.dispatch(
+        setTabsData({
+          lastActiveTabId: tab.tabId,
+          lastActiveWindowId: tab.windowId,
+        })
+      );
+      store.dispatch(setDeviceInfo({ url: openedTab.url }));
       if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);
 
