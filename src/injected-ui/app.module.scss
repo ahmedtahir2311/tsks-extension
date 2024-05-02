@@ -8,12 +8,12 @@
   position: fixed;
   bottom: 50;
   right: 20;
-  background-color: '#fefefe';
-  color: 'white';
-  padding: '10px 20px';
+  background-color: "#fefefe";
+  color: "white";
+  padding: "10px 20px";
   border-radius: 5;
   z-index: 9999;
-  display: 'flex';
+  display: "flex";
   justify-content: center;
   align-items: center;
 }
@@ -65,4 +65,8 @@
   to {
     opacity: 0.3;
   }
+}
+
+.toaster {
+  z-index: 2147483647 !important;
 }

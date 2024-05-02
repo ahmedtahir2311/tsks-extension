@@ -512,12 +512,17 @@ export const checkChecks = async (request, sender) => {
       store.dispatch(clearConsoles());
       store.dispatch(clearNetworkRequests());
       store.dispatch(clearUserActions());
-      return extensionSetting.openInNewTab ? responseData.link : null; // Return the response if the request was successful
+      return extensionSetting.openInNewTab
+        ? { link: responseData.link, msg: responseData.msg }
+        : { msg: responseData.msg }; // Return the response if the request was successful
     } else {
-      return null;
+      const errorMessage: any =
+        Object.values(responseData.error)[0] || "Network Error"; // Extract the error message
+      throw new Error(errorMessage);
     }
   } catch (error) {
-    return null;
+    console.error(error);
+    return { error: error.message };
   }
 };
 
