@@ -21,7 +21,10 @@ const Trimmer = ({
   useEffect(() => {
     const handleTimeUpdate = () => {
       if (!videoRef.current) return;
-      const progress = (currentTime / duration) * 100;
+      const progress =
+        ((type === "video" ? videoRef.current.currentTime : currentTime) /
+          duration) *
+        100;
       playheadRef.current.style.left = `${progress}%`;
     };
 
@@ -46,7 +49,9 @@ const Trimmer = ({
       const position =
         ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;
       playheadRef.current.style.left = `${position}%`;
-      updateCurrentTime((position / 100) * duration);
+      type === "video"
+        ? (videoRef.current.currentTime = (position / 100) * duration)
+        : updateCurrentTime((position / 100) * duration);
     };
 
     const onMouseUp = () => {
@@ -70,8 +75,9 @@ const Trimmer = ({
             ((event.clientX - progressBarBounds.left) /
               progressBarBounds.width) *
             100;
-          // videoRef.current.currentTime = (position / 100) * duration;
-          updateCurrentTime((position / 100) * duration);
+          type === "video"
+            ? (videoRef.current.currentTime = (position / 100) * duration)
+            : updateCurrentTime((position / 100) * duration);
         }}
       >
         <div
