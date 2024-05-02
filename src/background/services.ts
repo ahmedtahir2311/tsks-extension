@@ -24,7 +24,6 @@ import {
 import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
 
 export const receivingRequest = async (request) => {
-  console.log('Request received:', request.data);
   store.dispatch(updateNetworkRequest([...request.data]));
 };
 
@@ -422,7 +421,6 @@ const getStore = async (request) => {
 };
 
 const recordInstantReplayEvent = (request, sender) => {
-  console.log('---', request.event);
   store.dispatch(recordNewEvent(request.event, sender.tab.id));
 };
 
@@ -431,9 +429,16 @@ const showInstantReplay = () => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const allEvents = store.getState().instantReplays[tabs[0].id];
+      const replayDuration =
+        store.getState()?.extensionSettings?.replayDuration;
+      const replayDurationEvents =
+        allEvents.filter(
+          (event) =>
+            event?.timestamp && event.timestamp <= replayDuration * 60 * 1000
+        ) || [];
       chrome.tabs.sendMessage(tabs[0].id, {
         action: 'showInstantReplayPlayer',
-        data: allEvents,
+        data: replayDurationEvents,
       });
     }
   );

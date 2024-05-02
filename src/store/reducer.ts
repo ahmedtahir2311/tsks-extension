@@ -70,23 +70,20 @@ const initialState = {
 function appReducer(state = initialState, action) {
   switch (action.type) {
     case RECORD_NEW_EVENT:
+      const now = Date.now();
       const updatedEvents =
-        state.instantReplays?.[action.payload.tabId]?.map((event) => {
-          const now = Date.now();
-          if (event?.timestamp && now - event?.timestamp <= 300000) {
-            return event;
-          }
+        state.instantReplays?.[action.payload.tabId]?.filter((event) => {
+          return event?.timestamp && now - event.timestamp <= 300000;
         }) || [];
+
       return {
         ...state,
         instantReplays: {
           ...state.instantReplays,
-          [action.payload.tabId]: [
-            ...(updatedEvents || []),
-            action.payload.event,
-          ],
+          [action.payload.tabId]: [...updatedEvents, action.payload.event],
         },
       };
+
     case SET_SCREEN_CAPTURE_ON:
       return {
         ...state,

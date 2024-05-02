@@ -40,7 +40,9 @@ const injectScript = (file, node, cb) => {
   chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
     const currentDomain = window.location.hostname;
     if (
-      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+      response.data?.alwaysEnableUrls?.find((url) =>
+        url.includes(currentDomain)
+      )
     )
       handleReplayRecording();
   });
