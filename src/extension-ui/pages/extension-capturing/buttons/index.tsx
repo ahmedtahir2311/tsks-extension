@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 
-import { reduxStore } from "../../../../utils/redux-store.util";
+import { reduxStore } from '../../../../utils/redux-store.util';
 import actions, {
   STORE_CAPTURING_STATE,
   capturingState,
-} from "../../../../store/actions";
-import { CustomButton } from "../../../../components";
+} from '../../../../store/actions';
+import { CustomButton } from '../../../../components';
 import {
   checkChecks,
   deleteRecordingFromExtension,
@@ -13,20 +13,20 @@ import {
   submitVideoFromExtension,
   toggleMicFromExtension,
   toggleRecordingFromExtension,
-} from "../../../../common";
-import { useNavigate } from "react-router-dom";
+} from '../../../../common';
+import { useNavigate } from 'react-router-dom';
 
-import DelIcon from "../../../../assets/icons/del";
+import DelIcon from '../../../../assets/icons/del';
 
-import MicOnIcon from "../../../../assets/icons/mic-icon";
-import MicOffIcon from "../../../../assets/icons/mic-off-icon";
-import PausePurpleIcon from "../../../../assets/icons/pause-purple-icon";
-import ResumeIcon from "../../../../assets/icons/resume";
-import StopRedIcon from "../../../../assets/icons/stop-red-icon";
+import MicOnIcon from '../../../../assets/icons/mic-icon';
+import MicOffIcon from '../../../../assets/icons/mic-off-icon';
+import PausePurpleIcon from '../../../../assets/icons/pause-purple-icon';
+import ResumeIcon from '../../../../assets/icons/resume';
+import StopRedIcon from '../../../../assets/icons/stop-red-icon';
 
-import style from "../style.module.scss";
-import style2 from "./style.module.scss";
-import { toast } from "react-toastify";
+import style from '../style.module.scss';
+import style2 from './style.module.scss';
+import { toast } from 'react-toastify';
 const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,7 +43,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [audioPermission, setAudioPermission] = useState(false);
 
   useEffect(() => {
-    console.log(enableMic);
     setAudioPermission(enableMic);
   }, [enableMic]);
 
@@ -55,17 +54,17 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       isRecorded: false,
       totalSeconds: 0,
       enableMic: false,
-      videoURL: "",
+      videoURL: '',
 
       //universal
       isDelayed: false,
       delay: 0,
-      type: "",
+      type: '',
 
       //screenshot
       isSelecting: false,
       isCaptured: false,
-      capturedUrl: "",
+      capturedUrl: '',
     };
     await reduxStore.dispatch({
       type: STORE_CAPTURING_STATE,
@@ -74,10 +73,10 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     setCapturingState(initialState);
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       chrome.tabs.sendMessage(tabs[0].id, {
-        action: "reset",
+        action: 'reset',
         data: {},
       });
-      navigate("/");
+      navigate('/');
     });
   };
 
@@ -85,7 +84,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     try {
       setIsSubmitting(true);
       const body = {
-        type: "selectedAreaScreenshot",
+        type: 'selectedAreaScreenshot',
         source: capturedUrl,
       };
       // Make API call to check checks
@@ -98,23 +97,23 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
             .writeText(resp.data.link)
             .then(() => {
               // Success message if link is copied successfully
-              toast.info("Link copied to clipboard");
+              toast.info('Link copied to clipboard');
             })
             .catch((error) => {
               // Error message if copying to clipboard fails
-              console.error("Copy to clipboard error:", error);
-              toast.error("Failed to copy link to clipboard");
+              console.error('Copy to clipboard error:', error);
+              toast.error('Failed to copy link to clipboard');
             });
-          window.open(resp.data.link, "_blank");
+          window.open(resp.data.link, '_blank');
         }
         await onDeleteCheck();
         return true;
       } else if (resp.data.error) {
-        throw new Error(resp.data.error);
+        console.error(resp.data.error);
       }
     } catch (error) {
-      console.error("Submit error:", error);
-      console.log({ error });
+      console.error('Submit error:', error);
+
       toast.error(error.message);
       setIsSubmitting(false);
       return false;
@@ -158,17 +157,17 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       isRecorded: false,
       totalSeconds: 0,
       enableMic: false,
-      videoURL: "",
+      videoURL: '',
 
       //universal
       isDelayed: false,
       delay: 0,
-      type: "",
+      type: '',
 
       //screenshot
       isSelecting: false,
       isCaptured: false,
-      capturedUrl: "",
+      capturedUrl: '',
     };
 
     await reduxStore.dispatch({
@@ -176,7 +175,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       payload: initialState,
     });
     setCapturingState(initialState);
-    navigate("/");
+    navigate('/');
   };
 
   const onVideoSubmit = async () => {
@@ -187,7 +186,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   return isCaptured || isRecorded ? (
     <div className={style.btnWrapper}>
       <CustomButton
-        text={"Delete Check"}
+        text={'Delete Check'}
         btnClass={style.btn}
         handleClick={onDeleteCheck}
         disabled={isSubmitting}
@@ -195,9 +194,9 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       />
 
       <CustomButton
-        text={"Create Check"}
+        text={'Create Check'}
         btnClass={style.generalBtn}
-        handleClick={type === "Screenshot" ? onCreateCheck : onVideoSubmit}
+        handleClick={type === 'Screenshot' ? onCreateCheck : onVideoSubmit}
         disabled={isSubmitting}
         isLoading={isSubmitting}
       />
@@ -205,23 +204,23 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   ) : isRecording || isPaused ? (
     <div className={style2.frame}>
       <div className={style2.wrapper}>
-        {" "}
+        {' '}
         <div
-          className={style2["delete-wrapper"]}
+          className={style2['delete-wrapper']}
           onClick={handleDeleteRecording}
         >
           <DelIcon />
         </div>
-        <div className={style2["icon-wrapper"]} onClick={handleAudioPermission}>
+        <div className={style2['icon-wrapper']} onClick={handleAudioPermission}>
           {audioPermission ? <MicOnIcon /> : <MicOffIcon />}
         </div>
       </div>
       <img className={style2.line} src="img/line-262.svg" alt="line" />
       <div className={style2.div} onClick={handlePause}>
         {isActive ? <PausePurpleIcon /> : <ResumeIcon />}
-        <div className={style2["div-2"]} onClick={handleStopRecording}>
+        <div className={style2['div-2']} onClick={handleStopRecording}>
           <StopRedIcon />
-          <div className={style2["time-wrapper"]}>
+          <div className={style2['time-wrapper']}>
             <div className={style2.time}>Stop Recording</div>
           </div>
         </div>

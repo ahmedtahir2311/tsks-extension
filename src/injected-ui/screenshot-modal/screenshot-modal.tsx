@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { ImageEditor, Modal } from "../../components";
-import { checkChecks } from "../../common";
-import { reduxStore } from "../../utils/redux-store.util";
-import { STORE_CAPTURING_STATE } from "../../store/actions";
-import { toast } from "react-toastify";
+import { useEffect, useState } from 'react';
+import { ImageEditor, Modal } from '../../components';
+import { checkChecks } from '../../common';
+import { reduxStore } from '../../utils/redux-store.util';
+import { STORE_CAPTURING_STATE } from '../../store/actions';
+import { toast } from 'react-toastify';
 
 function ScreenshotUI(props) {
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
@@ -18,7 +18,7 @@ function ScreenshotUI(props) {
 
   const copyImageToClipboard = async () => {
     if (!navigator.clipboard || !window.ClipboardItem) {
-      console.error("Clipboard API not available");
+      console.error('Clipboard API not available');
       return;
     }
 
@@ -31,7 +31,7 @@ function ScreenshotUI(props) {
         }),
       ]);
     } catch (error) {
-      console.error("Failed to copy image:", error);
+      console.error('Failed to copy image:', error);
     }
   };
 
@@ -44,10 +44,8 @@ function ScreenshotUI(props) {
   }) => {
     try {
       setIsSubmitting(true);
-
-      console.log(comment, file);
       const body = {
-        type: "selectedAreaScreenshot",
+        type: 'selectedAreaScreenshot',
         source: editedImage,
         ...(comment ? { comment } : {}),
         ...(file.length ? { file } : {}),
@@ -63,23 +61,22 @@ function ScreenshotUI(props) {
             .writeText(resp.data.link)
             .then(() => {
               // Success message if link is copied successfully
-              toast.info("Link copied to clipboard");
+              toast.info('Link copied to clipboard');
             })
             .catch((error) => {
               // Error message if copying to clipboard fails
-              console.error("Copy to clipboard error:", error);
-              toast.error("Failed to copy link to clipboard");
+              console.error('Copy to clipboard error:', error);
+              toast.error('Failed to copy link to clipboard');
             });
-          window.open(resp.data.link, "_blank");
+          window.open(resp.data.link, '_blank');
         }
         closeHandler();
         return true;
       } else if (resp.data.error) {
-        throw new Error(resp.data.error);
+        console.error(resp.data.error);
       }
     } catch (error) {
-      console.error("Submit error:", error);
-      console.log({ error });
+      console.error('Submit error:', error);
       toast.error(error.message);
       setIsSubmitting(false);
       return false;
@@ -90,7 +87,7 @@ function ScreenshotUI(props) {
     const loadImage = (url) => {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = "Anonymous"; // This might be necessary for loading images from different origins
+        img.crossOrigin = 'Anonymous'; // This might be necessary for loading images from different origins
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = url;
@@ -103,8 +100,8 @@ function ScreenshotUI(props) {
     Promise.all(imageLoadPromises)
       .then((images) => {
         // Create a canvas
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
 
         // Calculate the total height and maximum width of all images
         let totalHeight = 0;
@@ -127,23 +124,23 @@ function ScreenshotUI(props) {
         });
 
         // Convert canvas to a data URL
-        const mergedImageDataUrl = canvas.toDataURL("image/png");
+        const mergedImageDataUrl = canvas.toDataURL('image/png');
         // Pass the merged image data URL to the ImageEditor component
         setImageForEditor(mergedImageDataUrl);
         setEditedImage(mergedImageDataUrl);
       })
       .catch((error) => {
-        console.error("Failed to load images:", error);
+        console.error('Failed to load images:', error);
       });
   };
 
   const downloadImage = () => {
     // Create a link element
-    const link = document.createElement("a");
+    const link = document.createElement('a');
     // Set the href to the base64 string
     link.href = editedImage;
     // Set the download attribute with a filename
-    link.download = "downloaded_image.png";
+    link.download = 'downloaded_image.png';
     // Append the link to the body
     document.body.appendChild(link);
     // Simulate a click on the link
@@ -160,17 +157,17 @@ function ScreenshotUI(props) {
       isRecorded: false,
       totalSeconds: 0,
       enableMic: false,
-      videoURL: "",
+      videoURL: '',
 
       //universal
       isDelayed: false,
       delay: 0,
-      type: "",
+      type: '',
 
       //screenshot
       isSelecting: false,
       isCaptured: false,
-      capturedUrl: "",
+      capturedUrl: '',
     };
     await reduxStore.dispatch({
       type: STORE_CAPTURING_STATE,
@@ -181,7 +178,7 @@ function ScreenshotUI(props) {
   };
 
   return (
-    <div className="crosscheck-modal" style={{ position: "relative" }}>
+    <div className="crosscheck-modal" style={{ position: 'relative' }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}

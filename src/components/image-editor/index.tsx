@@ -1,18 +1,18 @@
-import React, { useEffect, useRef, useState } from "react";
-import TuiImageEditor from "tui-image-editor";
+import React, { useEffect, useRef, useState } from 'react';
+import TuiImageEditor from 'tui-image-editor';
 
-import ArrowIcon from "../../assets/icons/arrowIcon";
-import DrawIcon from "../../assets/icons/drawIcon";
-import LineIcon from "../../assets/icons/lineIcon";
-import RectangleIcon from "../../assets/icons/rectangleIcon";
-import RedoIcon from "../../assets/icons/redoIcon";
-import AddTextIcon from "../../assets/icons/textIcon";
-import UndoIcon from "../../assets/icons/undoIcon";
-import CircleIcon from "../../assets/icons/circleIcon";
-import BlurIcon from "../../assets/icons/blur-icon";
-import IconButton from "./icon-button";
+import ArrowIcon from '../../assets/icons/arrowIcon';
+import DrawIcon from '../../assets/icons/drawIcon';
+import LineIcon from '../../assets/icons/lineIcon';
+import RectangleIcon from '../../assets/icons/rectangleIcon';
+import RedoIcon from '../../assets/icons/redoIcon';
+import AddTextIcon from '../../assets/icons/textIcon';
+import UndoIcon from '../../assets/icons/undoIcon';
+import CircleIcon from '../../assets/icons/circleIcon';
+import BlurIcon from '../../assets/icons/blur-icon';
+import IconButton from './icon-button';
 
-import ColorPicker from "../color-picker";
+import ColorPicker from '../color-picker';
 
 const ImageEditor = ({ base64Image, onSave }) => {
   const rootEl = useRef<any>(null);
@@ -20,11 +20,11 @@ const ImageEditor = ({ base64Image, onSave }) => {
   const [isModified, setIsModified] = useState(false);
   const [selectedTool, setSelectedTool] = useState(null);
   const [showColorPicker, setShowColorPicker] = useState(false);
-  const [selectedColor, setSelectedColor] = useState("#E61B1B");
+  const [selectedColor, setSelectedColor] = useState('#E61B1B');
 
   const includeUI = {
     uiSize: {
-      width: "100%",
+      width: '100%',
       height: `${window.innerHeight - 260}px`,
     },
     submenu: false,
@@ -41,17 +41,17 @@ const ImageEditor = ({ base64Image, onSave }) => {
         includeUI: {
           loadImage: {
             path: base64Image,
-            name: "Sample Image",
+            name: 'Sample Image',
           },
           ...includeUI,
-          menuBarPosition: "none",
+          menuBarPosition: 'none',
         },
         cssMaxWidth: window.innerWidth - 250,
         cssMaxHeight: window.innerHeight,
         selectionStyle: selectionStyle,
       });
-      imageEditorInst.current.on("change", () => setIsModified(true));
-      imageEditorInst.current.on("objectAdded", () => setIsModified(true));
+      imageEditorInst.current.on('change', () => setIsModified(true));
+      imageEditorInst.current.on('objectAdded', () => setIsModified(true));
     }
 
     return () => {
@@ -70,122 +70,118 @@ const ImageEditor = ({ base64Image, onSave }) => {
   }, [isModified, onSave]);
 
   const getToolStyle = (tool) => {
-    return selectedTool === tool ? { backgroundColor: "#F3F3F3" } : {};
+    return selectedTool === tool ? { backgroundColor: '#F3F3F3' } : {};
   };
 
   const btnsList = [
     {
-      name: "Draw",
+      name: 'Draw',
       icon: DrawIcon,
-      tooltipText: "Draw",
+      tooltipText: 'Draw',
       onClick: () => {
         imageEditorInst.current?.discardSelection();
-        imageEditorInst.current.startDrawingMode("FREE_DRAWING", {
+        imageEditorInst.current.startDrawingMode('FREE_DRAWING', {
           color: selectedColor,
           width: 2,
         });
         imageEditorInst?.current?.changeCursor(DrawIcon);
-        setSelectedTool("Draw");
+        setSelectedTool('Draw');
       },
     },
     {
-      name: "Rectangle",
+      name: 'Rectangle',
       icon: RectangleIcon,
-      tooltipText: "Rectangle",
+      tooltipText: 'Rectangle',
       onClick: () => {
         imageEditorInst?.current?.stopDrawingMode();
         imageEditorInst.current?.discardSelection();
-        imageEditorInst.current.startDrawingMode("SHAPE");
-        imageEditorInst.current.setDrawingShape("rect", {
-          fill: "transparent",
+        imageEditorInst.current.startDrawingMode('SHAPE');
+        imageEditorInst.current.setDrawingShape('rect', {
+          fill: 'transparent',
           stroke: selectedColor,
           strokeWidth: 2,
         });
-        setSelectedTool("Rectangle");
+        setSelectedTool('Rectangle');
       },
     },
     {
-      name: "Circle",
+      name: 'Circle',
       icon: CircleIcon,
-      tooltipText: "Circle",
+      tooltipText: 'Circle',
       onClick: () => {
         imageEditorInst?.current?.stopDrawingMode();
         imageEditorInst.current?.discardSelection();
-        imageEditorInst.current.startDrawingMode("SHAPE");
-        imageEditorInst.current.setDrawingShape("circle", {
-          fill: "transparent",
+        imageEditorInst.current.startDrawingMode('SHAPE');
+        imageEditorInst.current.setDrawingShape('circle', {
+          fill: 'transparent',
           stroke: selectedColor,
           strokeWidth: 2,
         });
-        setSelectedTool("Circle");
+        setSelectedTool('Circle');
       },
     },
     {
-      name: "Arrow",
+      name: 'Arrow',
       icon: ArrowIcon,
-      tooltipText: "Arrow",
+      tooltipText: 'Arrow',
       onClick: () => {
         imageEditorInst?.current?.stopDrawingMode();
         imageEditorInst.current?.discardSelection();
 
-        imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
+        imageEditorInst.current.startDrawingMode('LINE_DRAWING', {
           width: 2,
           color: selectedColor,
           arrowType: {
-            tail: "chevron", // arrow
+            tail: 'chevron', // arrow
           },
         });
-        setSelectedTool("Arrow");
+        setSelectedTool('Arrow');
       },
     },
     {
-      name: "Line",
+      name: 'Line',
       icon: LineIcon,
-      tooltipText: "Line",
+      tooltipText: 'Line',
       onClick: () => {
         imageEditorInst?.current?.stopDrawingMode();
         imageEditorInst.current?.discardSelection();
-        imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
+        imageEditorInst.current.startDrawingMode('LINE_DRAWING', {
           width: 2,
           color: selectedColor,
           arrowType: {
-            tail: "none",
+            tail: 'none',
           },
         });
-        setSelectedTool("Line");
+        setSelectedTool('Line');
       },
     },
     {
-      name: "Text",
+      name: 'Text',
       icon: AddTextIcon,
-      tooltipText: "Text",
+      tooltipText: 'Text',
       onClick: () => {
         imageEditorInst.current?.discardSelection();
-        imageEditorInst.current
-          .addText("", {
-            styles: {
-              fill: selectedColor,
-              fontSize: 24,
-              fontWeight: "bold",
-            },
-          })
-          .then((objectProps) => {
-            console.log(objectProps.id);
-          });
-        setSelectedTool("Text");
+        imageEditorInst.current.addText('', {
+          styles: {
+            fill: selectedColor,
+            fontSize: 24,
+            fontWeight: 'bold',
+          },
+        });
+        setSelectedTool('Text');
       },
     },
     {
-      name: "Blur",
+      name: 'Blur',
       icon: BlurIcon,
-      tooltipText: "Blur",
+      tooltipText: 'Blur',
       onClick: () => {
         imageEditorInst?.current?.stopDrawingMode();
         imageEditorInst.current?.discardSelection();
-        imageEditorInst.current.startDrawingMode("SHAPE");
-        imageEditorInst.current.setDrawingShape("rect", {
+        imageEditorInst.current.startDrawingMode('SHAPE');
+        imageEditorInst.current.setDrawingShape('rect', {
           fill: {
-            type: "filter",
+            type: 'filter',
             filter: [{ blur: 0.3 }],
           },
           strokeWidth: 0,
@@ -193,13 +189,13 @@ const ImageEditor = ({ base64Image, onSave }) => {
       },
     },
     {
-      name: "Undo",
+      name: 'Undo',
       icon: UndoIcon,
-      tooltipText: "Undo",
+      tooltipText: 'Undo',
       style: {
         cursor: imageEditorInst?.current?.isEmptyUndoStack()
-          ? "not-allowed"
-          : "pointer",
+          ? 'not-allowed'
+          : 'pointer',
       },
       onClick: () => {
         if (imageEditorInst?.current?.isEmptyUndoStack()) return;
@@ -207,21 +203,21 @@ const ImageEditor = ({ base64Image, onSave }) => {
           .undo()
           .then()
           .catch((error) => {
-            console.error("Undo failed:", error);
+            console.error('Undo failed:', error);
           });
         setIsModified(true);
       },
     },
     {
-      name: "Redo",
+      name: 'Redo',
       icon: RedoIcon,
-      tooltipText: "Redo",
+      tooltipText: 'Redo',
       onClick: () => {
         imageEditorInst.current
           .redo()
           .then()
           .catch((error) => {
-            console.log("Redo failed:", error);
+            console.error('Redo failed:', error);
           });
         setIsModified(true);
       },
@@ -231,17 +227,17 @@ const ImageEditor = ({ base64Image, onSave }) => {
   return (
     <div
       style={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
       }}
     >
-      <div className={"imageWrapper"}>
-        <div className={"iconContainer"}>
+      <div className={'imageWrapper'}>
+        <div className={'iconContainer'}>
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
+              display: 'flex',
+              alignItems: 'center',
             }}
           >
             <svg
@@ -251,9 +247,9 @@ const ImageEditor = ({ base64Image, onSave }) => {
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               style={{
-                cursor: "pointer",
+                cursor: 'pointer',
                 border: `2px solid #676565`,
-                borderRadius: "50%",
+                borderRadius: '50%',
               }}
               onClick={() => {
                 setShowColorPicker(!showColorPicker);
@@ -265,9 +261,9 @@ const ImageEditor = ({ base64Image, onSave }) => {
             </svg>
             <span
               style={{
-                border: "1px solid rgb(214, 214, 214)",
-                height: "20px",
-                marginLeft: "10px",
+                border: '1px solid rgb(214, 214, 214)',
+                height: '20px',
+                marginLeft: '10px',
               }}
             />
           </div>
@@ -290,9 +286,9 @@ const ImageEditor = ({ base64Image, onSave }) => {
               }}
             />
           )}
-        </div>{" "}
+        </div>{' '}
       </div>
-      <div id="crosscheck-image-editor" style={{ height: "100%" }}>
+      <div id="crosscheck-image-editor" style={{ height: '100%' }}>
         <div ref={rootEl} />
       </div>
     </div>
