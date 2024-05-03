@@ -61,7 +61,9 @@ function ScreenRecording(props) {
   };
 
   const handleAudioPermission = () => {
-    toggleAudioMic();
+    const res = toggleAudioMic();
+
+    console.log({ res });
     setAudioPermission((pre) => !pre);
   };
 

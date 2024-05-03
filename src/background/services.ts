@@ -361,9 +361,13 @@ const toggleAudioMic = async () => {
     target: "offscreen",
   });
 
+  const state = store.getState();
+  const enableMic = state.capturingState.enableMic;
+  console.log(enableMic);
+
   store.dispatch(
     capturingState({
-      enableMic: true,
+      enableMic: !enableMic,
     })
   );
 };

@@ -40,7 +40,12 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     type,
     capturedUrl,
   } = states;
-  const [audioPermission, setAudioPermission] = useState(enableMic || false);
+  const [audioPermission, setAudioPermission] = useState(false);
+
+  useEffect(() => {
+    console.log(enableMic);
+    setAudioPermission(enableMic);
+  }, [enableMic]);
 
   const onDeleteCheck = async () => {
     const initialState = {
