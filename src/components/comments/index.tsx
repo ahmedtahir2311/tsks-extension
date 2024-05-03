@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 
-import attachICON from "../../assets/icons/AttachFile.svg";
-
-import NewCrossIcon from "../../assets/icons/new-cross-icon";
 import DownloadIcon from "../../assets/icons/download-icon";
 import GeneralInfo from "./general-info";
 import style from "./style.module.scss";
 import { CustomButton } from "..";
 import FileInput from "../file-input";
+import AttachFile from "../../assets/icons/attach-file";
 
 const Index = ({
   handleDownload,
@@ -86,7 +84,7 @@ const Index = ({
         }}
       >
         <div className={style.attachment}>
-          <img src={attachICON} alt="image" />
+          <AttachFile />
           <input
             type="text"
             className={style.text}
