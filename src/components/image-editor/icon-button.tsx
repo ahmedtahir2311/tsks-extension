@@ -1,10 +1,8 @@
-import classes from './icon-button.module.scss';
-
 const IconButton = ({ onClick, Icon, style, tooltip }) => {
   return (
-    <div className={classes.button} onClick={onClick} style={{ ...style }}>
+    <div className={"icon-button"} onClick={onClick} style={{ ...style }}>
       <Icon />
-      <span className={classes.tooltip}>{tooltip}</span>
+      <span className={"icon-tooltip"}>{tooltip}</span>
     </div>
   );
 };

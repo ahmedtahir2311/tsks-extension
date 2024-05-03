@@ -2,26 +2,34 @@
 
 .crosscheck-ui {
   font-family: "Public Sans", sans-serif, monospace;
+  color: #11103d !important;
   p {
     margin: 0 !important;
+    color: #11103d !important;
   }
   h1 {
     margin: 0 !important;
+    color: #11103d !important;
   }
   h2 {
     margin: 0 !important;
+    color: #11103d !important;
   }
   h3 {
     margin: 0 !important;
+    color: #11103d !important;
   }
   h4 {
     margin: 0 !important;
+    color: #11103d !important;
   }
   h5 {
     margin: 0 !important;
+    color: #11103d !important;
   }
   h6 {
     margin: 0 !important;
+    color: #11103d !important;
   }
 
   textarea {
@@ -41,7 +49,7 @@
     resize: -internal-textarea-auto;
     cursor: text;
     overflow-wrap: break-word;
-    background-color: field;
+    background-color: white;
     column-count: initial !important;
     margin: 0em;
     border-width: 0;
@@ -51,6 +59,9 @@
     padding: 2px;
     white-space: pre-wrap;
     outline: none;
+  }
+  input {
+    background-color: white;
   }
 
   .modalStyle {
@@ -184,6 +195,96 @@
     justify-content: center;
     align-items: center;
     pointer-events: none;
+  }
+
+  //Video-modal-page
+
+  .videoContainer {
+    width: 100%;
+    height: calc(100% - 68px);
+    video {
+      border-radius: 10px;
+      width: 100%;
+      height: 100%;
+      background: #f1f0f0;
+      cursor: pointer;
+    }
+  }
+  .duration {
+    color: #2a2c33;
+    text-align: center;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 15px;
+    margin-top: 10px;
+  }
+  .flexClass {
+    display: flex;
+    align-items: center;
+    margin-top: 20px;
+
+    .btnClass {
+      background: #fff;
+      border: none;
+      margin-right: 15px;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .progress {
+      position: relative;
+      width: 100%;
+      height: 30px;
+      background-color: #ffff;
+      border: 1px solid #2a2c33;
+      border-radius: 6px;
+
+      .playhead {
+        cursor: pointer;
+        width: 4px;
+        height: 180%;
+        border-left: 2px solid red;
+        position: absolute;
+        top: -40%;
+        bottom: 0;
+        z-index: 1;
+      }
+
+      .absoluteDiv {
+        height: 100%;
+        position: absolute;
+      }
+
+      .dottedDiv {
+        height: 100%;
+        position: absolute;
+        background-color: #fff;
+      }
+
+      .leftDiv {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        top: 50%;
+        width: 22px;
+        height: 36px;
+        border-radius: 4px;
+        background-color: #fff;
+        border: 1px solid #2a2c33;
+        cursor: pointer;
+
+        .leftLine {
+          position: absolute;
+          left: 50%;
+          top: 3px;
+          width: 1px;
+          height: 28px;
+          border-left: 1px dashed #2a2c33;
+          transform: translateX(-50%);
+        }
+      }
+    }
   }
 
   //modal component
@@ -646,6 +747,99 @@
       border-radius: 10px;
       padding: 10px 20px;
       position: relative;
+    }
+  }
+}
+
+//icon-button
+.icon-button {
+  cursor: pointer;
+  padding: 3px;
+  background: transparent;
+  align-items: center;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  position: relative;
+
+  &:hover {
+    background: #f3f3f3;
+  }
+
+  .icon-tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px); // Adjust space above the tooltip bubble
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: black;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: visibility 0.2s, opacity 0.2s, transform 0.2s;
+  }
+
+  // Show tooltip on hover
+  &:hover .icon-tooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%) translateY(-5px);
+  }
+}
+
+//trimmer-component
+
+.videoPlayer {
+  width: 100%;
+  margin-right: 10px;
+  .progressBar {
+    width: 100%;
+    height: 30px;
+    background-color: #d9d9d9; // Lighter color for non-trimmed area
+    position: relative;
+    cursor: pointer;
+    box-sizing: border-box;
+    border: 1px solid #2a2c33;
+    border-radius: 5px;
+
+    .playhead {
+      top: -8px;
+      width: 2px;
+      height: 46px;
+      position: absolute;
+      left: 0;
+      background-color: #e25e3e;
+      z-index: 4;
+    }
+
+    .trimHandle {
+      position: absolute;
+      cursor: ew-resize;
+      width: 21px;
+      height: 36px;
+      border: 1px solid #2a2c33;
+      top: -4px;
+      background: white;
+      border-radius: 5px;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .trimHandle::after {
+      border: 1px dashed #2a2c33;
+      height: 28px;
+      content: "";
+    }
+
+    .trimmedArea {
+      position: absolute;
+      height: 100%;
+      background-color: #fff; // Grey color for trimmed area
+      z-index: 1;
     }
   }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import styles from "./style.module.scss";
+
 import useTrimHandles from "./use-trim-handle";
 
 const Trimmer = ({
@@ -64,9 +64,9 @@ const Trimmer = ({
   };
 
   return (
-    <div className={styles.videoPlayer}>
+    <div className={"videoPlayer"}>
       <div
-        className={styles.progressBar}
+        className={"progressBar"}
         ref={progressBarRef}
         onClick={(event) => {
           const progressBarBounds =
@@ -81,21 +81,21 @@ const Trimmer = ({
         }}
       >
         <div
-          className={styles.trimmedArea}
+          className={"trimmedArea"}
           style={{ left: `${trim.start}%`, width: `${trim.end - trim.start}%` }}
         ></div>
         <div
-          className={styles.playhead}
+          className={"playhead"}
           ref={playheadRef}
           onMouseDown={onMouseDownPlayhead}
         ></div>
         <div
-          className={`${styles.trimHandle} ${styles.startHandle}`}
+          className={`${"trimHandle"} ${"startHandle"}`}
           style={{ left: `calc(${trim.start}% - 10px )` }}
           onMouseDown={handleMouseDown("start")}
         ></div>
         <div
-          className={`${styles.trimHandle} ${styles.endHandle}`}
+          className={`${"trimHandle"} ${"endHandle"}`}
           style={{ right: `calc(${100 - trim.end}% - 12px)` }}
           onMouseDown={handleMouseDown("end")}
         ></div>

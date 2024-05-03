@@ -10,8 +10,6 @@ import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
 import CircleIcon from "../../assets/icons/circleIcon";
 import BlurIcon from "../../assets/icons/blur-icon";
-
-// import style from './style.module.scss';
 import IconButton from "./icon-button";
 
 import ColorPicker from "../color-picker";

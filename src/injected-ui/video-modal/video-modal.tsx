@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "../../components";
 import { checkChecks } from "../../common";
-import "../../assets/extension-main.css";
+
 import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";
 
-import style from "./style.module.scss";
+// import style from "./style.module.scss";
 import Trimmer from "../../components/trimmer";
 
 import { toast } from "react-toastify";
@@ -190,7 +190,7 @@ function VideoUI(props) {
         handleCopy={() => null}
         allowComments
       >
-        <div className={style.videoContainer}>
+        <div className={"videoContainer"}>
           <video
             ref={videoRef}
             onLoadedMetadata={handleMetadataLoaded}
@@ -204,9 +204,9 @@ function VideoUI(props) {
           </video>
         </div>
         <div>
-          <p className={style.duration}>{duration.toFixed(2)} seconds</p>
-          <div className={style.flexClass}>
-            <button onClick={togglePlayPause} className={style.btnClass}>
+          <p className={"duration"}>{duration.toFixed(2)} seconds</p>
+          <div className={"flexClass"}>
+            <button onClick={togglePlayPause} className={"btnClass"}>
               {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
             </button>
             <Trimmer
