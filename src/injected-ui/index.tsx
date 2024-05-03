@@ -49,14 +49,14 @@ export default function App() {
             },
           });
           break;
-        case "showInstantReplayPlayer":
-          setUiState({
-            ui: "showInstantReplayPlayer",
-            state: {
-              events: request.data,
-            },
-          });
-          break;
+        // case "showInstantReplayPlayer":
+        //   setUiState({
+        //     ui: "showInstantReplayPlayer",
+        //     state: {
+        //       events: request.data,
+        //     },
+        //   });
+        //   break;
         case "saveVideo":
           setUiState({
             ui: "saveVideo",
@@ -115,9 +115,9 @@ export default function App() {
       {uiState.ui === "saveVideo" && (
         <VideoUI {...uiState.state} reset={reset} />
       )}
-      {uiState.ui === "showInstantReplayPlayer" && (
+      {/* {uiState.ui === "showInstantReplayPlayer" && (
         <InstantReplay {...uiState.state} reset={reset} />
-      )}
+      )} */}
       {uiState.ui === "startScreenTimer" && (
         <ScreenTimer {...uiState.state} reset={reset} />
       )}

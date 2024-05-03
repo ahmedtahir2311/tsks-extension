@@ -35,7 +35,8 @@
       font-size: 13px;
       font-weight: 500;
       border-bottom: 1px solid #071952;
-      cursor: pointer;
+      // cursor: pointer;
+      pointer-events: none;
     }
   }
 }

@@ -38,13 +38,13 @@ const injectScript = (file, node, cb) => {
   rootElement.id = "cross-check-content-script";
   rootElement.classList.add("cross-check-content-script");
   document.body.appendChild(rootElement);
-  chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
-    const currentDomain = window.location.hostname;
-    if (
-      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
-    )
-      handleReplayRecording();
-  });
+  // chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
+  //   const currentDomain = window.location.hostname;
+  //   if (
+  //     response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+  //   )
+  //     handleReplayRecording();
+  // });
   createRoot(document.getElementById("cross-check-content-script")).render(
     <React.StrictMode>
       <InjectedApp />
@@ -69,14 +69,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-const handleReplayRecording = () => {
-  record({
-    emit: (event) => {
-      chrome.runtime.sendMessage({
-        action: "recordInstantReplayEvent",
-        event,
-      });
-    },
-    ignoreClass: "cross-check-content-script",
-  });
-};
+// const handleReplayRecording = () => {
+//   record({
+//     emit: (event) => {
+//       chrome.runtime.sendMessage({
+//         action: "recordInstantReplayEvent",
+//         event,
+//       });
+//     },
+//     ignoreClass: "cross-check-content-script",
+//   });
+// };
