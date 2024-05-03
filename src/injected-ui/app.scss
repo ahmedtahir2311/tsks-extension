@@ -4,16 +4,24 @@
   overflow: hidden !important;
 }
 
+.nice-class {
+  background-color: #f5f5f5;
+  border-radius: 5px;
+  padding: 10px;
+  margin: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
 .recording_message_bar {
   position: fixed;
   bottom: 50;
   right: 20;
-  background-color: "#fefefe";
-  color: "white";
-  padding: "10px 20px";
+  background-color: '#fefefe';
+  color: 'white';
+  padding: '10px 20px';
   border-radius: 5;
   z-index: 9999;
-  display: "flex";
+  display: 'flex';
   justify-content: center;
   align-items: center;
 }
@@ -51,12 +59,12 @@
   animation: spin 1s linear infinite;
 }
 
-@keyframes spin {
+/* @keyframes spin {
   to {
     transform: rotate(360deg);
   }
-}
-
+} */
+/* 
 @keyframes blink {
   from {
     opacity: 1;
@@ -65,7 +73,7 @@
   to {
     opacity: 0.3;
   }
-}
+} */
 
 .toaster {
   z-index: 2147483647 !important;
