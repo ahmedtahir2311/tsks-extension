@@ -10,6 +10,9 @@ import style from "./app.scss?inline";
 
 import "../assets/extension-main.css";
 
+import "tui-image-editor/dist/tui-image-editor.css";
+import "../assets/image-editor.css";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css?inline";
 
@@ -107,7 +110,7 @@ export default function App() {
     <>
       {" "}
       <style type="text/css">{style}</style>
-      <div className={style["nice-class"]}>
+      <div className={"crosscheck-ui"}>
         {uiState.ui === "startSelection" && (
           <ScreenshotSelection {...uiState.state} reset={reset} />
         )}
