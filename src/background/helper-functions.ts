@@ -13,7 +13,7 @@ import {
 
 import store from "../store/store";
 import { storeDataChromeStorage } from "../utils/access-token-util";
-import { receivingRequest, getAllDataFromModal } from "./services";
+import { receivingRequest } from "./services";
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -100,19 +100,12 @@ export function getScreenDimensions() {
   return `${screenWidth}x${screenHeight}`;
 }
 
-export const getGeolocationDetails = async () => {
-  const location = await storeDataChromeStorage.get("location");
-  return String(location);
-};
 export const getGeolocationDetailsByApi = async () => {
   try {
     const response = await fetch("http://ip-api.com/json");
     const data = await response.json();
     const { country } = data;
     const location = `${country}`;
-    const generalInfo = await getAllDataFromModal();
-
-    // storeDataChromeStorage.set("location", location);
     return location;
   } catch (error) {
     console.error("Error fetching location details:", error);

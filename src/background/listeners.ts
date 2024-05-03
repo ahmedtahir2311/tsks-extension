@@ -4,7 +4,6 @@ import store from "../store/store";
 import {
   getAndStoreBasicData,
   getGeolocationDetailsByApi,
-  getScreenDimensions,
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,

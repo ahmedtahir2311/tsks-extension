@@ -1,11 +1,6 @@
 // ALl scripts or functions to be used for both extension and injected scripts etc
 //all the functions that send Data from ExtensionUI to MainWindowTab would be written here
 
-import {
-  getGeolocationDetails,
-  getScreenDimensions,
-} from "../background/helper-functions";
-
 const query = {
   get: (url) => {
     return callBackgroundService(url);
@@ -30,16 +25,6 @@ function sendMessageToBackground(message) {
 
 const callBackgroundService = async (url, body?: {}) => {
   return sendMessageToBackground({ action: url, data: body });
-};
-
-const getAllDataFromModal = async () => {
-  const viewPortSize = getScreenDimensions();
-  const country = await getGeolocationDetails();
-  const responseData = {
-    viewPortSize,
-    country,
-  };
-  return responseData;
 };
 
 const showModalByType = async (type, enableAudio = null) => {
@@ -114,7 +99,6 @@ const submitVideoFromExtension = async () => {
 export {
   checkChecks,
   showModalByType,
-  getAllDataFromModal,
   sendSettingData,
   getSettingData,
   toggleRecording,

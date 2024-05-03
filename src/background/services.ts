@@ -442,7 +442,6 @@ const showInstantReplay = () => {
 export default {
   recordInstantReplayEvent,
   showInstantReplay,
-  getAllDataFromModal,
   scriptInjection,
   consolingLogs,
   userActions,
