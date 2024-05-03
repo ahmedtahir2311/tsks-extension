@@ -95,6 +95,10 @@ const submitVideoFromExtension = async () => {
   const resp = await query.get("submitVideoFromExtension");
   return resp;
 };
+const getPersonalInformation = async () => {
+  const resp = await query.get("getPersonalInformation");
+  return resp;
+};
 
 export {
   checkChecks,
@@ -112,4 +116,5 @@ export {
   deleteRecordingFromExtension,
   submitVideoFromExtension,
   showInstantReplay,
+  getPersonalInformation,
 };

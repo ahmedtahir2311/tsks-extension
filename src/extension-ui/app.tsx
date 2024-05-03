@@ -9,7 +9,7 @@ import { setAuthHeader } from "../api/axios-config";
 import { getExtensionData } from "../api/v1/api-services";
 
 import style from "./extension-menu.module.scss";
-import { sendSettingData } from "../common";
+import { getPersonalInformation, sendSettingData } from "../common";
 import { ModeEnum } from "../enums/ModeEnums.enum";
 import { storeToken } from "../utils/access-token-util";
 import InAppLogin from "./pages/in-app-login";
@@ -61,6 +61,7 @@ const App = () => {
   useEffect(() => {
     if (accessToken) {
       fetchData();
+      getPersonalInformation();
     }
   }, [accessToken]);
 
