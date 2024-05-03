@@ -8,6 +8,8 @@ import RecordingTimer from "./recording-timer/screen-timer";
 import InstantReplay from "./instant-replay/instant-replay";
 import style from "./app.scss?inline";
 
+import "../assets/extension-main.css";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css?inline";
 

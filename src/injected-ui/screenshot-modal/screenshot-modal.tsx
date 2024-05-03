@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImageEditor, Modal } from "../../components";
 import { checkChecks } from "../../common";
-import "../../assets/extension-main.css";
 import { reduxStore } from "../../utils/redux-store.util";
 import { STORE_CAPTURING_STATE } from "../../store/actions";
 import { toast } from "react-toastify";

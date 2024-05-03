@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import CountDown from "../../components/countdown";
 
-import style from "./screen-timer.module.scss";
-
 const CountDownTimer = (props) => {
   useEffect(() => {
     setTimeout(() => {
@@ -11,7 +9,7 @@ const CountDownTimer = (props) => {
   }, []);
 
   return (
-    <div className={style.overlay}>
+    <div className={"overlay-recorder"}>
       <CountDown delay={3 || 0} />
     </div>
   );

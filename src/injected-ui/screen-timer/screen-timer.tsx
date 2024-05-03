@@ -16,8 +16,8 @@ function ScreenTimer(props) {
   }, []);
 
   return (
-    <div className={style.overlay}>
-      <div className={style.timer}>
+    <div className={"overlay-screenTimer "}>
+      <div className={"timer"}>
         <CountDown delay={props.delay || 0} />
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import style from "./screenshot-selection.module.scss";
+// import style from "./screenshot-selection.module.scss";
 import { screenshotAction } from "../../common";
 import CountDown from "../../components/countdown";
 import { reduxStore } from "../../utils/redux-store.util";
@@ -85,7 +85,7 @@ function ScreenshotSelection(props) {
 
   return (
     <>
-      <div ref={overlayRef} className={style.overlay} style={{ pointerEvents }}>
+      <div ref={overlayRef} className={"overlay"} style={{ pointerEvents }}>
         <div
           style={{
             position: "absolute",
@@ -100,7 +100,6 @@ function ScreenshotSelection(props) {
         ></div>
         {pointerEvents === "none" && (
           <div
-            className={style.timer}
             style={{
               position: "absolute",
               top: `${selectionDimensions.y}px`, // Adjust position to compensate for border
