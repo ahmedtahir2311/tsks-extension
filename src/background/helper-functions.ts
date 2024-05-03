@@ -5,8 +5,10 @@ import {
   clearConsoles,
   clearNetworkRequests,
   clearUserActions,
+  setDeviceInfo,
   setExtensionSettings,
   setRecordingTabId,
+  setTabsData,
 } from "../store/actions";
 
 import store from "../store/store";
@@ -101,6 +103,21 @@ export function getScreenDimensions() {
 export const getGeolocationDetails = async () => {
   const location = await storeDataChromeStorage.get("location");
   return String(location);
+};
+export const getGeolocationDetailsByApi = async () => {
+  try {
+    const response = await fetch("http://ip-api.com/json");
+    const data = await response.json();
+    const { country } = data;
+    const location = `${country}`;
+    const generalInfo = await getAllDataFromModal();
+
+    // storeDataChromeStorage.set("location", location);
+    return location;
+  } catch (error) {
+    console.error("Error fetching location details:", error);
+    return "Can't fetch location";
+  }
 };
 
 export const getPersonalInformation = async () => {
@@ -572,4 +589,34 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
 
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
+};
+
+export const getAndStoreBasicData = (tab) => {
+  chrome.tabs.get(tab.tabId, async (openedTab) => {
+    store.dispatch(
+      setTabsData({
+        lastActiveTabId: tab.tabId,
+        ...(tab.windowId ? { lastActiveWindowId: tab.windowId } : {}),
+      })
+    );
+
+    //this Execution is need to to store Tab viewPort and Url
+    const res = await chrome.scripting.executeScript({
+      target: { tabId: tab.tabId },
+      func: () => {
+        const screenWidth = window.screen.width;
+        const screenHeight = window.screen.height;
+        console.log();
+
+        return `${screenWidth}x${screenHeight}`;
+      },
+    });
+    const viewPortSize = res?.[0]?.result || 0;
+    store.dispatch(
+      setDeviceInfo({
+        url: openedTab.url,
+        ...(viewPortSize ? { viewPortSize } : {}),
+      })
+    );
+  });
 };
