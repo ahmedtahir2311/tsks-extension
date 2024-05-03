@@ -24,7 +24,7 @@ import {
   STORE_TOKEN,
   EXTENSION_SETTINGS,
   TABS_INFO,
-} from "./actions";
+} from './actions';
 
 const initialState = {
   recordingMode: null,
@@ -42,7 +42,7 @@ const initialState = {
 
   lastActiveTabId: 0,
   lastActiveWindowId: 0,
-  accessToken: "",
+  accessToken: '',
   extensionSettings: {},
   deviceInfo: {},
   personalInfo: {},
@@ -53,33 +53,37 @@ const initialState = {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
-    videoURL: "",
+    videoURL: '',
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: "",
+    type: '',
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: "",
+    capturedUrl: '',
   },
 };
 
 function appReducer(state = initialState, action) {
   switch (action.type) {
     case RECORD_NEW_EVENT:
+      const now = Date.now();
+      const updatedEvents =
+        state.instantReplays?.[action.payload.tabId]?.filter((event) => {
+          return event?.timestamp && now - event.timestamp <= 300000;
+        }) || [];
+
       return {
         ...state,
         instantReplays: {
           ...state.instantReplays,
-          [action.payload.tabId]: [
-            ...(state.instantReplays?.[action.payload.tabId] || []),
-            action.payload.event,
-          ],
+          [action.payload.tabId]: [...updatedEvents, action.payload.event],
         },
       };
+
     case SET_SCREEN_CAPTURE_ON:
       return {
         ...state,

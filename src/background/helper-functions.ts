@@ -503,7 +503,7 @@ export const checkChecks = async (request) => {
           tabs: tabs,
         },
         ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
-        ...(request?.data?.file.length ? { file: request.data?.file } : {}),
+        ...(request?.data?.file?.length ? { file: request?.data?.file } : {}),
         type: request.data.type,
         source: request.data.source,
         duration: request.data.duration,

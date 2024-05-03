@@ -36,7 +36,6 @@ const injectScript = (file, node, cb) => {
 (async () => {
   const rootElement = document.createElement("div");
   rootElement.id = "cross-check-content-script";
-  rootElement.classList.add("cross-check-content-script");
   document.body.appendChild(rootElement);
   // chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
   //   const currentDomain = window.location.hostname;
