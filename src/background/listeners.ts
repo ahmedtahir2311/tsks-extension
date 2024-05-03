@@ -16,9 +16,9 @@ let tabsCaptured = [];
 
 export default () => {
   // Event listener for tab activation
-  chrome.tabs.onActivated.addListener((tab) => {
-    getAndStoreBasicData(tab);
-
+  chrome.tabs.onActivated.addListener(async (tab) => {
+    await getAndStoreBasicData();
+    console.log("onActivated");
     chrome.tabs.get(tab.tabId, async (openedTab) => {
       if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);
@@ -34,7 +34,8 @@ export default () => {
   });
 
   chrome.tabs.onUpdated.addListener((tab) => {
-    getAndStoreBasicData({ tabId: tab });
+    getAndStoreBasicData();
+    console.log("OnUpdate");
   });
 
   chrome.runtime.onInstalled.addListener(async () => {

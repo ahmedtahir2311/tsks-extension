@@ -580,18 +580,20 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   }
 };
 
-export const getAndStoreBasicData = (tab) => {
-  chrome.tabs.get(tab.tabId, async (openedTab) => {
+export const getAndStoreBasicData = async () => {
+  let queryOptions = { active: true, lastFocusedWindow: true };
+  chrome.tabs.query(queryOptions, async ([tab]) => {
+    if (chrome.runtime.lastError) console.error(chrome.runtime.lastError);
+
     store.dispatch(
       setTabsData({
-        lastActiveTabId: tab.tabId,
+        lastActiveTabId: tab.id,
         ...(tab.windowId ? { lastActiveWindowId: tab.windowId } : {}),
       })
     );
 
-    //this Execution is need to to store Tab viewPort and Url
     const res = await chrome.scripting.executeScript({
-      target: { tabId: tab.tabId },
+      target: { tabId: tab.id },
       func: () => {
         const screenWidth = window.screen.width;
         const screenHeight = window.screen.height;
@@ -601,9 +603,10 @@ export const getAndStoreBasicData = (tab) => {
       },
     });
     const viewPortSize = res?.[0]?.result || 0;
+
     store.dispatch(
       setDeviceInfo({
-        url: openedTab.url,
+        url: tab.url,
         ...(viewPortSize ? { viewPortSize } : {}),
       })
     );
