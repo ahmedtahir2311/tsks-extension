@@ -363,7 +363,6 @@ const toggleAudioMic = async () => {
 
   const state = store.getState();
   const enableMic = state.capturingState.enableMic;
-  console.log(enableMic);
 
   store.dispatch(
     capturingState({
