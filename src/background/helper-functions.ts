@@ -1,17 +1,19 @@
-import { API_BASE_URL } from '../constants/secrets';
+import { API_BASE_URL } from "../constants/secrets";
 
 import {
   capturingState,
   clearConsoles,
   clearNetworkRequests,
   clearUserActions,
+  setDeviceInfo,
   setExtensionSettings,
+  setPersonalInfo,
   setRecordingTabId,
-} from '../store/actions';
+  setTabsData,
+} from "../store/actions";
 
-import store from '../store/store';
-import { storeDataChromeStorage } from '../utils/access-token-util';
-import { receivingRequest, getAllDataFromModal } from './services';
+import store from "../store/store";
+import { receivingRequest } from "./services";
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -23,28 +25,28 @@ export const getCurrentTabURL = async () => {
 //get platformInfo
 function getOSVersion() {
   const userAgent = navigator.userAgent;
-  let osVersion = '';
-  if (userAgent.includes('Windows NT')) {
-    osVersion = userAgent.split('Windows NT')[1].split(';')[0];
-  } else if (userAgent.includes('Mac OS X')) {
-    osVersion = userAgent.split('Mac OS X')[1].split(')')[0];
-  } else if (userAgent.includes('Linux')) {
-    osVersion = 'Linux';
+  let osVersion = "";
+  if (userAgent.includes("Windows NT")) {
+    osVersion = userAgent.split("Windows NT")[1].split(";")[0];
+  } else if (userAgent.includes("Mac OS X")) {
+    osVersion = userAgent.split("Mac OS X")[1].split(")")[0];
+  } else if (userAgent.includes("Linux")) {
+    osVersion = "Linux";
   } else {
-    osVersion = '';
+    osVersion = "";
   }
-  return osVersion.replace(/_/g, '.');
+  return osVersion.replace(/_/g, ".");
 }
 
 export const platformInfoHandler = async () => {
   const platformInfo = await chrome.runtime.getPlatformInfo();
   const platformNameMap = {
-    mac: 'Mac OS',
-    win: 'Windows',
-    android: 'Android',
-    cros: 'Chrome OS',
-    linux: 'Linux',
-    openbsd: 'OpenBSD',
+    mac: "Mac OS",
+    win: "Windows",
+    android: "Android",
+    cros: "Chrome OS",
+    linux: "Linux",
+    openbsd: "OpenBSD",
   };
   const formattedDeviceInfo = `${
     platformNameMap[platformInfo.os] || platformInfo.os
@@ -56,34 +58,34 @@ export const platformInfoHandler = async () => {
 export function getBrowserInfo() {
   const userAgent = navigator.userAgent;
   let browserName = navigator.appName;
-  let fullVersion = '';
+  let fullVersion = "";
 
-  if (userAgent.includes('OPR/')) {
-    browserName = 'Opera';
-    fullVersion = userAgent.split('OPR/')[1].split(' ')[0];
-  } else if (userAgent.includes('Edg/')) {
-    browserName = 'Microsoft Edge';
-    fullVersion = userAgent.split('Edg/')[1].split(' ')[0];
-  } else if (userAgent.includes('Chrome')) {
-    browserName = 'Chrome';
-    fullVersion = userAgent.split('Chrome/')[1].split(' ')[0];
-  } else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) {
-    browserName = 'Safari';
-    fullVersion = userAgent.split('Version/')[1].split(' ')[0];
-  } else if (userAgent.includes('Firefox')) {
-    browserName = 'Firefox';
-    fullVersion = userAgent.split('Firefox/')[1].split(' ')[0];
-  } else if (userAgent.includes('MSIE')) {
-    browserName = 'Internet Explorer';
-    fullVersion = userAgent.split('MSIE ')[1].split(';')[0];
-  } else if (userAgent.includes('Trident')) {
-    browserName = 'Internet Explorer';
-    fullVersion = userAgent.split('rv:')[1].split(')')[0];
+  if (userAgent.includes("OPR/")) {
+    browserName = "Opera";
+    fullVersion = userAgent.split("OPR/")[1].split(" ")[0];
+  } else if (userAgent.includes("Edg/")) {
+    browserName = "Microsoft Edge";
+    fullVersion = userAgent.split("Edg/")[1].split(" ")[0];
+  } else if (userAgent.includes("Chrome")) {
+    browserName = "Chrome";
+    fullVersion = userAgent.split("Chrome/")[1].split(" ")[0];
+  } else if (userAgent.includes("Safari") && !userAgent.includes("Chrome")) {
+    browserName = "Safari";
+    fullVersion = userAgent.split("Version/")[1].split(" ")[0];
+  } else if (userAgent.includes("Firefox")) {
+    browserName = "Firefox";
+    fullVersion = userAgent.split("Firefox/")[1].split(" ")[0];
+  } else if (userAgent.includes("MSIE")) {
+    browserName = "Internet Explorer";
+    fullVersion = userAgent.split("MSIE ")[1].split(";")[0];
+  } else if (userAgent.includes("Trident")) {
+    browserName = "Internet Explorer";
+    fullVersion = userAgent.split("rv:")[1].split(")")[0];
   } else {
-    fullVersion = 'unknown';
+    fullVersion = "unknown";
   }
 
-  if (fullVersion == 'unknown' || fullVersion == '') {
+  if (fullVersion == "unknown" || fullVersion == "") {
     fullVersion = navigator.appVersion;
   }
 
@@ -98,15 +100,19 @@ export function getScreenDimensions() {
   return `${screenWidth}x${screenHeight}`;
 }
 
-export const getGeolocationDetails = async () => {
-  const location = await storeDataChromeStorage.get('location');
-  return String(location);
+export const getGeolocationDetailsByApi = async () => {
+  try {
+    const response = await fetch("http://ip-api.com/json");
+    const data = await response.json();
+    const { country } = data;
+    const location = `${country}`;
+    return location;
+  } catch (error) {
+    console.error("Error fetching location details:", error);
+    return "Can't fetch location";
+  }
 };
 
-export const getPersonalInformation = async () => {
-  const personalData = await storeDataChromeStorage.get('personalData');
-  return personalData;
-};
 interface NetworkInformation {
   type: string; // e.g., "wifi", "cellular", "ethernet"
   downlink: number; // estimated effective bandwidth in megabits per second
@@ -116,18 +122,18 @@ interface NetworkInformation {
 
 //get Connection Speed and Type
 export function getInternetSpeedCategory() {
-  if (navigator && 'connection' in navigator) {
+  if (navigator && "connection" in navigator) {
     const { downlink, effectiveType } =
       navigator.connection as NetworkInformation;
-    let connectionSpeed = '';
+    let connectionSpeed = "";
     if (downlink <= 0 || !downlink) {
-      connectionSpeed = 'No Internet';
+      connectionSpeed = "No Internet";
     } else if (downlink <= 10) {
-      connectionSpeed = 'Slow';
+      connectionSpeed = "Slow";
     } else if (downlink >= 10 && downlink <= 100) {
-      connectionSpeed = 'Medium';
+      connectionSpeed = "Medium";
     } else if (downlink >= 100) {
-      connectionSpeed = 'Fast';
+      connectionSpeed = "Fast";
     }
     return `${connectionSpeed} (${effectiveType})`;
   } else {
@@ -144,11 +150,11 @@ export const captureAndSendMessage = async (
   croppedScreenshot
 ) => {
   switch (type) {
-    case 'captureScreenShot':
+    case "captureScreenShot":
       setTimeout(() => {
         chrome.tabs
           .captureVisibleTab(activeTab?.windowId, {
-            format: 'png',
+            format: "png",
           })
           .then((capturedUrl) => {
             store.dispatch(
@@ -158,7 +164,7 @@ export const captureAndSendMessage = async (
                 isDelayed: false,
                 capturedUrl,
                 delay: 0,
-                type: 'Screenshot',
+                type: "Screenshot",
               })
             );
             chrome.tabs.sendMessage(activeTab.id, {
@@ -168,11 +174,11 @@ export const captureAndSendMessage = async (
           })
           .catch((error) => {
             // Handle any errors that occur during capture
-            console.error('Error capturing the tab: ', error);
+            console.error("Error capturing the tab: ", error);
           });
       }, delay * 1000);
       break;
-    case 'captureFullPageScreenshot':
+    case "captureFullPageScreenshot":
       setTimeout(() => {
         captureFullPage(activeTab.id, activeTab?.windowId, (images) => {
           store.dispatch(
@@ -183,7 +189,7 @@ export const captureAndSendMessage = async (
               isDelayed: false,
               capturedUrl: images,
               delay: 0,
-              type: 'Screenshot',
+              type: "Screenshot",
             })
           );
           chrome.tabs.sendMessage(activeTab.id, {
@@ -193,11 +199,11 @@ export const captureAndSendMessage = async (
         });
       }, delay * 1000);
       break;
-    case 'captureSelectedArea':
+    case "captureSelectedArea":
       setTimeout(() => {
         chrome.tabs
           .captureVisibleTab(activeTab?.windowId, {
-            format: 'png',
+            format: "png",
           })
           .then((capturedUrl) => {
             chrome.scripting.executeScript({
@@ -208,11 +214,11 @@ export const captureAndSendMessage = async (
                 img.src = capturedUrl;
                 img.onload = () => {
                   const scalingFactor = window.devicePixelRatio || 1;
-                  const canvas = document.createElement('canvas');
+                  const canvas = document.createElement("canvas");
 
                   canvas.width = selectionDimensions.width * scalingFactor;
                   canvas.height = selectionDimensions.height * scalingFactor;
-                  const ctx = canvas.getContext('2d');
+                  const ctx = canvas.getContext("2d");
 
                   ctx.drawImage(
                     img,
@@ -228,9 +234,9 @@ export const captureAndSendMessage = async (
 
                   const croppedImageUrl = canvas.toDataURL();
                   chrome.runtime.sendMessage({
-                    action: 'screenshotAction',
+                    action: "screenshotAction",
                     data: {
-                      type: 'screenshotCropped',
+                      type: "screenshotCropped",
                       croppedImageUrl: croppedImageUrl,
                     },
                   });
@@ -240,7 +246,7 @@ export const captureAndSendMessage = async (
           });
       }, delay * 1000 || 300);
       break;
-    case 'screenshotCropped':
+    case "screenshotCropped":
       store.dispatch(
         capturingState({
           isSelecting: false,
@@ -248,11 +254,11 @@ export const captureAndSendMessage = async (
           isDelayed: false,
           capturedUrl: croppedScreenshot,
           delay: 0,
-          type: 'Screenshot',
+          type: "Screenshot",
         })
       );
       chrome.tabs.sendMessage(activeTab.id, {
-        action: 'captureScreenShot',
+        action: "captureScreenShot",
         data: { type: type, captureUrl: croppedScreenshot },
       });
       break;
@@ -279,10 +285,10 @@ function captureFullPage(tabId, windowId, callback) {
 
                 const computedStyle = window.getComputedStyle(currentElement);
                 if (
-                  computedStyle.overflow === 'scroll' ||
-                  computedStyle.overflow === 'auto'
+                  computedStyle.overflow === "scroll" ||
+                  computedStyle.overflow === "auto"
                 ) {
-                  if (computedStyle.display !== 'none') {
+                  if (computedStyle.display !== "none") {
                     var hasVerticalScrollbar =
                       currentElement.scrollHeight > currentElement.clientHeight;
                     if (hasVerticalScrollbar) return currentElement;
@@ -328,10 +334,10 @@ function captureFullPage(tabId, windowId, callback) {
 
                 const computedStyle = window.getComputedStyle(currentElement);
                 if (
-                  computedStyle.overflow === 'scroll' ||
-                  computedStyle.overflow === 'auto'
+                  computedStyle.overflow === "scroll" ||
+                  computedStyle.overflow === "auto"
                 ) {
-                  if (computedStyle.display !== 'none') {
+                  if (computedStyle.display !== "none") {
                     var hasVerticalScrollbar =
                       currentElement.scrollHeight > currentElement.clientHeight;
                     if (hasVerticalScrollbar) return currentElement;
@@ -374,7 +380,7 @@ function captureFullPage(tabId, windowId, callback) {
 
         chrome.tabs.captureVisibleTab(
           windowId,
-          { format: 'png' },
+          { format: "png" },
           (dataUrl) => {
             images.push(dataUrl);
 
@@ -401,10 +407,10 @@ function captureFullPage(tabId, windowId, callback) {
                         const computedStyle =
                           window.getComputedStyle(currentElement);
                         if (
-                          computedStyle.overflow === 'scroll' ||
-                          computedStyle.overflow === 'auto'
+                          computedStyle.overflow === "scroll" ||
+                          computedStyle.overflow === "auto"
                         ) {
-                          if (computedStyle.display !== 'none') {
+                          if (computedStyle.display !== "none") {
                             var hasVerticalScrollbar =
                               currentElement.scrollHeight >
                               currentElement.clientHeight;
@@ -457,39 +463,39 @@ function captureFullPage(tabId, windowId, callback) {
   scrollToTop(() => scrollAndCapture());
 }
 
-export const sendSettingData = async (request, sender) => {
+export const sendSettingData = async (request) => {
   return store.dispatch(setExtensionSettings(request.data));
 };
 
-export const getSettingData = async (request, sender) => {
+export const getSettingData = async () => {
   const states = store.getState();
   return states.extensionSettings;
 };
 
-export const checkChecks = async (request, sender) => {
+export const checkChecks = async (request) => {
   try {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
     const { consoles, networkRequests, userActions, tabs } = store.getState();
     const deviceInfo = states.deviceInfo;
-    const token = await chrome.storage.local.get('accessToken');
+    const token = await chrome.storage.local.get("accessToken");
     const AuthorizationToken = token.accessToken || states.accessToken;
     const headers = {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     };
 
     if (token?.accessToken) {
-      headers['Authorization'] = AuthorizationToken;
+      headers["Authorization"] = AuthorizationToken;
     }
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify({
         url: deviceInfo.url,
         device: deviceInfo.device,
         browser: deviceInfo.browser,
         viewPortSize: deviceInfo.viewPortSize,
         networkSpeed: deviceInfo.networkSpeed,
-        country: deviceInfo.country,
+        country: deviceInfo.location,
         devtools: {
           networks: networkRequests,
           consoles: consoles,
@@ -522,7 +528,7 @@ export const checkChecks = async (request, sender) => {
         : { msg: responseData.msg }; // Return the response if the request was successful
     } else {
       const errorMessage: any =
-        Object.values(responseData.error)[0] || 'Network Error'; // Extract the error message
+        Object.values(responseData.error)[0] || "Network Error"; // Extract the error message
       throw new Error(errorMessage);
     }
   } catch (error) {
@@ -571,5 +577,76 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
     };
 
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
+  }
+};
+
+export const getAndStoreBasicData = async () => {
+  let queryOptions = { active: true, lastFocusedWindow: true };
+  chrome.tabs.query(queryOptions, async ([tab]) => {
+    if (chrome.runtime.lastError) console.error(chrome.runtime.lastError);
+
+    store.dispatch(
+      setTabsData({
+        lastActiveTabId: tab.id,
+        ...(tab.windowId ? { lastActiveWindowId: tab.windowId } : {}),
+      })
+    );
+
+    const res = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () => {
+        const screenWidth = window.screen.width;
+        const screenHeight = window.screen.height;
+        console.log();
+
+        return `${screenWidth}x${screenHeight}`;
+      },
+    });
+    const viewPortSize = res?.[0]?.result || 0;
+
+    store.dispatch(
+      setDeviceInfo({
+        url: tab.url,
+        ...(viewPortSize ? { viewPortSize } : {}),
+      })
+    );
+  });
+};
+
+export const getPersonalInformation = async () => {
+  try {
+    const states = store.getState();
+    const token = await chrome.storage.local.get("accessToken");
+    const AuthorizationToken = token.accessToken || states.accessToken;
+
+    const headers = {
+      "Content-Type": "application/json",
+    };
+
+    if (token?.accessToken) {
+      headers["Authorization"] = AuthorizationToken;
+    }
+
+    const res = await fetch(`${API_BASE_URL}/api/extension/get-my-data`, {
+      method: "GET",
+
+      headers: headers,
+    });
+    const responseData = await res.json();
+    if (res.ok && responseData?.user) {
+      store.dispatch(
+        setPersonalInfo({
+          ...responseData?.user,
+        })
+      );
+      return responseData?.user;
+    } else {
+      const errorMessage: any =
+        Object.values(responseData.error)[0] || "Network Error"; // Extract the error message
+      throw new Error(errorMessage);
+    }
+  } catch (error) {
+    console.error(error);
+    return { error: error.message };
   }
 };

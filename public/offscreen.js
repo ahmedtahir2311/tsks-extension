@@ -26,7 +26,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         break;
       case "toggle-audio-mic":
         toggleAudio();
-        sendResponse({ status: recorder.state });
+        sendResponse({ status: recorder });
         return true;
       default:
         throw new Error("Unrecognized message:", message.type);

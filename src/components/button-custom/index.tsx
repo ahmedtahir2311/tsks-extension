@@ -1,12 +1,12 @@
-import style from './button.module.scss';
-import DotLoader from '../dot-loader';
+// import style from './button.module.scss';
+import DotLoader from "../dot-loader";
 
 export interface ButtonCustomProps {
   text?: string;
   iconStart?: any;
   iconEnd?: any;
   handleClick?: () => void;
-  type?: 'button' | 'submit' | 'reset';
+  type?: "button" | "submit" | "reset";
   className?: string;
   isLoading?: boolean;
   btnClass?: string;
@@ -43,26 +43,28 @@ const Button = ({
   return (
     <>
       <button
-        className={`${style.btn} ${btnClass}`}
+        className={`${"crosscheck-btn"} ${btnClass}`}
         type={type}
         form={form}
         onClick={handleClick}
         disabled={disabled}
         style={{
           width,
-          pointerEvents: disabled ? 'none' : 'auto',
-          backgroundColor: disabled ? '#9C1E09' : '',
-          color: disabled ? '#fff' : '',
+          pointerEvents: disabled ? "none" : "auto",
+          backgroundColor: disabled ? "#9C1E09" : "",
+          color: disabled ? "#fff" : "",
         }}
         {...restOfProps}
       >
-        {iconStart ? iconStart : startCompo ? startCompo : ''}
+        {iconStart ? iconStart : startCompo ? startCompo : ""}
         {text && (
           <>
             {isLoading ? (
               <DotLoader />
             ) : (
-              <span className={`${style.btnTitle} ${className}`}>{text}</span>
+              <span className={`${"crosscheck-btn-title"} ${className}`}>
+                {text}
+              </span>
             )}
           </>
         )}

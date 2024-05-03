@@ -34,19 +34,23 @@ const injectScript = (file, node, cb) => {
 };
 
 (async () => {
-  const rootElement = document.createElement('div');
-  rootElement.id = 'cross-check-content-script';
-  document.body.appendChild(rootElement);
-  chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
-    const currentDomain = window.location.hostname;
-    if (
-      response.data?.alwaysEnableUrls?.find((url) =>
-        url.includes(currentDomain)
-      )
-    )
-      handleReplayRecording();
-  });
-  createRoot(document.getElementById('cross-check-content-script')).render(
+  const shadow = document.createElement('crosscheck-ext');
+  document.body.appendChild(shadow);
+  document.querySelector('crosscheck-ext').attachShadow({ mode: 'open' });
+
+  const rootElement = document.querySelector('crosscheck-ext').shadowRoot;
+
+  // const rootElement = document.createElement("div");
+  // rootElement.id = "cross-check-content-script";
+  // document.body.appendChild(rootElement);
+  // chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
+  //   const currentDomain = window.location.hostname;
+  //   if (
+  //     response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+  //   )
+  //     handleReplayRecording();
+  // });
+  createRoot(rootElement).render(
     <React.StrictMode>
       <InjectedApp />
     </React.StrictMode>
@@ -70,13 +74,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-const handleReplayRecording = () => {
-  record({
-    emit: (event) => {
-      chrome.runtime.sendMessage({
-        action: 'recordInstantReplayEvent',
-        event,
-      });
-    },
-  });
-};
+// const handleReplayRecording = () => {
+//   record({
+//     emit: (event) => {
+//       chrome.runtime.sendMessage({
+//         action: "recordInstantReplayEvent",
+//         event,
+//       });
+//     },
+//     ignoreClass: "cross-check-content-script",
+//   });
+// };

@@ -2,6 +2,9 @@ import { CROSSCHECK_WEBSITE } from "../constants/secrets";
 import { setDeviceInfo, setTabsData } from "../store/actions";
 import store from "../store/store";
 import {
+  getAndStoreBasicData,
+  getGeolocationDetailsByApi,
+  getPersonalInformation,
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
@@ -13,16 +16,9 @@ let tabsCaptured = [];
 
 export default () => {
   // Event listener for tab activation
-  chrome.tabs.onActivated.addListener((tab) => {
-    chrome.tabs.get(tab.tabId, (openedTab) => {
-      store.dispatch(
-        setTabsData({
-          lastActiveTabId: tab.tabId,
-          lastActiveWindowId: tab.windowId,
-        })
-      );
-      store.dispatch(setDeviceInfo({ url: openedTab.url }));
-
+  chrome.tabs.onActivated.addListener(async (tab) => {
+    await getAndStoreBasicData();
+    chrome.tabs.get(tab.tabId, async (openedTab) => {
       if (store.getState().isScreenCaptureOn) {
         tabsCaptured.push(openedTab);
 
@@ -36,9 +32,15 @@ export default () => {
     });
   });
 
+  chrome.tabs.onUpdated.addListener((tab) => {
+    getAndStoreBasicData();
+  });
+
   chrome.runtime.onInstalled.addListener(async () => {
     const res = await getAllDataFromModal();
-    store.dispatch(setDeviceInfo(res));
+    const location = await getGeolocationDetailsByApi();
+    await getPersonalInformation();
+    store.dispatch(setDeviceInfo({ ...res, location }));
     console.log("Extension installed");
   });
 

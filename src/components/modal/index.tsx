@@ -1,8 +1,7 @@
-import style from './modal.module.scss';
-import NewCrossIcon from '../../assets/icons/new-cross-icon';
-import DownloadIcon from '../../assets/icons/download-icon';
+import NewCrossIcon from "../../assets/icons/new-cross-icon";
+import DownloadIcon from "../../assets/icons/download-icon";
 
-import { Comments, CustomButton } from '../../components';
+import { Comments, CustomButton } from "../../components";
 
 const Modal = ({
   isModalOpen,
@@ -19,28 +18,24 @@ const Modal = ({
 }) => {
   if (!isModalOpen) return null;
   return (
-    <div className={style.modal}>
-      <div
-        className={`${style.modalContent} ${
-          allowComments && style.modalContent2
-        }`}
-      >
-        <div className={style.crossIcon} onClick={handleClose}>
+    <div className={"crosscheck-modal "}>
+      <div className={`modal-content ${allowComments && "modal-content2"}`}>
+        <div className={"cross-icon"} onClick={handleClose}>
           <NewCrossIcon />
         </div>
         <div
           style={{
-            width: '100%',
-            marginBottom: '20px',
-            height: '80vh',
-            display: 'flex',
-            alignItems: 'flex-start',
+            width: "100%",
+            marginBottom: "20px",
+            height: "80vh",
+            display: "flex",
+            alignItems: "flex-start",
           }}
         >
-          <div className={style.children}> {children}</div>
+          <div className={"crosscheck-children"}> {children}</div>
 
           {allowComments && (
-            <div className={style.comments}>
+            <div className={"crosscheck-comments"}>
               <Comments
                 handleDownload={handleDownload}
                 allowCopy={allowCopy}
@@ -53,9 +48,9 @@ const Modal = ({
         </div>
 
         {!allowComments && (
-          <div className={style.modalFooter}>
+          <div className={"crosscheck-footer-modal"}>
             {allowDownload && (
-              <div className={style.downloadButton} onClick={handleDownload}>
+              <div className={"download-button"} onClick={handleDownload}>
                 <DownloadIcon />
               </div>
             )}
@@ -64,12 +59,12 @@ const Modal = ({
               <CustomButton
                 text="Copy Image"
                 handleClick={handleCopy}
-                btnClass={style.btnClass}
+                btnClass={"btn-class"}
               />
             )}
 
             <CustomButton
-              text={'Create'}
+              text={"Create"}
               handleClick={handleCreate}
               disabled={isSubmitting}
               isLoading={isSubmitting}

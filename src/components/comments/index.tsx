@@ -1,13 +1,10 @@
 import React, { useState } from "react";
 
-import attachICON from "../../assets/icons/AttachFile.svg";
-
-import NewCrossIcon from "../../assets/icons/new-cross-icon";
 import DownloadIcon from "../../assets/icons/download-icon";
 import GeneralInfo from "./general-info";
-import style from "./style.module.scss";
 import { CustomButton } from "..";
 import FileInput from "../file-input";
+import AttachFile from "../../assets/icons/attach-file";
 
 const Index = ({
   handleDownload,
@@ -35,21 +32,21 @@ const Index = ({
     await handleCreate({ comment: text, file: files });
   };
   return (
-    <div className={style.main}>
+    <div className={"comment-main"}>
       <GeneralInfo />
-      <div className={style.separator} />
+      <div className={"separator"} />
 
       <textarea
         rows={10}
         placeholder="Write your Comment here"
-        className={style.area}
+        className={"area"}
         onChange={textChangeHandler}
         value={text}
       />
 
-      <div className={style.files}>
+      <div className={"comment-files"}>
         {files?.map((x) => {
-          return <p className={style.textSm}>{x.fileName}</p>;
+          return <p className={"comment-textSm"}>{x.fileName}</p>;
         })}
       </div>
 
@@ -85,20 +82,20 @@ const Index = ({
           "attachment/*": [],
         }}
       >
-        <div className={style.attachment}>
-          <img src={attachICON} alt="image" />
+        <div className={"attachment"}>
+          <AttachFile />
           <input
             type="text"
-            className={style.text}
+            className={"input-text"}
             placeholder="Attach file here"
           />
         </div>
       </FileInput>
 
-      <div className={style.separator} />
+      <div className={"separator"} />
 
-      <div className={style.modalFooter}>
-        <div className={style.downloadButton} onClick={handleDownload}>
+      <div className={"modalFooter"}>
+        <div className={"downloadButton"} onClick={handleDownload}>
           <DownloadIcon />
         </div>
 
@@ -107,7 +104,7 @@ const Index = ({
             <CustomButton
               text="Copy"
               handleClick={handleCopy}
-              btnClass={style.btnClass}
+              btnClass={"btnClass"}
             />
           )}
 

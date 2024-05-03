@@ -6,10 +6,15 @@ import ScreenshotSelection from "./screenshot-selection";
 import ScreenTimer from "./screen-timer/screen-timer";
 import RecordingTimer from "./recording-timer/screen-timer";
 import InstantReplay from "./instant-replay/instant-replay";
-import style from "./app.module.scss";
+
+import style from "./app.scss?inline";
+import style2 from "../assets/extension-main.css?inline";
+import style3 from "tui-image-editor/dist/tui-image-editor.css?inline";
+import style4 from "../assets/image-editor.css?inline";
+import style5 from "../assets/extension-main.css?inline";
 
 import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import "react-toastify/dist/ReactToastify.css?inline";
 
 export default function App() {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
@@ -49,14 +54,14 @@ export default function App() {
             },
           });
           break;
-        case "showInstantReplayPlayer":
-          setUiState({
-            ui: "showInstantReplayPlayer",
-            state: {
-              events: request.data,
-            },
-          });
-          break;
+        // case "showInstantReplayPlayer":
+        //   setUiState({
+        //     ui: "showInstantReplayPlayer",
+        //     state: {
+        //       events: request.data,
+        //     },
+        //   });
+        //   break;
         case "saveVideo":
           setUiState({
             ui: "saveVideo",
@@ -102,41 +107,61 @@ export default function App() {
   };
 
   return (
-    <div>
-      {uiState.ui === "startSelection" && (
-        <ScreenshotSelection {...uiState.state} reset={reset} />
-      )}
-      {uiState.ui === "recordingStarted" && (
-        <ScreenRecording {...uiState.state} reset={reset} />
-      )}
-      {uiState.ui === "captureScreenShot" && (
-        <ScreenshotUI {...uiState.state} reset={reset} />
-      )}
-      {uiState.ui === "saveVideo" && (
-        <VideoUI {...uiState.state} reset={reset} />
-      )}
-      {uiState.ui === "showInstantReplayPlayer" && (
-        <InstantReplay {...uiState.state} reset={reset} />
-      )}
-      {uiState.ui === "startScreenTimer" && (
-        <ScreenTimer {...uiState.state} reset={reset} />
-      )}
-      {uiState.ui === "startRecordingTimer" && <RecordingTimer reset={reset} />}
-      {uiState.ui === "default" && <></>}
-
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-        className={style.toaster}
+    <>
+      {" "}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        @font-face {
+            font-family: 'Public Sans';
+            src: url(https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap));
+        }
+      `,
+        }}
       />
-    </div>
+      <style type="text/css">{style}</style>
+      <style type="text/css">{style2}</style>
+      <style type="text/css">{style3}</style>
+      <style type="text/css">{style4}</style>
+      <style type="text/css">{style5}</style>
+      <div className={"crosscheck-ui"}>
+        {uiState.ui === "startSelection" && (
+          <ScreenshotSelection {...uiState.state} reset={reset} />
+        )}
+        {uiState.ui === "recordingStarted" && (
+          <ScreenRecording {...uiState.state} reset={reset} />
+        )}
+        {uiState.ui === "captureScreenShot" && (
+          <ScreenshotUI {...uiState.state} reset={reset} />
+        )}
+        {uiState.ui === "saveVideo" && (
+          <VideoUI {...uiState.state} reset={reset} />
+        )}
+        {/* {uiState.ui === "showInstantReplayPlayer" && (
+        <InstantReplay {...uiState.state} reset={reset} />
+      )} */}
+        {uiState.ui === "startScreenTimer" && (
+          <ScreenTimer {...uiState.state} reset={reset} />
+        )}
+        {uiState.ui === "startRecordingTimer" && (
+          <RecordingTimer reset={reset} />
+        )}
+        {uiState.ui === "default" && <></>}
+
+        <ToastContainer
+          position="top-right"
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+          className={"toaster"}
+        />
+      </div>
+    </>
   );
 }

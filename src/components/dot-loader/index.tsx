@@ -1,5 +1,4 @@
-import React from 'react';
-import './loader.css'; // Import the CSS file for styling
+import React from "react";
 
 const DotLoader = () => {
   return (

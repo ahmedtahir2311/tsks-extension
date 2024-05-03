@@ -9,7 +9,6 @@ import PausePurpleIcon from "../../assets/icons/pause-purple-icon";
 import ResumeIcon from "../../assets/icons/resume";
 import StopRedIcon from "../../assets/icons/stop-red-icon";
 
-import style from "./style.module.scss";
 import MicOnIcon from "../../assets/icons/mic-icon";
 import { reduxStore } from "../../utils/redux-store.util";
 import { STORE_CAPTURING_STATE, capturingState } from "../../store/actions";
@@ -61,7 +60,9 @@ function ScreenRecording(props) {
   };
 
   const handleAudioPermission = () => {
-    toggleAudioMic();
+    const res = toggleAudioMic();
+
+    console.log({ res });
     setAudioPermission((pre) => !pre);
   };
 
@@ -92,21 +93,19 @@ function ScreenRecording(props) {
 
   return (
     <Draggable handle=".drag-handle">
-      <div className={style.is_recording_container}>
-        <div
-          className={`${style.recording_icons} drag-handle ${style.drag_icon}`}
-        >
+      <div className={"is_recording_container"}>
+        <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
           <DragDropIcon />
         </div>
-        <div className={style.recording_icons} onClick={handlePause}>
+        <div className={"recording_icons"} onClick={handlePause}>
           {isActive ? <PausePurpleIcon /> : <ResumeIcon />}
         </div>
-        <div className={style.recording_icons} onClick={handleStopRecording}>
+        <div className={"recording_icons"} onClick={handleStopRecording}>
           <StopRedIcon />
         </div>
-        <div className={style.recording_icons}>{screenRecordingTime}</div>
-        <div className={style.straightLine}></div>
-        <div className={style.recording_icons} onClick={handleAudioPermission}>
+        <div className={"recording_icons"}>{screenRecordingTime}</div>
+        <div className={"straightLine"}></div>
+        <div className={"recording_icons"} onClick={handleAudioPermission}>
           {audioPermission ? <MicOnIcon isWhite={true} /> : <MicOffIcon />}
         </div>
       </div>
