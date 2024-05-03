@@ -4,6 +4,7 @@ import store from "../store/store";
 import {
   getAndStoreBasicData,
   getGeolocationDetailsByApi,
+  getPersonalInformation,
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
@@ -38,10 +39,10 @@ export default () => {
 
   chrome.runtime.onInstalled.addListener(async () => {
     const res = await getAllDataFromModal();
-
     const location = await getGeolocationDetailsByApi();
-    console.log("Extension installed");
+    await getPersonalInformation();
     store.dispatch(setDeviceInfo({ ...res, location }));
+    console.log("Extension installed");
   });
 
   chrome.runtime.onMessageExternal.addListener(

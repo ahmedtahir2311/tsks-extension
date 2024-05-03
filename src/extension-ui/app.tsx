@@ -6,7 +6,7 @@ import Login from "./pages/login";
 import Setting from "./pages/setting";
 
 import { setAuthHeader } from "../api/axios-config";
-import { getExtensionData, getPesonalInfo } from "../api/v1/api-services";
+import { getExtensionData } from "../api/v1/api-services";
 
 import style from "./extension-menu.module.scss";
 import { sendSettingData } from "../common";
@@ -15,7 +15,7 @@ import { storeToken } from "../utils/access-token-util";
 import InAppLogin from "./pages/in-app-login";
 import ExtensionCapturing from "./pages/extension-capturing";
 import { reduxStore } from "../utils/redux-store.util";
-import { PERSONAL_INFO, STORE_TOKEN } from "../store/actions";
+import { STORE_TOKEN } from "../store/actions";
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>("");
@@ -61,23 +61,8 @@ const App = () => {
   useEffect(() => {
     if (accessToken) {
       fetchData();
-      getPersonalInformation();
     }
   }, [accessToken]);
-
-  const getPersonalInformation = async () => {
-    try {
-      const data = await getPesonalInfo();
-
-      await reduxStore.dispatch({
-        type: PERSONAL_INFO,
-        payload: data.data.user,
-      });
-      return data;
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const fetchData = async () => {
     try {

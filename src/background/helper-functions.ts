@@ -7,12 +7,12 @@ import {
   clearUserActions,
   setDeviceInfo,
   setExtensionSettings,
+  setPersonalInfo,
   setRecordingTabId,
   setTabsData,
 } from "../store/actions";
 
 import store from "../store/store";
-import { storeDataChromeStorage } from "../utils/access-token-util";
 import { receivingRequest } from "./services";
 
 //get current Tab URL
@@ -113,10 +113,6 @@ export const getGeolocationDetailsByApi = async () => {
   }
 };
 
-export const getPersonalInformation = async () => {
-  const personalData = await storeDataChromeStorage.get("personalData");
-  return personalData;
-};
 interface NetworkInformation {
   type: string; // e.g., "wifi", "cellular", "ethernet"
   downlink: number; // estimated effective bandwidth in megabits per second
@@ -467,16 +463,16 @@ function captureFullPage(tabId, windowId, callback) {
   scrollToTop(() => scrollAndCapture());
 }
 
-export const sendSettingData = async (request, sender) => {
+export const sendSettingData = async (request) => {
   return store.dispatch(setExtensionSettings(request.data));
 };
 
-export const getSettingData = async (request, sender) => {
+export const getSettingData = async () => {
   const states = store.getState();
   return states.extensionSettings;
 };
 
-export const checkChecks = async (request, sender) => {
+export const checkChecks = async (request) => {
   try {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
@@ -499,7 +495,7 @@ export const checkChecks = async (request, sender) => {
         browser: deviceInfo.browser,
         viewPortSize: deviceInfo.viewPortSize,
         networkSpeed: deviceInfo.networkSpeed,
-        country: deviceInfo.country,
+        country: deviceInfo.location,
         devtools: {
           networks: networkRequests,
           consoles: consoles,
@@ -612,4 +608,42 @@ export const getAndStoreBasicData = (tab) => {
       })
     );
   });
+};
+
+export const getPersonalInformation = async () => {
+  try {
+    const states = store.getState();
+    const token = await chrome.storage.local.get("accessToken");
+    const AuthorizationToken = token.accessToken || states.accessToken;
+
+    const headers = {
+      "Content-Type": "application/json",
+    };
+
+    if (token?.accessToken) {
+      headers["Authorization"] = AuthorizationToken;
+    }
+
+    const res = await fetch(`${API_BASE_URL}/api/extension/get-my-data`, {
+      method: "GET",
+
+      headers: headers,
+    });
+    const responseData = await res.json();
+    if (res.ok && responseData?.user) {
+      store.dispatch(
+        setPersonalInfo({
+          ...responseData?.user,
+        })
+      );
+      return responseData?.user;
+    } else {
+      const errorMessage: any =
+        Object.values(responseData.error)[0] || "Network Error"; // Extract the error message
+      throw new Error(errorMessage);
+    }
+  } catch (error) {
+    console.error(error);
+    return { error: error.message };
+  }
 };

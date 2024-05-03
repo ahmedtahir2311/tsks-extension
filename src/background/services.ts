@@ -206,15 +206,15 @@ const screenshotAction = async (request, sender) => {
 };
 
 const sendSettingData = async (request, sender) => {
-  return await sendSettings(request, sender);
+  return await sendSettings(request);
 };
 
 const getSettingData = async (request, sender) => {
-  return await getSettings(request, sender);
+  return await getSettings();
 };
 
 const checkChecks = async (request, sender) => {
-  return await checkChecksData(request, sender);
+  return await checkChecksData(request);
 };
 
 const saveVideo = async (request, sender) => {

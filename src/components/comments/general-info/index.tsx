@@ -14,7 +14,7 @@ const GeneralInfo = () => {
     device: "",
     browser: "",
     viewPortSize: "",
-    country: "",
+    location: "",
   });
 
   useEffect(() => {
@@ -85,7 +85,7 @@ const GeneralInfo = () => {
         </div>
         <div className={style.infoFlex}>
           <p className={style.innerP}>Country</p>
-          <p className={style.textSm}>{deviceInfo?.country}</p>
+          <p className={style.textSm}>{deviceInfo?.location}</p>
         </div>
       </div>
     </div>
@@ -104,5 +104,5 @@ type deviceProps = {
   device: string;
   browser: string;
   viewPortSize: string;
-  country: string;
+  location: string;
 };
