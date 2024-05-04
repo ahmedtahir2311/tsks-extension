@@ -585,15 +585,16 @@ export const getAndStoreBasicData = async () => {
   chrome.tabs.query(queryOptions, async ([tab]) => {
     if (chrome.runtime.lastError) console.error(chrome.runtime.lastError);
 
-    store.dispatch(
-      setTabsData({
-        lastActiveTabId: tab.id,
-        ...(tab.windowId ? { lastActiveWindowId: tab.windowId } : {}),
-      })
-    );
-    if (!tab.url?.startsWith('chrome://')) {
+    if (tab && !tab?.url?.startsWith('chrome://')) {
+      store.dispatch(
+        setTabsData({
+          lastActiveTabId: tab?.id,
+          ...(tab?.windowId ? { lastActiveWindowId: tab?.windowId } : {}),
+        })
+      );
+
       const res = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
+        target: { tabId: tab?.id },
         func: () => {
           const screenWidth = window.screen.width;
           const screenHeight = window.screen.height;
@@ -605,7 +606,7 @@ export const getAndStoreBasicData = async () => {
 
       store.dispatch(
         setDeviceInfo({
-          url: tab.url,
+          url: tab?.url,
           ...(viewPortSize ? { viewPortSize } : {}),
         })
       );
