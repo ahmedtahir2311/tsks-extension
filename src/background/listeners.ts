@@ -5,6 +5,7 @@ import {
   getAndStoreBasicData,
   getGeolocationDetailsByApi,
   getPersonalInformation,
+  injectContentScript,
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
@@ -17,19 +18,24 @@ let tabsCaptured = [];
 export default () => {
   // Event listener for tab activation
   chrome.tabs.onActivated.addListener(async (tab) => {
-    await getAndStoreBasicData();
-    chrome.tabs.get(tab.tabId, async (openedTab) => {
-      if (store.getState().isScreenCaptureOn) {
-        tabsCaptured.push(openedTab);
+    const activeTab = await chrome.tabs.get(tab.tabId);
+    if (activeTab.url && !activeTab.url.startsWith('chrome://')) {
+      injectContentScript(tab.tabId);
+      await getAndStoreBasicData();
+    }
 
-        if (
-          store.getState().recordingMode === 'desktopRecording' &&
-          !(openedTab.url.includes('chrome://') || openedTab.url === '')
-        ) {
-          startDevtoolsCapture(openedTab.id, null);
-        }
+    // chrome.tabs.get(tab.tabId, async (openedTab) => {
+    if (store.getState().isScreenCaptureOn) {
+      tabsCaptured.push(activeTab);
+
+      if (
+        store.getState().recordingMode === 'desktopRecording' &&
+        !(activeTab.url.includes('chrome://') || activeTab.url === '')
+      ) {
+        startDevtoolsCapture(openedTab.id, null);
       }
-    });
+    }
+    // });
   });
 
   chrome.runtime.onInstalled.addListener(async () => {
@@ -87,10 +93,17 @@ export default () => {
     return true; // Indicates async response
   });
 
-  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     if (changeInfo.status === 'complete') getAndStoreBasicData();
     if (store.getState().isScreenCaptureOn) {
       startDevtoolsCapture(tabId, null);
+    }
+    if (
+      changeInfo.status === 'complete' &&
+      tab.url &&
+      !tab.url.startsWith('chrome://')
+    ) {
+      injectContentScript(tabId);
     }
   });
 

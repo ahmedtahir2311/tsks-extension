@@ -35,12 +35,6 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self';"
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["src/content-scripts/content-script.tsx"]
-    }
-  ],
   "web_accessible_resources": [
     {
       "resources": ["assets/crosscheck-devtools.js", "permissions.js"],

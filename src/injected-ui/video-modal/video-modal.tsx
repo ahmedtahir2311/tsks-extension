@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '../../components';
 import { checkChecks } from '../../common';
 
@@ -177,6 +177,11 @@ function VideoUI(props) {
     props.reset();
   };
 
+  const durationTime = useMemo(
+    () => formatTime(duration.toFixed(2)),
+    [duration]
+  );
+
   return (
     <div className="crosscheck-modal" style={{ position: 'relative' }}>
       <Modal
@@ -203,7 +208,7 @@ function VideoUI(props) {
           </video>
         </div>
         <div>
-          <p className={'duration'}>{duration.toFixed(2)} seconds</p>
+          <p className={'duration'}>{durationTime}</p>
           <div className={'flexClass'}>
             <button onClick={togglePlayPause} className={'btnClass'}>
               {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
@@ -226,3 +231,10 @@ function VideoUI(props) {
 }
 
 export default VideoUI;
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  if (minutes === 0) return `${remainingSeconds.toFixed(1)} seconds`;
+  return `${minutes} minutes ${remainingSeconds.toFixed(1)} seconds`;
+}

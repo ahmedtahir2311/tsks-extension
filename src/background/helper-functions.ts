@@ -583,8 +583,6 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
 export const getAndStoreBasicData = async () => {
   let queryOptions = { active: true, lastFocusedWindow: true };
   chrome.tabs.query(queryOptions, async ([tab]) => {
-    if (chrome.runtime.lastError) console.error(chrome.runtime.lastError);
-
     if (tab && !tab?.url?.startsWith('chrome://')) {
       store.dispatch(
         setTabsData({
@@ -651,3 +649,31 @@ export const getPersonalInformation = async () => {
     return { error: error.message };
   }
 };
+
+export async function injectContentScript(tabId: number) {
+  try {
+    // Attempt to execute a small script to check if your content script is loaded
+    await chrome.scripting
+      .executeScript({
+        target: { tabId: tabId },
+        func: () => {
+          return window.hasOwnProperty('crosscheckExtensionCSLoaded');
+        },
+      })
+      .then((results) => {
+        // Check if the script is already loaded based on the results
+        if (results[0].result) {
+          console.log('Content script already injected.');
+        } else {
+          console.log('Injecting content script.');
+          // If not loaded, inject the content script
+          chrome.scripting.executeScript({
+            target: { tabId: tabId },
+            files: ['assets/content-script.tsx-loader.js'],
+          });
+        }
+      });
+  } catch (error) {
+    console.error('Error injecting content script: ', error);
+  }
+}

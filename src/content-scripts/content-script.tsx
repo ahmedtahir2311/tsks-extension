@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client';
 import '../assets/injection-main.css';
 import InjectedApp from '../injected-ui/index';
 
+window.crosscheckExtensionCSLoaded = true;
+
 console.info(
   'Crosscheck Devtools is capturing all logs, and network requests! when you start recording'
 );
@@ -34,11 +36,14 @@ const injectScript = (file, node, cb) => {
 };
 
 (async () => {
-  const shadow = document.createElement('crosscheck-ext');
-  document.body.appendChild(shadow);
-  document.querySelector('crosscheck-ext').attachShadow({ mode: 'open' });
+  const shadowHost = document.createElement('crosscheck-ext');
+  document.body.appendChild(shadowHost);
 
-  const rootElement = document.querySelector('crosscheck-ext').shadowRoot;
+  if (!shadowHost.shadowRoot) {
+    shadowHost.attachShadow({ mode: 'open' });
+  }
+
+  const rootElement = shadowHost.shadowRoot;
 
   // const rootElement = document.createElement("div");
   // rootElement.id = "cross-check-content-script";
