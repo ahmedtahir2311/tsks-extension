@@ -1,9 +1,9 @@
 import React from 'react';
-import { record } from 'rrweb';
 import { createRoot } from 'react-dom/client';
 import '../assets/injection-main.css';
 import InjectedApp from '../injected-ui/index';
 
+//@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
 
 console.info(
@@ -11,9 +11,9 @@ console.info(
 );
 
 const injectScript = (file, node, cb) => {
-  const scriptId = 'inject-script-id'; // Unique ID for the script element
+  const scriptId = 'inject-script-id';
   if (document.getElementById(scriptId)) {
-    cb(); // Call callback immediately if already injected
+    cb();
     return;
   }
   const th = document.getElementsByTagName(node)[0];
@@ -44,17 +44,6 @@ const injectScript = (file, node, cb) => {
   }
 
   const rootElement = shadowHost.shadowRoot;
-
-  // const rootElement = document.createElement("div");
-  // rootElement.id = "cross-check-content-script";
-  // document.body.appendChild(rootElement);
-  // chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
-  //   const currentDomain = window.location.hostname;
-  //   if (
-  //     response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
-  //   )
-  //     handleReplayRecording();
-  // });
 
   const style = document.createElement('style');
   style.textContent = `
@@ -88,15 +77,3 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     window.postMessage({ type: 'FROM_EXTENSION', action: message.action }, '*');
   }
 });
-
-// const handleReplayRecording = () => {
-//   record({
-//     emit: (event) => {
-//       chrome.runtime.sendMessage({
-//         action: "recordInstantReplayEvent",
-//         event,
-//       });
-//     },
-//     ignoreClass: "cross-check-content-script",
-//   });
-// };

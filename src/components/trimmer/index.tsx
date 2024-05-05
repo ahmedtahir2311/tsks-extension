@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
-import useTrimHandles from "./use-trim-handle";
+import useTrimHandles from './use-trim-handle';
 
 const Trimmer = ({
   duration,
@@ -21,24 +21,25 @@ const Trimmer = ({
   useEffect(() => {
     const handleTimeUpdate = () => {
       if (!videoRef.current) return;
-      const progress =
-        ((type === "video" ? videoRef.current.currentTime : currentTime) /
+      let progress =
+        ((type === 'video' ? videoRef.current.currentTime : currentTime) /
           duration) *
         100;
+      progress = Math.max(0, Math.min(100, progress));
       playheadRef.current.style.left = `${progress}%`;
     };
 
-    if (type === "video") {
-      videoRef.current.addEventListener("timeupdate", handleTimeUpdate);
+    if (type === 'video') {
+      videoRef.current.addEventListener('timeupdate', handleTimeUpdate);
     } else {
       videoRef.current?.addEventListener(
-        "ui-update-progress",
+        'ui-update-progress',
         handleTimeUpdate
       );
     }
     return () => {
-      if (type === "video") {
-        videoRef?.current?.removeEventListener("timeupdate", handleTimeUpdate);
+      if (type === 'video') {
+        videoRef?.current?.removeEventListener('timeupdate', handleTimeUpdate);
       }
     };
   }, [videoRef, duration, currentTime]);
@@ -46,27 +47,28 @@ const Trimmer = ({
   const onMouseDownPlayhead = () => {
     const onMouseMove = (e) => {
       const progressBarBounds = progressBarRef.current.getBoundingClientRect();
-      const position =
+      let position =
         ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;
+      position = Math.max(0, Math.min(100, position));
       playheadRef.current.style.left = `${position}%`;
-      type === "video"
+      type === 'video'
         ? (videoRef.current.currentTime = (position / 100) * duration)
         : updateCurrentTime((position / 100) * duration);
     };
 
     const onMouseUp = () => {
-      document?.removeEventListener("mousemove", onMouseMove);
-      document?.removeEventListener("mouseup", onMouseUp);
+      document?.removeEventListener('mousemove', onMouseMove);
+      document?.removeEventListener('mouseup', onMouseUp);
     };
 
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
   };
 
   return (
-    <div className={"videoPlayer"}>
+    <div className={'videoPlayer'}>
       <div
-        className={"progressBar"}
+        className={'progressBar'}
         ref={progressBarRef}
         onClick={(event) => {
           const progressBarBounds =
@@ -75,29 +77,29 @@ const Trimmer = ({
             ((event.clientX - progressBarBounds.left) /
               progressBarBounds.width) *
             100;
-          type === "video"
+          type === 'video'
             ? (videoRef.current.currentTime = (position / 100) * duration)
             : updateCurrentTime((position / 100) * duration);
         }}
       >
         <div
-          className={"trimmedArea"}
+          className={'trimmedArea'}
           style={{ left: `${trim.start}%`, width: `${trim.end - trim.start}%` }}
         ></div>
         <div
-          className={"playhead"}
+          className={'playhead'}
           ref={playheadRef}
           onMouseDown={onMouseDownPlayhead}
         ></div>
         <div
-          className={`${"trimHandle"} ${"startHandle"}`}
+          className={`${'trimHandle'} ${'startHandle'}`}
           style={{ left: `calc(${trim.start}% - 10px )` }}
-          onMouseDown={handleMouseDown("start")}
+          onMouseDown={handleMouseDown('start')}
         ></div>
         <div
-          className={`${"trimHandle"} ${"endHandle"}`}
+          className={`${'trimHandle'} ${'endHandle'}`}
           style={{ right: `calc(${100 - trim.end}% - 12px)` }}
-          onMouseDown={handleMouseDown("end")}
+          onMouseDown={handleMouseDown('end')}
         ></div>
       </div>
     </div>

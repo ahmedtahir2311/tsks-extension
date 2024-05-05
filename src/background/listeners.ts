@@ -24,7 +24,6 @@ export default () => {
       await getAndStoreBasicData();
     }
 
-    // chrome.tabs.get(tab.tabId, async (openedTab) => {
     if (store.getState().isScreenCaptureOn) {
       tabsCaptured.push(activeTab);
 
@@ -32,10 +31,9 @@ export default () => {
         store.getState().recordingMode === 'desktopRecording' &&
         !(activeTab.url.includes('chrome://') || activeTab.url === '')
       ) {
-        startDevtoolsCapture(openedTab.id, null);
+        startDevtoolsCapture(activeTab.id, null);
       }
     }
-    // });
   });
 
   chrome.runtime.onInstalled.addListener(async () => {

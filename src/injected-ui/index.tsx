@@ -5,7 +5,6 @@ import VideoUI from './video-modal/video-modal';
 import ScreenshotSelection from './screenshot-selection';
 import ScreenTimer from './screen-timer/screen-timer';
 import RecordingTimer from './recording-timer/screen-timer';
-import InstantReplay from './instant-replay/instant-replay';
 
 import style from './app.scss?inline';
 import style2 from '../assets/extension-main.css?inline';
@@ -54,14 +53,6 @@ export default function App() {
             },
           });
           break;
-        // case "showInstantReplayPlayer":
-        //   setUiState({
-        //     ui: "showInstantReplayPlayer",
-        //     state: {
-        //       events: request.data,
-        //     },
-        //   });
-        //   break;
         case 'saveVideo':
           setUiState({
             ui: 'saveVideo',
@@ -126,9 +117,6 @@ export default function App() {
         {uiState.ui === 'saveVideo' && (
           <VideoUI {...uiState.state} reset={reset} />
         )}
-        {/* {uiState.ui === "showInstantReplayPlayer" && (
-        <InstantReplay {...uiState.state} reset={reset} />
-      )} */}
         {uiState.ui === 'startScreenTimer' && (
           <ScreenTimer {...uiState.state} reset={reset} />
         )}
