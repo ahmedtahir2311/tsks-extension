@@ -89,8 +89,9 @@ const receivingResponseBody = async (request, sender) => {
         Math.abs(x.timeStamp - request.timeStamp) <= 1000
     );
   if (recordToUpdate) {
-    store.getState().networkRequests[recordToUpdate].response =
-      request.responseText;
+    // @ts-ignore
+    store.getState()?.networkRequests?.[recordToUpdate]?.response =
+      request?.responseText;
     return 'Updated';
   }
 

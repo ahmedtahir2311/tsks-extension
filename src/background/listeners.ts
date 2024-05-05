@@ -140,10 +140,9 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onBeforeRequestListener = (requestDetails) => {
-    const activeTabs = store.getState().tabs;
     if (
       store.getState().isScreenCaptureOn &&
-      activeTabs.find((t) => t.tabId === requestDetails.tabId)
+      store.getState().recordingTabId === requestDetails.tabId
     ) {
       const { tabId } = requestDetails;
 
@@ -158,10 +157,9 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onBeforeSendHeadersListener = (requestDetails) => {
-    const activeTabs = store.getState().tabs;
     if (
       store.getState().isScreenCaptureOn &&
-      activeTabs.find((t) => t.tabId === requestDetails.tabId)
+      store.getState().recordingTabId === requestDetails.tabId
     ) {
       const { tabId } = requestDetails;
 
@@ -172,10 +170,9 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onCompletedListener = async (responseDetails) => {
-    const activeTabs = store.getState().tabs;
     if (
       store.getState().isScreenCaptureOn &&
-      activeTabs.find((t) => t.tabId === responseDetails.tabId)
+      store.getState().recordingTabId === responseDetails.tabId
     ) {
       const { tabId } = responseDetails;
 
