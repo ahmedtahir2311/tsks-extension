@@ -72,13 +72,13 @@ const ExtensionWrapper = ({ children }) => {
         )}
       </div>
       <div className={style.lowerDiv}>
-        <div
+        {/* <div
           className={style.settingContainer}
           onClick={() => navigate('/settings')}
         >
           <SettingIcon />
           <p> Settings</p>
-        </div>
+        </div> */}
         <p
           style={{
             cursor: 'pointer',
