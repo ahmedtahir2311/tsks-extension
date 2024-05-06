@@ -10,10 +10,9 @@ import style from "./app.scss?inline";
 import style2 from "../assets/extension-main.css?inline";
 import style3 from "tui-image-editor/dist/tui-image-editor.css?inline";
 import style4 from "../assets/image-editor.css?inline";
-import style5 from "../assets/extension-main.css?inline";
+import style5 from "react-toastify/dist/ReactToastify.css?inline";
 
 import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css?inline";
 
 export default function App() {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
