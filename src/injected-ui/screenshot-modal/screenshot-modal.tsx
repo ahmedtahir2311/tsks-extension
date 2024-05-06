@@ -50,6 +50,7 @@ function ScreenshotUI(props) {
         ...(comment ? { comment } : {}),
         ...(file.length ? { file } : {}),
       };
+      const extensionSettings = await reduxStore.getStates("extensionSettings");
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
@@ -68,7 +69,8 @@ function ScreenshotUI(props) {
               console.error("Copy to clipboard error:", error);
               toast.error("Failed to copy link to clipboard");
             });
-          window.open(resp.data.link, "_blank");
+          extensionSettings?.openInNewTab &&
+            window.open(resp.data.link, "_blank");
         }
         closeHandler();
         return true;
