@@ -7,6 +7,7 @@ import style from "./screen-recording.module.scss";
 import MicOffIcon from "../../../assets/icons/mic-off-icon";
 import { useEffect, useState } from "react";
 import MicOnIcon from "../../../assets/icons/mic-icon";
+import Tooltip from "../../../components/tooltip";
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -57,7 +58,9 @@ const Index = ({ isSelecting }) => {
             }
           }}
         >
-          {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
+          <Tooltip text={audioPermission && enableAudio ? "Unmute" : "Mute"}>
+            {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
+          </Tooltip>
         </div>
       </div>
       <div className={style.buttonsGroup}>
