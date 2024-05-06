@@ -13,6 +13,7 @@ import {
 } from "../store/actions";
 
 import store from "../store/store";
+import { debounce } from "../utils/helper";
 import { receivingRequest } from "./services";
 
 //get current Tab URL
@@ -657,6 +658,38 @@ export async function injectContentScript(tabId: number) {
       .executeScript({
         target: { tabId: tabId },
         func: () => {
+          function debounce(func, delay) {
+            let timeoutId;
+            return function () {
+              const context = this;
+              const args = arguments;
+              clearTimeout(timeoutId);
+              timeoutId = setTimeout(() => {
+                func.apply(context, args);
+              }, delay);
+            };
+          }
+
+          // Function to log the window size
+          function logWindowSize() {
+            const screenWidth = window.screen.width;
+            const screenHeight = window.screen.height;
+            const viewPort = `${screenWidth}x${screenHeight}`;
+            chrome.runtime.sendMessage({
+              action: "updatedViewPortSize",
+              data: {
+                type: "updatedViewPortSize",
+                viewPort,
+              },
+            });
+          }
+
+          // Debounce the function
+          const debouncedLogWindowSize = debounce(logWindowSize, 1000);
+
+          // Add event listener for resize events, calling the debounced function
+          window.addEventListener("resize", debouncedLogWindowSize);
+
           return window.hasOwnProperty("crosscheckExtensionCSLoaded");
         },
       })
