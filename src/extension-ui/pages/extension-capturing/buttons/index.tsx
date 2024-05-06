@@ -181,7 +181,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
 
   const onVideoSubmit = async () => {
     await submitVideoFromExtension();
-    await onDeleteCheck();
+    // await onDeleteCheck();
   };
 
   return isCaptured || isRecorded ? (
