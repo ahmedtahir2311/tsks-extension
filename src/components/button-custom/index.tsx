@@ -1,6 +1,8 @@
 // import style from './button.module.scss';
 import DotLoader from "../dot-loader";
 
+import styles from "./button.module.scss";
+
 export interface ButtonCustomProps {
   text?: string;
   iconStart?: any;
@@ -43,7 +45,7 @@ const Button = ({
   return (
     <>
       <button
-        className={`${"crosscheck-btn"} ${btnClass}`}
+        className={`crosscheck-btn ${styles["crosscheck-btn"]} ${btnClass}`}
         type={type}
         form={form}
         onClick={handleClick}
@@ -62,7 +64,9 @@ const Button = ({
             {isLoading ? (
               <DotLoader />
             ) : (
-              <span className={`${"crosscheck-btn-title"} ${className}`}>
+              <span
+                className={`crosscheck-btn-title ${styles["crosscheck-btn-title"]}  ${className}`}
+              >
                 {text}
               </span>
             )}
