@@ -8,6 +8,7 @@ import allActions, {
   setResumeRecording,
   updateNetworkRequest,
   recordNewEvent,
+  setDeviceInfo,
 } from "../store/actions";
 
 import store from "../store/store";
@@ -453,6 +454,13 @@ const showInstantReplay = () => {
     }
   );
 };
+const updatedViewPortSize = (request) => {
+  store.dispatch(
+    setDeviceInfo({
+      viewPortSize: request.data.viewPort,
+    })
+  );
+};
 
 export default {
   recordInstantReplayEvent,
@@ -480,4 +488,5 @@ export default {
   deleteRecordingFromExtension,
   submitVideoFromExtension,
   getPersonalInformation,
+  updatedViewPortSize,
 };
