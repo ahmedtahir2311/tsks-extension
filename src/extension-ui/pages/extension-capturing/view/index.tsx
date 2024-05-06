@@ -4,6 +4,7 @@ import style from "../style.module.scss";
 import { reduxStore } from "../../../../utils/redux-store.util";
 import { mergeAndOpenInEditor } from "./helper";
 import PlayIcon from "../../../../assets/icons/play-icon";
+import PauseIcon from "../../../../assets/icons/pause-icon";
 
 const View = ({ states, isActive, setIsActive }) => {
   const videoRef = useRef(null);
@@ -148,7 +149,7 @@ const View = ({ states, isActive, setIsActive }) => {
       </video>
       <p className={style.duration}>
         <div className={style.play}>
-          <PlayIcon />
+          {isPlaying ? <PauseIcon /> : <PlayIcon />}
         </div>
         {duration.toFixed(2)}{" "}
       </p>

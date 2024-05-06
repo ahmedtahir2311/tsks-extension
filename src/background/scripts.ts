@@ -36,9 +36,13 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     store.getState().resumeTimes
   );
 
+  const states = store.getState();
+
+  const isPaused = states.capturingState.isPaused;
+
   store.dispatch(
     capturingState({
-      isRecording: true,
+      isRecording: isPaused ? false : true,
       totalSeconds: totalSeconds,
       enableMic: enableAudio,
       delay: 0,

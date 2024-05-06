@@ -37,6 +37,8 @@ const ExtensionCapturing = () => {
     setIsActive(capturingState.isRecording);
   }, [capturingState.isRecording]);
 
+  console.log({ capturingState });
+
   return (
     <div className={style.main}>
       <Text type={capturingState.type} states={{ ...capturingState }} />
