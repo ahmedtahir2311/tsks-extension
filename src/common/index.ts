@@ -99,6 +99,10 @@ const getPersonalInformation = async () => {
   const resp = await query.get("getPersonalInformation");
   return resp;
 };
+const updateDeviceInfo = async () => {
+  const resp = await query.get("updateDeviceInfo");
+  return resp;
+};
 
 export {
   checkChecks,
@@ -117,4 +121,5 @@ export {
   submitVideoFromExtension,
   showInstantReplay,
   getPersonalInformation,
+  updateDeviceInfo,
 };
