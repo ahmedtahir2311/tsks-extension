@@ -191,13 +191,6 @@ function ScreenshotUI(props) {
         handleCopy={copyImageToClipboard}
         allowComments
       >
-        <button
-          onClick={() => {
-            toast.error("Error");
-          }}
-        >
-          InjectedUi
-        </button>
         {imageForEditor && (
           <ImageEditor base64Image={imageForEditor} onSave={setEditedImage} />
         )}

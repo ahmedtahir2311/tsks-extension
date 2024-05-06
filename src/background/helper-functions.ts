@@ -14,7 +14,7 @@ import {
 
 import store from "../store/store";
 import { debounce } from "../utils/helper";
-import { receivingRequest } from "./services";
+import { getAllDataFromModal, receivingRequest } from "./services";
 
 //get current Tab URL
 export const getCurrentTabURL = async () => {
@@ -710,3 +710,33 @@ export async function injectContentScript(tabId: number) {
     console.error("Error injecting content script: ", error);
   }
 }
+
+export const updateDeviceInfo = async (request) => {
+  const lastActiveTabId = store.getState().lastActiveTabId;
+  const deviceData = await getAllDataFromModal();
+  const location = await getGeolocationDetailsByApi();
+
+  const res = await chrome.scripting.executeScript({
+    target: { tabId: lastActiveTabId },
+    func: () => {
+      const url = window.location.href;
+
+      const screenWidth = window.screen.width;
+      const screenHeight = window.screen.height;
+      const viewPortSize = `${screenWidth}x${screenHeight}`;
+
+      return { url, viewPortSize };
+    },
+  });
+
+  const newDeviceInfo = {
+    ...deviceData,
+    location,
+    ...(res?.[0]?.result || {}),
+  };
+
+  store.dispatch(setDeviceInfo({ ...newDeviceInfo }));
+  console.log(newDeviceInfo);
+
+  return newDeviceInfo;
+};

@@ -22,6 +22,7 @@ import {
   checkChecks as checkChecksData,
   getPersonalInformation as getUserInformation,
   captureAndSendMessage,
+  updateDeviceInfo as updateDeviceInformation,
 } from "./helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
@@ -461,6 +462,10 @@ const updatedViewPortSize = (request) => {
     })
   );
 };
+const updateDeviceInfo = async (request) => {
+  const res = await updateDeviceInformation(request);
+  return res;
+};
 
 export default {
   recordInstantReplayEvent,
@@ -489,4 +494,5 @@ export default {
   submitVideoFromExtension,
   getPersonalInformation,
   updatedViewPortSize,
+  updateDeviceInfo,
 };
