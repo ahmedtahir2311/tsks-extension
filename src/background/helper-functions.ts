@@ -164,6 +164,7 @@ export const captureAndSendMessage = async (
                 isCaptured: true,
                 isDelayed: false,
                 capturedUrl,
+                captureTabId: activeTab.id,
                 delay: 0,
                 type: "Screenshot",
               })
@@ -185,9 +186,10 @@ export const captureAndSendMessage = async (
           store.dispatch(
             capturingState({
               isSelecting: false,
-
               isCaptured: true,
               isDelayed: false,
+              captureTabId: activeTab.id,
+
               capturedUrl: images,
               delay: 0,
               type: "Screenshot",
@@ -253,6 +255,8 @@ export const captureAndSendMessage = async (
           isSelecting: false,
           isCaptured: true,
           isDelayed: false,
+          captureTabId: activeTab.id,
+
           capturedUrl: croppedScreenshot,
           delay: 0,
           type: "Screenshot",
@@ -581,13 +585,16 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   }
 };
 
-export const getAndStoreBasicData = async () => {
+export const getAndStoreBasicData = async (change?: boolean) => {
   let queryOptions = { active: true, lastFocusedWindow: true };
   chrome.tabs.query(queryOptions, async ([tab]) => {
     if (tab && !tab?.url?.startsWith("chrome://")) {
+      const currentActiveTabId = store.getState().currentActiveTabId;
+      const lastActiveTabId = store.getState().lastActiveTabId;
       store.dispatch(
         setTabsData({
-          lastActiveTabId: tab?.id,
+          lastActiveTabId: !change ? currentActiveTabId : lastActiveTabId,
+          currentActiveTabId: tab?.id,
           ...(tab?.windowId ? { lastActiveWindowId: tab?.windowId } : {}),
         })
       );

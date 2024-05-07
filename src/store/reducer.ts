@@ -42,11 +42,15 @@ const initialState = {
 
   lastActiveTabId: 0,
   lastActiveWindowId: 0,
+  currentActiveTabId: 0,
+
   accessToken: "",
   extensionSettings: {},
   deviceInfo: {},
   personalInfo: {},
   capturingState: {
+    captureTabId: 0,
+
     //for Recording
     isRecording: false,
     isPaused: false,
@@ -206,6 +210,7 @@ function appReducer(state = initialState, action) {
     case TABS_INFO:
       return {
         ...state,
+        currentActiveTabId: action.payload.currentActiveTabId,
         lastActiveTabId: action.payload.lastActiveTabId,
         lastActiveWindowId: action.payload.lastActiveWindowId,
       };

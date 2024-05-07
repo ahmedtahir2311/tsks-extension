@@ -14,7 +14,6 @@ const ExtensionCapturing = () => {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
-
     isSelecting: false,
     isDelayed: false,
     isCaptured: false,

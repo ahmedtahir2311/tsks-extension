@@ -43,6 +43,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
   store.dispatch(
     capturingState({
       isRecording: isPaused ? false : true,
+      captureTabId: tabId,
       totalSeconds: totalSeconds,
       enableMic: enableAudio,
       delay: 0,

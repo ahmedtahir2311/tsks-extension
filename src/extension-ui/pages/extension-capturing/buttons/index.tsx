@@ -40,6 +40,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     enableMic,
     type,
     capturedUrl,
+    captureTabId,
   } = states;
   const [audioPermission, setAudioPermission] = useState(false);
 
@@ -48,6 +49,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   }, [enableMic]);
 
   const onDeleteCheck = async () => {
+    const lastActiveTabId = captureTabId;
     const initialState = {
       //for Recording
       isRecording: false,
@@ -56,6 +58,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       totalSeconds: 0,
       enableMic: false,
       videoURL: "",
+      captureTabId: 0,
 
       //universal
       isDelayed: false,
@@ -72,13 +75,17 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       payload: initialState,
     });
     setCapturingState(initialState);
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(tabs[0].id, {
+
+    chrome.tabs.sendMessage(
+      lastActiveTabId,
+      {
         action: "reset",
         data: {},
-      });
-      navigate("/");
-    });
+      },
+      () => {
+        navigate("/");
+      }
+    );
   };
 
   const onCreateCheck = async () => {
@@ -183,7 +190,13 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   };
 
   const onVideoSubmit = async () => {
-    await submitVideoFromExtension();
+    try {
+      setIsSubmitting(true);
+      await submitVideoFromExtension();
+    } catch (error) {
+      setIsSubmitting(false);
+      console.error(error);
+    }
     // await onDeleteCheck();
   };
 
