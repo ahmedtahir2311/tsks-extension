@@ -48,6 +48,9 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   }, [enableMic]);
 
   const onDeleteCheck = async () => {
+    const states = await reduxStore.getStates("");
+
+    const { currentActiveTabId, lastActiveTabId } = states;
     const initialState = {
       //for Recording
       isRecording: false,
@@ -72,12 +75,18 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       payload: initialState,
     });
     setCapturingState(initialState);
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: "reset",
-        data: {},
-      });
-      navigate("/");
+
+    [lastActiveTabId, currentActiveTabId].forEach((tab) => {
+      chrome.tabs.sendMessage(
+        tab,
+        {
+          action: "reset",
+          data: {},
+        },
+        () => {
+          navigate("/");
+        }
+      );
     });
   };
 

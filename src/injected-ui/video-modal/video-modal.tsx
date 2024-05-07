@@ -163,6 +163,7 @@ function VideoUI(props) {
       totalSeconds: 0,
       enableMic: false,
       videoURL: "",
+      captureTabId: 0,
 
       //universal
       isDelayed: false,
