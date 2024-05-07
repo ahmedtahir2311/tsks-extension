@@ -190,7 +190,13 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   };
 
   const onVideoSubmit = async () => {
-    await submitVideoFromExtension();
+    try {
+      setIsSubmitting(true);
+      await submitVideoFromExtension();
+    } catch (error) {
+      setIsSubmitting(false);
+      console.error(error);
+    }
     // await onDeleteCheck();
   };
 
