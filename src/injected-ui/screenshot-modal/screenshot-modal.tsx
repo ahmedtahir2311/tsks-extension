@@ -153,6 +153,7 @@ function ScreenshotUI(props) {
 
   const closeHandler = async () => {
     const initialState = {
+      captureTabId: 0,
       //for Recording
       isRecording: false,
       isPaused: false,

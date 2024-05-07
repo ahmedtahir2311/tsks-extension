@@ -239,6 +239,8 @@ const saveVideo = async (request, sender) => {
           totalSeconds: 0,
           enableMic: false,
           isRecorded: true,
+          captureTabId: tabs[0].id,
+
           videoURL: request?.data,
           type: "Recording",
         })
@@ -267,6 +269,7 @@ const discardVideo = async (request, sender) => {
         totalSeconds: 0,
         enableMic: false,
         videoURL: "",
+        captureTabId: 0,
 
         //universal
         isDelayed: false,
