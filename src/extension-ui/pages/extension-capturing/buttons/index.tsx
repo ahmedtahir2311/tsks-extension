@@ -40,6 +40,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     enableMic,
     type,
     capturedUrl,
+    captureTabId,
   } = states;
   const [audioPermission, setAudioPermission] = useState(false);
 
@@ -48,9 +49,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   }, [enableMic]);
 
   const onDeleteCheck = async () => {
-    const states = await reduxStore.getStates("");
-
-    const { currentActiveTabId, lastActiveTabId } = states;
+    const lastActiveTabId = captureTabId;
     const initialState = {
       //for Recording
       isRecording: false,
@@ -59,6 +58,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       totalSeconds: 0,
       enableMic: false,
       videoURL: "",
+      captureTabId: 0,
 
       //universal
       isDelayed: false,
@@ -76,18 +76,16 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     });
     setCapturingState(initialState);
 
-    [lastActiveTabId, currentActiveTabId].forEach((tab) => {
-      chrome.tabs.sendMessage(
-        tab,
-        {
-          action: "reset",
-          data: {},
-        },
-        () => {
-          navigate("/");
-        }
-      );
-    });
+    chrome.tabs.sendMessage(
+      lastActiveTabId,
+      {
+        action: "reset",
+        data: {},
+      },
+      () => {
+        navigate("/");
+      }
+    );
   };
 
   const onCreateCheck = async () => {

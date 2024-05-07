@@ -164,6 +164,7 @@ export const captureAndSendMessage = async (
                 isCaptured: true,
                 isDelayed: false,
                 capturedUrl,
+                captureTabId: activeTab.id,
                 delay: 0,
                 type: "Screenshot",
               })
@@ -187,6 +188,8 @@ export const captureAndSendMessage = async (
               isSelecting: false,
               isCaptured: true,
               isDelayed: false,
+              captureTabId: activeTab.id,
+
               capturedUrl: images,
               delay: 0,
               type: "Screenshot",
@@ -252,6 +255,8 @@ export const captureAndSendMessage = async (
           isSelecting: false,
           isCaptured: true,
           isDelayed: false,
+          captureTabId: activeTab.id,
+
           capturedUrl: croppedScreenshot,
           delay: 0,
           type: "Screenshot",
