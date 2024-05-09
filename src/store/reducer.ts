@@ -24,7 +24,7 @@ import {
   STORE_TOKEN,
   EXTENSION_SETTINGS,
   TABS_INFO,
-} from "./actions";
+} from './actions';
 
 const initialState = {
   recordingMode: null,
@@ -44,7 +44,7 @@ const initialState = {
   lastActiveWindowId: 0,
   currentActiveTabId: 0,
 
-  accessToken: "",
+  accessToken: '',
   extensionSettings: {},
   deviceInfo: {},
   personalInfo: {},
@@ -57,17 +57,17 @@ const initialState = {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
-    videoURL: "",
+    videoURL: '',
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: "",
+    type: '',
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: "",
+    capturedUrl: '',
   },
 };
 
@@ -189,10 +189,6 @@ function appReducer(state = initialState, action) {
         personalInfo: action.payload,
       };
     case DEVICE_INFO:
-      console.log("i am Payload For Device", {
-        ...state.deviceInfo,
-        ...action.payload,
-      });
       return {
         ...state,
         deviceInfo: { ...state.deviceInfo, ...action.payload },

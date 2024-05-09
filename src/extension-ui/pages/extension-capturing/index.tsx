@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 
-import Text from "./text";
-import View from "./view";
-import Buttons from "./buttons";
-import { reduxStore } from "../../../utils/redux-store.util";
+import Text from './text';
+import View from './view';
+import Buttons from './buttons';
+import { reduxStore } from '../../../utils/redux-store.util';
 
-import style from "./style.module.scss";
+import style from './style.module.scss';
 
 const ExtensionCapturing = () => {
   const [capturingState, setCapturingState] = useState({
@@ -18,15 +18,15 @@ const ExtensionCapturing = () => {
     isDelayed: false,
     isCaptured: false,
     delay: 0,
-    type: "",
-    capturedUrl: "",
+    type: '',
+    capturedUrl: '',
   });
 
   const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
     (async () => {
-      const capturingState = await reduxStore.getStates("capturingState");
+      const capturingState = await reduxStore.getStates('capturingState');
       setCapturingState(capturingState);
     })();
   }, []);
@@ -35,8 +35,6 @@ const ExtensionCapturing = () => {
   useEffect(() => {
     setIsActive(capturingState.isRecording);
   }, [capturingState.isRecording]);
-
-  console.log({ capturingState });
 
   return (
     <div className={style.main}>
