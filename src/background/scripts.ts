@@ -39,13 +39,16 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
   const states = store.getState();
 
   const isPaused = states.capturingState.isPaused;
+  const enableMic = states.capturingState.enableMic;
+
+  console.log({ isPaused, enableMic });
 
   store.dispatch(
     capturingState({
       isRecording: isPaused ? false : true,
       captureTabId: tabId,
       totalSeconds: totalSeconds,
-      enableMic: enableAudio,
+      enableMic: enableMic,
       delay: 0,
       isDelayed: false,
       type: "Recording",
