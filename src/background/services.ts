@@ -459,6 +459,7 @@ const showInstantReplay = () => {
   );
 };
 const updatedViewPortSize = (request) => {
+  console.log(request.data.viewPort);
   store.dispatch(
     setDeviceInfo({
       viewPortSize: request.data.viewPort,
