@@ -45,6 +45,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [audioPermission, setAudioPermission] = useState(false);
 
   useEffect(() => {
+    console.log({ enableMic });
     setAudioPermission(enableMic);
   }, [enableMic]);
 
