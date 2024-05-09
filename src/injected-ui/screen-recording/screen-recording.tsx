@@ -15,15 +15,15 @@ import { STORE_CAPTURING_STATE, capturingState } from "../../store/actions";
 import Tooltip from "../../components/tooltip";
 
 function ScreenRecording(props) {
-  const [audioPermission, setAudioPermission] = useState(
-    props.enableAudio || false
-  );
-  const [isActive, setIsActive] = useState(props.initialIsActive || true);
-  const [seconds, setSeconds] = useState(props.initialSeconds || 0);
+  const [audioPermission, setAudioPermission] = useState(false);
+  const [isActive, setIsActive] = useState(true);
+  const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
     setIsActive(props.initialIsActive);
-  }, [props.initialIsActive]);
+    setAudioPermission(props.enableAudio);
+    setSeconds(props.initialSeconds);
+  }, [props]);
 
   useEffect(() => {
     let interval = null;
