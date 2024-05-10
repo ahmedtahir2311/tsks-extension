@@ -458,16 +458,9 @@ const showInstantReplay = () => {
     }
   );
 };
-const updatedViewPortSize = (request) => {
-  console.log(request.data.viewPort);
-  store.dispatch(
-    setDeviceInfo({
-      viewPortSize: request.data.viewPort,
-    })
-  );
-};
+
 const updateDeviceInfo = async (request) => {
-  const res = await updateDeviceInformation(request);
+  const res = await updateDeviceInformation();
   return res;
 };
 
@@ -497,6 +490,5 @@ export default {
   deleteRecordingFromExtension,
   submitVideoFromExtension,
   getPersonalInformation,
-  updatedViewPortSize,
   updateDeviceInfo,
 };
