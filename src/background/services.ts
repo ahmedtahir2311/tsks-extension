@@ -23,6 +23,8 @@ import {
   getPersonalInformation as getUserInformation,
   captureAndSendMessage,
   updateDeviceInfo as updateDeviceInformation,
+  removeRecordingFromTabs,
+  getGeolocationDetailsByApi,
 } from "./helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
@@ -31,16 +33,20 @@ export const receivingRequest = async (request) => {
 };
 
 export const getAllDataFromModal = async () => {
-  const device = await platformInfoHandler();
-  const networkSpeed = getInternetSpeedCategory();
-  const browser = getBrowserInfo();
-  const url = await getCurrentTabURL();
-  return {
-    ...(device && { device }),
-    networkSpeed,
-    browser,
-    ...(url && { url }),
-  };
+  try {
+    const device = await platformInfoHandler();
+    const networkSpeed = getInternetSpeedCategory();
+    const browser = getBrowserInfo();
+    // const url = await getCurrentTabURL();
+    return {
+      ...(device && { device }),
+      networkSpeed,
+      browser,
+      // ...(url && { url }),
+    };
+  } catch (error) {
+    console.error(error);
+  }
 };
 
 const scriptInjection = async (request, sender) => {
@@ -221,6 +227,8 @@ const checkChecks = async (request, sender) => {
 };
 
 const saveVideo = async (request, sender) => {
+  await removeRecordingFromTabs();
+
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
@@ -240,7 +248,6 @@ const saveVideo = async (request, sender) => {
           enableMic: false,
           isRecorded: true,
           captureTabId: tabs[0].id,
-
           videoURL: request?.data,
           type: "Recording",
         })
@@ -255,7 +262,41 @@ const saveVideo = async (request, sender) => {
   );
 };
 
+const saveVideoForTab = async (request, sender) => {
+  const states = store.getState();
+
+  const captureTabId = states.capturingState.captureTabId;
+
+  const videoTimes = {
+    recStartTime: store.getState().recordingStartTime,
+    recEndTime: new Date().getTime(),
+    pauseTimes: store.getState().pauseTimes,
+    resumeTimes: store.getState().resumeTimes,
+  };
+  stopDevtoolsCapture(captureTabId);
+
+  store.dispatch(
+    capturingState({
+      isRecording: false,
+      isPaused: false,
+      totalSeconds: 0,
+      enableMic: false,
+      isRecorded: true,
+      captureTabId: captureTabId,
+      videoURL: request?.data,
+      type: "Recording",
+    })
+  );
+  chrome.tabs.sendMessage(captureTabId, {
+    action: "saveVideo",
+    data: request?.data,
+    ...videoTimes,
+  });
+};
+
 const discardVideo = async (request, sender) => {
+  await removeRecordingFromTabs();
+
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
@@ -281,16 +322,12 @@ const discardVideo = async (request, sender) => {
         isCaptured: false,
         capturedUrl: "",
       };
+      console.log({ initialState });
       store.dispatch(
         capturingState({
           initialState,
         })
       );
-
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: "reset",
-        data: {},
-      });
     }
   );
 };
@@ -384,10 +421,11 @@ const toggleMicFromExtension = async () => {
     action: "audioPermission",
   });
 };
+
 const deleteRecordingFromExtension = async () => {
-  const recordingTabId = store.getState().recordingTabId;
-  await chrome.tabs.sendMessage(recordingTabId, {
-    action: "discardRecording",
+  chrome.runtime.sendMessage({
+    type: "discard-recording",
+    target: "offscreen",
   });
 };
 
@@ -463,6 +501,11 @@ const updateDeviceInfo = async (request) => {
   const res = await updateDeviceInformation();
   return res;
 };
+const getGeolocationAgain = async (request) => {
+  const res = await getGeolocationDetailsByApi();
+  console.log(res);
+  return res;
+};
 
 export default {
   recordInstantReplayEvent,
@@ -476,6 +519,7 @@ export default {
   getSettingData,
   checkChecks,
   saveVideo,
+  saveVideoForTab,
   discardVideo,
   recordingStarted,
   irregularEvents,
@@ -491,4 +535,5 @@ export default {
   submitVideoFromExtension,
   getPersonalInformation,
   updateDeviceInfo,
+  getGeolocationAgain,
 };

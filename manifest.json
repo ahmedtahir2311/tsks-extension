@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Cross Check",
-  "version": "1.0.0",
+  "name": "Crosscheck",
+  "version": "1.0.1",
   "description": "Cross Check Extension",
   "icons": {
     "16": "icon.png",

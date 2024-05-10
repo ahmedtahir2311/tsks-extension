@@ -698,6 +698,7 @@ export const updateDeviceInfo = async () => {
         : Intl.DateTimeFormat().resolvedOptions().timeZone,
       ...(res?.[0]?.result || {}),
     };
+    console.log("i am Getting Data", newDeviceInfo);
 
     store.dispatch(setDeviceInfo({ ...newDeviceInfo }));
 
@@ -705,4 +706,15 @@ export const updateDeviceInfo = async () => {
   } catch (error) {
     console.error(error);
   }
+};
+
+export const removeRecordingFromTabs = async () => {
+  chrome.tabs.query({}, async (tabs) => {
+    tabs.forEach(async (tab) => {
+      await chrome.tabs.sendMessage(tab.id, {
+        action: "reset",
+        data: {},
+      });
+    });
+  });
 };

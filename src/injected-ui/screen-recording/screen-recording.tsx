@@ -50,10 +50,6 @@ function ScreenRecording(props) {
     showModalByType("stopScreenRecording");
     props.reset();
   };
-  const handleDiscardRecording = () => {
-    showModalByType("discardScreenRecording");
-    props.reset();
-  };
 
   const handlePause = () => {
     setIsActive((pre) => !pre);
@@ -84,9 +80,6 @@ function ScreenRecording(props) {
       }
       if (message.action === "stopRecording") {
         handleStopRecording();
-      }
-      if (message.action === "discardRecording") {
-        handleDiscardRecording();
       }
     });
   }, []);
