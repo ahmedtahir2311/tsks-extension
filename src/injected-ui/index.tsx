@@ -29,6 +29,7 @@ export default function App() {
           });
           break;
         case "recordingStarted":
+          console.log("recordingStarted", { ...request.data });
           setUiState({
             ui: "recordingStarted",
             state: {

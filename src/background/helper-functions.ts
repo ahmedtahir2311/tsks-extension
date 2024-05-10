@@ -482,7 +482,7 @@ export const checkChecks = async (request) => {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
     const { consoles, networkRequests, userActions, tabs } = store.getState();
-    const deviceInfo = states.deviceInfo;
+    const deviceInfo = await updateDeviceInfo();
     const token = await chrome.storage.local.get("accessToken");
     const AuthorizationToken = token.accessToken || states.accessToken;
     const headers = {
@@ -598,24 +598,6 @@ export const getAndStoreBasicData = async (change?: boolean) => {
           ...(tab?.windowId ? { lastActiveWindowId: tab?.windowId } : {}),
         })
       );
-
-      const res = await chrome.scripting.executeScript({
-        target: { tabId: tab?.id },
-        func: () => {
-          const screenWidth = window.screen.width;
-          const screenHeight = window.screen.height;
-
-          return `${screenWidth}x${screenHeight}`;
-        },
-      });
-      const viewPortSize = res?.[0]?.result || 0;
-
-      store.dispatch(
-        setDeviceInfo({
-          url: tab?.url,
-          ...(viewPortSize ? { viewPortSize } : {}),
-        })
-      );
     }
   });
 };
@@ -666,38 +648,6 @@ export async function injectContentScript(tabId: number) {
       .executeScript({
         target: { tabId: tabId },
         func: () => {
-          function debounce(func, delay) {
-            let timeoutId;
-            return function () {
-              const context = this;
-              const args = arguments;
-              clearTimeout(timeoutId);
-              timeoutId = setTimeout(() => {
-                func.apply(context, args);
-              }, delay);
-            };
-          }
-
-          // Function to log the window size
-          function logWindowSize() {
-            const screenWidth = window.screen.width;
-            const screenHeight = window.screen.height;
-            const viewPort = `${screenWidth}x${screenHeight}`;
-            chrome.runtime.sendMessage({
-              action: "updatedViewPortSize",
-              data: {
-                type: "updatedViewPortSize",
-                viewPort,
-              },
-            });
-          }
-
-          // Debounce the function
-          const debouncedLogWindowSize = debounce(logWindowSize, 1000);
-
-          // Add event listener for resize events, calling the debounced function
-          window.addEventListener("resize", debouncedLogWindowSize);
-
           return window.hasOwnProperty("crosscheckExtensionCSLoaded");
         },
       })
@@ -722,31 +672,37 @@ export async function injectContentScript(tabId: number) {
   }
 }
 
-export const updateDeviceInfo = async (request) => {
-  const lastActiveTabId = store.getState().lastActiveTabId;
-  const deviceData = await getAllDataFromModal();
-  const location = await getGeolocationDetailsByApi();
+export const updateDeviceInfo = async () => {
+  try {
+    const currentActiveTabId = store.getState().currentActiveTabId;
+    const deviceData = await getAllDataFromModal();
+    const location = await getGeolocationDetailsByApi();
 
-  const res = await chrome.scripting.executeScript({
-    target: { tabId: lastActiveTabId },
-    func: () => {
-      const url = window.location.href;
+    const res = await chrome.scripting.executeScript({
+      target: { tabId: currentActiveTabId },
+      func: () => {
+        const url = window.location.href;
 
-      const screenWidth = window.screen.width;
-      const screenHeight = window.screen.height;
-      const viewPortSize = `${screenWidth}x${screenHeight}`;
+        const screenWidth = window.screen.width;
+        const screenHeight = window.screen.height;
+        const viewPortSize = `${screenWidth}x${screenHeight}`;
 
-      return { url, viewPortSize };
-    },
-  });
+        return { url, viewPortSize };
+      },
+    });
 
-  const newDeviceInfo = {
-    ...deviceData,
-    location,
-    ...(res?.[0]?.result || {}),
-  };
+    const newDeviceInfo = {
+      ...deviceData,
+      location: location
+        ? location
+        : Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ...(res?.[0]?.result || {}),
+    };
 
-  store.dispatch(setDeviceInfo({ ...newDeviceInfo }));
+    store.dispatch(setDeviceInfo({ ...newDeviceInfo }));
 
-  return newDeviceInfo;
+    return newDeviceInfo;
+  } catch (error) {
+    console.error(error);
+  }
 };

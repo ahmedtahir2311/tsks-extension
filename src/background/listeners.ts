@@ -1,6 +1,6 @@
-import { CROSSCHECK_WEBSITE } from '../constants/secrets';
-import { addUserAction, setDeviceInfo, setTabsData } from '../store/actions';
-import store from '../store/store';
+import { CROSSCHECK_WEBSITE } from "../constants/secrets";
+import { addUserAction, setDeviceInfo, setTabsData } from "../store/actions";
+import store from "../store/store";
 import {
   getAndStoreBasicData,
   getGeolocationDetailsByApi,
@@ -9,9 +9,9 @@ import {
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
-} from './helper-functions';
-import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
-import allServices, { getAllDataFromModal } from './services';
+} from "./helper-functions";
+import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
+import allServices, { getAllDataFromModal } from "./services";
 
 let tabsCaptured = [];
 
@@ -19,7 +19,7 @@ export default () => {
   // Event listener for tab activation
   chrome.tabs.onActivated.addListener(async (tab) => {
     const activeTab = await chrome.tabs.get(tab.tabId);
-    if (activeTab.url && !activeTab.url.startsWith('chrome://')) {
+    if (activeTab.url && !activeTab.url.startsWith("chrome://")) {
       injectContentScript(tab.tabId);
       await getAndStoreBasicData();
     }
@@ -28,8 +28,8 @@ export default () => {
       tabsCaptured.push(activeTab);
 
       if (
-        store.getState().recordingMode === 'desktopRecording' &&
-        !(activeTab.url.includes('chrome://') || activeTab.url === '')
+        store.getState().recordingMode === "desktopRecording" &&
+        !(activeTab.url.includes("chrome://") || activeTab.url === "")
       ) {
         startDevtoolsCapture(activeTab.id, null);
       }
@@ -39,7 +39,7 @@ export default () => {
   chrome.runtime.onInstalled.addListener(async () => {
     chrome.tabs.query({}, (tabs) => {
       tabs
-        .filter(({ url }) => !url.startsWith('chrome://'))
+        .filter(({ url }) => !url.startsWith("chrome://"))
         .forEach((tab) => {
           chrome.scripting.executeScript({
             target: { tabId: tab.id },
@@ -51,11 +51,10 @@ export default () => {
           });
         });
     });
-    const res = await getAllDataFromModal();
-    const location = await getGeolocationDetailsByApi();
+
     await getPersonalInformation();
-    store.dispatch(setDeviceInfo({ ...res, location }));
-    console.log('Extension installed');
+
+    console.log("Extension installed");
   });
 
   chrome.runtime.onMessageExternal.addListener(
@@ -67,7 +66,7 @@ export default () => {
           if (request && request.token) {
             await chrome.storage.local.set({ accessToken: request.token });
             chrome.runtime.sendMessage(
-              { message: 'AUTH_TOKEN', token: request.token },
+              { message: "AUTH_TOKEN", token: request.token },
               (response) => {
                 if (response?.reply) {
                   sendResponse({ success: true, message: response.reply });
@@ -76,8 +75,8 @@ export default () => {
             );
           }
         } catch (error) {
-          console.error('Error handling external message:', error);
-          sendResponse({ success: false, message: 'Error handling message' });
+          console.error("Error handling external message:", error);
+          sendResponse({ success: false, message: "Error handling message" });
         }
         return true; // Indicates asynchronous response
       }
@@ -95,8 +94,8 @@ export default () => {
         }
         sendResponse({ data: result });
       } catch (error) {
-        console.error('Error handling message:', error);
-        sendResponse({ error: 'Internal server error' });
+        console.error("Error handling message:", error);
+        sendResponse({ error: "Internal server error" });
       }
     };
 
@@ -106,14 +105,14 @@ export default () => {
   });
 
   chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.status === 'complete') getAndStoreBasicData(true);
+    if (changeInfo.status === "complete") getAndStoreBasicData(true);
     if (store.getState().isScreenCaptureOn) {
       startDevtoolsCapture(tabId, null);
     }
     if (
-      changeInfo.status === 'complete' &&
+      changeInfo.status === "complete" &&
       tab.url &&
-      !tab.url.startsWith('chrome://')
+      !tab.url.startsWith("chrome://")
     ) {
       injectContentScript(tabId);
     }
@@ -122,11 +121,11 @@ export default () => {
   chrome.tabs.onRemoved.addListener((tabId) => {
     const recordingTabId = store.getState().recordingTabId;
     const mode = store.getState().recordingMode;
-    if (recordingTabId === tabId && mode === 'tabRecording') {
+    if (recordingTabId === tabId && mode === "tabRecording") {
       stopDevtoolsCapture(tabId);
       chrome.runtime.sendMessage({
-        type: 'discard-recording',
-        target: 'offscreen',
+        type: "discard-recording",
+        target: "offscreen",
       });
     }
   });
@@ -134,11 +133,11 @@ export default () => {
   chrome.tabs.onRemoved.addListener((tabId) => {
     const recordingTabId = store.getState().recordingTabId;
     const mode = store.getState().recordingMode;
-    if (recordingTabId === tabId && mode === 'tabRecording') {
+    if (recordingTabId === tabId && mode === "tabRecording") {
       stopDevtoolsCapture(tabId);
       chrome.runtime.sendMessage({
-        type: 'discard-recording',
-        target: 'offscreen',
+        type: "discard-recording",
+        target: "offscreen",
       });
     }
   });
@@ -198,20 +197,20 @@ export const captureNetworkRequests = () => {
 
   chrome.webRequest.onBeforeRequest.addListener(
     listeners.onBeforeRequestListener,
-    { urls: ['<all_urls>'] },
-    ['requestBody', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestBody", "extraHeaders"]
   );
 
   chrome.webRequest.onBeforeSendHeaders.addListener(
     listeners.onBeforeSendHeadersListener,
-    { urls: ['<all_urls>'] },
-    ['requestHeaders', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestHeaders", "extraHeaders"]
   );
 
   chrome.webRequest.onCompleted.addListener(
     listeners.onCompletedListener,
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
+    { urls: ["<all_urls>"] },
+    ["responseHeaders"]
   );
 
   return listeners;

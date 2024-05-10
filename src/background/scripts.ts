@@ -41,8 +41,6 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
   const isPaused = states.capturingState.isPaused;
   const enableMic = states.capturingState.enableMic;
 
-  console.log({ isPaused, enableMic });
-
   store.dispatch(
     capturingState({
       isRecording: isPaused ? false : true,
@@ -55,12 +53,14 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     })
   );
 
+  console.log({ isPaused, enableMic });
+
   chrome.tabs.sendMessage(tabId, {
     action: "recordingStarted",
     data: {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
-      enableAudio,
+      enableAudio: enableMic,
     },
   });
   chrome.tabs.sendMessage(tabId, { action: "startDevtoolsCapture" });

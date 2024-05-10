@@ -89,6 +89,19 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     );
   };
 
+  async function copyToClipboard(text) {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        console.log("Text copied to clipboard successfully:", text);
+        toast.success("Link copied to clipboard successfully");
+      })
+      .catch((error) => {
+        console.error("Error copying Link to clipboard:", error);
+        toast.error("Error copying Link to clipboard");
+      });
+  }
+
   const onCreateCheck = async () => {
     try {
       setIsSubmitting(true);
@@ -103,17 +116,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
         setIsSubmitting(false);
         toast.success(resp.data.msg);
         if (resp.data.link) {
-          navigator.clipboard
-            .writeText(resp.data.link)
-            .then(() => {
-              // Success message if link is copied successfully
-              toast.info("Link copied to clipboard");
-            })
-            .catch((error) => {
-              // Error message if copying to clipboard fails
-              console.error("Copy to clipboard error:", error);
-              toast.error("Failed to copy link to clipboard");
-            });
+          await copyToClipboard(resp.data.link);
 
           extensionSettings?.openInNewTab &&
             window.open(resp.data.link, "_blank");
