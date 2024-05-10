@@ -24,6 +24,7 @@ import {
   captureAndSendMessage,
   updateDeviceInfo as updateDeviceInformation,
   removeRecordingFromTabs,
+  getGeolocationDetailsByApi,
 } from "./helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
@@ -500,6 +501,11 @@ const updateDeviceInfo = async (request) => {
   const res = await updateDeviceInformation();
   return res;
 };
+const getGeolocationAgain = async (request) => {
+  const res = await getGeolocationDetailsByApi();
+  console.log(res);
+  return res;
+};
 
 export default {
   recordInstantReplayEvent,
@@ -529,4 +535,5 @@ export default {
   submitVideoFromExtension,
   getPersonalInformation,
   updateDeviceInfo,
+  getGeolocationAgain,
 };

@@ -51,8 +51,11 @@ export default () => {
           });
         });
     });
-
     await getPersonalInformation();
+    const location = await getGeolocationDetailsByApi();
+    chrome.storage.local.set({ location }, () => {
+      console.log("Location Stored");
+    });
 
     console.log("Extension installed");
   });

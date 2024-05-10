@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { reduxStore } from "../../../utils/redux-store.util";
-import { checkForDeviceInfo } from "../../../utils/helper";
+import { checkForDeviceInfo, getGeneralInfo } from "../../../utils/helper";
 import { updateDeviceInfo } from "../../../common";
 
 const GeneralInfo = () => {
@@ -21,11 +21,13 @@ const GeneralInfo = () => {
 
   useEffect(() => {
     (async () => {
-      const res = await updateDeviceInfo();
+      const deviceInfo = await getGeneralInfo();
       const states = await reduxStore.getStates("");
       const { personalInfo } = states;
+
+      console.log(deviceInfo);
       setUserDetails(personalInfo);
-      setDeviceInfo((res as any).data);
+      setDeviceInfo(deviceInfo);
     })();
   }, []);
 

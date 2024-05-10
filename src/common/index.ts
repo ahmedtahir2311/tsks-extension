@@ -103,6 +103,10 @@ const updateDeviceInfo = async () => {
   const resp = await query.get("updateDeviceInfo");
   return resp;
 };
+const getGeolocationAgain = async () => {
+  const resp = await query.get("getGeolocationAgain");
+  return (resp as any)?.data || "";
+};
 
 export {
   checkChecks,
@@ -122,4 +126,5 @@ export {
   showInstantReplay,
   getPersonalInformation,
   updateDeviceInfo,
+  getGeolocationAgain,
 };
