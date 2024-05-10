@@ -76,24 +76,6 @@ async function startRecording(streamId, enableAudio) {
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   recorder.ondataavailable = (event) => data.push(event.data);
-  recorder.onstop = () => {
-    const blob = new Blob(data, { type: "video/webm" });
-
-    // Convert blob to data URL
-    const reader = new FileReader();
-    reader.readAsDataURL(blob);
-    reader.onloadend = () => {
-      const base64data = reader.result;
-      chrome.runtime.sendMessage({
-        action: "saveVideoForTab",
-        data: base64data,
-      });
-    };
-
-    // Clear state ready for next recording
-    recorder = undefined;
-    data = [];
-  };
 
   chrome.runtime.sendMessage({
     action: "recordingStarted",
@@ -130,6 +112,10 @@ async function startDesktopRecording(streamId, enableAudio) {
 
   // Start recording.
   recorder = new MediaRecorder(media, { mimeType: "video/webm" });
+  recorder.stream.getVideoTracks()[0].addEventListener("ended", () => {
+    console.log("Video Recording Ended ");
+    stopRecording();
+  });
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   recorder.ondataavailable = (event) => data.push(event.data);
@@ -151,10 +137,12 @@ async function startDesktopRecording(streamId, enableAudio) {
     recorder = undefined;
     data = [];
   };
+
   chrome.runtime.sendMessage({
     action: "recordingStarted",
     mode: "desktopRecording",
     enableAudio: enableAudio,
+    recorder: JSON.stringify(recorder),
   });
   recorder.start();
 

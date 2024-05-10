@@ -263,6 +263,7 @@ const saveVideo = async (request, sender) => {
 };
 
 const saveVideoForTab = async (request, sender) => {
+  console.log(request);
   const states = store.getState();
 
   const captureTabId = states.capturingState.captureTabId;
@@ -378,6 +379,7 @@ const toggleRecordingFromExtension = async (request, sender) => {
     action: "toggleRecording",
   });
 };
+
 const submitVideoFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
 
@@ -415,6 +417,7 @@ const toggleAudioMic = async () => {
     })
   );
 };
+
 const toggleMicFromExtension = async () => {
   const recordingTabId = store.getState().recordingTabId;
   await chrome.tabs.sendMessage(recordingTabId, {
@@ -449,6 +452,7 @@ async function checkMicrophonePermission() {
 const irregularEvents = async () => {
   return "Irregular Event received";
 };
+
 const dispatchStore = async (request) => {
   try {
     const res = store.dispatch(
@@ -460,6 +464,7 @@ const dispatchStore = async (request) => {
     return "Action Failed";
   }
 };
+
 const getStore = async (request) => {
   try {
     const states = store.getState();
