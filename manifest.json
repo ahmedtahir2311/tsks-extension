@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Crosscheck",
   "version": "1.0.1",
-  "description": "Cross Check Extension",
+  "description": "#1 Bug reporting tool by Crosscheck",
   "icons": {
     "16": "icon.png",
     "32": "icon.png",
@@ -11,7 +11,7 @@
   },
   "action": {
     "default_popup": "index.html",
-    "default_title": "Cross Check",
+    "default_title": "Crosscheck",
     "default_icon": "icon.png"
   },
   "host_permissions": ["<all_urls>"],
@@ -49,7 +49,9 @@
     "matches": [
       "http://localhost:3000/*",
       "https://app-dev.crosscheck.cloud/*",
-      "https://app.crosscheck.cloud/*"
+      "https://app.crosscheck.cloud/*",
+      "https://www.app.crosscheck.cloud/*",
+      "https://www.app-dev.crosscheck.cloud/*"
     ]
   }
 }

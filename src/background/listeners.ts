@@ -1,17 +1,12 @@
-import { CROSSCHECK_WEBSITE } from "../constants/secrets";
-import { addUserAction, setDeviceInfo, setTabsData } from "../store/actions";
-import store from "../store/store";
+import { CROSSCHECK_WEBSITE } from '../constants/secrets';
+import store from '../store/store';
 import {
   getAndStoreBasicData,
-  getGeolocationDetailsByApi,
   getPersonalInformation,
   injectContentScript,
-  processRequestDetails,
-  processResponseDetails,
-  updateRequestHeaders,
-} from "./helper-functions";
-import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
-import allServices, { getAllDataFromModal } from "./services";
+} from './helper-functions';
+import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
+import allServices from './services';
 
 let tabsCaptured = [];
 
@@ -19,7 +14,11 @@ export default () => {
   // Event listener for tab activation
   chrome.tabs.onActivated.addListener(async (tab) => {
     const activeTab = await chrome.tabs.get(tab.tabId);
-    if (activeTab.url && !activeTab.url.startsWith("chrome://")) {
+    if (
+      activeTab.url &&
+      !activeTab.url.startsWith('chrome://') &&
+      !activeTab?.url?.startsWith('https://chrome.google.com/webstore')
+    ) {
       injectContentScript(tab.tabId);
       await getAndStoreBasicData();
     }
@@ -28,8 +27,8 @@ export default () => {
       tabsCaptured.push(activeTab);
 
       if (
-        store.getState().recordingMode === "desktopRecording" &&
-        !(activeTab.url.includes("chrome://") || activeTab.url === "")
+        store.getState().recordingMode === 'desktopRecording' &&
+        !(activeTab.url.includes('chrome://') || activeTab.url === '')
       ) {
         startDevtoolsCapture(activeTab.id, null);
       }
@@ -39,7 +38,11 @@ export default () => {
   chrome.runtime.onInstalled.addListener(async () => {
     chrome.tabs.query({}, (tabs) => {
       tabs
-        .filter(({ url }) => !url.startsWith("chrome://"))
+        .filter(
+          ({ url }) =>
+            !url.startsWith('chrome://') &&
+            !url?.startsWith('https://chrome.google.com/webstore')
+        )
         .forEach((tab) => {
           chrome.scripting.executeScript({
             target: { tabId: tab.id },
@@ -52,34 +55,42 @@ export default () => {
         });
     });
     await getPersonalInformation();
-    const location = await getGeolocationDetailsByApi();
     chrome.storage.local.set({ location }, () => {
-      console.log("Location Stored");
+      console.log('Location Stored');
     });
 
-    console.log("Extension installed");
+    console.log('Extension installed');
   });
 
   chrome.runtime.onMessageExternal.addListener(
     async (request, sender, sendResponse) => {
       if (![CROSSCHECK_WEBSITE].includes(sender.origin)) {
-        return null; // Unauthorized origin
+        return null;
       } else {
         try {
           if (request && request.token) {
-            await chrome.storage.local.set({ accessToken: request.token });
-            chrome.runtime.sendMessage(
-              { message: "AUTH_TOKEN", token: request.token },
-              (response) => {
-                if (response?.reply) {
-                  sendResponse({ success: true, message: response.reply });
+            console.log('Received token:', request.token);
+            const accessToken = await chrome.storage.local.get('accessToken');
+            if (typeof accessToken.accessToken === 'string') {
+              return sendResponse({
+                success: true,
+                message: 'Already Logged In',
+              });
+            } else {
+              await chrome.storage.local.set({ accessToken: request.token });
+              chrome.runtime.sendMessage(
+                { message: 'AUTH_TOKEN', token: request.token },
+                (response) => {
+                  if (response?.reply) {
+                    sendResponse({ success: true, message: response.reply });
+                  }
                 }
-              }
-            );
+              );
+            }
           }
         } catch (error) {
-          console.error("Error handling external message:", error);
-          sendResponse({ success: false, message: "Error handling message" });
+          console.error('Error handling external message:', error);
+          sendResponse({ success: false, message: 'Error handling message' });
         }
         return true; // Indicates asynchronous response
       }
@@ -97,8 +108,8 @@ export default () => {
         }
         sendResponse({ data: result });
       } catch (error) {
-        console.error("Error handling message:", error);
-        sendResponse({ error: "Internal server error" });
+        console.error('Error handling message:', error);
+        sendResponse({ error: 'Internal server error' });
       }
     };
 
@@ -108,14 +119,15 @@ export default () => {
   });
 
   chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.status === "complete") getAndStoreBasicData(true);
+    if (changeInfo.status === 'complete') getAndStoreBasicData(true);
     if (store.getState().isScreenCaptureOn) {
       startDevtoolsCapture(tabId, null);
     }
     if (
-      changeInfo.status === "complete" &&
+      changeInfo.status === 'complete' &&
       tab.url &&
-      !tab.url.startsWith("chrome://")
+      !tab.url.startsWith('chrome://') &&
+      !tab.url?.startsWith('https://chrome.google.com/webstore')
     ) {
       injectContentScript(tabId);
     }
@@ -124,11 +136,11 @@ export default () => {
   chrome.tabs.onRemoved.addListener((tabId) => {
     const recordingTabId = store.getState().recordingTabId;
     const mode = store.getState().recordingMode;
-    if (recordingTabId === tabId && mode === "tabRecording") {
+    if (recordingTabId === tabId && mode === 'tabRecording') {
       stopDevtoolsCapture(tabId);
       chrome.runtime.sendMessage({
-        type: "discard-recording",
-        target: "offscreen",
+        type: 'discard-recording',
+        target: 'offscreen',
       });
     }
   });
@@ -136,101 +148,12 @@ export default () => {
   chrome.tabs.onRemoved.addListener((tabId) => {
     const recordingTabId = store.getState().recordingTabId;
     const mode = store.getState().recordingMode;
-    if (recordingTabId === tabId && mode === "tabRecording") {
+    if (recordingTabId === tabId && mode === 'tabRecording') {
       stopDevtoolsCapture(tabId);
       chrome.runtime.sendMessage({
-        type: "discard-recording",
-        target: "offscreen",
+        type: 'discard-recording',
+        target: 'offscreen',
       });
     }
   });
-};
-
-export const captureNetworkRequests = () => {
-  const tabRequests = {};
-  // References to the listeners
-  const listeners = {
-    onBeforeRequestListener: null,
-    onBeforeSendHeadersListener: null,
-    onCompletedListener: null,
-  };
-
-  listeners.onBeforeRequestListener = (requestDetails) => {
-    if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
-    ) {
-      const { tabId } = requestDetails;
-
-      if (tabId !== -1) {
-        if (!tabRequests[tabId]) {
-          tabRequests[tabId] = [];
-        }
-
-        processRequestDetails(tabRequests[tabId], requestDetails);
-      }
-    }
-  };
-
-  listeners.onBeforeSendHeadersListener = (requestDetails) => {
-    if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
-    ) {
-      const { tabId } = requestDetails;
-
-      if (tabId !== -1) {
-        updateRequestHeaders(tabRequests[tabId], requestDetails);
-      }
-    }
-  };
-
-  listeners.onCompletedListener = async (responseDetails) => {
-    if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === responseDetails.tabId
-    ) {
-      const { tabId } = responseDetails;
-
-      if (tabId !== -1) {
-        await processResponseDetails(tabRequests[tabId], responseDetails);
-      }
-    }
-  };
-
-  chrome.webRequest.onBeforeRequest.addListener(
-    listeners.onBeforeRequestListener,
-    { urls: ["<all_urls>"] },
-    ["requestBody", "extraHeaders"]
-  );
-
-  chrome.webRequest.onBeforeSendHeaders.addListener(
-    listeners.onBeforeSendHeadersListener,
-    { urls: ["<all_urls>"] },
-    ["requestHeaders", "extraHeaders"]
-  );
-
-  chrome.webRequest.onCompleted.addListener(
-    listeners.onCompletedListener,
-    { urls: ["<all_urls>"] },
-    ["responseHeaders"]
-  );
-
-  return listeners;
-};
-
-export const removeNetworkRequestListeners = (listeners) => {
-  if (listeners.onBeforeRequestListener) {
-    chrome.webRequest.onBeforeRequest.removeListener(
-      listeners.onBeforeRequestListener
-    );
-  }
-  if (listeners.onBeforeSendHeadersListener) {
-    chrome.webRequest.onBeforeSendHeaders.removeListener(
-      listeners.onBeforeSendHeadersListener
-    );
-  }
-  if (listeners.onCompletedListener) {
-    chrome.webRequest.onCompleted.removeListener(listeners.onCompletedListener);
-  }
 };

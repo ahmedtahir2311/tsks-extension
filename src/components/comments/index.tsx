@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import { useEffect, useState } from 'react';
 
-import DownloadIcon from "../../assets/icons/download-icon";
-import GeneralInfo from "./general-info";
-import { CustomButton } from "..";
-import FileInput from "../file-input";
-import AttachFile from "../../assets/icons/attach-file";
+import DownloadIcon from '../../assets/icons/download-icon';
+import GeneralInfo from './general-info';
+import { CustomButton } from '..';
+import FileInput from '../file-input';
+import AttachFile from '../../assets/icons/attach-file';
+import { getGeneralInfo } from '../../utils/device-info';
 
 const Index = ({
   handleDownload,
@@ -13,9 +14,22 @@ const Index = ({
   handleCopy,
   handleCreate,
 }) => {
-  const [text, setText] = useState("");
-
+  const [text, setText] = useState('');
   const [files, setFiles] = useState([]);
+  const [deviceInfo, setDeviceInfo] = useState<deviceProps>({
+    url: '',
+    device: '',
+    browser: '',
+    viewPortSize: '',
+    networkSpeed: '',
+  });
+
+  useEffect(() => {
+    (async () => {
+      const deviceInfo = await getGeneralInfo();
+      setDeviceInfo(deviceInfo);
+    })();
+  }, []);
 
   const onFileChangeHandler = async (e) => {
     try {
@@ -29,23 +43,23 @@ const Index = ({
   };
 
   const handleSubmit = async () => {
-    await handleCreate({ comment: text, file: files });
+    await handleCreate({ comment: text, file: files, deviceInfo });
   };
   return (
-    <div className={"comment-main"}>
-      <GeneralInfo />
+    <div className={'comment-main'}>
+      <GeneralInfo deviceInfo={deviceInfo} />
 
       <textarea
         rows={10}
         placeholder="Write your Comment here"
-        className={"area"}
+        className={'area'}
         onChange={textChangeHandler}
         value={text}
       />
       <div>
-        <div className={"comment-files"}>
+        <div className={'comment-files'}>
           {files?.map((x) => {
-            return <p className={"comment-textSm"}>{x.fileName}</p>;
+            return <p className={'comment-textSm'}>{x.fileName}</p>;
           })}
         </div>
 
@@ -53,62 +67,62 @@ const Index = ({
           multiple
           onChangeHandler={onFileChangeHandler}
           accept={{
-            "text/*": [
-              ".pdf",
-              ".doc",
-              ".docx",
-              ".xls",
-              ".xlsx",
-              ".ppt",
-              ".pptx",
-              ".txt",
-              ".csv",
-              ".md",
-              ".rtf",
-              ".txt",
+            'text/*': [
+              '.pdf',
+              '.doc',
+              '.docx',
+              '.xls',
+              '.xlsx',
+              '.ppt',
+              '.pptx',
+              '.txt',
+              '.csv',
+              '.md',
+              '.rtf',
+              '.txt',
             ],
-            "images/*": [".jpg", ".jpeg", ".png", ".gif", ".bmp"],
-            "video/*": [
-              ".mp4",
-              ".mov",
-              ".wmv",
-              ".mkv",
-              ".x-ms-wmv",
-              ".x-matroska",
-              ".quicktime",
+            'images/*': ['.jpg', '.jpeg', '.png', '.gif', '.bmp'],
+            'video/*': [
+              '.mp4',
+              '.mov',
+              '.wmv',
+              '.mkv',
+              '.x-ms-wmv',
+              '.x-matroska',
+              '.quicktime',
             ],
-            "compressed/*": [".zip", ".rar"],
-            "attachment/*": [],
+            'compressed/*': ['.zip', '.rar'],
+            'attachment/*': [],
           }}
         >
-          <div className={"attachment"}>
+          <div className={'attachment'}>
             <AttachFile />
             <input
               type="text"
-              className={"input-text"}
+              className={'input-text'}
               placeholder="Attach file here"
             />
           </div>
         </FileInput>
-        <div className={"separator"} />
+        <div className={'separator'} />
       </div>
 
-      <div className={"modalFooter"}>
-        <div className={"downloadButton"} onClick={handleDownload}>
+      <div className={'modalFooter'}>
+        <div className={'downloadButton'} onClick={handleDownload}>
           <DownloadIcon />
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           {allowCopy && (
             <CustomButton
               text="Copy"
               handleClick={handleCopy}
-              btnClass={"btnClass"}
+              btnClass={'btnClass'}
             />
           )}
 
           <CustomButton
-            text={"Create"}
+            text={'Create'}
             handleClick={handleSubmit}
             disabled={isSubmitting}
             isLoading={isSubmitting}
@@ -120,3 +134,11 @@ const Index = ({
 };
 
 export default Index;
+
+type deviceProps = {
+  url: string;
+  device: string;
+  browser: string;
+  viewPortSize: string;
+  networkSpeed: string;
+};

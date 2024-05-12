@@ -1,33 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import { reduxStore } from "../../../utils/redux-store.util";
-import { checkForDeviceInfo, getGeneralInfo } from "../../../utils/helper";
-import { updateDeviceInfo } from "../../../common";
+import { reduxStore } from '../../../utils/redux-store.util';
 
-const GeneralInfo = () => {
+const GeneralInfo = ({ deviceInfo }: { deviceInfo: deviceProps }) => {
   const [userDetails, setUserDetails] = useState<userProps>({
-    _id: "",
-    profilePicture: "",
-    name: "",
-  });
-  const [deviceInfo, setDeviceInfo] = useState<deviceProps>({
-    url: "",
-    device: "",
-    browser: "",
-    viewPortSize: "",
-    location: "",
-    networkSpeed: "",
+    _id: '',
+    profilePicture: '',
+    name: '',
   });
 
   useEffect(() => {
     (async () => {
-      const deviceInfo = await getGeneralInfo();
-      const states = await reduxStore.getStates("");
-      const { personalInfo } = states;
-
-      console.log(deviceInfo);
+      const personalInfo = await reduxStore.getStates('personalInfo');
       setUserDetails(personalInfo);
-      setDeviceInfo(deviceInfo);
     })();
   }, []);
 
@@ -35,19 +20,19 @@ const GeneralInfo = () => {
     navigator.clipboard
       .writeText(text)
       .then(() => {
-        console.log("Copied");
+        console.log('Copied');
       })
       .catch((err) => {
-        console.error("Failed to copy text: ", err);
+        console.error('Failed to copy text: ', err);
       });
   };
 
   return (
     <div>
-      <div className={"generalDiv"}>
-        <div className={"userInfo_container"}>
+      <div className={'generalDiv'}>
+        <div className={'userInfo_container'}>
           {userDetails?.profilePicture ? (
-            <img src={userDetails?.profilePicture} alt="" className={"logo2"} />
+            <img src={userDetails?.profilePicture} alt="" className={'logo2'} />
           ) : (
             <span>{userDetails?.name?.charAt(0)?.toUpperCase()}</span>
           )}
@@ -55,41 +40,36 @@ const GeneralInfo = () => {
         </div>
 
         <h6>General Info</h6>
-        <div className={"generalInfo"}>
-          <div className={"infoFlex"}>
-            <p className={"innerP"}>URL</p>
+        <div className={'generalInfo'}>
+          <div className={'infoFlex'}>
+            <p className={'innerP'}>URL</p>
             <p
-              className={"textSm"}
-              style={{ cursor: "pointer" }}
+              className={'textSm'}
+              style={{ cursor: 'pointer' }}
               onClick={() => copyText(deviceInfo?.url)}
             >
               {deviceInfo?.url}
             </p>
           </div>
-
-          <div className={"infoFlex"}>
-            <p className={"innerP"}>Device</p>
-            <p className={"textSm"}>{deviceInfo?.device}</p>
+          <div className={'infoFlex'}>
+            <p className={'innerP'}>Device</p>
+            <p className={'textSm'}>{deviceInfo?.device}</p>
           </div>
-          <div className={"infoFlex"}>
-            <p className={"innerP"}>Browser</p>
-            <p className={"textSm"}>{deviceInfo?.browser}</p>
+          <div className={'infoFlex'}>
+            <p className={'innerP'}>Browser</p>
+            <p className={'textSm'}>{deviceInfo?.browser}</p>
           </div>
-          <div className={"infoFlex"}>
-            <p className={"innerP"}>Network Speed</p>
-            <p className={"textSm"}>{deviceInfo?.networkSpeed}</p>
+          <div className={'infoFlex'}>
+            <p className={'innerP'}>Network Speed</p>
+            <p className={'textSm'}>{deviceInfo?.networkSpeed}</p>
           </div>
-          <div className={"infoFlex"}>
-            <p className={"innerP"}>View-port Size</p>
-            <p className={"textSm"}>{deviceInfo?.viewPortSize}</p>
-          </div>
-          <div className={"infoFlex"}>
-            <p className={"innerP"}>Country</p>
-            <p className={"textSm"}>{deviceInfo?.location}</p>
+          <div className={'infoFlex'}>
+            <p className={'innerP'}>View-port Size</p>
+            <p className={'textSm'}>{deviceInfo?.viewPortSize}</p>
           </div>
         </div>
       </div>
-      <div className={"separator"} />
+      <div className={'separator'} />
     </div>
   );
 };
@@ -106,6 +86,5 @@ type deviceProps = {
   device: string;
   browser: string;
   viewPortSize: string;
-  location: string;
   networkSpeed: string;
 };

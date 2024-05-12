@@ -1,28 +1,27 @@
 // actions.js
-export const SET_SCREEN_CAPTURE_ON = "SET_SCREEN_CAPTURE_ON";
-export const SET_RECORDING_TAB_ID = "SET_RECORDING_TAB_ID";
-export const ADD_NETWORK_REQUEST = "ADD_NETWORK_REQUEST";
-export const CLEAR_NETWORK_REQUESTS = "CLEAR_NETWORK_REQUESTS";
-export const ADD_USER_ACTION = "ADD_USER_ACTION";
-export const CLEAR_USER_ACTIONS = "CLEAR_USER_ACTIONS";
-export const ADD_CONSOLE = "ADD_CONSOLE";
-export const CLEAR_CONSOLES = "CLEAR_CONSOLES";
-export const ADD_TAB = "ADD_TAB";
-export const CLEAR_TABS = "CLEAR_TABS";
-export const UPDATE_NETWORK_REQUEST = "UPDATE_NETWORK_REQUEST";
-export const SET_RECORDING_START_TIME = "SET_RECORDING_START_TIME";
-export const SET_PAUSE_RECORDING = "SET_PAUSE_RECORDING";
-export const SET_RESUME_RECORDING = "SET_RESUME_RECORDING";
-export const CLEAR_PAUSE_RECORDING = "CLEAR_PAUSE_RECORDING";
-export const CLEAR_RESUME_RECORDING = "CLEAR_RESUME_RECORDING";
-export const STORE_CAPTURING_STATE = "STORE_CAPTURING_STATE";
-export const SET_RECORDING_MODE = "SET_RECORDING_MODE";
-export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
-export const PERSONAL_INFO = "PERSONAL_INFO";
-export const DEVICE_INFO = "DEVICE_INFO";
-export const STORE_TOKEN = "STORE_TOKEN";
-export const EXTENSION_SETTINGS = "EXTENSION_SETTINGS";
-export const TABS_INFO = "TABS_INFO";
+export const SET_SCREEN_CAPTURE_ON = 'SET_SCREEN_CAPTURE_ON';
+export const SET_RECORDING_TAB_ID = 'SET_RECORDING_TAB_ID';
+export const ADD_NETWORK_REQUEST = 'ADD_NETWORK_REQUEST';
+export const CLEAR_NETWORK_REQUESTS = 'CLEAR_NETWORK_REQUESTS';
+export const ADD_USER_ACTION = 'ADD_USER_ACTION';
+export const CLEAR_USER_ACTIONS = 'CLEAR_USER_ACTIONS';
+export const ADD_CONSOLE = 'ADD_CONSOLE';
+export const CLEAR_CONSOLES = 'CLEAR_CONSOLES';
+export const ADD_TAB = 'ADD_TAB';
+export const CLEAR_TABS = 'CLEAR_TABS';
+export const UPDATE_NETWORK_REQUEST = 'UPDATE_NETWORK_REQUEST';
+export const SET_RECORDING_START_TIME = 'SET_RECORDING_START_TIME';
+export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
+export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
+export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
+export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
+export const STORE_CAPTURING_STATE = 'STORE_CAPTURING_STATE';
+export const SET_RECORDING_MODE = 'SET_RECORDING_MODE';
+export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
+export const PERSONAL_INFO = 'PERSONAL_INFO';
+export const STORE_TOKEN = 'STORE_TOKEN';
+export const EXTENSION_SETTINGS = 'EXTENSION_SETTINGS';
+export const TABS_INFO = 'TABS_INFO';
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -109,12 +108,11 @@ export const setRecordingMode = (mode) => {
     payload: mode,
   };
 };
+
 export const setPersonalInfo = (payload) => {
   return { type: PERSONAL_INFO, payload: payload };
 };
-export const setDeviceInfo = (payload) => {
-  return { type: DEVICE_INFO, payload: payload };
-};
+
 export const setExtensionSettings = (payload) => {
   return { type: EXTENSION_SETTINGS, payload: payload };
 };
@@ -139,5 +137,4 @@ export default {
   STORE_CAPTURING_STATE: capturingState,
   STORE_TOKEN: setToken,
   PERSONAL_INFO: setPersonalInfo,
-  DEVICE_INFO: setDeviceInfo,
 };
