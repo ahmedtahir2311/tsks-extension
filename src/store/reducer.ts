@@ -10,7 +10,7 @@ import {
   // CLEAR_USER_ACTIONS,
   ADD_TAB,
   CLEAR_TABS,
-  UPDATE_NETWORK_REQUEST,
+  // UPDATE_NETWORK_REQUEST,
   SET_RECORDING_START_TIME,
   SET_PAUSE_RECORDING,
   SET_RESUME_RECORDING,
@@ -26,6 +26,7 @@ import {
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
+  DEVTOOL_NETWORKS,
 } from "./actions";
 
 const initialState = {
@@ -141,11 +142,11 @@ function appReducer(state = initialState, action) {
         ...state,
         networkRequests: [...state.networkRequests, action.payload],
       };
-    case UPDATE_NETWORK_REQUEST:
-      return {
-        ...state,
-        networkRequests: [...action.payload],
-      };
+    // case UPDATE_NETWORK_REQUEST:
+    //   return {
+    //     ...state,
+    //     networkRequests: [...action.payload],
+    //   };
     case CLEAR_NETWORK_REQUESTS:
       return {
         ...state,
@@ -238,6 +239,17 @@ function appReducer(state = initialState, action) {
               ...(state.devTools?.[action.payload.tabId]?.consoles || []),
               action.payload.console,
             ],
+          },
+        },
+      };
+    case DEVTOOL_NETWORKS:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            networks: action.payload.network,
           },
         },
       };

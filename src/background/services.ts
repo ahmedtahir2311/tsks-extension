@@ -6,10 +6,11 @@ import allActions, {
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
-  updateNetworkRequest,
+  // updateNetworkRequest,
   recordNewEvent,
   setDevtoolsActions,
   setDevtoolConsoles,
+  setDevtoolsNetworks,
 } from "../store/actions";
 
 import store from "../store/store";
@@ -24,7 +25,11 @@ import {
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
 export const receivingRequest = async (request) => {
-  store.dispatch(updateNetworkRequest([...request.data]));
+  // store.dispatch(updateNetworkRequest([...request.data]))
+
+  store.dispatch(
+    setDevtoolsNetworks({ networks: request.data, tabId: request.tabId })
+  );
 };
 
 const scriptInjection = async (request, sender) => {
@@ -82,9 +87,12 @@ const userActions = async (request, sender) => {
 };
 
 const receivingResponseBody = async (request, sender) => {
+  const tabId = sender.tab.id;
+
+  console.log({ request, tabId });
   const recordToUpdate = store
     .getState()
-    .networkRequests.findIndex(
+    .devTools?.[tabId]?.networks?.findIndex(
       (x) =>
         x.method === request.method &&
         x.url === request.url &&
@@ -93,10 +101,12 @@ const receivingResponseBody = async (request, sender) => {
     );
   if (recordToUpdate) {
     // @ts-ignore
-    store.getState()?.networkRequests?.[recordToUpdate]?.response =
-      request?.responseText;
+    console.log(recordToUpdate);
+    // store.getState()?.networkRequests?.[recordToUpdate]?.response =
+    //   request?.responseText;
     return "Updated";
   }
+  console.log(recordToUpdate, "Not found");
 
   return "Record not found";
 };

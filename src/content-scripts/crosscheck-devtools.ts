@@ -30,11 +30,11 @@ window.addEventListener("message", (event) => {
 function startDevtoolsCapture() {
   startCapturingEvents();
   startCapturingLogs();
-  // startCapturingNetworkRequests();
+  startCapturingNetworkRequests();
 }
 
 function stopDevtoolsCapture() {
   stopCapturingEvents();
   restoreConsole();
-  // restoreXHROpen();
+  restoreXHROpen();
 }

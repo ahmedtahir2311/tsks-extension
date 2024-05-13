@@ -512,7 +512,7 @@ export const getPersonalInformation = async () => {
     } else {
       const errorMessage: any =
         Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      console.log(errorMessage);
+      console.error(errorMessage);
     }
   } catch (error) {
     console.error(error);
@@ -534,7 +534,7 @@ export async function injectContentScript(tabId: number) {
       .then((results) => {
         // Check if the script is already loaded based on the results
         if (results[0].result) {
-          console.log("Content script already injected.");
+          console.warn("Content script already injected.");
         } else {
           console.log("Injecting content script.");
           // If not loaded, inject the content script
