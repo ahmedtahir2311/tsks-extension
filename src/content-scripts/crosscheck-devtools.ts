@@ -29,12 +29,12 @@ window.addEventListener("message", (event) => {
 
 function startDevtoolsCapture() {
   startCapturingEvents();
-  startCapturingLogs();
-  startCapturingNetworkRequests();
+  // startCapturingLogs();
+  // startCapturingNetworkRequests();
 }
 
 function stopDevtoolsCapture() {
   stopCapturingEvents();
-  restoreConsole();
-  restoreXHROpen();
+  // restoreConsole();
+  // restoreXHROpen();
 }

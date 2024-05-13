@@ -3,20 +3,21 @@ import {
   clearNetworkRequests,
   clearPauseRecording,
   clearResumeRecording,
-  clearUserActions,
+  // clearUserActions,
   setRecordingStartTime,
   setRecordingTabId,
   setScreenCaptureOn,
   setRecordingMode,
   capturingState,
-} from '../store/actions';
-import store from '../store/store';
+  clearDevtools,
+} from "../store/actions";
+import store from "../store/store";
 
 import {
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
-} from './helper-functions';
+} from "./helper-functions";
 
 let networkListeners = {};
 
@@ -27,7 +28,8 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     store.dispatch(setRecordingTabId(null));
     store.dispatch(clearConsoles());
     store.dispatch(clearNetworkRequests());
-    store.dispatch(clearUserActions());
+    // store.dispatch(clearUserActions());
+    store.dispatch(clearDevtools());
     networkListeners = captureNetworkRequests();
   }
 
@@ -51,19 +53,19 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       enableMic: enableMic,
       delay: 0,
       isDelayed: false,
-      type: 'Recording',
+      type: "Recording",
     })
   );
 
   chrome.tabs.sendMessage(tabId, {
-    action: 'recordingStarted',
+    action: "recordingStarted",
     data: {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
       enableAudio: enableMic,
     },
   });
-  chrome.tabs.sendMessage(tabId, { action: 'startDevtoolsCapture' });
+  chrome.tabs.sendMessage(tabId, { action: "startDevtoolsCapture" });
 }
 
 export function stopDevtoolsCapture(tabId) {
@@ -73,7 +75,7 @@ export function stopDevtoolsCapture(tabId) {
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
-  chrome.tabs.sendMessage(tabId, { action: 'stopDevtoolsCapture' });
+  chrome.tabs.sendMessage(tabId, { action: "stopDevtoolsCapture" });
 }
 
 function calculateActiveSeconds(
@@ -167,20 +169,20 @@ export const captureNetworkRequests = () => {
 
   chrome.webRequest.onBeforeRequest.addListener(
     listeners.onBeforeRequestListener,
-    { urls: ['<all_urls>'] },
-    ['requestBody', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestBody", "extraHeaders"]
   );
 
   chrome.webRequest.onBeforeSendHeaders.addListener(
     listeners.onBeforeSendHeadersListener,
-    { urls: ['<all_urls>'] },
-    ['requestHeaders', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestHeaders", "extraHeaders"]
   );
 
   chrome.webRequest.onCompleted.addListener(
     listeners.onCompletedListener,
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
+    { urls: ["<all_urls>"] },
+    ["responseHeaders"]
   );
 
   return listeners;

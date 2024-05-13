@@ -6,8 +6,8 @@ import {
   CLEAR_NETWORK_REQUESTS,
   ADD_CONSOLE,
   CLEAR_CONSOLES,
-  ADD_USER_ACTION,
-  CLEAR_USER_ACTIONS,
+  // ADD_USER_ACTION,
+  // CLEAR_USER_ACTIONS,
   ADD_TAB,
   CLEAR_TABS,
   UPDATE_NETWORK_REQUEST,
@@ -23,7 +23,9 @@ import {
   STORE_TOKEN,
   EXTENSION_SETTINGS,
   TABS_INFO,
-} from './actions';
+  DEVTOOL_ACTIONS,
+  CLEAR_DEVTOOLS,
+} from "./actions";
 
 const initialState = {
   recordingMode: null,
@@ -34,7 +36,7 @@ const initialState = {
   pauseTimes: [],
   resumeTimes: [],
   networkRequests: [],
-  userActions: [],
+  // userActions: [],
   consoles: [],
   tabs: [],
   instantReplays: {},
@@ -43,7 +45,9 @@ const initialState = {
   lastActiveWindowId: 0,
   currentActiveTabId: 0,
 
-  accessToken: '',
+  devTools: {},
+
+  accessToken: "",
   extensionSettings: {},
   personalInfo: {},
   capturingState: {
@@ -55,17 +59,17 @@ const initialState = {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
-    videoURL: '',
+    videoURL: "",
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: '',
+    type: "",
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: '',
+    capturedUrl: "",
   },
 };
 
@@ -156,16 +160,16 @@ function appReducer(state = initialState, action) {
         ...state,
         consoles: [],
       };
-    case ADD_USER_ACTION:
-      return {
-        ...state,
-        userActions: [...state.userActions, action.payload],
-      };
-    case CLEAR_USER_ACTIONS:
-      return {
-        ...state,
-        userActions: [],
-      };
+    // case ADD_USER_ACTION:
+    //   return {
+    //     ...state,
+    //     userActions: [...state.userActions, action.payload],
+    //   };
+    // case CLEAR_USER_ACTIONS:
+    //   return {
+    //     ...state,
+    //     userActions: [],
+    //   };
     case ADD_TAB:
       return {
         ...state,
@@ -202,6 +206,25 @@ function appReducer(state = initialState, action) {
         currentActiveTabId: action.payload.currentActiveTabId,
         lastActiveTabId: action.payload.lastActiveTabId,
         lastActiveWindowId: action.payload.lastActiveWindowId,
+      };
+    case CLEAR_DEVTOOLS:
+      return {
+        ...state,
+        devtools: {},
+      };
+    case DEVTOOL_ACTIONS:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            userActions: [
+              ...(state.devTools?.[action.payload.tabId]?.userActions || []),
+              action.payload.actions,
+            ],
+          },
+        },
       };
 
     default:

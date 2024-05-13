@@ -1,13 +1,14 @@
 import allActions, {
   addConsole,
   addTab,
-  addUserAction,
+  // addUserAction,
   capturingState,
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
   updateNetworkRequest,
   recordNewEvent,
+  setDevtoolsActions,
 } from "../store/actions";
 
 import store from "../store/store";
@@ -51,11 +52,15 @@ const consolingLogs = async (request, sender) => {
 
 const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
+  console.log(sender);
   store.dispatch(
-    addUserAction({
-      createdAt: timestamp,
-      ...request.details,
+    setDevtoolsActions({
       tabId: sender.tab.id,
+
+      actions: {
+        createdAt: timestamp,
+        ...request.details,
+      },
     })
   );
 

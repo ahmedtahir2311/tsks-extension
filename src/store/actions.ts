@@ -1,27 +1,32 @@
 // actions.js
-export const SET_SCREEN_CAPTURE_ON = 'SET_SCREEN_CAPTURE_ON';
-export const SET_RECORDING_TAB_ID = 'SET_RECORDING_TAB_ID';
-export const ADD_NETWORK_REQUEST = 'ADD_NETWORK_REQUEST';
-export const CLEAR_NETWORK_REQUESTS = 'CLEAR_NETWORK_REQUESTS';
-export const ADD_USER_ACTION = 'ADD_USER_ACTION';
-export const CLEAR_USER_ACTIONS = 'CLEAR_USER_ACTIONS';
-export const ADD_CONSOLE = 'ADD_CONSOLE';
-export const CLEAR_CONSOLES = 'CLEAR_CONSOLES';
-export const ADD_TAB = 'ADD_TAB';
-export const CLEAR_TABS = 'CLEAR_TABS';
-export const UPDATE_NETWORK_REQUEST = 'UPDATE_NETWORK_REQUEST';
-export const SET_RECORDING_START_TIME = 'SET_RECORDING_START_TIME';
-export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
-export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
-export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
-export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
-export const STORE_CAPTURING_STATE = 'STORE_CAPTURING_STATE';
-export const SET_RECORDING_MODE = 'SET_RECORDING_MODE';
-export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
-export const PERSONAL_INFO = 'PERSONAL_INFO';
-export const STORE_TOKEN = 'STORE_TOKEN';
-export const EXTENSION_SETTINGS = 'EXTENSION_SETTINGS';
-export const TABS_INFO = 'TABS_INFO';
+export const SET_SCREEN_CAPTURE_ON = "SET_SCREEN_CAPTURE_ON";
+export const SET_RECORDING_TAB_ID = "SET_RECORDING_TAB_ID";
+export const ADD_NETWORK_REQUEST = "ADD_NETWORK_REQUEST";
+export const CLEAR_NETWORK_REQUESTS = "CLEAR_NETWORK_REQUESTS";
+// export const ADD_USER_ACTION = "ADD_USER_ACTION";
+// export const CLEAR_USER_ACTIONS = "CLEAR_USER_ACTIONS";
+export const ADD_CONSOLE = "ADD_CONSOLE";
+export const CLEAR_CONSOLES = "CLEAR_CONSOLES";
+export const ADD_TAB = "ADD_TAB";
+export const CLEAR_TABS = "CLEAR_TABS";
+export const UPDATE_NETWORK_REQUEST = "UPDATE_NETWORK_REQUEST";
+export const SET_RECORDING_START_TIME = "SET_RECORDING_START_TIME";
+export const SET_PAUSE_RECORDING = "SET_PAUSE_RECORDING";
+export const SET_RESUME_RECORDING = "SET_RESUME_RECORDING";
+export const CLEAR_PAUSE_RECORDING = "CLEAR_PAUSE_RECORDING";
+export const CLEAR_RESUME_RECORDING = "CLEAR_RESUME_RECORDING";
+export const STORE_CAPTURING_STATE = "STORE_CAPTURING_STATE";
+export const SET_RECORDING_MODE = "SET_RECORDING_MODE";
+export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
+export const PERSONAL_INFO = "PERSONAL_INFO";
+export const STORE_TOKEN = "STORE_TOKEN";
+export const EXTENSION_SETTINGS = "EXTENSION_SETTINGS";
+export const TABS_INFO = "TABS_INFO";
+
+export const DEVTOOL_CONSOLES = "DEVTOOL_CONSOLES";
+export const DEVTOOL_ACTIONS = "DEVTOOL_ACTIONS";
+export const DEVTOOL_NETWORKS = "DEVTOOL_NETWORKS";
+export const CLEAR_DEVTOOLS = "CLEAR_DEVTOOLS";
 
 export const setScreenCaptureOn = (isOn) => ({
   type: SET_SCREEN_CAPTURE_ON,
@@ -70,14 +75,14 @@ export const clearNetworkRequests = () => ({
   type: CLEAR_NETWORK_REQUESTS,
 });
 
-export const addUserAction = (request) => ({
-  type: ADD_USER_ACTION,
-  payload: request,
-});
+// export const addUserAction = (request) => ({
+//   type: ADD_USER_ACTION,
+//   payload: request,
+// });
 
-export const clearUserActions = () => ({
-  type: CLEAR_USER_ACTIONS,
-});
+// export const clearUserActions = () => ({
+//   type: CLEAR_USER_ACTIONS,
+// });
 
 export const addConsole = (request) => ({
   type: ADD_CONSOLE,
@@ -94,7 +99,7 @@ export const addTab = (request) => ({
 });
 
 export const clearTabs = () => ({
-  type: CLEAR_USER_ACTIONS,
+  type: CLEAR_TABS,
 });
 
 export const capturingState = (request) => ({
@@ -133,6 +138,19 @@ export const setToken = (payload) => {
 export const setTabsData = (payload) => {
   return { type: TABS_INFO, payload: payload };
 };
+export const setDevtoolConsoles = (payload) => {
+  return { type: DEVTOOL_CONSOLES, payload: payload };
+};
+export const setDevtoolsActions = (payload) => {
+  return { type: DEVTOOL_ACTIONS, payload: payload };
+};
+export const setDevtoolsNetworks = (payload) => {
+  return { type: DEVTOOL_NETWORKS, payload: payload };
+};
+export const clearDevtools = () => {
+  return { type: CLEAR_DEVTOOLS };
+};
+
 export default {
   STORE_CAPTURING_STATE: capturingState,
   STORE_TOKEN: setToken,

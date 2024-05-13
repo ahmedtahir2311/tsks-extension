@@ -2,9 +2,10 @@ import { API_BASE_URL } from "../constants/secrets";
 
 import {
   capturingState,
-  clearConsoles,
-  clearNetworkRequests,
-  clearUserActions,
+  // clearConsoles,
+  clearDevtools,
+  // clearNetworkRequests,
+  // clearUserActions,
   setExtensionSettings,
   setPersonalInfo,
   setRecordingTabId,
@@ -354,7 +355,8 @@ export const checkChecks = async (request, sender) => {
   try {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
-    const { consoles, networkRequests, userActions, tabs } = store.getState();
+    const { tabs, devTools } = store.getState();
+
     const location = await getLocation();
     const token = await chrome.storage.local.get("accessToken");
     const AuthorizationToken = token.accessToken || states.accessToken;
@@ -375,9 +377,7 @@ export const checkChecks = async (request, sender) => {
         networkSpeed: request?.data?.deviceInfo?.networkSpeed,
         country: location,
         devtools: {
-          networks: networkRequests,
-          consoles: consoles,
-          actions: userActions,
+          devTools,
           tabs: tabs,
         },
         ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
@@ -398,9 +398,10 @@ export const checkChecks = async (request, sender) => {
 
     if (res.ok) {
       store.dispatch(setRecordingTabId(null));
-      store.dispatch(clearConsoles());
-      store.dispatch(clearNetworkRequests());
-      store.dispatch(clearUserActions());
+      // store.dispatch(clearConsoles());
+      // store.dispatch(clearNetworkRequests());
+      // store.dispatch(clearUserActions());
+      store.dispatch(clearDevtools());
       return extensionSetting.openInNewTab
         ? { link: responseData.link, msg: responseData.msg }
         : { msg: responseData.msg }; // Return the response if the request was successful
