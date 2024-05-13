@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Crosscheck",
   "version": "1.0.1",
-  "description": "#1 Bug reporting tool by Crosscheck",
+  "description": "Report bugs in seconds on Crosscheck with consoles, networks, actions and instant replay.",
   "icons": {
     "16": "icon.png",
     "32": "icon.png",
