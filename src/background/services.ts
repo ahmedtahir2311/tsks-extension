@@ -1,5 +1,5 @@
 import allActions, {
-  addConsole,
+  // addConsole,
   addTab,
   // addUserAction,
   capturingState,
@@ -9,6 +9,7 @@ import allActions, {
   updateNetworkRequest,
   recordNewEvent,
   setDevtoolsActions,
+  setDevtoolConsoles,
 } from "../store/actions";
 
 import store from "../store/store";
@@ -39,27 +40,40 @@ const scriptInjection = async (request, sender) => {
 
 const consolingLogs = async (request, sender) => {
   const timestamp = new Date().getTime();
+  // store.dispatch(
+  //   addConsole({
+  //     createdAt: timestamp,
+  //     data: request.args,
+  //     type: request.type,
+  //     tabId: sender.tab.id,
+  //   })
+  // );
   store.dispatch(
-    addConsole({
-      createdAt: timestamp,
-      data: request.args,
-      type: request.type,
+    setDevtoolConsoles({
       tabId: sender.tab.id,
+      console: {
+        createdAt: timestamp,
+        data: request.args,
+        type: request.type,
+        tabId: sender.tab.id,
+      },
     })
   );
+
   return;
 };
 
 const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
-  console.log(sender);
+
   store.dispatch(
     setDevtoolsActions({
       tabId: sender.tab.id,
 
-      actions: {
+      action: {
         createdAt: timestamp,
         ...request.details,
+        tabId: sender.tab.id,
       },
     })
   );
@@ -428,6 +442,7 @@ async function checkMicrophonePermission() {
 const irregularEvents = async () => {
   return "Irregular Event received";
 };
+
 const dispatchStore = async (request) => {
   try {
     const res = store.dispatch(
@@ -452,6 +467,7 @@ const getStore = async (request) => {
 const recordInstantReplayEvent = (request, sender) => {
   store.dispatch(recordNewEvent(request.event, sender.tab.id));
 };
+
 const getPersonalInformation = async (request, sender) => {
   await getUserInformation();
 };

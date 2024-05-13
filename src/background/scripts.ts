@@ -1,5 +1,5 @@
 import {
-  clearConsoles,
+  // clearConsoles,
   clearNetworkRequests,
   clearPauseRecording,
   clearResumeRecording,
@@ -26,7 +26,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     store.dispatch(setScreenCaptureOn(true));
     if (mode) store.dispatch(setRecordingMode(mode));
     store.dispatch(setRecordingTabId(null));
-    store.dispatch(clearConsoles());
+    // store.dispatch(clearConsoles());
     store.dispatch(clearNetworkRequests());
     // store.dispatch(clearUserActions());
     store.dispatch(clearDevtools());

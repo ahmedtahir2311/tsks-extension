@@ -4,8 +4,8 @@ import {
   SET_RECORDING_TAB_ID,
   ADD_NETWORK_REQUEST,
   CLEAR_NETWORK_REQUESTS,
-  ADD_CONSOLE,
-  CLEAR_CONSOLES,
+  // ADD_CONSOLE,
+  // CLEAR_CONSOLES,
   // ADD_USER_ACTION,
   // CLEAR_USER_ACTIONS,
   ADD_TAB,
@@ -25,6 +25,7 @@ import {
   TABS_INFO,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
+  DEVTOOL_CONSOLES,
 } from "./actions";
 
 const initialState = {
@@ -37,7 +38,7 @@ const initialState = {
   resumeTimes: [],
   networkRequests: [],
   // userActions: [],
-  consoles: [],
+  // consoles: [],
   tabs: [],
   instantReplays: {},
 
@@ -150,16 +151,16 @@ function appReducer(state = initialState, action) {
         ...state,
         networkRequests: [],
       };
-    case ADD_CONSOLE:
-      return {
-        ...state,
-        consoles: [...state.consoles, action.payload],
-      };
-    case CLEAR_CONSOLES:
-      return {
-        ...state,
-        consoles: [],
-      };
+    // case ADD_CONSOLE:
+    //   return {
+    //     ...state,
+    //     consoles: [...state.consoles, action.payload],
+    //   };
+    // case CLEAR_CONSOLES:
+    //   return {
+    //     ...state,
+    //     consoles: [],
+    //   };
     // case ADD_USER_ACTION:
     //   return {
     //     ...state,
@@ -221,7 +222,21 @@ function appReducer(state = initialState, action) {
             ...(state.devTools?.[action.payload.tabId] || {}),
             userActions: [
               ...(state.devTools?.[action.payload.tabId]?.userActions || []),
-              action.payload.actions,
+              action.payload.action,
+            ],
+          },
+        },
+      };
+    case DEVTOOL_CONSOLES:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            consoles: [
+              ...(state.devTools?.[action.payload.tabId]?.consoles || []),
+              action.payload.console,
             ],
           },
         },
