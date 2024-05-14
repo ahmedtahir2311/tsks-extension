@@ -361,11 +361,11 @@ export const checkChecks = async (request, sender) => {
     let devtools = devTools;
 
     for (const tab of tabs) {
-      if (!devtools?.[tab.tabId]?.tabsInfo) {
-        devtools[tab.tabId].tabsInfo = [];
+      if (!devtools?.[tab.tabId]?.tabInfo) {
+        devtools[tab.tabId].tabInfo = [];
       }
 
-      devtools[tab.tabId].tabsInfo.push(tab);
+      devtools[tab.tabId].tabInfo.push(tab);
     }
 
     const location = await getLocation();
