@@ -7,7 +7,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
       case "start-recording":
-        startRecording(message.data, message.enableAudio);
+        startRecording(message.data, message.enableAudio, message.activeTabId);
         break;
       case "stop-recording":
         stopRecording();
@@ -34,7 +34,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   }
 });
 
-async function startRecording(streamId, enableAudio) {
+async function startRecording(streamId, enableAudio, activeTabId) {
   if (recorder?.state === "recording") {
     console.log("Called startRecording while recording is in progress.");
   }
@@ -99,6 +99,7 @@ async function startRecording(streamId, enableAudio) {
     action: "recordingStarted",
     mode: "tabRecording",
     enableAudio: enableAudio,
+    activeTabId: activeTabId,
   });
 
   recorder.start();
