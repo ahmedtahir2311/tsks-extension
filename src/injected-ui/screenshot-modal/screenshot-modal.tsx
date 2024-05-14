@@ -189,15 +189,21 @@ function ScreenshotUI(props) {
   };
 
   useEffect(() => {
-    chrome.runtime.onMessage.addListener(
-      async (message, sender, sendResponse) => {
-        if (message.action === "submitScreenShot") {
-          const deviceInfo = await getGeneralInfo();
-          console.log({ comment: "", file: [], deviceInfo });
-          await onSubmit({ comment: "", file: [], deviceInfo });
+    (async () => {
+      chrome.runtime.onMessage.addListener(
+        async (message, sender, sendResponse) => {
+          if (message.action === "submitScreenShot") {
+            const deviceInfo = await getGeneralInfo();
+            console.log("Message screenShot Receive", {
+              comment: "",
+              file: [],
+              deviceInfo,
+            });
+            onSubmit({ comment: "", file: [], deviceInfo });
+          }
         }
-      }
-    );
+      );
+    })();
   }, []);
 
   return (
