@@ -453,6 +453,7 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
       ...tabRequests[indexToUpdate],
       ...responseDetails,
       createdAt: timestamp,
+      endTime: new Date().getTime(),
     };
 
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });

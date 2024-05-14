@@ -130,6 +130,7 @@ export const captureNetworkRequests = () => {
       store.getState().recordingTabId === requestDetails.tabId
     ) {
       const { tabId } = requestDetails;
+      requestDetails.startTime = new Date().getTime();
 
       if (tabId !== -1) {
         if (!tabRequests[tabId]) {
