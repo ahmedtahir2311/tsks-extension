@@ -2,9 +2,10 @@ import { API_BASE_URL } from "../constants/secrets";
 
 import {
   capturingState,
-  clearConsoles,
-  clearNetworkRequests,
-  clearUserActions,
+  // clearConsoles,
+  clearDevtools,
+  // clearNetworkRequests,
+  // clearUserActions,
   setExtensionSettings,
   setPersonalInfo,
   setRecordingTabId,
@@ -354,7 +355,8 @@ export const checkChecks = async (request, sender) => {
   try {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
-    const { consoles, networkRequests, userActions, tabs } = store.getState();
+    const { tabs = [], devTools = {} } = store.getState();
+
     const location = await getLocation();
     const token = await chrome.storage.local.get("accessToken");
     const AuthorizationToken = token.accessToken || states.accessToken;
@@ -374,12 +376,8 @@ export const checkChecks = async (request, sender) => {
         viewPortSize: request?.data?.deviceInfo?.viewPortSize,
         networkSpeed: request?.data?.deviceInfo?.networkSpeed,
         country: location,
-        devtools: {
-          networks: networkRequests,
-          consoles: consoles,
-          actions: userActions,
-          tabs: tabs,
-        },
+        devtools: { ...devTools },
+        tabs,
         ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
         ...(request?.data?.file?.length ? { file: request?.data?.file } : {}),
         type: request.data.type,
@@ -398,9 +396,10 @@ export const checkChecks = async (request, sender) => {
 
     if (res.ok) {
       store.dispatch(setRecordingTabId(null));
-      store.dispatch(clearConsoles());
-      store.dispatch(clearNetworkRequests());
-      store.dispatch(clearUserActions());
+      // store.dispatch(clearConsoles());
+      // store.dispatch(clearNetworkRequests());
+      // store.dispatch(clearUserActions());
+      store.dispatch(clearDevtools());
       return extensionSetting.openInNewTab
         ? { link: responseData.link, msg: responseData.msg }
         : { msg: responseData.msg }; // Return the response if the request was successful
@@ -452,6 +451,7 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
       ...tabRequests[indexToUpdate],
       ...responseDetails,
       createdAt: timestamp,
+      endTime: new Date().getTime(),
     };
 
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
@@ -509,7 +509,7 @@ export const getPersonalInformation = async () => {
     } else {
       const errorMessage: any =
         Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      console.log(errorMessage);
+      console.error(errorMessage);
     }
   } catch (error) {
     console.error(error);
@@ -531,7 +531,7 @@ export async function injectContentScript(tabId: number) {
       .then((results) => {
         // Check if the script is already loaded based on the results
         if (results[0].result) {
-          console.log("Content script already injected.");
+          console.warn("Content script already injected.");
         } else {
           console.log("Injecting content script.");
           // If not loaded, inject the content script

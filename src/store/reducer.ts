@@ -2,15 +2,15 @@
 import {
   SET_SCREEN_CAPTURE_ON,
   SET_RECORDING_TAB_ID,
-  ADD_NETWORK_REQUEST,
-  CLEAR_NETWORK_REQUESTS,
-  ADD_CONSOLE,
-  CLEAR_CONSOLES,
-  ADD_USER_ACTION,
-  CLEAR_USER_ACTIONS,
+  // ADD_NETWORK_REQUEST,
+  // CLEAR_NETWORK_REQUESTS,
+  // ADD_CONSOLE,
+  // CLEAR_CONSOLES,
+  // ADD_USER_ACTION,
+  // CLEAR_USER_ACTIONS,
   ADD_TAB,
   CLEAR_TABS,
-  UPDATE_NETWORK_REQUEST,
+  // UPDATE_NETWORK_REQUEST,
   SET_RECORDING_START_TIME,
   SET_PAUSE_RECORDING,
   SET_RESUME_RECORDING,
@@ -23,7 +23,11 @@ import {
   STORE_TOKEN,
   EXTENSION_SETTINGS,
   TABS_INFO,
-} from './actions';
+  DEVTOOL_ACTIONS,
+  CLEAR_DEVTOOLS,
+  DEVTOOL_CONSOLES,
+  DEVTOOL_NETWORKS,
+} from "./actions";
 
 const initialState = {
   recordingMode: null,
@@ -33,9 +37,9 @@ const initialState = {
   isRecording: false,
   pauseTimes: [],
   resumeTimes: [],
-  networkRequests: [],
-  userActions: [],
-  consoles: [],
+  // networkRequests: [],
+  // userActions: [],
+  // consoles: [],
   tabs: [],
   instantReplays: {},
 
@@ -43,7 +47,9 @@ const initialState = {
   lastActiveWindowId: 0,
   currentActiveTabId: 0,
 
-  accessToken: '',
+  devTools: {},
+
+  accessToken: "",
   extensionSettings: {},
   personalInfo: {},
   capturingState: {
@@ -55,17 +61,17 @@ const initialState = {
     isRecorded: false,
     totalSeconds: 0,
     enableMic: false,
-    videoURL: '',
+    videoURL: "",
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: '',
+    type: "",
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: '',
+    capturedUrl: "",
   },
 };
 
@@ -131,41 +137,41 @@ function appReducer(state = initialState, action) {
         ...state,
         resumeTimes: [],
       };
-    case ADD_NETWORK_REQUEST:
-      return {
-        ...state,
-        networkRequests: [...state.networkRequests, action.payload],
-      };
-    case UPDATE_NETWORK_REQUEST:
-      return {
-        ...state,
-        networkRequests: [...action.payload],
-      };
-    case CLEAR_NETWORK_REQUESTS:
-      return {
-        ...state,
-        networkRequests: [],
-      };
-    case ADD_CONSOLE:
-      return {
-        ...state,
-        consoles: [...state.consoles, action.payload],
-      };
-    case CLEAR_CONSOLES:
-      return {
-        ...state,
-        consoles: [],
-      };
-    case ADD_USER_ACTION:
-      return {
-        ...state,
-        userActions: [...state.userActions, action.payload],
-      };
-    case CLEAR_USER_ACTIONS:
-      return {
-        ...state,
-        userActions: [],
-      };
+    // case ADD_NETWORK_REQUEST:
+    //   return {
+    //     ...state,
+    //     networkRequests: [...state.networkRequests, action.payload],
+    //   };
+    // case UPDATE_NETWORK_REQUEST:
+    //   return {
+    //     ...state,
+    //     networkRequests: [...action.payload],
+    //   };
+    // case CLEAR_NETWORK_REQUESTS:
+    //   return {
+    //     ...state,
+    //     networkRequests: [],
+    //   };
+    // case ADD_CONSOLE:
+    //   return {
+    //     ...state,
+    //     consoles: [...state.consoles, action.payload],
+    //   };
+    // case CLEAR_CONSOLES:
+    //   return {
+    //     ...state,
+    //     consoles: [],
+    //   };
+    // case ADD_USER_ACTION:
+    //   return {
+    //     ...state,
+    //     userActions: [...state.userActions, action.payload],
+    //   };
+    // case CLEAR_USER_ACTIONS:
+    //   return {
+    //     ...state,
+    //     userActions: [],
+    //   };
     case ADD_TAB:
       return {
         ...state,
@@ -202,6 +208,51 @@ function appReducer(state = initialState, action) {
         currentActiveTabId: action.payload.currentActiveTabId,
         lastActiveTabId: action.payload.lastActiveTabId,
         lastActiveWindowId: action.payload.lastActiveWindowId,
+      };
+    case CLEAR_DEVTOOLS:
+      return {
+        ...state,
+        devtools: {},
+      };
+    case DEVTOOL_ACTIONS:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            userActions: [
+              ...(state.devTools?.[action.payload.tabId]?.userActions || []),
+              action.payload.action,
+            ],
+          },
+        },
+      };
+    case DEVTOOL_CONSOLES:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            consoles: [
+              ...(state.devTools?.[action.payload.tabId]?.consoles || []),
+              action.payload.console,
+            ],
+          },
+        },
+      };
+    case DEVTOOL_NETWORKS:
+      console.log(action.payload);
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            networks: action.payload.network,
+          },
+        },
       };
 
     default:

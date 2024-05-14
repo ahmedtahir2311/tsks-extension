@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal } from '../../components';
-import { checkChecks } from '../../common';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Modal } from "../../components";
+import { checkChecks } from "../../common";
 
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
 
 // import style from "./style.module.scss";
-import Trimmer from '../../components/trimmer';
+import Trimmer from "../../components/trimmer";
 
-import { toast } from 'react-toastify';
-import { reduxStore } from '../../utils/redux-store.util';
-import { STORE_CAPTURING_STATE } from '../../store/actions';
+import { toast } from "react-toastify";
+import { reduxStore } from "../../utils/redux-store.util";
+import { STORE_CAPTURING_STATE } from "../../store/actions";
+import { getGeneralInfo } from "../../utils/device-info";
 
 function VideoUI(props) {
   const videoRef = useRef(null);
@@ -71,12 +72,12 @@ function VideoUI(props) {
     navigator.clipboard
       .writeText(text)
       .then(() => {
-        console.log('Text copied to clipboard successfully:', text);
-        toast.success('Link copied to clipboard successfully');
+        console.log("Text copied to clipboard successfully:", text);
+        toast.success("Link copied to clipboard successfully");
       })
       .catch((error) => {
-        console.error('Error copying Link to clipboard:', error);
-        toast.error('Error copying Link to clipboard');
+        console.error("Error copying Link to clipboard:", error);
+        toast.error("Error copying Link to clipboard");
       });
   }
 
@@ -92,7 +93,7 @@ function VideoUI(props) {
     try {
       setIsSubmitting(true);
       const body = {
-        type: 'currentTab',
+        type: "currentTab",
         source: props.data,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
@@ -107,7 +108,7 @@ function VideoUI(props) {
         ...(file?.length ? { file } : {}),
         ...(deviceInfo ? { deviceInfo } : {}),
       };
-      const extensionSettings = await reduxStore.getStates('extensionSettings');
+      const extensionSettings = await reduxStore.getStates("extensionSettings");
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
@@ -117,7 +118,7 @@ function VideoUI(props) {
         if (resp.data.link) {
           await copyToClipboard(resp.data.link);
           extensionSettings?.openInNewTab &&
-            window.open(resp.data.link, '_blank');
+            window.open(resp.data.link, "_blank");
         }
         closeHandler();
         return true;
@@ -125,7 +126,7 @@ function VideoUI(props) {
         console.error(resp.data.error);
       }
     } catch (error) {
-      console.error('Submit error:', error);
+      console.error("Submit error:", error);
       toast.error(error.message);
       setIsSubmitting(false);
       return false;
@@ -133,22 +134,30 @@ function VideoUI(props) {
   };
 
   const downloadVideo = () => {
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = props.data;
-    link.download = 'downloaded_video.mp4';
+    link.download = "downloaded_video.mp4";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   useEffect(() => {
-    chrome.runtime.onMessage.addListener(
-      async (message, sender, sendResponse) => {
-        if (message.action === 'submitVideo') {
-          await onSubmit({});
+    (async () => {
+      chrome.runtime.onMessage.addListener(
+        async (message, sender, sendResponse) => {
+          if (message.action === "submitVideo") {
+            const deviceInfo = await getGeneralInfo();
+            console.log("Message video Receive", {
+              comment: "",
+              file: [],
+              deviceInfo,
+            });
+            onSubmit({ comment: "", file: [], deviceInfo });
+          }
         }
-      }
-    );
+      );
+    })();
   }, []);
 
   useEffect(() => {
@@ -167,18 +176,18 @@ function VideoUI(props) {
       isRecorded: false,
       totalSeconds: 0,
       enableMic: false,
-      videoURL: '',
+      videoURL: "",
       captureTabId: 0,
 
       //universal
       isDelayed: false,
       delay: 0,
-      type: '',
+      type: "",
 
       //screenshot
       isSelecting: false,
       isCaptured: false,
-      capturedUrl: '',
+      capturedUrl: "",
     };
     await reduxStore.dispatch({
       type: STORE_CAPTURING_STATE,
@@ -194,7 +203,7 @@ function VideoUI(props) {
   );
 
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -205,7 +214,7 @@ function VideoUI(props) {
         handleCopy={() => null}
         allowComments
       >
-        <div className={'videoContainer'}>
+        <div className={"videoContainer"}>
           <video
             ref={videoRef}
             onLoadedMetadata={handleMetadataLoaded}
@@ -219,9 +228,9 @@ function VideoUI(props) {
           </video>
         </div>
         <div>
-          <p className={'duration'}>{durationTime}</p>
-          <div className={'flexClass'}>
-            <button onClick={togglePlayPause} className={'btnClass'}>
+          <p className={"duration"}>{durationTime}</p>
+          <div className={"flexClass"}>
+            <button onClick={togglePlayPause} className={"btnClass"}>
               {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
             </button>
             <Trimmer

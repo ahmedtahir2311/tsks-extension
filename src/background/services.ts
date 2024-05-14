@@ -1,13 +1,16 @@
 import allActions, {
-  addConsole,
+  // addConsole,
   addTab,
-  addUserAction,
+  // addUserAction,
   capturingState,
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
-  updateNetworkRequest,
+  // updateNetworkRequest,
   recordNewEvent,
+  setDevtoolsActions,
+  setDevtoolConsoles,
+  setDevtoolsNetworks,
 } from "../store/actions";
 
 import store from "../store/store";
@@ -22,7 +25,11 @@ import {
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
 export const receivingRequest = async (request) => {
-  store.dispatch(updateNetworkRequest([...request.data]));
+  // store.dispatch(updateNetworkRequest([...request.data]))
+
+  store.dispatch(
+    setDevtoolsNetworks({ network: request.data, tabId: request.tabId })
+  );
 };
 
 const scriptInjection = async (request, sender) => {
@@ -38,24 +45,41 @@ const scriptInjection = async (request, sender) => {
 
 const consolingLogs = async (request, sender) => {
   const timestamp = new Date().getTime();
+  // store.dispatch(
+  //   addConsole({
+  //     createdAt: timestamp,
+  //     data: request.args,
+  //     type: request.type,
+  //     tabId: sender.tab.id,
+  //   })
+  // );
   store.dispatch(
-    addConsole({
-      createdAt: timestamp,
-      data: request.args,
-      type: request.type,
+    setDevtoolConsoles({
       tabId: sender.tab.id,
+      console: {
+        createdAt: timestamp,
+        data: request.args,
+        type: request.type,
+        tabId: sender.tab.id,
+      },
     })
   );
+
   return;
 };
 
 const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
+
   store.dispatch(
-    addUserAction({
-      createdAt: timestamp,
-      ...request.details,
+    setDevtoolsActions({
       tabId: sender.tab.id,
+
+      action: {
+        createdAt: timestamp,
+        ...request.details,
+        tabId: sender.tab.id,
+      },
     })
   );
 
@@ -63,9 +87,11 @@ const userActions = async (request, sender) => {
 };
 
 const receivingResponseBody = async (request, sender) => {
+  const tabId = sender.tab.id;
+
   const recordToUpdate = store
     .getState()
-    .networkRequests.findIndex(
+    .devTools?.[tabId]?.networks?.findIndex(
       (x) =>
         x.method === request.method &&
         x.url === request.url &&
@@ -74,10 +100,12 @@ const receivingResponseBody = async (request, sender) => {
     );
   if (recordToUpdate) {
     // @ts-ignore
-    store.getState()?.networkRequests?.[recordToUpdate]?.response =
+    console.log(recordToUpdate);
+    store.getState().devTools[tabId].networks[recordToUpdate].response =
       request?.responseText;
     return "Updated";
   }
+  console.log(recordToUpdate, "Not found");
 
   return "Record not found";
 };
@@ -310,6 +338,7 @@ const discardVideo = async (request, sender) => {
 const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
+    console.log("recordingStarted");
     startDevtoolsCapture(tabs[0].id, request.mode, request.enableAudio);
   });
 };
@@ -358,6 +387,15 @@ const submitVideoFromExtension = async (request, sender) => {
 
   return await chrome.tabs.sendMessage(recordingTabId, {
     action: "submitVideo",
+  });
+};
+const submitScreenShotFromExtension = async (request, sender) => {
+  const recordingTabId = store.getState().capturingState.captureTabId;
+
+  console.log({ recordingTabId });
+
+  return await chrome.tabs.sendMessage(recordingTabId, {
+    action: "submitScreenShot",
   });
 };
 
@@ -423,6 +461,7 @@ async function checkMicrophonePermission() {
 const irregularEvents = async () => {
   return "Irregular Event received";
 };
+
 const dispatchStore = async (request) => {
   try {
     const res = store.dispatch(
@@ -447,6 +486,7 @@ const getStore = async (request) => {
 const recordInstantReplayEvent = (request, sender) => {
   store.dispatch(recordNewEvent(request.event, sender.tab.id));
 };
+
 const getPersonalInformation = async (request, sender) => {
   await getUserInformation();
 };
@@ -498,4 +538,5 @@ export default {
   deleteRecordingFromExtension,
   submitVideoFromExtension,
   getPersonalInformation,
+  submitScreenShotFromExtension,
 };
