@@ -1,3 +1,5 @@
+import emitter from "../../utils/Url-helper.util";
+
 let typed = "";
 
 function debounce(func, delay) {
@@ -55,16 +57,21 @@ const typedDebounce = (e) => {
   debouncedTypedDebounce(e, typed);
 };
 
+function listenURLChange(url) {
+  console.log(url);
+}
+
 export function stopCapturingEvents() {
   document?.removeEventListener("click", actionHandler, false);
   document?.removeEventListener("dblclick", actionHandler, false);
   document?.removeEventListener("keypress", typedDebounce, false);
-  // window.removeEventListener("urlchangeevent", urlChangeEvent);
+
+  // emitter.off("change", listenURLChange);
 }
 
 export function startCapturingEvents() {
   document.addEventListener("click", actionHandler, false);
   document.addEventListener("dblclick", actionHandler, false);
   document.addEventListener("keypress", typedDebounce, false);
-  // window.addEventListener("urlchangeevent", urlChangeEvent);
+  // emitter.on("change", listenURLChange);
 }

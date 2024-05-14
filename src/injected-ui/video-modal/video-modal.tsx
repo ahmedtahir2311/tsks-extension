@@ -11,6 +11,7 @@ import Trimmer from "../../components/trimmer";
 import { toast } from "react-toastify";
 import { reduxStore } from "../../utils/redux-store.util";
 import { STORE_CAPTURING_STATE } from "../../store/actions";
+import { getGeneralInfo } from "../../utils/device-info";
 
 function VideoUI(props) {
   const videoRef = useRef(null);
@@ -145,7 +146,9 @@ function VideoUI(props) {
     chrome.runtime.onMessage.addListener(
       async (message, sender, sendResponse) => {
         if (message.action === "submitVideo") {
-          await onSubmit({});
+          const deviceInfo = await getGeneralInfo();
+          console.log({ comment: "", file: [], deviceInfo });
+          await onSubmit({ comment: "", file: [], deviceInfo });
         }
       }
     );

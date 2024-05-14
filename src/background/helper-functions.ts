@@ -355,7 +355,7 @@ export const checkChecks = async (request, sender) => {
   try {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
-    const { tabs, devTools } = store.getState();
+    const { tabs = [], devTools = {} } = store.getState();
 
     const location = await getLocation();
     const token = await chrome.storage.local.get("accessToken");
@@ -376,10 +376,8 @@ export const checkChecks = async (request, sender) => {
         viewPortSize: request?.data?.deviceInfo?.viewPortSize,
         networkSpeed: request?.data?.deviceInfo?.networkSpeed,
         country: location,
-        devtools: {
-          devTools,
-          tabs: tabs,
-        },
+        devtools: { ...devTools },
+        tabs,
         ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
         ...(request?.data?.file?.length ? { file: request?.data?.file } : {}),
         type: request.data.type,

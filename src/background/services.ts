@@ -338,6 +338,7 @@ const discardVideo = async (request, sender) => {
 const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
+    console.log("recordingStarted");
     startDevtoolsCapture(tabs[0].id, request.mode, request.enableAudio);
   });
 };
@@ -386,6 +387,15 @@ const submitVideoFromExtension = async (request, sender) => {
 
   return await chrome.tabs.sendMessage(recordingTabId, {
     action: "submitVideo",
+  });
+};
+const submitScreenShotFromExtension = async (request, sender) => {
+  const recordingTabId = store.getState().capturingState.captureTabId;
+
+  console.log({ recordingTabId });
+
+  return await chrome.tabs.sendMessage(recordingTabId, {
+    action: "submitScreenShot",
   });
 };
 
@@ -528,4 +538,5 @@ export default {
   deleteRecordingFromExtension,
   submitVideoFromExtension,
   getPersonalInformation,
+  submitScreenShotFromExtension,
 };
