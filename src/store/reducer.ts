@@ -221,8 +221,8 @@ function appReducer(state = initialState, action) {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            userActions: [
-              ...(state.devTools?.[action.payload.tabId]?.userActions || []),
+            actions: [
+              ...(state.devTools?.[action.payload.tabId]?.actions || []),
               action.payload.action,
             ],
           },
