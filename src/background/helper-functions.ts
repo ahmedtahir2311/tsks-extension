@@ -352,6 +352,14 @@ export const getSettingData = async () => {
   return states.extensionSettings;
 };
 
+export const checkForTokenExpire = (code) => {
+  if (code === 401) {
+    return false;
+  } else {
+    return true;
+  }
+};
+
 export const checkChecks = async (request, sender) => {
   try {
     const states = store.getState();
@@ -404,7 +412,13 @@ export const checkChecks = async (request, sender) => {
     });
     const responseData = await res.json();
 
-    if (res.ok) {
+    const isTokenNotExpire = checkForTokenExpire(res);
+
+    if (!isTokenNotExpire) {
+      return { error: { message: "Token Expired" } };
+    }
+
+    if (res.ok && isTokenNotExpire) {
       store.dispatch(setRecordingTabId(null));
       // store.dispatch(clearConsoles());
       // store.dispatch(clearNetworkRequests());
@@ -509,8 +523,11 @@ export const getPersonalInformation = async () => {
 
       headers: headers,
     });
+    const isTokenNotExpire = checkForTokenExpire(res.status);
+    console.log(isTokenNotExpire);
+
     const responseData = await res.json();
-    if (res.ok && responseData?.user) {
+    if (res.ok && responseData?.user && isTokenNotExpire) {
       store.dispatch(
         setPersonalInfo({
           ...responseData?.user,
@@ -518,9 +535,15 @@ export const getPersonalInformation = async () => {
       );
       return responseData?.user;
     } else {
-      const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      console.error(errorMessage);
+      if (!isTokenNotExpire) {
+        console.error("Token Expired");
+        return { error: { message: "Token Expired" } };
+      } else {
+        const errorMessage: any =
+          Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+        console.error(errorMessage);
+        return { error: { message: "Network Error" } };
+      }
     }
   } catch (error) {
     console.error(error);
