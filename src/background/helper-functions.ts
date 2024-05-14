@@ -377,7 +377,7 @@ export const checkChecks = async (request, sender) => {
         networkSpeed: request?.data?.deviceInfo?.networkSpeed,
         country: location,
         devtools: {
-          ...devTools,
+          devTools,
           tabs: tabs,
         },
         ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
