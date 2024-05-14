@@ -1,3 +1,32 @@
+import EventEmitter from "events";
+
+// Define a type to represent URL with type information
+type UrlWithType = { url: string; type: string };
+
+declare interface UrlChangeEvent {
+  on(event: "change", listener: (UrlWithType) => void): this;
+  addEventListener(event: "change", listener: (UrlWithType) => void): this;
+  off(event: "change", listener: (UrlWithType) => void): this;
+  removeEventListener(event: "change", listener: (UrlWithType) => void): this;
+}
+
+class UrlChangeEvent extends EventEmitter {}
+
+const interval = 60;
+const emitter = new UrlChangeEvent();
+
+let lastUrl;
+
+setInterval(() => {
+  let currUrl = window.location.href;
+  if (currUrl !== lastUrl) {
+    emitter.emit("change", { url: currUrl, type: "On" });
+    lastUrl = currUrl;
+  }
+}, interval);
+
+export default emitter;
+
 // export default class UrlChangeEvent extends Event {
 //   constructor(option = {}) {
 //     super("urlchangeevent", { cancelable: true, ...option });

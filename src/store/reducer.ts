@@ -2,8 +2,8 @@
 import {
   SET_SCREEN_CAPTURE_ON,
   SET_RECORDING_TAB_ID,
-  ADD_NETWORK_REQUEST,
-  CLEAR_NETWORK_REQUESTS,
+  // ADD_NETWORK_REQUEST,
+  // CLEAR_NETWORK_REQUESTS,
   // ADD_CONSOLE,
   // CLEAR_CONSOLES,
   // ADD_USER_ACTION,
@@ -37,7 +37,7 @@ const initialState = {
   isRecording: false,
   pauseTimes: [],
   resumeTimes: [],
-  networkRequests: [],
+  // networkRequests: [],
   // userActions: [],
   // consoles: [],
   tabs: [],
@@ -137,21 +137,21 @@ function appReducer(state = initialState, action) {
         ...state,
         resumeTimes: [],
       };
-    case ADD_NETWORK_REQUEST:
-      return {
-        ...state,
-        networkRequests: [...state.networkRequests, action.payload],
-      };
+    // case ADD_NETWORK_REQUEST:
+    //   return {
+    //     ...state,
+    //     networkRequests: [...state.networkRequests, action.payload],
+    //   };
     // case UPDATE_NETWORK_REQUEST:
     //   return {
     //     ...state,
     //     networkRequests: [...action.payload],
     //   };
-    case CLEAR_NETWORK_REQUESTS:
-      return {
-        ...state,
-        networkRequests: [],
-      };
+    // case CLEAR_NETWORK_REQUESTS:
+    //   return {
+    //     ...state,
+    //     networkRequests: [],
+    //   };
     // case ADD_CONSOLE:
     //   return {
     //     ...state,
@@ -243,6 +243,7 @@ function appReducer(state = initialState, action) {
         },
       };
     case DEVTOOL_NETWORKS:
+      console.log(action.payload);
       return {
         ...state,
         devTools: {

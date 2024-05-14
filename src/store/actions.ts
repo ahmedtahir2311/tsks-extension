@@ -1,8 +1,8 @@
 // actions.js
 export const SET_SCREEN_CAPTURE_ON = "SET_SCREEN_CAPTURE_ON";
 export const SET_RECORDING_TAB_ID = "SET_RECORDING_TAB_ID";
-export const ADD_NETWORK_REQUEST = "ADD_NETWORK_REQUEST";
-export const CLEAR_NETWORK_REQUESTS = "CLEAR_NETWORK_REQUESTS";
+// export const ADD_NETWORK_REQUEST = "ADD_NETWORK_REQUEST";
+// export const CLEAR_NETWORK_REQUESTS = "CLEAR_NETWORK_REQUESTS";
 // export const ADD_USER_ACTION = "ADD_USER_ACTION";
 // export const CLEAR_USER_ACTIONS = "CLEAR_USER_ACTIONS";
 // export const ADD_CONSOLE = "ADD_CONSOLE";
@@ -61,19 +61,19 @@ export const clearResumeRecording = () => ({
   type: CLEAR_RESUME_RECORDING,
 });
 
-export const addNetworkRequest = (request) => ({
-  type: ADD_NETWORK_REQUEST,
-  payload: request,
-});
+// export const addNetworkRequest = (request) => ({
+//   type: ADD_NETWORK_REQUEST,
+//   payload: request,
+// });
 
 // export const updateNetworkRequest = (request) => ({
 //   type: UPDATE_NETWORK_REQUEST,
 //   payload: request,
 // });
 
-export const clearNetworkRequests = () => ({
-  type: CLEAR_NETWORK_REQUESTS,
-});
+// export const clearNetworkRequests = () => ({
+//   type: CLEAR_NETWORK_REQUESTS,
+// });
 
 // export const addUserAction = (request) => ({
 //   type: ADD_USER_ACTION,

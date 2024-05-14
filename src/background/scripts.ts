@@ -1,6 +1,6 @@
 import {
   // clearConsoles,
-  clearNetworkRequests,
+  // clearNetworkRequests,
   clearPauseRecording,
   clearResumeRecording,
   // clearUserActions,
@@ -27,7 +27,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     if (mode) store.dispatch(setRecordingMode(mode));
     store.dispatch(setRecordingTabId(null));
     // store.dispatch(clearConsoles());
-    store.dispatch(clearNetworkRequests());
+    // store.dispatch(clearNetworkRequests());
     // store.dispatch(clearUserActions());
     store.dispatch(clearDevtools());
     networkListeners = captureNetworkRequests();

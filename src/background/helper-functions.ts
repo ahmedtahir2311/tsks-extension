@@ -357,61 +357,59 @@ export const checkChecks = async (request, sender) => {
     const extensionSetting = states?.extensionSettings || {};
     const { tabs, devTools } = store.getState();
 
-    console.log(devTools, tabs);
+    const location = await getLocation();
+    const token = await chrome.storage.local.get("accessToken");
+    const AuthorizationToken = token.accessToken || states.accessToken;
+    const headers = {
+      "Content-Type": "application/json",
+    };
 
-    // const location = await getLocation();
-    // const token = await chrome.storage.local.get("accessToken");
-    // const AuthorizationToken = token.accessToken || states.accessToken;
-    // const headers = {
-    //   "Content-Type": "application/json",
-    // };
+    if (token?.accessToken) {
+      headers["Authorization"] = AuthorizationToken;
+    }
+    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+      method: "POST",
+      body: JSON.stringify({
+        url: request.data.deviceInfo?.url,
+        device: request.data?.deviceInfo?.device,
+        browser: request.data?.deviceInfo?.browser,
+        viewPortSize: request?.data?.deviceInfo?.viewPortSize,
+        networkSpeed: request?.data?.deviceInfo?.networkSpeed,
+        country: location,
+        devtools: {
+          ...devTools,
+          tabs: tabs,
+        },
+        ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
+        ...(request?.data?.file?.length ? { file: request?.data?.file } : {}),
+        type: request.data.type,
+        source: request.data.source,
+        duration: request.data.duration,
+        recStartTime: request.data.recStartTime,
+        recEndTime: request.data.recEndTime,
+        pauseTimes: request.data.pauseTimes,
+        resumeTimes: request.data.resumeTimes,
+        startTime: request.data.startTime,
+        endTime: request.data.endTime,
+      }),
+      headers: headers,
+    });
+    const responseData = await res.json();
 
-    // if (token?.accessToken) {
-    //   headers["Authorization"] = AuthorizationToken;
-    // }
-    // const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-    //   method: "POST",
-    //   body: JSON.stringify({
-    //     url: request.data.deviceInfo?.url,
-    //     device: request.data?.deviceInfo?.device,
-    //     browser: request.data?.deviceInfo?.browser,
-    //     viewPortSize: request?.data?.deviceInfo?.viewPortSize,
-    //     networkSpeed: request?.data?.deviceInfo?.networkSpeed,
-    //     country: location,
-    //     devtools: {
-    //       devTools,
-    //       tabs: tabs,
-    //     },
-    //     ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
-    //     ...(request?.data?.file?.length ? { file: request?.data?.file } : {}),
-    //     type: request.data.type,
-    //     source: request.data.source,
-    //     duration: request.data.duration,
-    //     recStartTime: request.data.recStartTime,
-    //     recEndTime: request.data.recEndTime,
-    //     pauseTimes: request.data.pauseTimes,
-    //     resumeTimes: request.data.resumeTimes,
-    //     startTime: request.data.startTime,
-    //     endTime: request.data.endTime,
-    //   }),
-    //   headers: headers,
-    // });
-    // const responseData = await res.json();
-
-    // if (res.ok) {
-    //   store.dispatch(setRecordingTabId(null));
-    //   // store.dispatch(clearConsoles());
-    //   // store.dispatch(clearNetworkRequests());
-    //   // store.dispatch(clearUserActions());
-    //   store.dispatch(clearDevtools());
-    //   return extensionSetting.openInNewTab
-    //     ? { link: responseData.link, msg: responseData.msg }
-    //     : { msg: responseData.msg }; // Return the response if the request was successful
-    // } else {
-    //   const errorMessage: any =
-    //     Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-    //   console.log("Error:", errorMessage);
-    // }
+    if (res.ok) {
+      store.dispatch(setRecordingTabId(null));
+      // store.dispatch(clearConsoles());
+      // store.dispatch(clearNetworkRequests());
+      // store.dispatch(clearUserActions());
+      store.dispatch(clearDevtools());
+      return extensionSetting.openInNewTab
+        ? { link: responseData.link, msg: responseData.msg }
+        : { msg: responseData.msg }; // Return the response if the request was successful
+    } else {
+      const errorMessage: any =
+        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+      console.log("Error:", errorMessage);
+    }
   } catch (error) {
     console.error(error);
     return { error: error.message };

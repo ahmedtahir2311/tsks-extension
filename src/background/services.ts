@@ -28,7 +28,7 @@ export const receivingRequest = async (request) => {
   // store.dispatch(updateNetworkRequest([...request.data]))
 
   store.dispatch(
-    setDevtoolsNetworks({ networks: request.data, tabId: request.tabId })
+    setDevtoolsNetworks({ network: request.data, tabId: request.tabId })
   );
 };
 
@@ -89,7 +89,6 @@ const userActions = async (request, sender) => {
 const receivingResponseBody = async (request, sender) => {
   const tabId = sender.tab.id;
 
-  console.log({ request, tabId });
   const recordToUpdate = store
     .getState()
     .devTools?.[tabId]?.networks?.findIndex(
@@ -102,8 +101,8 @@ const receivingResponseBody = async (request, sender) => {
   if (recordToUpdate) {
     // @ts-ignore
     console.log(recordToUpdate);
-    // store.getState()?.networkRequests?.[recordToUpdate]?.response =
-    //   request?.responseText;
+    store.getState().devTools[tabId].networks[recordToUpdate].response =
+      request?.responseText;
     return "Updated";
   }
   console.log(recordToUpdate, "Not found");
