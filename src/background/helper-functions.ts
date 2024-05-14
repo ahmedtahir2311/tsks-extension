@@ -4,6 +4,7 @@ import {
   capturingState,
   // clearConsoles,
   clearDevtools,
+  clearTabs,
   // clearNetworkRequests,
   // clearUserActions,
   setExtensionSettings,
@@ -357,6 +358,16 @@ export const checkChecks = async (request, sender) => {
     const extensionSetting = states?.extensionSettings || {};
     const { tabs = [], devTools = {} } = store.getState();
 
+    let devtools = devTools;
+
+    for (const tab of tabs) {
+      if (!devtools?.[tab.tabId]?.tabsInfo) {
+        devtools[tab.tabId].tabsInfo = [];
+      }
+
+      devtools[tab.tabId].tabsInfo.push(tab);
+    }
+
     const location = await getLocation();
     const token = await chrome.storage.local.get("accessToken");
     const AuthorizationToken = token.accessToken || states.accessToken;
@@ -376,8 +387,7 @@ export const checkChecks = async (request, sender) => {
         viewPortSize: request?.data?.deviceInfo?.viewPortSize,
         networkSpeed: request?.data?.deviceInfo?.networkSpeed,
         country: location,
-        devtools: { ...devTools },
-        tabs,
+        devtools,
         ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
         ...(request?.data?.file?.length ? { file: request?.data?.file } : {}),
         type: request.data.type,
@@ -400,6 +410,7 @@ export const checkChecks = async (request, sender) => {
       // store.dispatch(clearNetworkRequests());
       // store.dispatch(clearUserActions());
       store.dispatch(clearDevtools());
+      store.dispatch(clearTabs());
       return extensionSetting.openInNewTab
         ? { link: responseData.link, msg: responseData.msg }
         : { msg: responseData.msg }; // Return the response if the request was successful
