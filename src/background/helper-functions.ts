@@ -219,7 +219,6 @@ function captureFullPage(tabId, windowId, callback) {
   }
 
   function scrollAndCapture() {
-    console.log(executionStop);
     if (!executionStop) {
       chrome.scripting.executeScript(
         {
