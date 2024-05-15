@@ -85,24 +85,18 @@ const View = ({ states, isActive, setIsActive }) => {
   useEffect(() => {
     let interval = null;
     if (isActive) {
-      console.log("i am Started");
-
       interval = setInterval(() => {
         setSeconds((seconds) => seconds + 1);
       }, 1000);
     } else if (!isActive && seconds !== 0) {
-      console.log("i am removed in else");
-
       clearInterval(interval);
     }
     return () => {
-      console.log("i am Removed");
       clearInterval(interval);
     };
   }, [isActive, seconds]);
 
   useEffect(() => {
-    console.log(seconds);
     setOriSeconds(seconds);
   }, [seconds]);
 

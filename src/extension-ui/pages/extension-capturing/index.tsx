@@ -34,12 +34,6 @@ const ExtensionCapturing = () => {
       const states = await reduxStore.getStates("");
       const capturingState = states.capturingState;
       const { recordingStartTime, pauseTimes, resumeTimes } = states;
-      console.log(
-        recordingStartTime,
-        pauseTimes,
-        resumeTimes,
-        capturingState.type
-      );
       capturingState.type !== "Screenshot" &&
         setRecordTimes({
           recStartTime: recordingStartTime,
