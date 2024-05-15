@@ -30,13 +30,6 @@ function ScreenRecording(props) {
     if (isActive) {
       interval = setInterval(() => {
         setSeconds((seconds) => {
-          reduxStore.dispatch({
-            type: STORE_CAPTURING_STATE,
-            payload: {
-              totalSeconds: seconds + 1,
-            },
-          });
-
           return seconds + 1;
         });
       }, 1000);

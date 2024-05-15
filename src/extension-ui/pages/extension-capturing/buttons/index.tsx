@@ -56,7 +56,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       isRecording: false,
       isPaused: false,
       isRecorded: false,
-      totalSeconds: 0,
       enableMic: false,
       videoURL: "",
       captureTabId: 0,
@@ -137,7 +136,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       isRecording: false,
       isPaused: false,
       isRecorded: false,
-      totalSeconds: 0,
       enableMic: false,
       videoURL: "",
 

@@ -48,3 +48,40 @@ export const mergeAndOpenInEditor = (imageUrls, setURL) => {
       console.error("Failed to load images:", error);
     });
 };
+
+export function calculateActiveSeconds(
+  startTimeStamp,
+  pauseTimestamps,
+  resumeTimestamps
+) {
+  if (!startTimeStamp) {
+    return 0;
+  }
+  // Convert start timestamp to a Date object if it's not already
+  const startTime = new Date(startTimeStamp).getTime();
+
+  // Return 0 if the start timestamp is invalid
+  if (isNaN(startTime)) {
+    return 0;
+  }
+
+  let totalPausedTime = 0; // Initialize total paused time
+  // Calculate total paused time
+  for (let i = 0; i < pauseTimestamps.length; i++) {
+    const pauseTime = new Date(pauseTimestamps[i]).getTime();
+    // Use the corresponding resume time or the current time if there's no corresponding resume time
+    const resumeTime = resumeTimestamps[i]
+      ? new Date(resumeTimestamps[i]).getTime()
+      : Date.now();
+
+    totalPausedTime += resumeTime - pauseTime; // Accumulate total paused time
+  }
+
+  // Calculate the total active time
+  const currentTime = Date.now(); // Or replace with an end timestamp if you have one
+  const totalActiveTimeInSeconds = Math.round(
+    (currentTime - startTime - totalPausedTime) / 1000
+  );
+
+  return totalActiveTimeInSeconds;
+}

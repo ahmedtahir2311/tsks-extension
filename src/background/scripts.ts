@@ -52,7 +52,6 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     capturingState({
       isRecording: isPaused ? false : true,
       captureTabId: tabId,
-      totalSeconds: totalSeconds,
       enableMic: enableMic,
       delay: 0,
       isDelayed: false,
