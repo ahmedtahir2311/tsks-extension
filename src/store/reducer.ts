@@ -211,7 +211,7 @@ function appReducer(state = initialState, action) {
     case CLEAR_DEVTOOLS:
       return {
         ...state,
-        devtools: {},
+        devTools: {},
       };
     case DEVTOOL_ACTIONS:
       return {

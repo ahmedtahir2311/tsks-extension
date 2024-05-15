@@ -241,17 +241,20 @@ const checkChecks = async (request, sender) => {
 };
 
 const saveVideo = async (request, sender) => {
+  const videoTimes = {
+    recStartTime: store.getState().recordingStartTime,
+    recEndTime: new Date().getTime(),
+    pauseTimes: store.getState().pauseTimes,
+    resumeTimes: store.getState().resumeTimes,
+  };
+
   await removeRecordingFromTabs();
 
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
-      const videoTimes = {
-        recStartTime: store.getState().recordingStartTime,
-        recEndTime: new Date().getTime(),
-        pauseTimes: store.getState().pauseTimes,
-        resumeTimes: store.getState().resumeTimes,
-      };
+      console.log({ store: store.getState() });
+
       stopDevtoolsCapture(tabs[0].id);
 
       store.dispatch(
@@ -299,6 +302,8 @@ const saveVideoForTab = async (request, sender) => {
       type: "Recording",
     })
   );
+  console.log({ videoTimes });
+
   chrome.tabs.sendMessage(captureTabId, {
     action: "saveVideo",
     data: request?.data,
@@ -345,7 +350,7 @@ const discardVideo = async (request, sender) => {
 const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
-    console.log("recordingStarted");
+    console.log("recordingStarted", store.getState());
     startDevtoolsCapture(
       request.mode === "tabRecording" ? request.activeTabId : tabs[0].id,
       request.mode,

@@ -377,7 +377,8 @@ export const checkChecks = async (request, sender) => {
   try {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
-    const { tabs = [], devTools = {} } = store.getState();
+    const { tabs = [], devTools = {} } = states;
+    console.log({ states, request });
 
     let devtools = devTools;
 
