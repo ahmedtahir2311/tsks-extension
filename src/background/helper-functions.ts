@@ -424,6 +424,20 @@ export const checkChecks = async (request, sender) => {
       headers: headers,
     });
     const responseData = await res.json();
+    let link = responseData.link;
+
+    if (res.ok && extensionSetting.linkType === "Public") {
+      const res2 = await fetch(
+        `${API_BASE_URL}/api/checks/activate-public-link/${responseData.checkId}`,
+        {
+          method: "PUT",
+          headers: headers,
+        }
+      );
+      const responseData2 = await res2.json();
+
+      link = responseData2.publicUrl;
+    }
 
     if (res.ok) {
       store.dispatch(setRecordingTabId(null));
@@ -433,7 +447,7 @@ export const checkChecks = async (request, sender) => {
       store.dispatch(clearDevtools());
       store.dispatch(clearTabs());
       return extensionSetting.openInNewTab
-        ? { link: responseData.link, msg: responseData.msg }
+        ? { link: link, msg: responseData.msg }
         : { msg: responseData.msg }; // Return the response if the request was successful
     } else {
       const errorMessage: any =
