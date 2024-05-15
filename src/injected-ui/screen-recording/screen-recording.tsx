@@ -76,6 +76,7 @@ function ScreenRecording(props) {
       }
     });
   }, []);
+  console.log(props.recordingToolbar);
 
   return (
     <Draggable handle=".drag-handle">

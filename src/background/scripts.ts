@@ -40,6 +40,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
   const isPaused = states.capturingState.isPaused;
   const enableMic = states.capturingState.enableMic;
   const recordDevtools = states.extensionSettings.devtoolsRecording;
+  const recordingToolbar = states.extensionSettings.recordingToolbar;
 
   store.dispatch(setRecordingTabId(tabId));
   const totalSeconds = calculateActiveSeconds(
@@ -65,6 +66,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
       enableAudio: enableMic,
+      recordingToolbar: recordingToolbar,
     },
   });
   if (recordDevtools) {
