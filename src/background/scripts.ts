@@ -35,17 +35,18 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     networkListeners = captureNetworkRequests();
   }
 
+  const states = store.getState();
+
+  const isPaused = states.capturingState.isPaused;
+  const enableMic = states.capturingState.enableMic;
+  const recordDevtools = states.extensionSettings.devtoolsRecording;
+
   store.dispatch(setRecordingTabId(tabId));
   const totalSeconds = calculateActiveSeconds(
     store.getState().recordingStartTime,
     store.getState().pauseTimes,
     store.getState().resumeTimes
   );
-
-  const states = store.getState();
-
-  const isPaused = states.capturingState.isPaused;
-  const enableMic = states.capturingState.enableMic;
 
   store.dispatch(
     capturingState({
@@ -67,17 +68,31 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       enableAudio: enableMic,
     },
   });
-  chrome.tabs.sendMessage(tabId, { action: "startDevtoolsCapture" });
+  if (recordDevtools) {
+    chrome.tabs.sendMessage(tabId, {
+      action: "startDevtoolsCapture",
+      recordDevtools,
+    });
+  }
 }
 
 export function stopDevtoolsCapture(tabId) {
+  const states = store.getState();
+
+  const recordDevtools = states.extensionSettings.devtoolsRecording;
+
   removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
   store.dispatch(setRecordingStartTime(null));
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
-  chrome.tabs.sendMessage(tabId, { action: "stopDevtoolsCapture" });
+  if (recordDevtools) {
+    chrome.tabs.sendMessage(tabId, {
+      action: "stopDevtoolsCapture",
+      recordDevtools,
+    });
+  }
 }
 
 function calculateActiveSeconds(

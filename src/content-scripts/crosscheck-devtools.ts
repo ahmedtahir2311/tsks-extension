@@ -19,10 +19,12 @@ postMessage(
 window.addEventListener("message", (event) => {
   if (event.source !== window) return;
   if (event.data.type && event.data.type === "FROM_EXTENSION") {
-    if (event.data.action === "stopDevtoolsCapture") {
-      stopDevtoolsCapture();
-    } else if (event.data.action === "startDevtoolsCapture") {
-      startDevtoolsCapture();
+    if (event.data.recordDevtools) {
+      if (event.data.action === "stopDevtoolsCapture") {
+        stopDevtoolsCapture();
+      } else if (event.data.action === "startDevtoolsCapture") {
+        startDevtoolsCapture();
+      }
     }
   }
 });

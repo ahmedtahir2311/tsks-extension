@@ -428,7 +428,7 @@ export const checkChecks = async (request, sender) => {
 
     if (res.ok && extensionSetting.linkType === "Public") {
       const res2 = await fetch(
-        `${API_BASE_URL}/api/checks/activate-public-link/${responseData.checkId}`,
+        `${API_BASE_URL}/api/checks/extension/activate-public-link/${responseData.checkId}`,
         {
           method: "PUT",
           headers: headers,
