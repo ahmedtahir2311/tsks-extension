@@ -103,6 +103,10 @@ const getPersonalInformation = async () => {
   const resp = await query.get("getPersonalInformation");
   return resp;
 };
+const stopScreenshotExecutionFullPage = async () => {
+  const resp = await query.get("stopScreenshotExecutionFullPage");
+  return resp;
+};
 
 export {
   checkChecks,
@@ -122,4 +126,5 @@ export {
   showInstantReplay,
   getPersonalInformation,
   submitScreenShotFromExtension,
+  stopScreenshotExecutionFullPage,
 };

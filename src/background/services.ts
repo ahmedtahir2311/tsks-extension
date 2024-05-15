@@ -21,6 +21,7 @@ import {
   getPersonalInformation as getUserInformation,
   captureAndSendMessage,
   removeRecordingFromTabs,
+  stopScreenshotExecution,
 } from "./helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
@@ -32,6 +33,9 @@ export const receivingRequest = async (request) => {
   );
 };
 
+const stopScreenshotExecutionFullPage = async (request, sender) => {
+  return stopScreenshotExecution();
+};
 const scriptInjection = async (request, sender) => {
   store.dispatch(
     addTab({
@@ -549,4 +553,5 @@ export default {
   submitVideoFromExtension,
   getPersonalInformation,
   submitScreenShotFromExtension,
+  stopScreenshotExecutionFullPage,
 };

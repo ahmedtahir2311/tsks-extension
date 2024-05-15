@@ -2,7 +2,10 @@ import { useState } from "react";
 
 import Dropdown from "../../../components/drop-down";
 
-import { screenshotAction } from "../../../common";
+import {
+  screenshotAction,
+  stopScreenshotExecutionFullPage,
+} from "../../../common";
 import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
 import style from "./capture-screenshot.module.scss";
 import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
@@ -63,6 +66,7 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
   };
 
   const onDelete = async () => {
+    await stopScreenshotExecutionFullPage();
     const initialState = {
       isSelecting: false,
 
@@ -107,7 +111,7 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
       {isSelecting ? (
         <div className={style.buttonsGroup}>
           <button className={style.button} onClick={onDelete}>
-            Exit Screenshot Mode{" "}
+            Exit Screenshot Mode
           </button>
         </div>
       ) : (
