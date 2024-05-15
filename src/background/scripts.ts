@@ -10,6 +10,7 @@ import {
   setRecordingMode,
   capturingState,
   clearDevtools,
+  clearTabs,
 } from "../store/actions";
 import store from "../store/store";
 
@@ -30,6 +31,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     // store.dispatch(clearNetworkRequests());
     // store.dispatch(clearUserActions());
     store.dispatch(clearDevtools());
+    store.dispatch(clearTabs());
     networkListeners = captureNetworkRequests();
   }
 

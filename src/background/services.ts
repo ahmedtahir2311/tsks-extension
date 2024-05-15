@@ -21,6 +21,7 @@ import {
   getPersonalInformation as getUserInformation,
   captureAndSendMessage,
   removeRecordingFromTabs,
+  stopScreenshotExecution,
 } from "./helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
 
@@ -32,6 +33,9 @@ export const receivingRequest = async (request) => {
   );
 };
 
+const stopScreenshotExecutionFullPage = async (request, sender) => {
+  return stopScreenshotExecution();
+};
 const scriptInjection = async (request, sender) => {
   store.dispatch(
     addTab({
@@ -112,6 +116,7 @@ const receivingResponseBody = async (request, sender) => {
 
 const showModalByType = async (request, sender) => {
   if (request.data.type === "startScreenRecording") {
+    let recordingTabId = 0;
     chrome.tabs.query(
       { active: true, currentWindow: true },
       async function (tabs) {
@@ -120,8 +125,11 @@ const showModalByType = async (request, sender) => {
             isDelayed: true,
             delay: 3,
             type: "Recording",
+            // captureTabId : tabs[0].id,
           })
         );
+
+        recordingTabId = tabs[0].id;
 
         chrome.tabs.sendMessage(tabs[0].id, {
           action: "startRecordingTimer",
@@ -145,11 +153,12 @@ const showModalByType = async (request, sender) => {
 
       // Get the ID of the active tab dynamically
       chrome.tabs.query(
-        { active: true, currentWindow: true },
+        {},
+        // { active: true, currentWindow: true },
         async function (tabs) {
-          if (tabs.length > 0) {
-            const windowId = tabs[0]?.windowId;
-            const activeTabId = tabs[0]?.id;
+          if (tabs.length > 0 && recordingTabId) {
+            const windowId = store.getState().lastActiveWindowId;
+            const activeTabId = recordingTabId;
 
             //@ts-ignore
             const streamId = await chrome.tabCapture.getMediaStreamId({
@@ -160,9 +169,10 @@ const showModalByType = async (request, sender) => {
               target: "offscreen",
               data: streamId,
               enableAudio: request.data.enableAudio,
+              activeTabId: activeTabId,
             });
           } else {
-            console.log("No active tabs found.");
+            console.log("No active tabs found.", recordingTabId);
           }
         }
       );
@@ -339,7 +349,11 @@ const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
     console.log("recordingStarted");
-    startDevtoolsCapture(tabs[0].id, request.mode, request.enableAudio);
+    startDevtoolsCapture(
+      request.mode === "tabRecording" ? request.activeTabId : tabs[0].id,
+      request.mode,
+      request.enableAudio
+    );
   });
 };
 
@@ -539,4 +553,5 @@ export default {
   submitVideoFromExtension,
   getPersonalInformation,
   submitScreenShotFromExtension,
+  stopScreenshotExecutionFullPage,
 };

@@ -16,6 +16,7 @@ import InAppLogin from "./pages/in-app-login";
 import ExtensionCapturing from "./pages/extension-capturing";
 import { reduxStore } from "../utils/redux-store.util";
 import { STORE_TOKEN } from "../store/actions";
+import { checkForTokenExpire } from "../utils/api-fallback";
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>("");
@@ -61,9 +62,26 @@ const App = () => {
   useEffect(() => {
     if (accessToken) {
       fetchData();
-      getPersonalInformation();
+      getUserPersonalInfo();
     }
   }, [accessToken]);
+
+  const getUserPersonalInfo = async () => {
+    try {
+      await getPersonalInformation();
+    } catch (error) {
+      console.error(error);
+
+      const isTokenExpired = error.response.status
+        ? checkForTokenExpire(error.response.status)
+        : false;
+
+      if (isTokenExpired) {
+        storeToken.remove();
+        setAccessToken("");
+      }
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -74,6 +92,15 @@ const App = () => {
       sendSettingData(extension);
     } catch (error) {
       console.error(error);
+
+      const isTokenExpired = error.response.status
+        ? checkForTokenExpire(error.response.status)
+        : false;
+
+      if (isTokenExpired) {
+        storeToken.remove();
+        setAccessToken("");
+      }
     }
   };
 

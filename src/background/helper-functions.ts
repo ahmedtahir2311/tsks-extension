@@ -4,6 +4,7 @@ import {
   capturingState,
   // clearConsoles,
   clearDevtools,
+  clearTabs,
   // clearNetworkRequests,
   // clearUserActions,
   setExtensionSettings,
@@ -16,6 +17,8 @@ import store from "../store/store";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services";
 
+let executionStop = false;
+
 // Function to capture screenshot and send message
 export const captureAndSendMessage = async (
   activeTab,
@@ -24,6 +27,7 @@ export const captureAndSendMessage = async (
   selectionDimensions,
   croppedScreenshot
 ) => {
+  executionStop = false;
   switch (type) {
     case "captureScreenShot":
       setTimeout(() => {
@@ -56,6 +60,16 @@ export const captureAndSendMessage = async (
       break;
     case "captureFullPageScreenshot":
       setTimeout(() => {
+        store.dispatch(
+          capturingState({
+            isSelecting: true,
+            isCaptured: false,
+            isDelayed: false,
+
+            delay: 0,
+            type: "Screenshot",
+          })
+        );
         captureFullPage(activeTab.id, activeTab?.windowId, (images) => {
           store.dispatch(
             capturingState({
@@ -146,6 +160,11 @@ export const captureAndSendMessage = async (
   }
 };
 
+export const stopScreenshotExecution = () => {
+  executionStop = true;
+  return "data";
+};
+
 function captureFullPage(tabId, windowId, callback) {
   let images = [];
   let attemptToScrollPastEnd = false;
@@ -200,143 +219,146 @@ function captureFullPage(tabId, windowId, callback) {
   }
 
   function scrollAndCapture() {
-    chrome.scripting.executeScript(
-      {
-        target: { tabId: tabId },
-        func: () => {
-          function findOutermostOverflowElement() {
-            try {
-              const elementsToCheck = [document.body];
+    if (!executionStop) {
+      chrome.scripting.executeScript(
+        {
+          target: { tabId: tabId },
+          func: () => {
+            function findOutermostOverflowElement() {
+              try {
+                const elementsToCheck = [document.body];
 
-              while (elementsToCheck.length > 0) {
-                const currentElement = elementsToCheck.shift();
+                while (elementsToCheck.length > 0) {
+                  const currentElement = elementsToCheck.shift();
 
-                const computedStyle = window.getComputedStyle(currentElement);
-                if (
-                  computedStyle.overflow === "scroll" ||
-                  computedStyle.overflow === "auto"
-                ) {
-                  if (computedStyle.display !== "none") {
-                    var hasVerticalScrollbar =
-                      currentElement.scrollHeight > currentElement.clientHeight;
-                    if (hasVerticalScrollbar) return currentElement;
+                  const computedStyle = window.getComputedStyle(currentElement);
+                  if (
+                    computedStyle.overflow === "scroll" ||
+                    computedStyle.overflow === "auto"
+                  ) {
+                    if (computedStyle.display !== "none") {
+                      var hasVerticalScrollbar =
+                        currentElement.scrollHeight >
+                        currentElement.clientHeight;
+                      if (hasVerticalScrollbar) return currentElement;
+                    }
+                  }
+
+                  const childElements = currentElement.children;
+                  for (let i = 0; i < childElements.length; i++) {
+                    // @ts-ignore
+                    elementsToCheck.push(childElements?.[i]);
                   }
                 }
 
-                const childElements = currentElement.children;
-                for (let i = 0; i < childElements.length; i++) {
-                  // @ts-ignore
-                  elementsToCheck.push(childElements?.[i]);
-                }
+                return null;
+              } catch (err) {
+                console.error(err);
+                return null;
+              }
+            }
+            const outermostOverflow = findOutermostOverflowElement();
+
+            let data = {
+              scrollHeight: document.body.scrollHeight,
+              scrollTop:
+                document.documentElement.scrollTop || document.body.scrollTop,
+              windowHeight: window.innerHeight,
+            };
+
+            if (outermostOverflow) {
+              data.scrollHeight = outermostOverflow.scrollHeight;
+              data.scrollTop = outermostOverflow.scrollTop;
+              data.windowHeight = outermostOverflow.clientHeight;
+            }
+
+            return data;
+          },
+        },
+        ([result]) => {
+          const { scrollHeight, scrollTop, windowHeight } = result.result;
+
+          chrome.tabs.captureVisibleTab(
+            windowId,
+            { format: "png" },
+            (dataUrl) => {
+              images.push(dataUrl);
+
+              if (attemptToScrollPastEnd) {
+                callback(images);
+                return;
               }
 
-              return null;
-            } catch (err) {
-              console.error(err);
-              return null;
-            }
-          }
-          const outermostOverflow = findOutermostOverflowElement();
+              if (scrollTop + windowHeight >= scrollHeight - 1) {
+                attemptToScrollPastEnd = true;
+              }
 
-          let data = {
-            scrollHeight: document.body.scrollHeight,
-            scrollTop:
-              document.documentElement.scrollTop || document.body.scrollTop,
-            windowHeight: window.innerHeight,
-          };
+              chrome.scripting.executeScript(
+                {
+                  target: { tabId: tabId },
+                  func: (windowHeight, scrollTop) => {
+                    function findOutermostOverflowElement() {
+                      try {
+                        const elementsToCheck = [document.body];
 
-          if (outermostOverflow) {
-            data.scrollHeight = outermostOverflow.scrollHeight;
-            data.scrollTop = outermostOverflow.scrollTop;
-            data.windowHeight = outermostOverflow.clientHeight;
-          }
+                        while (elementsToCheck.length > 0) {
+                          const currentElement = elementsToCheck.shift();
 
-          return data;
-        },
-      },
-      ([result]) => {
-        const { scrollHeight, scrollTop, windowHeight } = result.result;
+                          const computedStyle =
+                            window.getComputedStyle(currentElement);
+                          if (
+                            computedStyle.overflow === "scroll" ||
+                            computedStyle.overflow === "auto"
+                          ) {
+                            if (computedStyle.display !== "none") {
+                              var hasVerticalScrollbar =
+                                currentElement.scrollHeight >
+                                currentElement.clientHeight;
+                              if (hasVerticalScrollbar) return currentElement;
+                            }
+                          }
 
-        chrome.tabs.captureVisibleTab(
-          windowId,
-          { format: "png" },
-          (dataUrl) => {
-            images.push(dataUrl);
-
-            if (attemptToScrollPastEnd) {
-              callback(images);
-              return;
-            }
-
-            if (scrollTop + windowHeight >= scrollHeight - 1) {
-              attemptToScrollPastEnd = true;
-            }
-
-            chrome.scripting.executeScript(
-              {
-                target: { tabId: tabId },
-                func: (windowHeight, scrollTop) => {
-                  function findOutermostOverflowElement() {
-                    try {
-                      const elementsToCheck = [document.body];
-
-                      while (elementsToCheck.length > 0) {
-                        const currentElement = elementsToCheck.shift();
-
-                        const computedStyle =
-                          window.getComputedStyle(currentElement);
-                        if (
-                          computedStyle.overflow === "scroll" ||
-                          computedStyle.overflow === "auto"
-                        ) {
-                          if (computedStyle.display !== "none") {
-                            var hasVerticalScrollbar =
-                              currentElement.scrollHeight >
-                              currentElement.clientHeight;
-                            if (hasVerticalScrollbar) return currentElement;
+                          const childElements = currentElement.children;
+                          for (let i = 0; i < childElements.length; i++) {
+                            // @ts-ignore
+                            elementsToCheck.push(childElements?.[i]);
                           }
                         }
 
-                        const childElements = currentElement.children;
-                        for (let i = 0; i < childElements.length; i++) {
-                          // @ts-ignore
-                          elementsToCheck.push(childElements?.[i]);
-                        }
+                        return null;
+                      } catch (err) {
+                        console.error(err);
+                        return null;
                       }
-
-                      return null;
-                    } catch (err) {
-                      console.error(err);
-                      return null;
                     }
-                  }
-                  const outermostOverflow = findOutermostOverflowElement();
-                  // Scroll the outermost element
-                  if (outermostOverflow) {
-                    const newScrollPosition =
-                      scrollTop + outermostOverflow.clientHeight;
-                    outermostOverflow.scrollTo(0, newScrollPosition);
-                  } else {
-                    window.scrollBy(0, windowHeight);
-                  }
+                    const outermostOverflow = findOutermostOverflowElement();
+                    // Scroll the outermost element
+                    if (outermostOverflow) {
+                      const newScrollPosition =
+                        scrollTop + outermostOverflow.clientHeight;
+                      outermostOverflow.scrollTo(0, newScrollPosition);
+                    } else {
+                      window.scrollBy(0, windowHeight);
+                    }
+                  },
+                  args: [windowHeight, scrollTop],
                 },
-                args: [windowHeight, scrollTop],
-              },
-              () => {
-                // Give the page a moment to react to the scroll
-                setTimeout(() => {
-                  if (attemptToScrollPastEnd) {
-                    callback(images); // If this was our check after attempting to scroll past the end, we're truly done.
-                  } else {
-                    scrollAndCapture(); // Otherwise, attempt the next capture.
-                  }
-                }, 1000); // Adjust timeout as necessary to ensure the page has time to scroll/load
-              }
-            );
-          }
-        );
-      }
-    );
+                () => {
+                  // Give the page a moment to react to the scroll
+                  setTimeout(() => {
+                    if (attemptToScrollPastEnd) {
+                      callback(images); // If this was our check after attempting to scroll past the end, we're truly done.
+                    } else {
+                      scrollAndCapture(); // Otherwise, attempt the next capture.
+                    }
+                  }, 1000); // Adjust timeout as necessary to ensure the page has time to scroll/load
+                }
+              );
+            }
+          );
+        }
+      );
+    }
   }
 
   scrollToTop(() => scrollAndCapture());
@@ -357,6 +379,16 @@ export const checkChecks = async (request, sender) => {
     const extensionSetting = states?.extensionSettings || {};
     const { tabs = [], devTools = {} } = store.getState();
 
+    let devtools = devTools;
+
+    for (const tab of tabs) {
+      if (!devtools?.[tab.tabId]?.tabInfo) {
+        devtools[tab.tabId].tabInfo = [];
+      }
+
+      devtools[tab.tabId].tabInfo.push(tab);
+    }
+
     const location = await getLocation();
     const token = await chrome.storage.local.get("accessToken");
     const AuthorizationToken = token.accessToken || states.accessToken;
@@ -376,8 +408,7 @@ export const checkChecks = async (request, sender) => {
         viewPortSize: request?.data?.deviceInfo?.viewPortSize,
         networkSpeed: request?.data?.deviceInfo?.networkSpeed,
         country: location,
-        devtools: { ...devTools },
-        tabs,
+        devtools,
         ...(request?.data?.comment ? { comment: request?.data?.comment } : {}),
         ...(request?.data?.file?.length ? { file: request?.data?.file } : {}),
         type: request.data.type,
@@ -400,6 +431,7 @@ export const checkChecks = async (request, sender) => {
       // store.dispatch(clearNetworkRequests());
       // store.dispatch(clearUserActions());
       store.dispatch(clearDevtools());
+      store.dispatch(clearTabs());
       return extensionSetting.openInNewTab
         ? { link: responseData.link, msg: responseData.msg }
         : { msg: responseData.msg }; // Return the response if the request was successful
@@ -446,7 +478,7 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
     (x) => x.requestId === responseDetails.requestId
   );
   if (indexToUpdate !== -1) {
-    const timestamp = new Date().toISOString();
+    const timestamp = new Date().getTime();
     tabRequests[indexToUpdate] = {
       ...tabRequests[indexToUpdate],
       ...responseDetails,
