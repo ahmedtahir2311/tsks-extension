@@ -59,7 +59,6 @@ const initialState = {
     isRecording: false,
     isPaused: false,
     isRecorded: false,
-    totalSeconds: 0,
     enableMic: false,
     videoURL: "",
 
@@ -212,7 +211,7 @@ function appReducer(state = initialState, action) {
     case CLEAR_DEVTOOLS:
       return {
         ...state,
-        devtools: {},
+        devTools: {},
       };
     case DEVTOOL_ACTIONS:
       return {

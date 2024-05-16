@@ -1,12 +1,12 @@
-import { useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-import { CROSSCHECK_WEBSITE } from '../../constants/secrets';
-import SettingIcon from '../../assets/icons/setting-icon';
-import logo from '../../assets/icons/cross-logo.svg';
+import { CROSSCHECK_WEBSITE } from "../../constants/secrets";
+import SettingIcon from "../../assets/icons/setting-icon";
+import logo from "../../assets/icons/cross-logo.svg";
 
-import style from './extension-wrapper.module.scss';
-import gif from '../../assets/videos/browser.gif';
+import style from "./extension-wrapper.module.scss";
+import gif from "../../assets/videos/browser.gif";
 
 const ExtensionWrapper = ({ children }) => {
   const navigate = useNavigate();
@@ -20,10 +20,10 @@ const ExtensionWrapper = ({ children }) => {
       const currentTab = tabs[0];
       if (
         currentTab &&
-        !currentTab.url.includes('chrome://') &&
-        currentTab.url !== ''
+        !currentTab.url.includes("chrome://") &&
+        currentTab.url !== ""
       ) {
-        if (currentTab.status !== 'complete') {
+        if (currentTab.status !== "complete") {
           setIsTabLoading(true);
         }
         setIsTabEmpty(false);
@@ -34,13 +34,13 @@ const ExtensionWrapper = ({ children }) => {
     });
 
     const listener = (tabId, changeInfo, tab) => {
-      if (changeInfo.status === 'complete') {
+      if (changeInfo.status === "complete") {
         setIsTabLoading(false);
       } else {
         setIsTabLoading(true);
       }
 
-      if (tab.url === '' || tab.url.includes('chrome://')) {
+      if (tab.url === "" || tab.url.includes("chrome://")) {
         setIsTabEmpty(true);
       } else {
         setIsTabEmpty(false);
@@ -65,25 +65,25 @@ const ExtensionWrapper = ({ children }) => {
             <img src={gif} height={100} />
             <p className={style.inActive}>
               {!isTabLoading
-                ? 'Navigate to any website to record a check'
-                : 'Please wait while the page loads...'}
+                ? "Navigate to any website to record a check"
+                : "Please wait while the page loads..."}
             </p>
           </div>
         )}
       </div>
       <div className={style.lowerDiv}>
-        {/* <div
+        <div
           className={style.settingContainer}
-          onClick={() => navigate('/settings')}
+          onClick={() => navigate("/settings")}
         >
           <SettingIcon />
           <p> Settings</p>
-        </div> */}
+        </div>
         <p
           style={{
-            cursor: 'pointer',
+            cursor: "pointer",
           }}
-          onClick={() => window.open(CROSSCHECK_WEBSITE, '_blank')}
+          onClick={() => window.open(CROSSCHECK_WEBSITE, "_blank")}
         >
           Go to App
         </p>

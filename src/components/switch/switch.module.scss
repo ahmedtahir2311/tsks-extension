@@ -32,7 +32,7 @@
 
 .slider:before {
   position: absolute;
-  content: '';
+  content: "";
   height: 10px;
   width: 10px;
   left: 2px;
@@ -51,22 +51,24 @@ input:checked + .slider:before {
   -webkit-transform: translateX(26px);
   -ms-transform: translateX(26px);
   transform: translateX(26px);
-  background-color: white !important;
+  background-color: #00000000 !important;
   left: -10px;
+  border: 2px solid #fff !important ;
 }
 
 .slider.round:before {
   border-radius: 50%;
   background: white !important;
   left: -10px;
-  width: 10px;
-  top: 1px;
-  height: 10px;
+  width: 8px;
+  top: 0px;
+  height: 8px;
 }
 
 input:not(:checked) + .slider.round:before {
   left: 2px;
-  background-color: #2a2c33 !important;
+  background-color: #2a2c3300 !important;
+  border: 2px solid #2a2c33 !important ;
 }
 
 .titleClass {

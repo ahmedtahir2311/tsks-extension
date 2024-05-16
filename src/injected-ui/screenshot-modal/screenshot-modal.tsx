@@ -166,7 +166,6 @@ function ScreenshotUI(props) {
       isRecording: false,
       isPaused: false,
       isRecorded: false,
-      totalSeconds: 0,
       enableMic: false,
       videoURL: "",
 
@@ -188,22 +187,21 @@ function ScreenshotUI(props) {
     props.reset();
   };
 
+  const handleMessage = async (message, sender, sendResponse) => {
+    if (message.action === "submitScreenShot") {
+      const deviceInfo = await getGeneralInfo();
+      console.log("Message screenShot Receive", {
+        comment: "",
+        file: [],
+        deviceInfo,
+      });
+      onSubmit({ comment: "", file: [], deviceInfo });
+    }
+  };
+
   useEffect(() => {
-    (async () => {
-      chrome.runtime.onMessage.addListener(
-        async (message, sender, sendResponse) => {
-          if (message.action === "submitScreenShot") {
-            const deviceInfo = await getGeneralInfo();
-            console.log("Message screenShot Receive", {
-              comment: "",
-              file: [],
-              deviceInfo,
-            });
-            onSubmit({ comment: "", file: [], deviceInfo });
-          }
-        }
-      );
-    })();
+    chrome.runtime.onMessage.addListener(handleMessage);
+    return () => chrome.runtime.onMessage.removeListener(handleMessage);
   }, []);
 
   return (

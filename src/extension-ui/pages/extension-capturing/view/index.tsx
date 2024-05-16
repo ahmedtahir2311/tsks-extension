@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import style from "../style.module.scss";
 import { reduxStore } from "../../../../utils/redux-store.util";
-import { mergeAndOpenInEditor } from "./helper";
+import { calculateActiveSeconds, mergeAndOpenInEditor } from "./helper";
 import PlayIcon from "../../../../assets/icons/play-icon";
 import PauseIcon from "../../../../assets/icons/pause-icon";
 
@@ -16,15 +16,20 @@ const View = ({ states, isActive, setIsActive }) => {
     isPaused,
     isRecorded,
     capturedUrl,
-    totalSeconds,
     videoURL,
+    recordTimes,
   } = states;
+
+  const { recStartTime, pauseTimes, resumeTimes } = recordTimes;
 
   const [URL, setURL] = useState("");
   const [delay, setDelay] = useState(-1);
 
   //for Video REcording
-  const [seconds, setSeconds] = useState(totalSeconds || 0);
+  const [seconds, setSeconds] = useState(
+    calculateActiveSeconds(recStartTime, pauseTimes, resumeTimes) || 0
+  );
+  const [oriSeconds, setOriSeconds] = useState(0);
 
   const [duration, setDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -76,6 +81,7 @@ const View = ({ states, isActive, setIsActive }) => {
     })();
   }, []);
 
+  //for video Captured
   useEffect(() => {
     let interval = null;
     if (isActive) {
@@ -85,16 +91,22 @@ const View = ({ states, isActive, setIsActive }) => {
     } else if (!isActive && seconds !== 0) {
       clearInterval(interval);
     }
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+    };
   }, [isActive, seconds]);
 
+  useEffect(() => {
+    setOriSeconds(seconds);
+  }, [seconds]);
+
   const screenRecordingTime = useMemo(() => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
+    const minutes = Math.floor(oriSeconds / 60);
+    const remainingSeconds = oriSeconds % 60;
     return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
       .toString()
       .padStart(2, "0")}`;
-  }, [seconds]);
+  }, [oriSeconds]);
 
   const handleMetadataLoaded = (event) => {
     const videoDuration = event.target.duration;

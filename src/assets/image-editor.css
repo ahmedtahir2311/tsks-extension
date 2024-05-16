@@ -44,17 +44,3 @@
   .tui-image-editor-align-wrap {
   display: flex !important;
 }
-
-#crosscheck-image-editor .tui-image-editor-wrap::-webkit-scrollbar {
-  width: 16px; /* Example width */
-}
-
-#crosscheck-image-editor .tui-image-editor-wrap::-webkit-scrollbar-track {
-  background-color: #f1f1f1;
-  border-radius: 0;
-}
-
-#crosscheck-image-editor .tui-image-editor-wrap::-webkit-scrollbar-thumb {
-  background-color: #c1c1c1;
-  border-radius: 0px;
-}

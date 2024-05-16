@@ -26,7 +26,7 @@ const GeneralInfo = ({ deviceInfo }: { deviceInfo: deviceProps }) => {
   };
 
   return (
-    <div>
+    <>
       <div className={"generalDiv"}>
         <div className={"userInfo_container"}>
           {userDetails?.profilePicture ? (
@@ -68,7 +68,7 @@ const GeneralInfo = ({ deviceInfo }: { deviceInfo: deviceProps }) => {
         </div>
       </div>
       <div className={"separator"} />
-    </div>
+    </>
   );
 };
 

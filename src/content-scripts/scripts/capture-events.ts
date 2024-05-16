@@ -1,6 +1,7 @@
-import emitter from "../../utils/Url-helper.util";
-
 let typed = "";
+let urlIntervalId;
+
+let lastUrl;
 
 function debounce(func, delay) {
   let timerId;
@@ -14,7 +15,7 @@ function debounce(func, delay) {
 }
 
 const actionHandler = (event) => {
-  event.stopImmediatePropagation();
+  event?.stopImmediatePropagation();
   const targetElement = event.target;
 
   let elementDetails = {
@@ -27,6 +28,7 @@ const actionHandler = (event) => {
     classNames: targetElement.className,
     timeStamp: event.timeStamp,
     ...(event.type === "keypress" ? { keyPressed: event.textTyped } : {}),
+    ...(event.type === "navigate" ? { navigateTo: event.url } : {}),
   };
 
   postMessage(
@@ -50,15 +52,35 @@ const debouncedTypedDebounce = debounce((e, typed) => {
   e.textTyped = typed;
   actionHandler(e);
   typed = "";
-}, 3000);
+}, 2000);
 
 const typedDebounce = (e) => {
   typed += e.key;
   debouncedTypedDebounce(e, typed);
 };
 
-function listenURLChange(url) {
-  console.log(url);
+function listenURLChange(url: any) {
+  const event = {
+    // @ts-ignore
+    type: "navigate",
+    url,
+    target: {
+      tagName: "",
+      id: "",
+      className: "",
+    },
+    timeStamp: new Date().getTime(),
+  };
+  actionHandler(event);
+}
+
+function checkURL() {
+  let currUrl = window.location.href;
+
+  if (currUrl !== lastUrl) {
+    listenURLChange(currUrl);
+    lastUrl = currUrl;
+  }
 }
 
 export function stopCapturingEvents() {
@@ -66,12 +88,17 @@ export function stopCapturingEvents() {
   document?.removeEventListener("dblclick", actionHandler, false);
   document?.removeEventListener("keypress", typedDebounce, false);
 
-  // emitter.off("change", listenURLChange);
+  if (urlIntervalId) {
+    clearInterval(urlIntervalId);
+    urlIntervalId = null;
+  }
 }
 
 export function startCapturingEvents() {
   document.addEventListener("click", actionHandler, false);
   document.addEventListener("dblclick", actionHandler, false);
   document.addEventListener("keypress", typedDebounce, false);
-  // emitter.on("change", listenURLChange);
+  if (!urlIntervalId) {
+    urlIntervalId = setInterval(checkURL, 60);
+  }
 }
