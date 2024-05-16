@@ -142,22 +142,16 @@ function VideoUI(props) {
     document.body.removeChild(link);
   };
 
+  const handleMessage = async (message, sender, sendResponse) => {
+    if (message.action === "submitVideo") {
+      const deviceInfo = await getGeneralInfo();
+      onSubmit({ comment: "", file: [], deviceInfo });
+    }
+  };
+
   useEffect(() => {
-    (async () => {
-      chrome.runtime.onMessage.addListener(
-        async (message, sender, sendResponse) => {
-          if (message.action === "submitVideo") {
-            const deviceInfo = await getGeneralInfo();
-            console.log("Message video Receive", {
-              comment: "",
-              file: [],
-              deviceInfo,
-            });
-            onSubmit({ comment: "", file: [], deviceInfo });
-          }
-        }
-      );
-    })();
+    chrome.runtime.onMessage.addListener(handleMessage);
+    return () => chrome.runtime.onMessage.removeListener(handleMessage);
   }, []);
 
   useEffect(() => {
