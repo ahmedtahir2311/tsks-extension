@@ -6,10 +6,6 @@ import InjectedApp from "../injected-ui/index";
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
 
-console.info(
-  "Crosscheck Devtools is capturing all logs, and network requests! when you start recording"
-);
-
 const injectScript = (file, node, cb) => {
   const scriptId = "inject-script-id";
   if (document.getElementById(scriptId)) {

@@ -23,6 +23,13 @@ import {
 let networkListeners = {};
 
 export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
+  const states = store.getState();
+  const recordingToolbar = states.extensionSettings.recordingToolbar;
+  const isPaused = states.capturingState.isPaused;
+  const enableMic = states.capturingState.enableMic;
+  const enableVideoStream = states.capturingState.enableVideoStream;
+  const recordDevtools = states.extensionSettings.devtoolsRecording;
+
   if (!store.getState().isScreenCaptureOn) {
     store.dispatch(setScreenCaptureOn(true));
     if (mode) store.dispatch(setRecordingMode(mode));
@@ -32,15 +39,10 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     // store.dispatch(clearUserActions());
     store.dispatch(clearDevtools());
     store.dispatch(clearTabs());
-    networkListeners = captureNetworkRequests();
+    if (recordDevtools) {
+      networkListeners = captureNetworkRequests();
+    }
   }
-
-  const states = store.getState();
-
-  const isPaused = states.capturingState.isPaused;
-  const enableMic = states.capturingState.enableMic;
-  const recordDevtools = states.extensionSettings.devtoolsRecording;
-  const recordingToolbar = states.extensionSettings.recordingToolbar;
 
   store.dispatch(setRecordingTabId(tabId));
   const totalSeconds = calculateActiveSeconds(
@@ -67,6 +69,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       initialIsActive: store.getState().isRecording,
       enableAudio: enableMic,
       recordingToolbar: recordingToolbar,
+      enableVideoStream,
     },
   });
   if (recordDevtools) {
@@ -82,13 +85,14 @@ export function stopDevtoolsCapture(tabId) {
 
   const recordDevtools = states.extensionSettings.devtoolsRecording;
 
-  removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
   store.dispatch(setRecordingStartTime(null));
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
   if (recordDevtools) {
+    removeNetworkRequestListeners(networkListeners);
+
     chrome.tabs.sendMessage(tabId, {
       action: "stopDevtoolsCapture",
       recordDevtools,

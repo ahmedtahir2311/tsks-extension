@@ -1,5 +1,6 @@
 let recorder;
 let micStream;
+// let videoStream;
 let tabStream;
 let data = [];
 
@@ -7,7 +8,12 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
       case "start-recording":
-        startRecording(message.data, message.enableAudio, message.activeTabId);
+        startRecording(
+          message.data,
+          message.enableAudio,
+          message.enableVideoStream,
+          message.activeTabId
+        );
         break;
       case "stop-recording":
         stopRecording();
@@ -22,7 +28,11 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         sendResponse({ status: recorder.state });
         return true;
       case "start-desktop-recording":
-        startDesktopRecording(message.data, message.enableAudio);
+        startDesktopRecording(
+          message.data,
+          message.enableAudio,
+          message.enableVideoStream
+        );
         break;
       case "toggle-audio-mic":
         toggleAudio();
@@ -34,7 +44,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   }
 });
 
-async function startRecording(streamId, enableAudio, activeTabId) {
+async function startRecording(streamId, enableAudio, activeTabId, enableVideo) {
   if (recorder?.state === "recording") {
     console.log("Called startRecording while recording is in progress.");
   }
@@ -61,6 +71,18 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   } catch (error) {
     console.warn("Microphone access was not granted.");
   }
+
+  // try {
+  //   // Attempt to get microphone audio
+  //   videoStream =
+  //     enableVideo &&
+  //     (await navigator.mediaDevices.getUserMedia({
+  //       video: true,
+  //     }));
+  // } catch (error) {
+  //   console.warn("Camera access was not granted.");
+  // }
+  // console.log(tabStream, micStream, videoStream, enableVideo);
 
   // Combine the streams if micStream was acquired
   const media = micStream
@@ -99,6 +121,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     action: "recordingStarted",
     mode: "tabRecording",
     enableAudio: enableAudio,
+    // enableVideo: videoStream && enableVideo ? true : false,
     activeTabId: activeTabId,
   });
 
@@ -108,7 +131,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   return "";
 }
 
-async function startDesktopRecording(streamId, enableAudio) {
+async function startDesktopRecording(streamId, enableAudio, videoStream) {
   if (recorder?.state === "recording") {
     console.log("Called startRecording while recording is in progress.");
   }
@@ -170,6 +193,7 @@ async function stopRecording() {
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  // if (videoStream) videoStream.getTracks().forEach((t) => t.stop());
 
   tabStream.getTracks().forEach((t) => t.stop());
   // Update current state in URL
@@ -188,6 +212,7 @@ async function discardRecording() {
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  // if (videoStream) videoStream.getTracks().forEach((t) => t.stop());
 
   tabStream.getTracks().forEach((t) => t.stop());
   // Update current state in URL

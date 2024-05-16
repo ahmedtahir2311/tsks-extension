@@ -23,6 +23,9 @@ window.addEventListener("message", (event) => {
       if (event.data.action === "stopDevtoolsCapture") {
         stopDevtoolsCapture();
       } else if (event.data.action === "startDevtoolsCapture") {
+        console.info(
+          "Crosscheck Devtools is capturing all logs, and network requests! when you start recording"
+        );
         startDevtoolsCapture();
       }
     }
