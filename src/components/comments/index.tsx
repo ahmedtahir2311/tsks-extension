@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import DownloadIcon from "../../assets/icons/download-icon";
 import GeneralInfo from "./general-info";
@@ -50,12 +50,20 @@ const Index = ({
     }
   };
 
+  const { isTab, isMobile } = useMemo(() => {
+    return screen.width < 480
+      ? { isTab: false, isMobile: true }
+      : screen.width < 980
+      ? { isTab: true, isMobile: false }
+      : { isTab: false, isMobile: false };
+  }, [screen.width]);
+
   return (
     <div className={"comment-main"}>
       <GeneralInfo deviceInfo={deviceInfo} />
 
       <textarea
-        rows={10}
+        rows={isMobile ? 1 : isTab ? 3 : 10}
         placeholder="Write your Comment here"
         className={"area"}
         onChange={textChangeHandler}

@@ -3,6 +3,30 @@
 .crosscheck-ui {
   font-family: "Public Sans", sans-serif, monospace;
   color: #11103d !important;
+  ::-webkit-scrollbar {
+    width: 5px;
+    /* Remove scrollbar space */
+    background: #e6e7e8;
+    /* Optional: just make scrollbar invisible */
+    height: 5px;
+    border-radius: 8px;
+  }
+
+  /* Optional: show position indicator in red */
+  ::-webkit-scrollbar-thumb {
+    background: #c7c8ca;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar:vertical {
+    width: 5px;
+    /* Remove scrollbar space */
+    background: #e6e7e8;
+    /* Optional: just make scrollbar invisible */
+    height: 5px;
+    border-radius: 8px;
+    // display: none;
+  }
   p {
     margin: 0 !important;
     color: #11103d !important;
@@ -370,7 +394,9 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-
+      @media (max-width: 980px) {
+        min-width: 350px;
+      }
       .cross-icon {
         cursor: pointer;
         align-self: flex-end;
@@ -392,12 +418,30 @@
 
     .modal-content2 {
       width: 90%;
+      @media (max-width: 580px) {
+        width: 80%;
+      }
+    }
+    .modal-content-wrapper {
+      width: 100%;
+      margin-bottom: 20px;
+      height: 80vh;
+      display: flex;
+      align-items: flex-start;
+
+      @media (max-width: 980px) {
+        flex-direction: column;
+        gap: 10px;
+      }
     }
 
     .crosscheck-children {
       width: 70%;
       height: 100%;
       padding-right: 10px;
+      @media (max-width: 980px) {
+        width: 100%;
+      }
     }
 
     .crosscheck-comments {
@@ -405,6 +449,12 @@
       height: 100%;
       border-left: 1px solid var(--Strokes-Stroke-A, #d6d6d6);
       padding: 10px;
+      @media (max-width: 980px) {
+        width: 98%;
+        border-left: none;
+        padding: 0px 10px;
+        // border-top: 1px solid var(--Strokes-Stroke-A, #d6d6d6);
+      }
     }
 
     .crosscheck-footer-modal {
@@ -633,6 +683,9 @@
       border: 1px solid var(--Strokes-Stroke-A, #d6d6d6);
       margin: 15px 0;
       width: auto;
+      @media (max-width: 980px) {
+        margin: 5px 0;
+      }
     }
 
     .area {
@@ -650,6 +703,10 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 5px;
+      @media (max-width: 980px) {
+        flex-wrap: nowrap;
+        height: 35px;
+      }
     }
 
     .comment-textSm {
@@ -684,6 +741,10 @@
       height: 30px;
       width: 100%;
       pointer-events: none;
+      background-color: #00000000;
+      @media (max-width: 980px) {
+        font-size: 12px;
+      }
     }
 
     .modalFooter {
@@ -692,6 +753,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 20px;
+      @media (max-width: 980px) {
+        width: 100%;
+        justify-content: center;
+      }
 
       .downloadButton {
         cursor: pointer;
@@ -725,6 +790,9 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    @media (max-width: 980px) {
+      display: none;
+    }
 
     .userInfo_container {
       display: flex;
@@ -818,9 +886,10 @@
     align-items: center;
     margin: 20px 0px;
     width: 100%;
-    .iconContainer {
-      position: relative;
-    }
+
+    // @media (max-width: 980px) {
+    //   margin-top: 54px;
+    // }
 
     .colorPickerContainer {
       position: absolute;
@@ -841,7 +910,22 @@
       box-shadow: 0px 4px 4px 0px #00000040;
       border-radius: 10px;
       padding: 10px 20px;
+      gap: 5px;
       position: relative;
+
+      @media (max-width: 480px) {
+        //   position: absolute;
+        //   width: 80%;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-start;
+      }
+    }
+  }
+  .crosscheck-image-editor {
+    height: 100%;
+    @media (max-width: 980px) {
+      height: 480px;
     }
   }
 }
