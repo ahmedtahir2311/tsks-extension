@@ -36,10 +36,13 @@ export const receivingRequest = async (request) => {
 const stopScreenshotExecutionFullPage = async (request, sender) => {
   return stopScreenshotExecution();
 };
+
 const scriptInjection = async (request, sender) => {
+  const timeStamp = new Date().getTime();
   store.dispatch(
     addTab({
       tabId: sender.tab.id,
+      timeStamp,
       ...sender,
     })
   );
@@ -352,6 +355,7 @@ const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
     console.log("recordingStarted", store.getState());
+
     startDevtoolsCapture(
       request.mode === "tabRecording" ? request.activeTabId : tabs[0].id,
       request.mode,

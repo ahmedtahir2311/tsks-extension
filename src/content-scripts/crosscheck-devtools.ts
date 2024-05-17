@@ -19,7 +19,6 @@ postMessage(
 window.addEventListener("message", (event) => {
   if (event.source !== window) return;
   if (event.data.type && event.data.type === "FROM_EXTENSION") {
-    console.log(event.data);
     if (event.data.recordDevTools) {
       if (event.data.action === "stopDevtoolsCapture") {
         stopDevtoolsCapture();

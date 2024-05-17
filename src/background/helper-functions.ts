@@ -379,15 +379,18 @@ export const checkChecks = async (request, sender) => {
     const extensionSetting = states?.extensionSettings || {};
     const { tabs = [], devTools = {} } = states;
     console.log({ states, request });
+    const recordDevTools = extensionSetting.devtoolsRecording;
 
     let devtools = devTools;
 
-    for (const tab of tabs) {
-      if (!devtools?.[tab.tabId]?.tabInfo) {
-        devtools[tab.tabId].tabInfo = [];
-      }
+    if (recordDevTools) {
+      for (const tab of tabs) {
+        if (!devtools?.[tab.tabId]?.tabInfo) {
+          devtools[tab.tabId].tabInfo = [];
+        }
 
-      devtools[tab.tabId].tabInfo.push(tab);
+        devtools[tab.tabId].tabInfo.push(tab);
+      }
     }
 
     const location = await getLocation();
@@ -446,7 +449,7 @@ export const checkChecks = async (request, sender) => {
       // store.dispatch(clearNetworkRequests());
       // store.dispatch(clearUserActions());
       store.dispatch(clearDevtools());
-      store.dispatch(clearTabs());
+      // store.dispatch(clearTabs());
       return extensionSetting.openInNewTab
         ? { link: link, msg: responseData.msg }
         : { msg: responseData.msg }; // Return the response if the request was successful

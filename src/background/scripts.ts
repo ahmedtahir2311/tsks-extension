@@ -10,7 +10,6 @@ import {
   setRecordingMode,
   capturingState,
   clearDevtools,
-  clearTabs,
 } from "../store/actions";
 import store from "../store/store";
 
@@ -34,11 +33,9 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     store.dispatch(setScreenCaptureOn(true));
     if (mode) store.dispatch(setRecordingMode(mode));
     store.dispatch(setRecordingTabId(null));
-    // store.dispatch(clearConsoles());
-    // store.dispatch(clearNetworkRequests());
-    // store.dispatch(clearUserActions());
+
     store.dispatch(clearDevtools());
-    store.dispatch(clearTabs());
+
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
 
@@ -78,9 +75,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
 
 export function stopDevtoolsCapture(tabId) {
   const states = store.getState();
-
   const recordDevTools = states.extensionSettings.devtoolsRecording;
-
   recordDevTools && removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
   store.dispatch(setRecordingStartTime(null));
