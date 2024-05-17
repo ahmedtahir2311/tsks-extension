@@ -31,6 +31,8 @@ const actionHandler = (event) => {
     ...(event.type === "navigate" ? { navigateTo: event.url } : {}),
   };
 
+  console.log({ elementDetails });
+
   postMessage(
     {
       type: "USER_ACTION",
@@ -61,6 +63,7 @@ const typedDebounce = (e) => {
 
 function listenURLChange(url: any) {
   const event = {
+    stopImmediatePropagation: () => {},
     // @ts-ignore
     type: "navigate",
     url,
@@ -71,6 +74,8 @@ function listenURLChange(url: any) {
     },
     timeStamp: new Date().getTime(),
   };
+
+  console.log(event);
   actionHandler(event);
 }
 
@@ -87,7 +92,6 @@ export function stopCapturingEvents() {
   document?.removeEventListener("click", actionHandler, false);
   document?.removeEventListener("dblclick", actionHandler, false);
   document?.removeEventListener("keypress", typedDebounce, false);
-
   if (urlIntervalId) {
     clearInterval(urlIntervalId);
     urlIntervalId = null;

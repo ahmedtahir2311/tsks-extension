@@ -23,6 +23,13 @@ import {
 let networkListeners = {};
 
 export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
+  const states = store.getState();
+
+  const isPaused = states.capturingState.isPaused;
+  const enableMic = states.capturingState.enableMic;
+  const recordDevTools = states.extensionSettings.devtoolsRecording;
+  const recordingToolbar = states.extensionSettings.recordingToolbar;
+
   if (!store.getState().isScreenCaptureOn) {
     store.dispatch(setScreenCaptureOn(true));
     if (mode) store.dispatch(setRecordingMode(mode));
@@ -34,13 +41,6 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     store.dispatch(clearTabs());
     networkListeners = captureNetworkRequests();
   }
-
-  const states = store.getState();
-
-  const isPaused = states.capturingState.isPaused;
-  const enableMic = states.capturingState.enableMic;
-  const recordDevtools = states.extensionSettings.devtoolsRecording;
-  const recordingToolbar = states.extensionSettings.recordingToolbar;
 
   store.dispatch(setRecordingTabId(tabId));
   const totalSeconds = calculateActiveSeconds(
@@ -69,18 +69,17 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       recordingToolbar: recordingToolbar,
     },
   });
-  if (recordDevtools) {
-    chrome.tabs.sendMessage(tabId, {
-      action: "startDevtoolsCapture",
-      recordDevtools,
-    });
-  }
+
+  chrome.tabs.sendMessage(tabId, {
+    action: "startDevtoolsCapture",
+    recordDevTools,
+  });
 }
 
 export function stopDevtoolsCapture(tabId) {
   const states = store.getState();
 
-  const recordDevtools = states.extensionSettings.devtoolsRecording;
+  const recordDevTools = states.extensionSettings.devtoolsRecording;
 
   removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
@@ -88,12 +87,13 @@ export function stopDevtoolsCapture(tabId) {
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
-  if (recordDevtools) {
-    chrome.tabs.sendMessage(tabId, {
-      action: "stopDevtoolsCapture",
-      recordDevtools,
-    });
-  }
+  console.log(recordDevTools, tabId);
+  // if (recordDevtools) {
+  chrome.tabs.sendMessage(tabId, {
+    action: "stopDevtoolsCapture",
+    recordDevTools,
+  });
+  // }
 }
 
 function calculateActiveSeconds(

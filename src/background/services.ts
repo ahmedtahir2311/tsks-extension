@@ -75,6 +75,8 @@ const consolingLogs = async (request, sender) => {
 const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
 
+  console.log(" Action Received", request);
+
   store.dispatch(
     setDevtoolsActions({
       tabId: sender.tab.id,
@@ -302,7 +304,6 @@ const saveVideoForTab = async (request, sender) => {
       type: "Recording",
     })
   );
-  console.log({ videoTimes });
 
   chrome.tabs.sendMessage(captureTabId, {
     action: "saveVideo",
