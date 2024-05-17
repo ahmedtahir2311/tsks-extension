@@ -27,8 +27,16 @@ const callBackgroundService = async (url, body?: {}) => {
   return sendMessageToBackground({ action: url, data: body });
 };
 
-const showModalByType = async (type, enableAudio = null) => {
-  const resp = await query.post("showModalByType", { type, enableAudio });
+const showModalByType = async (
+  type,
+  enableAudio = null,
+  enableCamera = null
+) => {
+  const resp = await query.post("showModalByType", {
+    type,
+    enableAudio,
+    enableCamera,
+  });
   return resp;
 };
 

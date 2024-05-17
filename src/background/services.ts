@@ -169,11 +169,14 @@ const showModalByType = async (request, sender) => {
             const streamId = await chrome.tabCapture.getMediaStreamId({
               targetTabId: activeTabId,
             });
+
+            console.log(request.data, request.data.enableCamera);
             chrome.runtime.sendMessage({
               type: "start-recording",
               target: "offscreen",
               data: streamId,
               enableAudio: request.data.enableAudio,
+              enableCamera: request.data.enableCamera,
               activeTabId: activeTabId,
             });
           } else {
@@ -354,12 +357,13 @@ const discardVideo = async (request, sender) => {
 const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
-    console.log("recordingStarted", store.getState());
+    console.log("recordingStarted", { request });
 
     startDevtoolsCapture(
       request.mode === "tabRecording" ? request.activeTabId : tabs[0].id,
       request.mode,
-      request.enableAudio
+      request.enableAudio,
+      request.cameraStream
     );
   });
 };

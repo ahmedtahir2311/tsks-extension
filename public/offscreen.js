@@ -1,5 +1,6 @@
 let recorder;
 let micStream;
+let cameraStream;
 let tabStream;
 let data = [];
 
@@ -7,7 +8,12 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
       case "start-recording":
-        startRecording(message.data, message.enableAudio, message.activeTabId);
+        startRecording(
+          message.data,
+          message.enableAudio,
+          message.activeTabId,
+          message.enableCamera
+        );
         break;
       case "stop-recording":
         stopRecording();
@@ -34,7 +40,12 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   }
 });
 
-async function startRecording(streamId, enableAudio, activeTabId) {
+async function startRecording(
+  streamId,
+  enableAudio,
+  activeTabId,
+  enableCamera
+) {
   if (recorder?.state === "recording") {
     console.log("Called startRecording while recording is in progress.");
   }
@@ -60,6 +71,19 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     });
   } catch (error) {
     console.warn("Microphone access was not granted.");
+  }
+
+  try {
+    // Attempt to get microphone audio
+    if (enableCamera) {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+      });
+    } else {
+      cameraStream = null;
+    }
+  } catch (error) {
+    console.warn("Camera access was not granted.");
   }
 
   // Combine the streams if micStream was acquired
@@ -100,6 +124,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     mode: "tabRecording",
     enableAudio: enableAudio,
     activeTabId: activeTabId,
+    cameraStream: cameraStream ? cameraStream.id : null,
   });
 
   recorder.start();
@@ -170,6 +195,7 @@ async function stopRecording() {
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
 
   tabStream.getTracks().forEach((t) => t.stop());
   // Update current state in URL
@@ -188,6 +214,7 @@ async function discardRecording() {
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
 
   tabStream.getTracks().forEach((t) => t.stop());
   // Update current state in URL

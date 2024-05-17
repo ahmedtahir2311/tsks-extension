@@ -80,6 +80,34 @@ function ScreenRecording(props) {
     return () => chrome.runtime.onMessage.removeListener(handleMessage);
   }, []);
 
+  useEffect(() => {
+    (async () => {
+      console.log(props);
+      const videoElement = document.createElement("video");
+      videoElement.autoplay = true;
+      videoElement.controls = false;
+      videoElement.id = "crosscheck Video";
+      document.body.appendChild(videoElement);
+      await navigator.mediaDevices
+        .getUserMedia({
+          video: {
+            //@ts-ignore
+            mandatory: {
+              chromeMediaSource: "desktop",
+              chromeMediaSourceId: props.cameraStream,
+            },
+          },
+          audio: false,
+        })
+        .then((stream) => {
+          videoElement.srcObject = stream;
+        })
+        .catch((error) => {
+          console.error("Error accessing media devices.", error);
+        });
+    })();
+  }, []);
+
   return (
     <Draggable handle=".drag-handle" bounds={"body"}>
       <div

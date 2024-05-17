@@ -60,6 +60,8 @@ const initialState = {
     isPaused: false,
     isRecorded: false,
     enableMic: false,
+    enableVideoStream: true,
+    cameraStream: "",
     videoURL: "",
 
     //universal

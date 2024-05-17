@@ -21,11 +21,17 @@ import {
 
 let networkListeners = {};
 
-export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
+export function startDevtoolsCapture(
+  tabId,
+  mode,
+  enableAudio = false,
+  cameraStream = ""
+) {
   const states = store.getState();
 
   const isPaused = states.capturingState.isPaused;
   const enableMic = states.capturingState.enableMic;
+  const enableStream = states.capturingState.enableVideoStream;
   const recordDevTools = states.extensionSettings.devtoolsRecording;
   const recordingToolbar = states.extensionSettings.recordingToolbar;
 
@@ -51,6 +57,8 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       isRecording: isPaused ? false : true,
       captureTabId: tabId,
       enableMic: enableMic,
+      enableVideoStream: enableStream,
+      cameraStream,
       delay: 0,
       isDelayed: false,
       type: "Recording",
@@ -64,6 +72,8 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       initialIsActive: store.getState().isRecording,
       enableAudio: enableMic,
       recordingToolbar: recordingToolbar,
+      enableVideoStream: enableStream,
+      cameraStream: cameraStream,
     },
   });
 
