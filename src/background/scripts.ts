@@ -39,7 +39,7 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
     // store.dispatch(clearUserActions());
     store.dispatch(clearDevtools());
     store.dispatch(clearTabs());
-    networkListeners = captureNetworkRequests();
+    networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
 
   store.dispatch(setRecordingTabId(tabId));
@@ -81,19 +81,16 @@ export function stopDevtoolsCapture(tabId) {
 
   const recordDevTools = states.extensionSettings.devtoolsRecording;
 
-  removeNetworkRequestListeners(networkListeners);
+  recordDevTools && removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
   store.dispatch(setRecordingStartTime(null));
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
-  console.log(recordDevTools, tabId);
-  // if (recordDevtools) {
   chrome.tabs.sendMessage(tabId, {
     action: "stopDevtoolsCapture",
     recordDevTools,
   });
-  // }
 }
 
 function calculateActiveSeconds(

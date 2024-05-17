@@ -31,8 +31,6 @@ const actionHandler = (event) => {
     ...(event.type === "navigate" ? { navigateTo: event.url } : {}),
   };
 
-  console.log({ elementDetails });
-
   postMessage(
     {
       type: "USER_ACTION",
@@ -75,7 +73,6 @@ function listenURLChange(url: any) {
     timeStamp: new Date().getTime(),
   };
 
-  console.log(event);
   actionHandler(event);
 }
 
