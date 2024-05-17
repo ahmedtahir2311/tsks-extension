@@ -219,7 +219,7 @@
   //Screen-recording-page
   .is_recording_container {
     width: fit-content;
-    position: absolute;
+    position: fixed;
     bottom: 20px;
     right: 20px;
     background-color: #1f1f1f;

@@ -19,10 +19,16 @@ postMessage(
 window.addEventListener("message", (event) => {
   if (event.source !== window) return;
   if (event.data.type && event.data.type === "FROM_EXTENSION") {
-    if (event.data.recordDevtools) {
+    if (event.data.recordDevTools) {
       if (event.data.action === "stopDevtoolsCapture") {
         stopDevtoolsCapture();
+        console.info(
+          "Crosscheck Devtools is Stopped Capturing all logs, and network requests! when you stop recording"
+        );
       } else if (event.data.action === "startDevtoolsCapture") {
+        console.info(
+          "Crosscheck Devtools is capturing all logs, and network requests! when you start recording"
+        );
         startDevtoolsCapture();
       }
     }

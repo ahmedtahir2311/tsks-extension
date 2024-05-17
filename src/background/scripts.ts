@@ -10,7 +10,6 @@ import {
   setRecordingMode,
   capturingState,
   clearDevtools,
-  clearTabs,
 } from "../store/actions";
 import store from "../store/store";
 
@@ -23,24 +22,22 @@ import {
 let networkListeners = {};
 
 export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
-  if (!store.getState().isScreenCaptureOn) {
-    store.dispatch(setScreenCaptureOn(true));
-    if (mode) store.dispatch(setRecordingMode(mode));
-    store.dispatch(setRecordingTabId(null));
-    // store.dispatch(clearConsoles());
-    // store.dispatch(clearNetworkRequests());
-    // store.dispatch(clearUserActions());
-    store.dispatch(clearDevtools());
-    store.dispatch(clearTabs());
-    networkListeners = captureNetworkRequests();
-  }
-
   const states = store.getState();
 
   const isPaused = states.capturingState.isPaused;
   const enableMic = states.capturingState.enableMic;
-  const recordDevtools = states.extensionSettings.devtoolsRecording;
+  const recordDevTools = states.extensionSettings.devtoolsRecording;
   const recordingToolbar = states.extensionSettings.recordingToolbar;
+
+  if (!store.getState().isScreenCaptureOn) {
+    store.dispatch(setScreenCaptureOn(true));
+    if (mode) store.dispatch(setRecordingMode(mode));
+    store.dispatch(setRecordingTabId(null));
+
+    store.dispatch(clearDevtools());
+
+    networkListeners = recordDevTools ? captureNetworkRequests() : {};
+  }
 
   store.dispatch(setRecordingTabId(tabId));
   const totalSeconds = calculateActiveSeconds(
@@ -69,31 +66,26 @@ export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
       recordingToolbar: recordingToolbar,
     },
   });
-  if (recordDevtools) {
-    chrome.tabs.sendMessage(tabId, {
-      action: "startDevtoolsCapture",
-      recordDevtools,
-    });
-  }
+
+  chrome.tabs.sendMessage(tabId, {
+    action: "startDevtoolsCapture",
+    recordDevTools,
+  });
 }
 
 export function stopDevtoolsCapture(tabId) {
   const states = store.getState();
-
-  const recordDevtools = states.extensionSettings.devtoolsRecording;
-
-  removeNetworkRequestListeners(networkListeners);
+  const recordDevTools = states.extensionSettings.devtoolsRecording;
+  recordDevTools && removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
   store.dispatch(setRecordingStartTime(null));
   store.dispatch(clearPauseRecording());
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
-  if (recordDevtools) {
-    chrome.tabs.sendMessage(tabId, {
-      action: "stopDevtoolsCapture",
-      recordDevtools,
-    });
-  }
+  chrome.tabs.sendMessage(tabId, {
+    action: "stopDevtoolsCapture",
+    recordDevTools,
+  });
 }
 
 function calculateActiveSeconds(
