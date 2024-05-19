@@ -66,17 +66,6 @@ function VideoUI(props) {
     }
   };
 
-  async function copyToClipboard(text) {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        toast.success('Link copied to clipboard successfully');
-      })
-      .catch((error) => {
-        toast.error('Error copying Link to clipboard');
-      });
-  }
-
   const onSubmit = async ({
     comment,
     file,
@@ -104,18 +93,12 @@ function VideoUI(props) {
         ...(file?.length ? { file } : {}),
         ...(deviceInfo ? { deviceInfo } : {}),
       };
-      const extensionSettings = await reduxStore.getStates('extensionSettings');
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
       if (resp.data.msg) {
         setIsSubmitting(false);
         toast.success(resp.data.msg);
-        if (resp.data.link) {
-          await copyToClipboard(resp.data.link);
-          extensionSettings?.openInNewTab &&
-            window.open(resp.data.link, '_blank');
-        }
         closeHandler();
         return true;
       } else if (resp.data.error) {

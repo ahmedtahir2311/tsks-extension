@@ -419,31 +419,32 @@ export const checkChecks = async (request, sender) => {
         resumeTimes: request.data.resumeTimes,
         startTime: request.data.startTime,
         endTime: request.data.endTime,
+        shouldCreatePublicLink: extensionSetting.linkType === 'Public',
       }),
       headers: headers,
     });
     const responseData = await res.json();
-    let link = responseData.link;
-
-    if (res.ok && extensionSetting.linkType === 'Public') {
-      const res2 = await fetch(
-        `${API_BASE_URL}/api/checks/extension/activate-public-link/${responseData.checkId}`,
-        {
-          method: 'PUT',
-          headers: headers,
-        }
-      );
-      const responseData2 = await res2.json();
-
-      link = responseData2.publicUrl;
-    }
 
     if (res.ok) {
       store.dispatch(setRecordingTabId(null));
       store.dispatch(clearDevtools());
-      return extensionSetting.openInNewTab
-        ? { link: link, msg: responseData.msg }
-        : { msg: responseData.msg }; // Return the response if the request was successful
+
+      chrome.scripting.executeScript({
+        target: { tabId: sender.tab.id },
+        func: (link, shouldOpenInNextTab) => {
+          navigator.clipboard
+            .writeText(link)
+            .then(function () {})
+            .catch(function (error) {
+              console.error('Error copying text to clipboard: ', error);
+            });
+
+          if (shouldOpenInNextTab) window.open(link, '_blank');
+        },
+        args: [responseData.link, extensionSetting?.openInNewTab],
+      });
+
+      return { msg: responseData.msg }; // Return the response if the request was successful
     } else {
       const errorMessage: any =
         Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message

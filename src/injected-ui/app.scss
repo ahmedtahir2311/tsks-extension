@@ -395,7 +395,7 @@
       flex-direction: column;
       align-items: flex-end;
       @media (max-width: 980px) {
-        min-width: 350px;
+        min-width: 280px;
       }
       .cross-icon {
         cursor: pointer;
@@ -424,7 +424,10 @@
     }
     .modal-content-wrapper {
       width: 100%;
-      margin-bottom: 20px;
+      @media (min-width: 980px) {
+        margin-bottom: 20px;
+      }
+
       height: 80vh;
       display: flex;
       align-items: flex-start;
@@ -925,7 +928,7 @@
   .crosscheck-image-editor {
     height: 100%;
     @media (max-width: 980px) {
-      height: 480px;
+      height: calc(80vh - 300px);
     }
   }
 }

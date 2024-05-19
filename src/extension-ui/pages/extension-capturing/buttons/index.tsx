@@ -83,17 +83,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
     );
   };
 
-  async function copyToClipboard(text) {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        toast.success('Link copied to clipboard successfully');
-      })
-      .catch((error) => {
-        toast.error('Error copying Link to clipboard');
-      });
-  }
-
   //for Recording
   const handleStopRecording = () => {
     stopRecordingFromExtension();

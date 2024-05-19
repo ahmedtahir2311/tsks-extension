@@ -1,16 +1,16 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import BackArrowIcon from "../../../assets/icons/back-arrow-icon";
-import CrossIcon from "../../../assets/icons/cross-icon";
-import style from "./setting.module.scss";
-import { CustomButton, Switch, TextField } from "../../../components";
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import BackArrowIcon from '../../../assets/icons/back-arrow-icon';
+import CrossIcon from '../../../assets/icons/cross-icon';
+import style from './setting.module.scss';
+import { CustomButton, Switch, TextField } from '../../../components';
 import {
   addUrl,
   removeUrl,
   updateExtension,
-} from "../../../api/v1/api-services";
-import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
-import Dropdown from "../../../components/drop-down";
+} from '../../../api/v1/api-services';
+import { ExtensionSettingsTypes } from '../../../types/extension-data-types';
+import Dropdown from '../../../components/drop-down';
 
 export interface SettingProps {
   token: string;
@@ -25,10 +25,10 @@ const Setting = ({
 }: SettingProps) => {
   const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<boolean>(false);
-  const [newUrl, setNewUrl] = useState<string>("");
-  const [newUrlError, setNewUrlError] = useState<string>("");
+  const [newUrl, setNewUrl] = useState<string>('');
+  const [newUrlError, setNewUrlError] = useState<string>('');
   const [linkType, setLinkType] = useState<string>(
-    extensionData?.linkType || "Public"
+    extensionData?.linkType || 'Public'
   );
 
   const handleSwitchChange = async (switchName: string, isChecked: boolean) => {
@@ -70,8 +70,8 @@ const Setting = ({
       const url = { newUrl: body };
       const res = await addUrl(url);
       if (res?.status === 200) {
-        setNewUrl("");
-        setNewUrlError("");
+        setNewUrl('');
+        setNewUrlError('');
         fetchData();
       }
     } catch (error) {
@@ -82,8 +82,8 @@ const Setting = ({
 
   const removeUrlFunc = async (body: string) => {
     try {
-      if (!body || typeof body !== "string") {
-        console.error("Invalid URL");
+      if (!body || typeof body !== 'string') {
+        console.error('Invalid URL');
         return;
       }
       const url = { newUrl: body };
@@ -103,14 +103,14 @@ const Setting = ({
   return (
     <form className={style.body}>
       <div className={style.topDiv}>
-        <div className={style.img} onClick={() => navigate("/")}>
+        <div className={style.img} onClick={() => navigate('/')}>
           <BackArrowIcon />
         </div>
         <span>Settings</span>
       </div>
       <div
         style={{
-          width: "100%",
+          width: '100%',
         }}
       >
         <div className={style.toggleSection}>
@@ -122,7 +122,7 @@ const Setting = ({
                   <span
                     key={link.label}
                     className={`${style.link} ${
-                      linkType === link.label ? style.active : ""
+                      linkType === link.label ? style.active : ''
                     }`}
                     onClick={() => {
                       handleLink(link.label);
@@ -148,7 +148,7 @@ const Setting = ({
           <div className={style.toggleRow}>
             <span className={style.rowSpan}>Dev tools recording</span>
             <div>
-              {" "}
+              {' '}
               <Switch
                 name="devtoolsRecording"
                 handleSwitchChange={handleSwitchChange}
@@ -159,7 +159,7 @@ const Setting = ({
           <div className={style.toggleRow}>
             <span className={style.rowSpan}>Show recording toolbar</span>
             <div>
-              {" "}
+              {' '}
               <Switch
                 name="recordingToolbar"
                 handleSwitchChange={handleSwitchChange}
@@ -170,7 +170,7 @@ const Setting = ({
           <div className={style.toggleRow}>
             <span className={style.rowSpan}>Instant Replay</span>
             <div>
-              {" "}
+              {' '}
               <Switch
                 name="instantReplay"
                 handleSwitchChange={handleSwitchChange}
@@ -189,20 +189,20 @@ const Setting = ({
         </div>
         <div className={style.fieldDiv}>
           <TextField
-            label={"Always enable Instant Replay"}
-            placeholder={"Enter URL to enable"}
+            label={'Always enable Instant Replay'}
+            placeholder={'Enter URL to enable'}
             className={style.textFieldClass}
             wraperClass={style.textFieldWrapper}
-            name={"newUrl"}
+            name={'newUrl'}
             value={newUrl}
             onChange={(e) => setNewUrl(e.target.value)}
             errorMessage={newUrlError && newUrlError}
           />
           <CustomButton
-            text={"Enable"}
+            text={'Enable'}
             btnClass={style.btnClassStroke}
             handleClick={() => addUrlFunc(newUrl)}
-            type={"button"}
+            type={'button'}
           />
         </div>
         <div className={style.urlsDiv}>
@@ -210,7 +210,7 @@ const Setting = ({
             <div className={style.urlRow}>
               <span title={page}>{page}</span>
               <div
-                style={{ width: "18px", height: "18px", cursor: "pointer" }}
+                style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                 onClick={() => removeUrlFunc(page)}
               >
                 <CrossIcon />
@@ -234,14 +234,14 @@ const Setting = ({
 export default Setting;
 
 const options = [
-  { label: "1 minute", value: 1 },
-  { label: "2 minutes", value: 2 },
-  { label: "3 minutes", value: 3 },
-  { label: "4 minutes", value: 4 },
-  { label: "5 minutes", value: 5 },
+  { label: '1 minute', value: 1 },
+  { label: '2 minutes', value: 2 },
+  { label: '3 minutes', value: 3 },
+  { label: '4 minutes', value: 4 },
+  { label: '5 minutes', value: 5 },
 ];
 
 const linkTypeData = [
-  { label: "Public", value: "Public" },
-  { label: "Private", value: "Private" },
+  { label: 'Public', value: 'Public' },
+  { label: 'Private', value: 'Private' },
 ];
