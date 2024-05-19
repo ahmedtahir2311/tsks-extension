@@ -334,10 +334,16 @@ const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     store.dispatch(setRecordingStartTime(new Date().getTime()));
 
+    store.dispatch(
+      capturingState({
+        ...store.getState().capturingState,
+        enableMic: request.enableAudio,
+      })
+    );
+
     startDevtoolsCapture(
       request.mode === 'tabRecording' ? request.activeTabId : tabs[0].id,
-      request.mode,
-      request.enableAudio
+      request.mode
     );
   });
 };

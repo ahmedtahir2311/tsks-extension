@@ -18,7 +18,7 @@ import {
 
 let networkListeners = {};
 
-export function startDevtoolsCapture(tabId, mode, enableAudio = false) {
+export function startDevtoolsCapture(tabId, mode) {
   const states = store.getState();
 
   const isPaused = states.capturingState.isPaused;
