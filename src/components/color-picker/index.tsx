@@ -4,7 +4,7 @@ import CircleIcon from './icon';
 
 const ColorPicker = ({ selectedColor, onClick }) => {
   return (
-    <div className={style.colorPickerContainer}>
+    <div className={'colorPickerContainer'}>
       <div
         style={{
           display: 'flex',

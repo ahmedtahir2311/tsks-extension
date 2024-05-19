@@ -30,6 +30,7 @@
 
 .tui-image-editor-container {
   height: 100% !important;
+  min-height: auto !important;
 }
 
 #crosscheck-image-editor .tui-image-editor {
