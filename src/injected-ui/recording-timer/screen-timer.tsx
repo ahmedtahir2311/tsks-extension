@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import CountDown from "../../components/countdown";
+import { useEffect } from 'react';
+import CountDown from '../../components/countdown';
 
 const CountDownTimer = (props) => {
   useEffect(() => {
@@ -9,7 +9,7 @@ const CountDownTimer = (props) => {
   }, []);
 
   return (
-    <div className={"overlay-recorder"}>
+    <div className={'overlay-recorder'}>
       <CountDown delay={3 || 0} />
     </div>
   );

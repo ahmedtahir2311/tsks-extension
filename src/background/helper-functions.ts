@@ -2,11 +2,7 @@ import { API_BASE_URL } from '../constants/secrets';
 
 import {
   capturingState,
-  // clearConsoles,
   clearDevtools,
-  clearTabs,
-  // clearNetworkRequests,
-  // clearUserActions,
   setExtensionSettings,
   setPersonalInfo,
   setRecordingTabId,
@@ -378,7 +374,6 @@ export const checkChecks = async (request, sender) => {
     const states = store.getState();
     const extensionSetting = states?.extensionSettings || {};
     const { tabs = [], devTools = {} } = states;
-    console.log({ states, request });
     const recordDevTools = extensionSetting.devtoolsRecording;
 
     let devtools = devTools;
@@ -445,18 +440,14 @@ export const checkChecks = async (request, sender) => {
 
     if (res.ok) {
       store.dispatch(setRecordingTabId(null));
-      // store.dispatch(clearConsoles());
-      // store.dispatch(clearNetworkRequests());
-      // store.dispatch(clearUserActions());
       store.dispatch(clearDevtools());
-      // store.dispatch(clearTabs());
       return extensionSetting.openInNewTab
         ? { link: link, msg: responseData.msg }
         : { msg: responseData.msg }; // Return the response if the request was successful
     } else {
       const errorMessage: any =
         Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message
-      console.log('Error:', errorMessage);
+      console.error('Error:', errorMessage);
     }
   } catch (error) {
     console.error(error);

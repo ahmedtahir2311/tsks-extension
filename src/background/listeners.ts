@@ -55,9 +55,7 @@ export default () => {
         });
     });
     await getPersonalInformation();
-    chrome.storage.local.set({ location }, () => {
-      console.log('Location Stored');
-    });
+    chrome.storage.local.set({ location });
 
     console.log('Extension installed');
   });
@@ -69,7 +67,6 @@ export default () => {
       } else {
         try {
           if (request && request.token) {
-            console.log('Received token:', request.token);
             const accessToken = await chrome.storage.local.get('accessToken');
             if (typeof accessToken.accessToken === 'string') {
               return sendResponse({

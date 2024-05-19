@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-import style from "../style.module.scss";
-import { reduxStore } from "../../../../utils/redux-store.util";
-import { calculateActiveSeconds, mergeAndOpenInEditor } from "./helper";
-import PlayIcon from "../../../../assets/icons/play-icon";
-import PauseIcon from "../../../../assets/icons/pause-icon";
+import style from '../style.module.scss';
+import { reduxStore } from '../../../../utils/redux-store.util';
+import { calculateActiveSeconds, mergeAndOpenInEditor } from './helper';
+import PlayIcon from '../../../../assets/icons/play-icon';
+import PauseIcon from '../../../../assets/icons/pause-icon';
 
 const View = ({ states, isActive, setIsActive }) => {
   const videoRef = useRef(null);
@@ -22,7 +22,7 @@ const View = ({ states, isActive, setIsActive }) => {
 
   const { recStartTime, pauseTimes, resumeTimes } = recordTimes;
 
-  const [URL, setURL] = useState("");
+  const [URL, setURL] = useState('');
   const [delay, setDelay] = useState(-1);
 
   //for Video REcording
@@ -38,7 +38,7 @@ const View = ({ states, isActive, setIsActive }) => {
   useEffect(() => {
     if (isDelayed) {
       (async () => {
-        const state = await reduxStore.getStates("capturingState");
+        const state = await reduxStore.getStates('capturingState');
         const delay = state.delay;
         if (delay) {
           setDelay(delay);
@@ -72,7 +72,7 @@ const View = ({ states, isActive, setIsActive }) => {
     (async () => {
       if (isCaptured) {
         const captureURL = capturedUrl;
-        if (typeof captureURL === "object" && captureURL.length > 0) {
+        if (typeof captureURL === 'object' && captureURL.length > 0) {
           mergeAndOpenInEditor(captureURL, setURL);
         } else {
           setURL(captureURL);
@@ -103,9 +103,9 @@ const View = ({ states, isActive, setIsActive }) => {
   const screenRecordingTime = useMemo(() => {
     const minutes = Math.floor(oriSeconds / 60);
     const remainingSeconds = oriSeconds % 60;
-    return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds
       .toString()
-      .padStart(2, "0")}`;
+      .padStart(2, '0')}`;
   }, [oriSeconds]);
 
   const handleMetadataLoaded = (event) => {
@@ -163,7 +163,7 @@ const View = ({ states, isActive, setIsActive }) => {
         <div className={style.play}>
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
         </div>
-        {duration.toFixed(2)}{" "}
+        {duration.toFixed(2)}{' '}
       </p>
     </div>
   ) : (
@@ -172,15 +172,3 @@ const View = ({ states, isActive, setIsActive }) => {
 };
 
 export default View;
-
-// : isRecorded ? (
-//     <div className={style.imgWrapper}>
-//       <img src={""} alt="img" />
-//     </div>
-//   ) :
-
-//   : isRecording || isPaused ? (
-//     <div className={style.timerDiv}>
-//       <p className={style.timer}>{`${delay} Sec`}</p>
-//     </div>
-//   ) :

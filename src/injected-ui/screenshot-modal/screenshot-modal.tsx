@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
-import { ImageEditor, Modal } from "../../components";
-import { checkChecks } from "../../common";
-import { reduxStore } from "../../utils/redux-store.util";
-import { STORE_CAPTURING_STATE } from "../../store/actions";
-import { toast } from "react-toastify";
-import { getGeneralInfo } from "../../utils/device-info";
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+
+import { ImageEditor, Modal } from '../../components';
+import { checkChecks } from '../../common';
+import { reduxStore } from '../../utils/redux-store.util';
+import { STORE_CAPTURING_STATE } from '../../store/actions';
+
+import { getGeneralInfo } from '../../utils/device-info';
 
 function ScreenshotUI(props) {
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
@@ -19,7 +21,6 @@ function ScreenshotUI(props) {
 
   const copyImageToClipboard = async () => {
     if (!navigator.clipboard || !window.ClipboardItem) {
-      console.error("Clipboard API not available");
       return;
     }
 
@@ -32,7 +33,7 @@ function ScreenshotUI(props) {
         }),
       ]);
     } catch (error) {
-      console.error("Failed to copy image:", error);
+      console.error('Failed to copy image:', error);
     }
   };
 
@@ -40,12 +41,10 @@ function ScreenshotUI(props) {
     navigator.clipboard
       .writeText(text)
       .then(() => {
-        console.log("Text copied to clipboard successfully:", text);
-        toast.success("Link copied to clipboard successfully");
+        toast.success('Link copied to clipboard successfully');
       })
       .catch((error) => {
-        console.error("Error copying Link to clipboard:", error);
-        toast.error("Error copying Link to clipboard");
+        toast.error('Error copying Link to clipboard');
       });
   }
 
@@ -61,13 +60,13 @@ function ScreenshotUI(props) {
     try {
       setIsSubmitting(true);
       const body = {
-        type: "selectedAreaScreenshot",
+        type: 'selectedAreaScreenshot',
         source: editedImage,
         ...(comment ? { comment } : {}),
         ...(file?.length ? { file } : {}),
         ...(deviceInfo ? { deviceInfo } : {}),
       };
-      const extensionSettings = await reduxStore.getStates("extensionSettings");
+      const extensionSettings = await reduxStore.getStates('extensionSettings');
 
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
@@ -78,7 +77,7 @@ function ScreenshotUI(props) {
           await copyToClipboard(resp.data.link);
 
           extensionSettings?.openInNewTab &&
-            window.open(resp.data.link, "_blank");
+            window.open(resp.data.link, '_blank');
         }
         closeHandler();
         return true;
@@ -86,7 +85,6 @@ function ScreenshotUI(props) {
         console.error(resp.data.error);
       }
     } catch (error) {
-      console.error("Submit error:", error);
       toast.error(error.message);
       setIsSubmitting(false);
       return false;
@@ -97,7 +95,7 @@ function ScreenshotUI(props) {
     const loadImage = (url) => {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = "Anonymous"; // This might be necessary for loading images from different origins
+        img.crossOrigin = 'Anonymous'; // This might be necessary for loading images from different origins
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = url;
@@ -110,8 +108,8 @@ function ScreenshotUI(props) {
     Promise.all(imageLoadPromises)
       .then((images) => {
         // Create a canvas
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
 
         // Calculate the total height and maximum width of all images
         let totalHeight = 0;
@@ -134,23 +132,23 @@ function ScreenshotUI(props) {
         });
 
         // Convert canvas to a data URL
-        const mergedImageDataUrl = canvas.toDataURL("image/png");
+        const mergedImageDataUrl = canvas.toDataURL('image/png');
         // Pass the merged image data URL to the ImageEditor component
         setImageForEditor(mergedImageDataUrl);
         setEditedImage(mergedImageDataUrl);
       })
       .catch((error) => {
-        console.error("Failed to load images:", error);
+        console.error('Failed to load images:', error);
       });
   };
 
   const downloadImage = () => {
     // Create a link element
-    const link = document.createElement("a");
+    const link = document.createElement('a');
     // Set the href to the base64 string
     link.href = editedImage;
     // Set the download attribute with a filename
-    link.download = "downloaded_image.png";
+    link.download = 'downloaded_image.png';
     // Append the link to the body
     document.body.appendChild(link);
     // Simulate a click on the link
@@ -167,17 +165,17 @@ function ScreenshotUI(props) {
       isPaused: false,
       isRecorded: false,
       enableMic: false,
-      videoURL: "",
+      videoURL: '',
 
       //universal
       isDelayed: false,
       delay: 0,
-      type: "",
+      type: '',
 
       //screenshot
       isSelecting: false,
       isCaptured: false,
-      capturedUrl: "",
+      capturedUrl: '',
     };
     await reduxStore.dispatch({
       type: STORE_CAPTURING_STATE,
@@ -187,15 +185,10 @@ function ScreenshotUI(props) {
     props.reset();
   };
 
-  const handleMessage = async (message, sender, sendResponse) => {
-    if (message.action === "submitScreenShot") {
+  const handleMessage = async (message) => {
+    if (message.action === 'submitScreenShot') {
       const deviceInfo = await getGeneralInfo();
-      console.log("Message screenShot Receive", {
-        comment: "",
-        file: [],
-        deviceInfo,
-      });
-      onSubmit({ comment: "", file: [], deviceInfo });
+      onSubmit({ comment: '', file: [], deviceInfo });
     }
   };
 
@@ -205,7 +198,7 @@ function ScreenshotUI(props) {
   }, []);
 
   return (
-    <div className="crosscheck-modal" style={{ position: "relative" }}>
+    <div className="crosscheck-modal" style={{ position: 'relative' }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}

@@ -1,18 +1,16 @@
-import { useState, useEffect, useMemo } from "react";
-import Draggable from "react-draggable";
+import { useState, useEffect, useMemo } from 'react';
+import Draggable from 'react-draggable';
 
-import { showModalByType, toggleAudioMic, toggleRecording } from "../../common";
+import { showModalByType, toggleAudioMic, toggleRecording } from '../../common';
 
-import DragDropIcon from "../../assets/icons/drag-drop-icon";
-import MicOffIcon from "../../assets/icons/mic-off-icon";
-import PausePurpleIcon from "../../assets/icons/pause-purple-icon";
-import ResumeIcon from "../../assets/icons/resume";
-import StopRedIcon from "../../assets/icons/stop-red-icon";
+import DragDropIcon from '../../assets/icons/drag-drop-icon';
+import MicOffIcon from '../../assets/icons/mic-off-icon';
+import PausePurpleIcon from '../../assets/icons/pause-purple-icon';
+import ResumeIcon from '../../assets/icons/resume';
+import StopRedIcon from '../../assets/icons/stop-red-icon';
 
-import MicOnIcon from "../../assets/icons/mic-icon";
-import { reduxStore } from "../../utils/redux-store.util";
-import { STORE_CAPTURING_STATE, capturingState } from "../../store/actions";
-import Tooltip from "../../components/tooltip";
+import MicOnIcon from '../../assets/icons/mic-icon';
+import Tooltip from '../../components/tooltip';
 
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -40,7 +38,7 @@ function ScreenRecording(props) {
   }, [isActive, seconds]);
 
   const handleStopRecording = () => {
-    showModalByType("stopScreenRecording");
+    showModalByType('stopScreenRecording');
     props.reset();
   };
 
@@ -58,19 +56,19 @@ function ScreenRecording(props) {
   const screenRecordingTime = useMemo(() => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds
       .toString()
-      .padStart(2, "0")}`;
+      .padStart(2, '0')}`;
   }, [seconds]);
 
   const handleMessage = (message, sender, sendResponse) => {
-    if (message.action === "toggleRecording") {
+    if (message.action === 'toggleRecording') {
       handlePause();
     }
-    if (message.action === "audioPermission") {
+    if (message.action === 'audioPermission') {
       handleAudioPermission();
     }
-    if (message.action === "stopRecording") {
+    if (message.action === 'stopRecording') {
       handleStopRecording();
     }
   };
@@ -81,37 +79,37 @@ function ScreenRecording(props) {
   }, []);
 
   return (
-    <Draggable handle=".drag-handle" bounds={"body"}>
+    <Draggable handle=".drag-handle" bounds={'body'}>
       <div
-        className={"is_recording_container"}
+        className={'is_recording_container'}
         style={{
           opacity: !props.recordingToolbar ? 0 : 1,
-          pointerEvents: !props.recordingToolbar ? "none" : "all",
+          pointerEvents: !props.recordingToolbar ? 'none' : 'all',
         }}
       >
-        <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
+        <div className={`${'recording_icons'} drag-handle ${'drag_icon'}`}>
           <DragDropIcon />
         </div>
-        <div className={"recording_icons"} onClick={handlePause}>
-          <Tooltip text={isActive ? "Pause" : "Resume"}>
+        <div className={'recording_icons'} onClick={handlePause}>
+          <Tooltip text={isActive ? 'Pause' : 'Resume'}>
             {isActive ? <PausePurpleIcon /> : <ResumeIcon />}
           </Tooltip>
         </div>
-        <div className={"recording_icons"} onClick={handleStopRecording}>
+        <div className={'recording_icons'} onClick={handleStopRecording}>
           <Tooltip text="Stop">
             <StopRedIcon />
           </Tooltip>
         </div>
-        <div className={"recording_icons"}>{screenRecordingTime}</div>
-        <div className={"straightLine"}></div>
-        <div className={"recording_icons"} onClick={handleAudioPermission}>
+        <div className={'recording_icons'}>{screenRecordingTime}</div>
+        <div className={'straightLine'}></div>
+        <div className={'recording_icons'} onClick={handleAudioPermission}>
           {audioPermission ? (
             <Tooltip text="Mute">
-              <MicOnIcon isWhite={true} />{" "}
+              <MicOnIcon isWhite={true} />{' '}
             </Tooltip>
           ) : (
             <Tooltip text="Unmute">
-              <MicOffIcon />{" "}
+              <MicOffIcon />{' '}
             </Tooltip>
           )}
         </div>

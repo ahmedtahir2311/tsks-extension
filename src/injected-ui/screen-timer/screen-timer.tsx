@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect } from 'react';
 
-import CountDown from "../../components/countdown";
-import { screenshotAction } from "../../common";
-
-import style from "./screen-timer.module.scss";
+import CountDown from '../../components/countdown';
+import { screenshotAction } from '../../common';
 
 function ScreenTimer(props) {
   useEffect(() => {
@@ -16,8 +14,8 @@ function ScreenTimer(props) {
   }, []);
 
   return (
-    <div className={"overlay-screenTimer "}>
-      <div className={"timer"}>
+    <div className={'overlay-screenTimer '}>
+      <div className={'timer'}>
         <CountDown delay={props.delay || 0} />
       </div>
     </div>
