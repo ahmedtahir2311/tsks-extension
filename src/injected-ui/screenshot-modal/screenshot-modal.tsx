@@ -59,18 +59,15 @@ function ScreenshotUI(props) {
       // Make API call to check checks
       const { resp }: any = await checkChecks(body);
       if (resp.data.msg) {
-        setIsSubmitting(false);
         toast.success(resp.data.msg);
         closeHandler();
-        return true;
       } else if (resp.data.error) {
         console.error(resp.data.error);
       }
     } catch (error) {
       toast.error(error.message);
-      setIsSubmitting(false);
-      return false;
     }
+    setIsSubmitting(false);
   };
 
   const mergeAndOpenInEditor = (imageUrls) => {
