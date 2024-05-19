@@ -621,8 +621,11 @@ const getLocation = async () => {
             reject('Error fetching location details');
           }
           const data = await response.json();
-          const { country } = data;
-          const location = `${country}`;
+          const { country, city } = data;
+          let location = `${country}`;
+          if (city && country) {
+            location = `${city}, ${country}`;
+          }
           chrome.storage.local.set({ location }, () => {
             if (chrome.runtime.lastError) {
               reject('Error fetching location details');
