@@ -25,7 +25,7 @@ const Text = ({ type, states }) => {
         return `Paused`;
 
       default:
-        return "Default text";
+        return "";
     }
   }, [type, isDelayed, isCaptured, isRecording, isPaused, isRecorded]);
 
