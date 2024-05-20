@@ -34,7 +34,7 @@ const InstantReplay = ({
         ) {
           newState = "available";
         }
-        // setState(newState);
+        setState(newState);
       }
     };
 
@@ -49,7 +49,9 @@ const InstantReplay = ({
       });
       onUrlAddition();
       setState("available");
-    } catch (error) {}
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleEnableUrl = async () => {
@@ -65,7 +67,9 @@ const InstantReplay = ({
         await addUrl(url);
         onUrlAddition();
         setState("available");
-      } catch (error) {}
+      } catch (error) {
+        console.error(error);
+      }
     }
   };
 
@@ -90,23 +94,13 @@ const InstantReplay = ({
         />
         <p>Instant Replay</p>
         {state === "not-available" && (
-          <p
-            className={style.text}
-
-            // onClick={handleEnableUrl}
-          >
-            {/* Enable for this site */}
-            Coming Soon
+          <p className={style.text} onClick={handleEnableUrl}>
+            Enable for this site
           </p>
         )}
         {state === "disabled" && (
-          <p
-            className={style.text}
-
-            // onClick={handleTurnOn}
-          >
-            {/* Turn on */}
-            Coming Soon
+          <p className={style.text} onClick={handleTurnOn}>
+            Turn on
           </p>
         )}
       </div>

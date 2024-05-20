@@ -1,7 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
 .crosscheck-ui {
-  font-family: 'Public Sans', sans-serif, monospace;
+  font-family: "Public Sans", sans-serif, monospace;
   color: #11103d !important;
   ::-webkit-scrollbar {
     width: 5px;
@@ -117,7 +117,7 @@
   }
 
   textarea {
-    font-family: 'Public Sans', sans-serif, monospace;
+    font-family: "Public Sans", sans-serif, monospace;
     text-rendering: auto;
     color: fieldtext;
     letter-spacing: normal;
@@ -158,12 +158,12 @@
     position: fixed;
     bottom: 50;
     right: 20;
-    background-color: '#fefefe';
-    color: 'white';
-    padding: '10px 20px';
+    background-color: "#fefefe";
+    color: "white";
+    padding: "10px 20px";
     border-radius: 5;
     z-index: 9999;
-    display: 'flex';
+    display: "flex";
     justify-content: center;
     align-items: center;
   }
@@ -629,7 +629,7 @@
       z-index: 1;
       pointer-events: none; /* So that the tooltip doesn't block mouse events on underlying elements */
       &::before {
-        content: '';
+        content: "";
         position: absolute;
         top: 100%;
         left: 50%;
@@ -804,7 +804,7 @@
       font-size: 13px;
 
       p {
-        font-family: 'Public Sans';
+        font-family: "Public Sans";
         font-size: 18px;
         font-style: normal;
         font-weight: 300;
@@ -831,7 +831,7 @@
 
     h6 {
       color: var(--Font-A, #2d2d32);
-      font-feature-settings: 'clig' off, 'liga' off;
+      font-feature-settings: "clig" off, "liga" off;
       font-family: Public Sans;
       font-size: 15px;
       font-style: normal;
@@ -937,6 +937,101 @@
       height: calc(80vh - 300px);
     }
   }
+
+  //rr-player componnets
+
+  .rrwebPlayer {
+    height: 100% !important;
+    width: 100% !important;
+    div {
+      width: 100% !important;
+      height: 100% !important;
+      div {
+        width: 100% !important;
+        height: 100% !important;
+        div {
+          width: 100% !important;
+          height: 100% !important;
+          transform: none !important;
+          div {
+            display: none !important;
+          }
+          iframe {
+            width: 100% !important;
+            height: 100% !important;
+          }
+        }
+      }
+    }
+  }
+
+  .flexClass {
+    display: flex;
+    align-items: center;
+    margin-top: 20px;
+
+    .btnClass {
+      background: #fff;
+      border: none;
+      margin-right: 15px;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .progress {
+      position: relative;
+      width: 100%;
+      height: 30px;
+      background-color: #ffff;
+      border: 1px solid #2a2c33;
+      border-radius: 6px;
+
+      .playhead {
+        cursor: pointer;
+        width: 4px;
+        height: 180%;
+        border-left: 2px solid red;
+        position: absolute;
+        top: -40%;
+        bottom: 0;
+        z-index: 1;
+      }
+
+      .absoluteDiv {
+        height: 100%;
+        position: absolute;
+      }
+
+      .dottedDiv {
+        height: 100%;
+        position: absolute;
+        background-color: #fff;
+      }
+
+      .leftDiv {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        top: 50%;
+        width: 22px;
+        height: 36px;
+        border-radius: 4px;
+        background-color: #fff;
+        border: 1px solid #2a2c33;
+        cursor: pointer;
+
+        .leftLine {
+          position: absolute;
+          left: 50%;
+          top: 3px;
+          width: 1px;
+          height: 28px;
+          border-left: 1px dashed #2a2c33;
+          transform: translateX(-50%);
+        }
+      }
+    }
+  }
 }
 
 //icon-button
@@ -1020,7 +1115,7 @@
     .trimHandle::after {
       border: 1px dashed #2a2c33;
       height: 28px;
-      content: '';
+      content: "";
     }
 
     .trimmedArea {

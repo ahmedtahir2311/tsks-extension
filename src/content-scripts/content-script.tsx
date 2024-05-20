@@ -121,8 +121,7 @@ const injectScript = (file, node, cb) => {
       response.data.instantReplay &&
       response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
     ) {
-      console.log(response);
-      // handleReplayRecording();
+      handleReplayRecording();
     }
   });
 
@@ -169,5 +168,10 @@ const handleReplayRecording = () => {
         event,
       });
     },
+    blockClass: "rr-block",
   });
 };
+
+const handleStopRecording = () => {};
+
+//this function will stop emitting if a user remove url of webpage or stop instant replace
