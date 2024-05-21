@@ -112,7 +112,7 @@ export default function App() {
       <style type="text/css">{style3}</style>
       <style type="text/css">{style4}</style>
       <style type="text/css">{style5}</style>
-      <div className={"crosscheck-ui"}>
+      <div className={"crosscheck-ui rr-block"}>
         {uiState.ui === "startSelection" && (
           <ScreenshotSelection {...uiState.state} reset={reset} />
         )}

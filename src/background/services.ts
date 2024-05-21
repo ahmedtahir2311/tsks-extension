@@ -499,15 +499,7 @@ const startInstantReplay = () => {
 };
 
 const recordInstantReplayEvent = (request, sender) => {
-  console.log(sender);
-
-  const state = store.getState().extensionSettings;
-
-  const { instantReplay, alwaysEnableUrls } = state;
-
-  instantReplay && alwaysEnableUrls.find((url) => url.includes());
-  console.log(request.event, sender.tab.id);
-  // store.dispatch(recordNewEvent(request.event, sender.tab.id));
+  store.dispatch(recordNewEvent(request.event, sender.tab.id));
 };
 
 const getPersonalInformation = async (request, sender) => {
@@ -523,12 +515,19 @@ const showInstantReplay = () => {
       const replayDuration =
         store.getState()?.extensionSettings?.replayDuration;
       const replayDurationEvents =
-        allEvents.filter(
+        allEvents?.filter(
           (event) =>
             event?.timestamp &&
             now - event.timestamp <= replayDuration * 60 * 1000
         ) || [];
 
+      console.log({
+        store: store.getState().instantReplays,
+        allEvents,
+        now,
+        replayDuration,
+        replayDurationEvents,
+      });
       chrome.tabs.sendMessage(tabs[0].id, {
         action: "showInstantReplayPlayer",
         data: replayDurationEvents,

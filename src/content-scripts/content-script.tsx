@@ -178,7 +178,6 @@ const handleReplayRecording = () => {
 };
 
 const handleStopReplayRecording = () => {
-  console.log("lets Stoping", stopFunction);
   stopFunction && stopFunction();
   stopFunction = null;
 };
@@ -198,8 +197,6 @@ const checkForInstantRecording = () => {
       !response.data.instantReplay ||
       !response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
     ) {
-      console.log("lets Stop");
-
       stopFunction && handleStopReplayRecording();
     }
   });
