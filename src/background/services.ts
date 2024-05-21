@@ -520,14 +520,7 @@ const showInstantReplay = () => {
             event?.timestamp &&
             now - event.timestamp <= replayDuration * 60 * 1000
         ) || [];
-
-      console.log({
-        store: store.getState().instantReplays,
-        allEvents,
-        now,
-        replayDuration,
-        replayDurationEvents,
-      });
+      console.log({ allEvents, now, replayDuration, replayDurationEvents });
       chrome.tabs.sendMessage(tabs[0].id, {
         action: "showInstantReplayPlayer",
         data: replayDurationEvents,

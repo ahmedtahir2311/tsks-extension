@@ -69,10 +69,11 @@ function VideoUI(props) {
     deviceInfo?: any;
   }) => {
     try {
+      console.log(props.events);
       setIsSubmitting(true);
       const body = {
-        type: "instantRecord ",
-        source: props.data,
+        type: "instantReplay",
+        source: props.events,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
           startTime: (trimValues.start * duration) / 100,
