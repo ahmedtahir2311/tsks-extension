@@ -1,10 +1,14 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import { record } from "rrweb";
+
 import "../assets/injection-main.css";
 import InjectedApp from "../injected-ui/index";
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
+
+let stopFunction = null;
 
 const injectScript = (file, node, cb) => {
   const scriptId = "inject-script-id";
@@ -112,6 +116,18 @@ const injectScript = (file, node, cb) => {
      
     `;
   rootElement.appendChild(style);
+
+  chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
+    const currentDomain = window.location.hostname;
+
+    if (
+      response.data.instantReplay &&
+      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+    ) {
+      handleReplayRecording();
+    }
+  });
+
   createRoot(rootElement).render(
     <React.StrictMode>
       <InjectedApp />
@@ -144,5 +160,47 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       },
       "*"
     );
+  } else if (message.action === "instantRecording") {
+    checkForInstantRecording();
   }
 });
+
+const handleReplayRecording = () => {
+  stopFunction = record({
+    emit: (event) => {
+      chrome.runtime.sendMessage({
+        action: "recordInstantReplayEvent",
+        event,
+      });
+    },
+    blockClass: "rr-block",
+    maskInputOptions: {
+      password: true,
+    },
+  });
+};
+
+const handleStopReplayRecording = () => {
+  stopFunction && stopFunction();
+  stopFunction = null;
+};
+
+const checkForInstantRecording = () => {
+  chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
+    const currentDomain = window.location.hostname;
+
+    console.log(response, currentDomain, stopFunction);
+
+    if (
+      response.data.instantReplay &&
+      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+    ) {
+      !stopFunction && handleReplayRecording();
+    } else if (
+      !response.data.instantReplay ||
+      !response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+    ) {
+      stopFunction && handleStopReplayRecording();
+    }
+  });
+};

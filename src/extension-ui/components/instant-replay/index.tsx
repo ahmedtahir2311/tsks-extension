@@ -7,7 +7,7 @@ import InstantReplayIcon from "../../../assets/icons/instant-replay-time.svg";
 import InstantReplayDisabled from "../../../assets/icons/instant-replay-time-disabled.svg";
 
 import style from "./instant-replay.module.scss";
-import { showInstantReplay } from "../../../common";
+import { handleStartInstantReplay, showInstantReplay } from "../../../common";
 
 const InstantReplay = ({
   extensionSetting,
@@ -34,7 +34,7 @@ const InstantReplay = ({
         ) {
           newState = "available";
         }
-        // setState(newState);
+        setState(newState);
       }
     };
 
@@ -47,9 +47,12 @@ const InstantReplay = ({
         ...extensionSetting,
         instantReplay: true,
       });
-      onUrlAddition();
+      await onUrlAddition();
       setState("available");
-    } catch (error) {}
+      await sendMessage();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleEnableUrl = async () => {
@@ -63,10 +66,17 @@ const InstantReplay = ({
       const url = { newUrl: parsedUrl.origin };
       try {
         await addUrl(url);
-        onUrlAddition();
+        await onUrlAddition();
         setState("available");
-      } catch (error) {}
+        await sendMessage();
+      } catch (error) {
+        console.error(error);
+      }
     }
+  };
+
+  const sendMessage = async () => {
+    await handleStartInstantReplay();
   };
 
   return (
@@ -90,23 +100,13 @@ const InstantReplay = ({
         />
         <p>Instant Replay</p>
         {state === "not-available" && (
-          <p
-            className={style.text}
-
-            // onClick={handleEnableUrl}
-          >
-            {/* Enable for this site */}
-            Coming Soon
+          <p className={style.text} onClick={handleEnableUrl}>
+            Enable for this site
           </p>
         )}
         {state === "disabled" && (
-          <p
-            className={style.text}
-
-            // onClick={handleTurnOn}
-          >
-            {/* Turn on */}
-            Coming Soon
+          <p className={style.text} onClick={handleTurnOn}>
+            Turn on
           </p>
         )}
       </div>

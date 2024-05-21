@@ -89,7 +89,7 @@ const App = () => {
         data: { extension },
       } = await getExtensionData();
       setExtensionData(extension);
-      sendSettingData(extension);
+      await sendSettingData(extension);
     } catch (error) {
       console.error(error);
 
@@ -126,7 +126,9 @@ const App = () => {
                     token={accessToken}
                     setExtensionData={setExtensionData}
                     extensionData={extensionData}
-                    fetchData={fetchData}
+                    fetchData={async () => {
+                      await fetchData();
+                    }}
                   />
                 }
               />

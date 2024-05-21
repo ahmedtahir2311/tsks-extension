@@ -523,6 +523,49 @@ export const getAndStoreBasicData = async (change?: boolean) => {
   });
 };
 
+export const getExtensionData = async () => {
+  try {
+    const states = store.getState();
+    const token = await chrome.storage.local.get("accessToken");
+    const AuthorizationToken = token.accessToken || states.accessToken;
+
+    if (!AuthorizationToken) {
+      return;
+    }
+
+    const headers = {
+      "Content-Type": "application/json",
+    };
+
+    if (token?.accessToken) {
+      headers["Authorization"] = AuthorizationToken;
+    }
+
+    const res = await fetch(
+      `${API_BASE_URL}/api/extension/get-extension-data`,
+      {
+        method: "GET",
+
+        headers: headers,
+      }
+    );
+    const responseData = await res.json();
+    if (res.ok && responseData?.extension) {
+      console.log({ responseData });
+
+      store.dispatch(setExtensionSettings(responseData?.extension));
+
+      return responseData?.extension;
+    } else {
+      const errorMessage: any =
+        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+      console.error(errorMessage);
+    }
+  } catch (error) {
+    console.error(error);
+    return { error: error.message };
+  }
+};
 export const getPersonalInformation = async () => {
   try {
     const states = store.getState();

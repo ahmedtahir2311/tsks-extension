@@ -388,6 +388,7 @@ const toggleRecordingFromExtension = async (request, sender) => {
     action: "toggleRecording",
   });
 };
+
 const submitVideoFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
 
@@ -395,6 +396,7 @@ const submitVideoFromExtension = async (request, sender) => {
     action: "submitVideo",
   });
 };
+
 const submitScreenShotFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().capturingState.captureTabId;
 
@@ -431,6 +433,7 @@ const toggleAudioMic = async () => {
     })
   );
 };
+
 const toggleMicFromExtension = async () => {
   const recordingTabId = store.getState().recordingTabId;
   await chrome.tabs.sendMessage(recordingTabId, {
@@ -477,6 +480,7 @@ const dispatchStore = async (request) => {
     return "Action Failed";
   }
 };
+
 const getStore = async (request) => {
   try {
     const states = store.getState();
@@ -485,6 +489,14 @@ const getStore = async (request) => {
     console.error(error);
     return null;
   }
+};
+
+const startInstantReplay = () => {
+  const currentActiveTabId = store.getState().currentActiveTabId;
+
+  chrome.tabs.sendMessage(currentActiveTabId, {
+    action: "instantRecording",
+  });
 };
 
 const recordInstantReplayEvent = (request, sender) => {
@@ -500,13 +512,16 @@ const showInstantReplay = () => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const allEvents = store.getState().instantReplays[tabs[0].id];
+      const now = Date.now();
       const replayDuration =
         store.getState()?.extensionSettings?.replayDuration;
       const replayDurationEvents =
-        allEvents.filter(
+        allEvents?.filter(
           (event) =>
-            event?.timestamp && event.timestamp <= replayDuration * 60 * 1000
+            event?.timestamp &&
+            now - event.timestamp <= replayDuration * 60 * 1000
         ) || [];
+      console.log({ allEvents, now, replayDuration, replayDurationEvents });
       chrome.tabs.sendMessage(tabs[0].id, {
         action: "showInstantReplayPlayer",
         data: replayDurationEvents,
@@ -544,4 +559,6 @@ export default {
   getPersonalInformation,
   submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
+
+  startInstantReplay,
 };
