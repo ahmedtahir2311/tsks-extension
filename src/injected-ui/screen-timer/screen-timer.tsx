@@ -8,10 +8,16 @@ function ScreenTimer(props) {
     if (props.fnProps.type) {
       screenshotAction({ ...props.fnProps });
     }
-    setTimeout(() => {
-      props.reset();
-    }, props.delay * 1000);
+    if (props.delay) {
+      setTimeout(() => {
+        props.reset();
+      }, props.delay * 1000);
+    }
   }, []);
+
+  if (props.delay === 0) {
+    return <></>;
+  }
 
   return (
     <div className={'overlay-screenTimer '}>
