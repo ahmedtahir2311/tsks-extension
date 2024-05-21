@@ -10,6 +10,9 @@ window.crosscheckExtensionCSLoaded = true;
 
 let stopFunction = null;
 
+var devtoolsPort = chrome.runtime.connect({ name: 'devtools' });
+var instantReplayPort = chrome.runtime.connect({ name: 'instantReplay' });
+
 const injectScript = (file, node, cb) => {
   const scriptId = 'inject-script-id';
   if (document.getElementById(scriptId)) {
@@ -29,7 +32,7 @@ const injectScript = (file, node, cb) => {
   window.addEventListener('message', async (event) => {
     if (event.source === window && event.data.type) {
       try {
-        if (chrome.runtime?.id) await chrome.runtime.sendMessage(event.data);
+        devtoolsPort.postMessage(event.data);
       } catch (error) {}
     }
   });
@@ -168,7 +171,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 const handleReplayRecording = () => {
   stopFunction = record({
     emit: (event) => {
-      chrome.runtime.sendMessage({
+      instantReplayPort.postMessage({
         action: 'recordInstantReplayEvent',
         event,
       });

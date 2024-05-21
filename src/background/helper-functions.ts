@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../constants/secrets";
+import { API_BASE_URL } from '../constants/secrets';
 
 import {
   capturingState,
@@ -7,11 +7,11 @@ import {
   setPersonalInfo,
   setRecordingTabId,
   setTabsData,
-} from "../store/actions";
+} from '../store/actions';
 
-import store from "../store/store";
-import { stopDevtoolsCapture } from "./scripts";
-import { receivingRequest } from "./services";
+import store from '../store/store';
+import { stopDevtoolsCapture } from './scripts';
+import { receivingRequest } from './services';
 
 let executionStop = false;
 
@@ -25,11 +25,11 @@ export const captureAndSendMessage = async (
 ) => {
   executionStop = false;
   switch (type) {
-    case "captureScreenShot":
+    case 'captureScreenShot':
       setTimeout(() => {
         chrome.tabs
           .captureVisibleTab(activeTab?.windowId, {
-            format: "png",
+            format: 'png',
           })
           .then((capturedUrl) => {
             store.dispatch(
@@ -40,7 +40,7 @@ export const captureAndSendMessage = async (
                 capturedUrl,
                 captureTabId: activeTab.id,
                 delay: 0,
-                type: "Screenshot",
+                type: 'Screenshot',
               })
             );
             chrome.tabs.sendMessage(activeTab.id, {
@@ -50,11 +50,11 @@ export const captureAndSendMessage = async (
           })
           .catch((error) => {
             // Handle any errors that occur during capture
-            console.error("Error capturing the tab: ", error);
+            console.error('Error capturing the tab: ', error);
           });
       }, (delay + 0.5) * 1000);
       break;
-    case "captureFullPageScreenshot":
+    case 'captureFullPageScreenshot':
       setTimeout(() => {
         store.dispatch(
           capturingState({
@@ -63,7 +63,7 @@ export const captureAndSendMessage = async (
             isDelayed: false,
 
             delay: 0,
-            type: "Screenshot",
+            type: 'Screenshot',
           })
         );
         captureFullPage(activeTab.id, activeTab?.windowId, (images) => {
@@ -76,7 +76,7 @@ export const captureAndSendMessage = async (
 
               capturedUrl: images,
               delay: 0,
-              type: "Screenshot",
+              type: 'Screenshot',
             })
           );
           chrome.tabs.sendMessage(activeTab.id, {
@@ -86,11 +86,11 @@ export const captureAndSendMessage = async (
         });
       }, (delay + 0.5) * 1000);
       break;
-    case "captureSelectedArea":
+    case 'captureSelectedArea':
       setTimeout(() => {
         chrome.tabs
           .captureVisibleTab(activeTab?.windowId, {
-            format: "png",
+            format: 'png',
           })
           .then((capturedUrl) => {
             chrome.scripting.executeScript({
@@ -101,11 +101,11 @@ export const captureAndSendMessage = async (
                 img.src = capturedUrl;
                 img.onload = () => {
                   const scalingFactor = window.devicePixelRatio || 1;
-                  const canvas = document.createElement("canvas");
+                  const canvas = document.createElement('canvas');
 
                   canvas.width = selectionDimensions.width * scalingFactor;
                   canvas.height = selectionDimensions.height * scalingFactor;
-                  const ctx = canvas.getContext("2d");
+                  const ctx = canvas.getContext('2d');
 
                   ctx.drawImage(
                     img,
@@ -121,9 +121,9 @@ export const captureAndSendMessage = async (
 
                   const croppedImageUrl = canvas.toDataURL();
                   chrome.runtime.sendMessage({
-                    action: "screenshotAction",
+                    action: 'screenshotAction',
                     data: {
-                      type: "screenshotCropped",
+                      type: 'screenshotCropped',
                       croppedImageUrl: croppedImageUrl,
                     },
                   });
@@ -133,7 +133,7 @@ export const captureAndSendMessage = async (
           });
       }, (delay + 0.5) * 1000 || 300);
       break;
-    case "screenshotCropped":
+    case 'screenshotCropped':
       store.dispatch(
         capturingState({
           isSelecting: false,
@@ -143,11 +143,11 @@ export const captureAndSendMessage = async (
 
           capturedUrl: croppedScreenshot,
           delay: 0,
-          type: "Screenshot",
+          type: 'Screenshot',
         })
       );
       chrome.tabs.sendMessage(activeTab.id, {
-        action: "captureScreenShot",
+        action: 'captureScreenShot',
         data: { type: type, captureUrl: croppedScreenshot },
       });
       break;
@@ -158,7 +158,7 @@ export const captureAndSendMessage = async (
 
 export const stopScreenshotExecution = () => {
   executionStop = true;
-  return "data";
+  return 'data';
 };
 
 function captureFullPage(tabId, windowId, callback) {
@@ -179,10 +179,10 @@ function captureFullPage(tabId, windowId, callback) {
 
                 const computedStyle = window.getComputedStyle(currentElement);
                 if (
-                  computedStyle.overflow === "scroll" ||
-                  computedStyle.overflow === "auto"
+                  computedStyle.overflow === 'scroll' ||
+                  computedStyle.overflow === 'auto'
                 ) {
-                  if (computedStyle.display !== "none") {
+                  if (computedStyle.display !== 'none') {
                     var hasVerticalScrollbar =
                       currentElement.scrollHeight > currentElement.clientHeight;
                     if (hasVerticalScrollbar) return currentElement;
@@ -229,10 +229,10 @@ function captureFullPage(tabId, windowId, callback) {
 
                   const computedStyle = window.getComputedStyle(currentElement);
                   if (
-                    computedStyle.overflow === "scroll" ||
-                    computedStyle.overflow === "auto"
+                    computedStyle.overflow === 'scroll' ||
+                    computedStyle.overflow === 'auto'
                   ) {
-                    if (computedStyle.display !== "none") {
+                    if (computedStyle.display !== 'none') {
                       var hasVerticalScrollbar =
                         currentElement.scrollHeight >
                         currentElement.clientHeight;
@@ -276,7 +276,7 @@ function captureFullPage(tabId, windowId, callback) {
 
           chrome.tabs.captureVisibleTab(
             windowId,
-            { format: "png" },
+            { format: 'png' },
             (dataUrl) => {
               images.push(dataUrl);
 
@@ -303,10 +303,10 @@ function captureFullPage(tabId, windowId, callback) {
                           const computedStyle =
                             window.getComputedStyle(currentElement);
                           if (
-                            computedStyle.overflow === "scroll" ||
-                            computedStyle.overflow === "auto"
+                            computedStyle.overflow === 'scroll' ||
+                            computedStyle.overflow === 'auto'
                           ) {
-                            if (computedStyle.display !== "none") {
+                            if (computedStyle.display !== 'none') {
                               var hasVerticalScrollbar =
                                 currentElement.scrollHeight >
                                 currentElement.clientHeight;
@@ -391,17 +391,17 @@ export const checkChecks = async (request, sender) => {
     }
 
     const location = await getLocation();
-    const token = await chrome.storage.local.get("accessToken");
+    const token = await chrome.storage.local.get('accessToken');
     const AuthorizationToken = token.accessToken || states.accessToken;
     const headers = {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
 
     if (token?.accessToken) {
-      headers["Authorization"] = AuthorizationToken;
+      headers['Authorization'] = AuthorizationToken;
     }
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify({
         url: request.data.deviceInfo?.url,
         device: request.data?.deviceInfo?.device,
@@ -421,7 +421,7 @@ export const checkChecks = async (request, sender) => {
         resumeTimes: request.data.resumeTimes,
         startTime: request.data.startTime,
         endTime: request.data.endTime,
-        shouldCreatePublicLink: extensionSetting.linkType === "Public",
+        shouldCreatePublicLink: extensionSetting.linkType === 'Public',
       }),
       headers: headers,
     });
@@ -438,19 +438,19 @@ export const checkChecks = async (request, sender) => {
             .writeText(link)
             .then(function () {})
             .catch(function (error) {
-              console.error("Error copying text to clipboard: ", error);
+              console.error('Error copying text to clipboard: ', error);
             });
 
-          if (shouldOpenInNextTab) window.open(link, "_blank");
+          if (shouldOpenInNextTab) window.open(link, '_blank');
         },
-        args: [responseData.link, extensionSetting?.openInNewTab],
+        args: [responseData?.link, extensionSetting?.openInNewTab || false],
       });
 
       return { msg: responseData.msg }; // Return the response if the request was successful
     } else {
       const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      console.error("Error:", errorMessage);
+        Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message
+      console.error('Error:', errorMessage);
     }
   } catch (error) {
     console.error(error);
@@ -507,8 +507,8 @@ export const getAndStoreBasicData = async (change?: boolean) => {
   chrome.tabs.query(queryOptions, async ([tab]) => {
     if (
       tab &&
-      !tab?.url?.startsWith("chrome://") &&
-      !tab?.url?.startsWith("https://chrome.google.com/webstore")
+      !tab?.url?.startsWith('chrome://') &&
+      !tab?.url?.startsWith('https://chrome.google.com/webstore')
     ) {
       const currentActiveTabId = store.getState().currentActiveTabId;
       const lastActiveTabId = store.getState().lastActiveTabId;
@@ -526,7 +526,7 @@ export const getAndStoreBasicData = async (change?: boolean) => {
 export const getExtensionData = async () => {
   try {
     const states = store.getState();
-    const token = await chrome.storage.local.get("accessToken");
+    const token = await chrome.storage.local.get('accessToken');
     const AuthorizationToken = token.accessToken || states.accessToken;
 
     if (!AuthorizationToken) {
@@ -534,17 +534,17 @@ export const getExtensionData = async () => {
     }
 
     const headers = {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
 
     if (token?.accessToken) {
-      headers["Authorization"] = AuthorizationToken;
+      headers['Authorization'] = AuthorizationToken;
     }
 
     const res = await fetch(
       `${API_BASE_URL}/api/extension/get-extension-data`,
       {
-        method: "GET",
+        method: 'GET',
 
         headers: headers,
       }
@@ -558,7 +558,7 @@ export const getExtensionData = async () => {
       return responseData?.extension;
     } else {
       const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+        Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message
       console.error(errorMessage);
     }
   } catch (error) {
@@ -569,7 +569,7 @@ export const getExtensionData = async () => {
 export const getPersonalInformation = async () => {
   try {
     const states = store.getState();
-    const token = await chrome.storage.local.get("accessToken");
+    const token = await chrome.storage.local.get('accessToken');
     const AuthorizationToken = token.accessToken || states.accessToken;
 
     if (!AuthorizationToken) {
@@ -577,15 +577,15 @@ export const getPersonalInformation = async () => {
     }
 
     const headers = {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
 
     if (token?.accessToken) {
-      headers["Authorization"] = AuthorizationToken;
+      headers['Authorization'] = AuthorizationToken;
     }
 
     const res = await fetch(`${API_BASE_URL}/api/extension/get-my-data`, {
-      method: "GET",
+      method: 'GET',
 
       headers: headers,
     });
@@ -599,7 +599,7 @@ export const getPersonalInformation = async () => {
       return responseData?.user;
     } else {
       const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+        Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message
       console.error(errorMessage);
     }
   } catch (error) {
@@ -616,27 +616,27 @@ export async function injectContentScript(tabId: number) {
       .executeScript({
         target: { tabId: tabId },
         func: () => {
-          return window.hasOwnProperty("crosscheckExtensionCSLoaded");
+          return window.hasOwnProperty('crosscheckExtensionCSLoaded');
         },
       })
       .then((results) => {
         // Check if the script is already loaded based on the results
         if (results[0].result) {
-          console.warn("Content script already injected.");
+          console.warn('Content script already injected.');
         } else {
-          console.log("Injecting content script.");
+          console.log('Injecting content script.');
           // If not loaded, inject the content script
           chrome.scripting.executeScript({
             target: { tabId: tabId },
-            files: ["assets/content-script.tsx-loader.js"],
+            files: ['assets/content-script.tsx-loader.js'],
           });
         }
       })
       .catch((error) => {
-        console.error("Error injecting content script: ", error);
+        console.error('Error injecting content script: ', error);
       });
   } catch (error) {
-    console.error("Error injecting content script: ", error);
+    console.error('Error injecting content script: ', error);
   }
 }
 
@@ -645,7 +645,7 @@ export const removeRecordingFromTabs = async () => {
     tabs.forEach(async (tab) => {
       stopDevtoolsCapture(tab.id);
       await chrome.tabs.sendMessage(tab.id, {
-        action: "reset",
+        action: 'reset',
         data: {},
       });
     });
@@ -655,15 +655,15 @@ export const removeRecordingFromTabs = async () => {
 const getLocation = async () => {
   return new Promise((resolve, reject) => {
     try {
-      chrome.storage.local.get("location", async (result) => {
+      chrome.storage.local.get('location', async (result) => {
         if (chrome.runtime.lastError) {
-          reject("Error fetching location details");
+          reject('Error fetching location details');
           return;
         }
-        if (typeof result?.location !== "string") {
-          const response = await fetch("http://ip-api.com/json");
+        if (typeof result?.location !== 'string') {
+          const response = await fetch('http://ip-api.com/json');
           if (!response.ok) {
-            reject("Error fetching location details");
+            reject('Error fetching location details');
           }
           const data = await response.json();
           const { country, city } = data;
@@ -673,7 +673,7 @@ const getLocation = async () => {
           }
           chrome.storage.local.set({ location }, () => {
             if (chrome.runtime.lastError) {
-              reject("Error fetching location details");
+              reject('Error fetching location details');
               return;
             } else {
               resolve(location);
@@ -687,7 +687,7 @@ const getLocation = async () => {
         }
       });
     } catch (error) {
-      reject("Error fetching location details");
+      reject('Error fetching location details');
       return;
     }
   });
