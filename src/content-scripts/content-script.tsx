@@ -174,6 +174,9 @@ const handleReplayRecording = () => {
       });
     },
     blockClass: "rr-block",
+    maskInputOptions: {
+      password: true,
+    },
   });
 };
 
