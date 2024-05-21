@@ -380,11 +380,13 @@ export const checkChecks = async (request, sender) => {
 
     if (recordDevTools) {
       for (const tab of tabs) {
-        if (!devtools?.[tab.tabId]?.tabInfo) {
-          devtools[tab.tabId].tabInfo = [];
-        }
+        if (tab && devtools[tab?.tabId]) {
+          if (!devtools?.[tab?.tabId]?.tabInfo) {
+            devtools[tab.tabId].tabInfo = [];
+          }
 
-        devtools[tab.tabId].tabInfo.push(tab);
+          devtools?.[tab?.tabId] && devtools?.[tab?.tabId]?.tabInfo?.push(tab);
+        }
       }
     }
 

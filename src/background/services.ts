@@ -109,6 +109,7 @@ const showModalByType = async (request, sender) => {
       async function (tabs) {
         store.dispatch(
           capturingState({
+            captureTabId: tabs[0].id,
             isDelayed: true,
             delay: 3,
             type: "Recording",
