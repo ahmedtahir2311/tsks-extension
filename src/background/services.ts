@@ -387,6 +387,7 @@ const toggleRecordingFromExtension = async (request, sender) => {
     action: "toggleRecording",
   });
 };
+
 const submitVideoFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
 
@@ -394,6 +395,7 @@ const submitVideoFromExtension = async (request, sender) => {
     action: "submitVideo",
   });
 };
+
 const submitScreenShotFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().capturingState.captureTabId;
 
@@ -430,6 +432,7 @@ const toggleAudioMic = async () => {
     })
   );
 };
+
 const toggleMicFromExtension = async () => {
   const recordingTabId = store.getState().recordingTabId;
   await chrome.tabs.sendMessage(recordingTabId, {
@@ -476,6 +479,7 @@ const dispatchStore = async (request) => {
     return "Action Failed";
   }
 };
+
 const getStore = async (request) => {
   try {
     const states = store.getState();
@@ -486,9 +490,24 @@ const getStore = async (request) => {
   }
 };
 
+const startInstantReplay = () => {
+  const currentActiveTabId = store.getState().currentActiveTabId;
+
+  chrome.tabs.sendMessage(currentActiveTabId, {
+    action: "instantRecording",
+  });
+};
+
 const recordInstantReplayEvent = (request, sender) => {
+  console.log(sender);
+
+  const state = store.getState().extensionSettings;
+
+  const { instantReplay, alwaysEnableUrls } = state;
+
+  instantReplay && alwaysEnableUrls.find((url) => url.includes());
   console.log(request.event, sender.tab.id);
-  store.dispatch(recordNewEvent(request.event, sender.tab.id));
+  // store.dispatch(recordNewEvent(request.event, sender.tab.id));
 };
 
 const getPersonalInformation = async (request, sender) => {
@@ -547,4 +566,6 @@ export default {
   getPersonalInformation,
   submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
+
+  startInstantReplay,
 };

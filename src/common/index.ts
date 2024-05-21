@@ -36,6 +36,10 @@ const showInstantReplay = async () => {
   const resp = await query.get("showInstantReplay");
   return resp;
 };
+const handleStartInstantReplay = async () => {
+  const resp = await query.get("startInstantReplay");
+  return resp;
+};
 
 const screenshotAction = async (data) => {
   const resp = await query.post("screenshotAction", { ...data });
@@ -127,4 +131,5 @@ export {
   getPersonalInformation,
   submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
+  handleStartInstantReplay,
 };

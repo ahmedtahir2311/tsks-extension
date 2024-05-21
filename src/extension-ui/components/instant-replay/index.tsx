@@ -7,7 +7,7 @@ import InstantReplayIcon from "../../../assets/icons/instant-replay-time.svg";
 import InstantReplayDisabled from "../../../assets/icons/instant-replay-time-disabled.svg";
 
 import style from "./instant-replay.module.scss";
-import { showInstantReplay } from "../../../common";
+import { handleStartInstantReplay, showInstantReplay } from "../../../common";
 
 const InstantReplay = ({
   extensionSetting,
@@ -47,8 +47,9 @@ const InstantReplay = ({
         ...extensionSetting,
         instantReplay: true,
       });
-      onUrlAddition();
+      await onUrlAddition();
       setState("available");
+      await sendMessage();
     } catch (error) {
       console.error(error);
     }
@@ -65,12 +66,17 @@ const InstantReplay = ({
       const url = { newUrl: parsedUrl.origin };
       try {
         await addUrl(url);
-        onUrlAddition();
+        await onUrlAddition();
         setState("available");
+        await sendMessage();
       } catch (error) {
         console.error(error);
       }
     }
+  };
+
+  const sendMessage = async () => {
+    await handleStartInstantReplay();
   };
 
   return (

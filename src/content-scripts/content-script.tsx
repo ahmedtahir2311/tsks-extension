@@ -8,6 +8,8 @@ import InjectedApp from "../injected-ui/index";
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
 
+let stopFunction = null;
+
 const injectScript = (file, node, cb) => {
   const scriptId = "inject-script-id";
   if (document.getElementById(scriptId)) {
@@ -117,6 +119,7 @@ const injectScript = (file, node, cb) => {
 
   chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
     const currentDomain = window.location.hostname;
+
     if (
       response.data.instantReplay &&
       response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
@@ -157,11 +160,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       },
       "*"
     );
+  } else if (message.action === "instantRecording") {
+    checkForInstantRecording();
   }
 });
 
 const handleReplayRecording = () => {
-  record({
+  stopFunction = record({
     emit: (event) => {
       chrome.runtime.sendMessage({
         action: "recordInstantReplayEvent",
@@ -172,6 +177,30 @@ const handleReplayRecording = () => {
   });
 };
 
-const handleStopRecording = () => {};
+const handleStopReplayRecording = () => {
+  console.log("lets Stoping", stopFunction);
+  stopFunction && stopFunction();
+  stopFunction = null;
+};
 
-//this function will stop emitting if a user remove url of webpage or stop instant replace
+const checkForInstantRecording = () => {
+  chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
+    const currentDomain = window.location.hostname;
+
+    console.log(response, currentDomain, stopFunction);
+
+    if (
+      response.data.instantReplay &&
+      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+    ) {
+      !stopFunction && handleReplayRecording();
+    } else if (
+      !response.data.instantReplay ||
+      !response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+    ) {
+      console.log("lets Stop");
+
+      stopFunction && handleStopReplayRecording();
+    }
+  });
+};
