@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
-import { Modal } from '../../components';
+import { Modal, Trimmer } from '../../components';
 import { checkChecks } from '../../common';
 
 import PlayIcon from '../../assets/icons/play-icon';
 import PauseIcon from '../../assets/icons/pause-icon';
 
-import Trimmer from '../../components/trimmer';
+import { STORE_CAPTURING_STATE } from '../../store/actions';
 
 import { reduxStore } from '../../utils/redux-store.util';
-import { STORE_CAPTURING_STATE } from '../../store/actions';
 import { getGeneralInfo } from '../../utils/device-info';
 
 function VideoUI(props) {

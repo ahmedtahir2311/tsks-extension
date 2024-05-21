@@ -1,9 +1,9 @@
-import React from "react";
-import { createRoot } from "react-dom/client";
-import { record } from "rrweb";
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { record } from 'rrweb';
 
-import "../assets/injection-main.css";
-import InjectedApp from "../injected-ui/index";
+import '../assets/injection-main.css';
+import InjectedApp from '../injected-ui/index';
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
@@ -11,22 +11,22 @@ window.crosscheckExtensionCSLoaded = true;
 let stopFunction = null;
 
 const injectScript = (file, node, cb) => {
-  const scriptId = "inject-script-id";
+  const scriptId = 'inject-script-id';
   if (document.getElementById(scriptId)) {
     cb();
     return;
   }
   const th = document.getElementsByTagName(node)[0];
-  const s = document.createElement("script");
+  const s = document.createElement('script');
   s.id = scriptId;
-  s.setAttribute("type", "module");
-  s.setAttribute("src", file);
+  s.setAttribute('type', 'module');
+  s.setAttribute('src', file);
 
   s.onload = cb;
 
   th.appendChild(s);
 
-  window.addEventListener("message", async (event) => {
+  window.addEventListener('message', async (event) => {
     if (event.source === window && event.data.type) {
       try {
         if (chrome.runtime?.id) await chrome.runtime.sendMessage(event.data);
@@ -36,16 +36,16 @@ const injectScript = (file, node, cb) => {
 };
 
 (async () => {
-  const shadowHost = document.createElement("crosscheck-ext");
+  const shadowHost = document.createElement('crosscheck-ext');
   document.body.appendChild(shadowHost);
 
   if (!shadowHost.shadowRoot) {
-    shadowHost.attachShadow({ mode: "open" });
+    shadowHost.attachShadow({ mode: 'open' });
   }
 
   const rootElement = shadowHost.shadowRoot;
 
-  const style = document.createElement("style");
+  const style = document.createElement('style');
   style.textContent = `
       @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
   
@@ -117,7 +117,7 @@ const injectScript = (file, node, cb) => {
     `;
   rootElement.appendChild(style);
 
-  chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
+  chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
     const currentDomain = window.location.hostname;
 
     if (
@@ -136,31 +136,31 @@ const injectScript = (file, node, cb) => {
 })();
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === "startDevtoolsCapture") {
+  if (message.action === 'startDevtoolsCapture') {
     injectScript(
-      chrome.runtime.getURL("assets/crosscheck-devtools.js"),
-      "body",
+      chrome.runtime.getURL('assets/crosscheck-devtools.js'),
+      'body',
       () => {
         window.postMessage(
           {
-            type: "FROM_EXTENSION",
+            type: 'FROM_EXTENSION',
             action: message.action,
             recordDevTools: message.recordDevTools,
           },
-          "*"
+          '*'
         );
       }
     );
-  } else if (message.action === "stopDevtoolsCapture") {
+  } else if (message.action === 'stopDevtoolsCapture') {
     window.postMessage(
       {
-        type: "FROM_EXTENSION",
+        type: 'FROM_EXTENSION',
         action: message.action,
         recordDevTools: message.recordDevTools,
       },
-      "*"
+      '*'
     );
-  } else if (message.action === "instantRecording") {
+  } else if (message.action === 'instantRecording') {
     checkForInstantRecording();
   }
 });
@@ -169,11 +169,11 @@ const handleReplayRecording = () => {
   stopFunction = record({
     emit: (event) => {
       chrome.runtime.sendMessage({
-        action: "recordInstantReplayEvent",
+        action: 'recordInstantReplayEvent',
         event,
       });
     },
-    blockClass: "rr-block",
+    blockClass: 'rr-block',
     maskInputOptions: {
       password: true,
     },
@@ -186,7 +186,7 @@ const handleStopReplayRecording = () => {
 };
 
 const checkForInstantRecording = () => {
-  chrome.runtime.sendMessage({ action: "getSettingData" }, function (response) {
+  chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
     const currentDomain = window.location.hostname;
 
     console.log(response, currentDomain, stopFunction);
