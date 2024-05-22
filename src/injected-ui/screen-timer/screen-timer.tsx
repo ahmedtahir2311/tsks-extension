@@ -1,12 +1,16 @@
 import { useEffect } from 'react';
 
 import CountDown from '../../components/countdown';
-import { screenshotAction } from '../../common';
+import { captureFullPageScreenshot, captureScreenShot } from '../../common';
 
 function ScreenTimer(props) {
   useEffect(() => {
     if (props.fnProps.type) {
-      screenshotAction({ ...props.fnProps });
+      if (props.fnProps.type === 'captureScreenShot') {
+        captureScreenShot({ ...props.fnProps });
+      } else if (props.fnProps.type === 'captureFullPageScreenshot') {
+        captureFullPageScreenshot({ ...props.fnProps });
+      }
     }
     if (props.delay) {
       setTimeout(() => {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { Modal, Trimmer } from '../../components';
-import { checkChecks } from '../../common';
+import { createCheck } from '../../common';
 
 import PlayIcon from '../../assets/icons/play-icon';
 import PauseIcon from '../../assets/icons/pause-icon';
@@ -94,7 +94,7 @@ function VideoUI(props) {
       };
 
       // Make API call to check checks
-      const { resp }: any = await checkChecks(body);
+      const { resp }: any = await createCheck(body);
       if (resp.data.msg) {
         toast.success(resp.data.msg);
         closeHandler();
@@ -138,29 +138,31 @@ function VideoUI(props) {
   }, [trimValues]);
 
   const closeHandler = async () => {
-    const initialState = {
-      //for Recording
-      isRecording: false,
-      isPaused: false,
-      isRecorded: false,
-      enableMic: false,
-      videoURL: '',
-      captureTabId: 0,
+    try {
+      const initialState = {
+        //for Recording
+        isRecording: false,
+        isPaused: false,
+        isRecorded: false,
+        enableMic: false,
+        videoURL: '',
+        captureTabId: 0,
 
-      //universal
-      isDelayed: false,
-      delay: 0,
-      type: '',
+        //universal
+        isDelayed: false,
+        delay: 0,
+        type: '',
 
-      //screenshot
-      isSelecting: false,
-      isCaptured: false,
-      capturedUrl: '',
-    };
-    await reduxStore.dispatch({
-      type: STORE_CAPTURING_STATE,
-      payload: initialState,
-    });
+        //screenshot
+        isSelecting: false,
+        isCaptured: false,
+        capturedUrl: '',
+      };
+      await reduxStore.dispatch({
+        type: STORE_CAPTURING_STATE,
+        payload: initialState,
+      });
+    } catch {}
 
     props.reset();
   };

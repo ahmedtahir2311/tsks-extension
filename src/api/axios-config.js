@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../constants/secrets';
+import localstorage from '../utils/localstorage';
 
 const client = axios.create({
   baseURL: API_BASE_URL,
@@ -14,10 +15,7 @@ export const setAuthHeader = (token) => {
 };
 
 client.interceptors.request.use(async (config) => {
-  let token = await chrome.storage.local
-    .get('accessToken')
-    .then((x) => x.accessToken)
-    .catch((err) => false);
+  let token = await localstorage.get('accessToken');
 
   if (
     !config?.headers?.common?.Authorization ||

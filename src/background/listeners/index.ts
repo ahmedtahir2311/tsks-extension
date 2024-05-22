@@ -1,0 +1,21 @@
+import handleTabActivated from './tabs-listeners/on-activated';
+import handleTabUpdate from './tabs-listeners/on-updated';
+import handleTabRemove from './tabs-listeners/on-removed';
+import handleExtensionInstall from './runtime-listeners/on-installed';
+import handleMessage from './runtime-listeners/on-message';
+import handleConnect from './runtime-listeners/on-connect';
+
+export default () => {
+  chrome.tabs.onActivated.addListener(handleTabActivated);
+  chrome.tabs.onUpdated.addListener(handleTabUpdate);
+  chrome.tabs.onRemoved.addListener(handleTabRemove);
+
+  chrome.runtime.onInstalled.addListener(handleExtensionInstall);
+
+  chrome.runtime.onMessageExternal.addListener(handleExtensionInstall);
+  chrome.runtime.onMessage.addListener((...args) => {
+    handleMessage(...args);
+    return true;
+  });
+  chrome.runtime.onConnect.addListener(handleConnect);
+};

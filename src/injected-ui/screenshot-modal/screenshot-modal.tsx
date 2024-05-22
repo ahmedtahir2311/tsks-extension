@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { ImageEditor, Modal } from '../../components';
-import { checkChecks } from '../../common';
+import { createCheck } from '../../common';
 import { reduxStore } from '../../utils/redux-store.util';
 import { STORE_CAPTURING_STATE } from '../../store/actions';
 
@@ -57,7 +57,7 @@ function ScreenshotUI(props) {
       };
 
       // Make API call to check checks
-      const { resp }: any = await checkChecks(body);
+      const { resp }: any = await createCheck(body);
       if (resp.data.msg) {
         toast.success(resp.data.msg);
         closeHandler();
@@ -137,29 +137,31 @@ function ScreenshotUI(props) {
   };
 
   const closeHandler = async () => {
-    const initialState = {
-      captureTabId: 0,
-      //for Recording
-      isRecording: false,
-      isPaused: false,
-      isRecorded: false,
-      enableMic: false,
-      videoURL: '',
+    try {
+      const initialState = {
+        captureTabId: 0,
+        //for Recording
+        isRecording: false,
+        isPaused: false,
+        isRecorded: false,
+        enableMic: false,
+        videoURL: '',
 
-      //universal
-      isDelayed: false,
-      delay: 0,
-      type: '',
+        //universal
+        isDelayed: false,
+        delay: 0,
+        type: '',
 
-      //screenshot
-      isSelecting: false,
-      isCaptured: false,
-      capturedUrl: '',
-    };
-    await reduxStore.dispatch({
-      type: STORE_CAPTURING_STATE,
-      payload: initialState,
-    });
+        //screenshot
+        isSelecting: false,
+        isCaptured: false,
+        capturedUrl: '',
+      };
+      await reduxStore.dispatch({
+        type: STORE_CAPTURING_STATE,
+        payload: initialState,
+      });
+    } catch {}
 
     props.reset();
   };

@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { reduxStore } from '../../../../utils/redux-store.util';
 import { STORE_CAPTURING_STATE } from '../../../../store/actions';
 import { CustomButton } from '../../../../components';
 import {
-  deleteRecordingFromExtension,
+  discardScreenRecording,
   stopRecordingFromExtension,
   submitScreenShotFromExtension,
   submitVideoFromExtension,
@@ -23,7 +23,7 @@ import StopRedIcon from '../../../../assets/icons/stop-red-icon';
 
 import style from '../style.module.scss';
 import style2 from './style.module.scss';
-import { toast } from 'react-toastify';
+
 import Tooltip from '../../../../components/tooltip';
 const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -111,7 +111,7 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   };
 
   const handleDeleteRecording = async () => {
-    await deleteRecordingFromExtension();
+    await discardScreenRecording();
 
     const initialState = {
       //for Recording

@@ -1,13 +1,16 @@
-import { showModalByType } from "../../../common";
+import {
+  startFullScreenRecording,
+  startScreenRecording,
+} from '../../../common';
 
-import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
-import ScreenRecordingIcon from "../../../assets/icons/screen-recording.svg";
+import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
+import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
 
-import style from "./screen-recording.module.scss";
-import MicOffIcon from "../../../assets/icons/mic-off-icon";
-import { useEffect, useState } from "react";
-import MicOnIcon from "../../../assets/icons/mic-icon";
-import Tooltip from "../../../components/tooltip";
+import style from './screen-recording.module.scss';
+import MicOffIcon from '../../../assets/icons/mic-off-icon';
+import { useEffect, useState } from 'react';
+import MicOnIcon from '../../../assets/icons/mic-icon';
+import Tooltip from '../../../components/tooltip';
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -16,9 +19,9 @@ const Index = ({ isSelecting }) => {
   useEffect(() => {
     navigator.permissions
       // @ts-ignore
-      .query({ name: "microphone" })
+      .query({ name: 'microphone' })
       .then(function (result) {
-        if (result.state === "granted") {
+        if (result.state === 'granted') {
           setAudioPermission(true);
         } else {
           setAudioPermission(false);
@@ -34,9 +37,9 @@ const Index = ({ isSelecting }) => {
       <div className={style.titleContainer}>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
           }}
         >
           <img src={ScreenRecordingIcon} />
@@ -45,20 +48,20 @@ const Index = ({ isSelecting }) => {
 
         <div
           style={{
-            cursor: "pointer",
-            display: isSelecting ? "none" : "block",
+            cursor: 'pointer',
+            display: isSelecting ? 'none' : 'block',
           }}
           onClick={() => {
             if (!audioPermission) {
               chrome.tabs.create({
-                url: chrome.runtime.getURL("permissions.html"),
+                url: chrome.runtime.getURL('permissions.html'),
               });
             } else {
               setEnableAudio(!enableAudio);
             }
           }}
         >
-          <Tooltip text={audioPermission && enableAudio ? "Unmute" : "Mute"}>
+          <Tooltip text={audioPermission && enableAudio ? 'Unmute' : 'Mute'}>
             {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
           </Tooltip>
         </div>
@@ -67,10 +70,7 @@ const Index = ({ isSelecting }) => {
         <button
           className={style.button}
           onClick={() =>
-            showModalByType(
-              ModalActionEnum.START_SCREEN_RECORDING,
-              enableAudio
-            ).then(() => window.close())
+            startScreenRecording(enableAudio).then(() => window.close())
           }
         >
           Current Tab
@@ -78,13 +78,10 @@ const Index = ({ isSelecting }) => {
         <button
           className={style.button}
           style={{
-            borderLeft: "1px solid #2A2C33",
+            borderLeft: '1px solid #2A2C33',
           }}
           onClick={() =>
-            showModalByType(
-              ModalActionEnum.START_FULL_SCREEN_RECORDING,
-              enableAudio
-            ).then(() => window.close())
+            startFullScreenRecording(enableAudio).then(() => window.close())
           }
         >
           Full Screen

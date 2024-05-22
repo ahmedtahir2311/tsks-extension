@@ -1,3 +1,9 @@
+/**
+ *
+ * Make 2 different content scripts. 1 for React app injected UI & 1 for devtools. Devtools in MAIN scope and UI in isolated scope.
+ *
+ */
+
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { record } from 'rrweb';
@@ -10,8 +16,7 @@ window.crosscheckExtensionCSLoaded = true;
 
 let stopFunction = null;
 
-var devtoolsPort = chrome.runtime.connect({ name: 'devtools' });
-var instantReplayPort = chrome.runtime.connect({ name: 'instantReplay' });
+const contentScriptPort = chrome.runtime.connect({ name: 'devtools' });
 
 const injectScript = (file, node, cb) => {
   const scriptId = 'inject-script-id';
@@ -30,9 +35,13 @@ const injectScript = (file, node, cb) => {
   th.appendChild(s);
 
   window.addEventListener('message', async (event) => {
-    if (event.source === window && event.data.type) {
+    if (
+      event.source === window &&
+      event.data.type &&
+      event.data.type !== 'FROM_EXTENSION'
+    ) {
       try {
-        devtoolsPort.postMessage(event.data);
+        contentScriptPort.postMessage(event.data);
       } catch (error) {}
     }
   });
@@ -171,7 +180,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 const handleReplayRecording = () => {
   stopFunction = record({
     emit: (event) => {
-      instantReplayPort.postMessage({
+      contentScriptPort.postMessage({
         action: 'recordInstantReplayEvent',
         event,
       });
@@ -192,16 +201,18 @@ const checkForInstantRecording = () => {
   chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
     const currentDomain = window.location.hostname;
 
-    console.log(response, currentDomain, stopFunction);
-
     if (
-      response.data.instantReplay &&
-      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+      response?.data?.instantReplay &&
+      response?.data?.alwaysEnableUrls.find((url) =>
+        url.includes(currentDomain)
+      )
     ) {
       !stopFunction && handleReplayRecording();
     } else if (
-      !response.data.instantReplay ||
-      !response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+      !response?.data?.instantReplay ||
+      !response?.data?.alwaysEnableUrls.find((url) =>
+        url.includes(currentDomain)
+      )
     ) {
       stopFunction && handleStopReplayRecording();
     }

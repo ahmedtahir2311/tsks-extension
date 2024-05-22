@@ -19,7 +19,7 @@ import {
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
   DEVTOOL_NETWORKS,
-} from "./actions";
+} from './actions';
 
 const initialState = {
   recordingMode: null,
@@ -38,7 +38,7 @@ const initialState = {
 
   devTools: {},
 
-  accessToken: "",
+  accessToken: '',
   extensionSettings: {},
   personalInfo: {},
   capturingState: {
@@ -49,17 +49,17 @@ const initialState = {
     isPaused: false,
     isRecorded: false,
     enableMic: false,
-    videoURL: "",
+    videoURL: '',
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: "",
+    type: '',
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: "",
+    capturedUrl: '',
   },
 };
 
@@ -71,8 +71,6 @@ function appReducer(state = initialState, action) {
         state.instantReplays?.[action.payload.tabId]?.filter((event) => {
           return event?.timestamp && now - event.timestamp <= 300000; // Hard coded 5 minutes limit
         }) || [];
-
-      console.log({ updatedEvents });
 
       return {
         ...state,

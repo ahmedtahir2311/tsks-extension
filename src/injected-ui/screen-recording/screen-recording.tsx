@@ -1,7 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import Draggable from 'react-draggable';
 
-import { showModalByType, toggleAudioMic, toggleRecording } from '../../common';
+import {
+  stopScreenRecording,
+  toggleAudioMic,
+  toggleRecording,
+} from '../../common';
 
 import DragDropIcon from '../../assets/icons/drag-drop-icon';
 import MicOffIcon from '../../assets/icons/mic-off-icon';
@@ -38,7 +42,7 @@ function ScreenRecording(props) {
   }, [isActive, seconds]);
 
   const handleStopRecording = () => {
-    showModalByType('stopScreenRecording');
+    stopScreenRecording();
     props.reset();
   };
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { screenshotAction } from '../../common';
+import { captureSelectedArea } from '../../common';
 import CountDown from '../../components/countdown';
 import { reduxStore } from '../../utils/redux-store.util';
 import { STORE_CAPTURING_STATE } from '../../store/actions';
@@ -57,7 +57,7 @@ function ScreenshotSelection(props) {
           capturedUrl: '',
         },
       });
-      screenshotAction({
+      captureSelectedArea({
         delay: props.delay,
         type: 'captureSelectedArea',
         selectionDimensions,
