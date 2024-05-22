@@ -8,9 +8,9 @@ import allActions, {
   setDevtoolsActions,
   setDevtoolConsoles,
   setDevtoolsNetworks,
-} from "../store/actions";
+} from '../store/actions';
 
-import store from "../store/store";
+import store from '../store/store';
 import {
   sendSettingData as sendSettings,
   getSettingData as getSettings,
@@ -19,8 +19,8 @@ import {
   captureAndSendMessage,
   removeRecordingFromTabs,
   stopScreenshotExecution,
-} from "./helper-functions";
-import { startDevtoolsCapture, stopDevtoolsCapture } from "./scripts";
+} from './helper-functions';
+import { startDevtoolsCapture, stopDevtoolsCapture } from './scripts';
 
 export const receivingRequest = async (request) => {
   store.dispatch(
@@ -95,14 +95,14 @@ const receivingResponseBody = async (request, sender) => {
     // @ts-ignore
     store.getState().devTools[tabId].networks[recordToUpdate].response =
       request?.responseText;
-    return "Updated";
+    return 'Updated';
   }
 
-  return "Record not found";
+  return 'Record not found';
 };
 
 const showModalByType = async (request, sender) => {
-  if (request.data.type === "startScreenRecording") {
+  if (request.data.type === 'startScreenRecording') {
     let recordingTabId = 0;
     chrome.tabs.query(
       { active: true, currentWindow: true },
@@ -112,14 +112,14 @@ const showModalByType = async (request, sender) => {
             captureTabId: tabs[0].id,
             isDelayed: true,
             delay: 3,
-            type: "Recording",
+            type: 'Recording',
           })
         );
 
         recordingTabId = tabs[0].id;
 
         chrome.tabs.sendMessage(tabs[0].id, {
-          action: "startRecordingTimer",
+          action: 'startRecordingTimer',
         });
       }
     );
@@ -127,14 +127,14 @@ const showModalByType = async (request, sender) => {
       //@ts-ignore
       const existingContexts = await chrome.runtime.getContexts({});
       const offscreenDocument = existingContexts.find(
-        (c) => c.contextType === "OFFSCREEN_DOCUMENT"
+        (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
       );
       if (!offscreenDocument) {
         await chrome.offscreen.createDocument({
-          url: "offscreen.html",
+          url: 'offscreen.html',
           //@ts-ignore
-          reasons: ["USER_MEDIA"],
-          justification: "Recording from chrome.tabCapture API",
+          reasons: ['USER_MEDIA'],
+          justification: 'Recording from chrome.tabCapture API',
         });
       }
 
@@ -152,46 +152,46 @@ const showModalByType = async (request, sender) => {
               targetTabId: activeTabId,
             });
             chrome.runtime.sendMessage({
-              type: "start-recording",
-              target: "offscreen",
+              type: 'start-recording',
+              target: 'offscreen',
               data: streamId,
               enableAudio: request.data.enableAudio,
               activeTabId: activeTabId,
             });
           } else {
-            console.log("No active tabs found.", recordingTabId);
+            console.log('No active tabs found.', recordingTabId);
           }
         }
       );
     }, 3000);
-  } else if (request.data.type === "stopScreenRecording") {
+  } else if (request.data.type === 'stopScreenRecording') {
     chrome.runtime.sendMessage({
-      type: "stop-recording",
-      target: "offscreen",
+      type: 'stop-recording',
+      target: 'offscreen',
     });
-  } else if (request.data.type === "discardScreenRecording") {
+  } else if (request.data.type === 'discardScreenRecording') {
     chrome.runtime.sendMessage({
-      type: "discard-recording",
-      target: "offscreen",
+      type: 'discard-recording',
+      target: 'offscreen',
     });
-  } else if (request.data.type === "startFullScreenRecording") {
+  } else if (request.data.type === 'startFullScreenRecording') {
     //@ts-ignore
     const existingContexts = await chrome.runtime.getContexts({});
     const offscreenDocument = existingContexts.find(
-      (c) => c.contextType === "OFFSCREEN_DOCUMENT"
+      (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
     );
     if (!offscreenDocument) {
       await chrome.offscreen.createDocument({
-        url: "offscreen.html",
+        url: 'offscreen.html',
         //@ts-ignore
-        reasons: ["USER_MEDIA"],
-        justification: "Recording from chrome.tabCapture API",
+        reasons: ['USER_MEDIA'],
+        justification: 'Recording from chrome.tabCapture API',
       });
     }
 
     chrome.runtime.sendMessage({
-      type: "start-desktop-recording",
-      target: "offscreen",
+      type: 'start-desktop-recording',
+      target: 'offscreen',
       enableAudio: request.data.enableAudio,
     });
   }
@@ -250,7 +250,7 @@ const saveVideo = async (request, sender) => {
           isRecorded: true,
           captureTabId: tabs[0].id,
           videoURL: request?.data,
-          type: "Recording",
+          type: 'Recording',
         })
       );
 
@@ -284,12 +284,12 @@ const saveVideoForTab = async (request, sender) => {
       isRecorded: true,
       captureTabId: captureTabId,
       videoURL: request?.data,
-      type: "Recording",
+      type: 'Recording',
     })
   );
 
   chrome.tabs.sendMessage(captureTabId, {
-    action: "saveVideo",
+    action: 'saveVideo',
     data: request?.data,
     ...videoTimes,
   });
@@ -309,18 +309,18 @@ const discardVideo = async (request, sender) => {
         isPaused: false,
         isRecorded: false,
         enableMic: false,
-        videoURL: "",
+        videoURL: '',
         captureTabId: 0,
 
         //universal
         isDelayed: false,
         delay: 0,
-        type: "",
+        type: '',
 
         //screenshot
         isSelecting: false,
         isCaptured: false,
-        capturedUrl: "",
+        capturedUrl: '',
       };
       store.dispatch(
         capturingState({
@@ -343,7 +343,7 @@ const recordingStarted = async (request) => {
     );
 
     startDevtoolsCapture(
-      request.mode === "tabRecording" ? request.activeTabId : tabs[0].id,
+      request.mode === 'tabRecording' ? request.activeTabId : tabs[0].id,
       request.mode
     );
   });
@@ -356,11 +356,11 @@ const toggleRecording = async (request, sender) => {
   ) {
     chrome.runtime.sendMessage(
       {
-        type: "toggle-recording",
-        target: "offscreen",
+        type: 'toggle-recording',
+        target: 'offscreen',
       },
       (res) => {
-        if (res.status === "paused") {
+        if (res?.status === 'paused') {
           store.dispatch(setPauseRecording());
           store.dispatch(
             capturingState({
@@ -385,7 +385,7 @@ const toggleRecording = async (request, sender) => {
 const toggleRecordingFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
   return await chrome.tabs.sendMessage(recordingTabId, {
-    action: "toggleRecording",
+    action: 'toggleRecording',
   });
 };
 
@@ -393,7 +393,7 @@ const submitVideoFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
 
   return await chrome.tabs.sendMessage(recordingTabId, {
-    action: "submitVideo",
+    action: 'submitVideo',
   });
 };
 
@@ -401,14 +401,14 @@ const submitScreenShotFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().capturingState.captureTabId;
 
   return await chrome.tabs.sendMessage(recordingTabId, {
-    action: "submitScreenShot",
+    action: 'submitScreenShot',
   });
 };
 
 const stopRecordingFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
   await chrome.tabs.sendMessage(recordingTabId, {
-    action: "stopRecording",
+    action: 'stopRecording',
   });
 };
 
@@ -416,12 +416,12 @@ const toggleAudioMic = async () => {
   const micPerm = await checkMicrophonePermission();
   if (!micPerm) {
     chrome.tabs.create({
-      url: chrome.runtime.getURL("permissions.html"),
+      url: chrome.runtime.getURL('permissions.html'),
     });
   }
   chrome.runtime.sendMessage({
-    type: "toggle-audio-mic",
-    target: "offscreen",
+    type: 'toggle-audio-mic',
+    target: 'offscreen',
   });
 
   const state = store.getState();
@@ -437,14 +437,14 @@ const toggleAudioMic = async () => {
 const toggleMicFromExtension = async () => {
   const recordingTabId = store.getState().recordingTabId;
   await chrome.tabs.sendMessage(recordingTabId, {
-    action: "audioPermission",
+    action: 'audioPermission',
   });
 };
 
 const deleteRecordingFromExtension = async () => {
   chrome.runtime.sendMessage({
-    type: "discard-recording",
-    target: "offscreen",
+    type: 'discard-recording',
+    target: 'offscreen',
   });
 };
 
@@ -452,21 +452,21 @@ async function checkMicrophonePermission() {
   try {
     // Query the permission status for the microphone
     // @ts-ignore
-    const result = await navigator.permissions.query({ name: "microphone" });
+    const result = await navigator.permissions.query({ name: 'microphone' });
 
-    if (result.state === "granted") {
+    if (result.state === 'granted') {
       return true;
     } else {
       return false;
     }
   } catch (error) {
-    console.error("Error checking microphone permission:", error);
+    console.error('Error checking microphone permission:', error);
     return false;
   }
 }
 
 const irregularEvents = async () => {
-  return "Irregular Event received";
+  return 'Irregular Event received';
 };
 
 const dispatchStore = async (request) => {
@@ -477,7 +477,7 @@ const dispatchStore = async (request) => {
     return res;
   } catch (error) {
     console.error(error);
-    return "Action Failed";
+    return 'Action Failed';
   }
 };
 
@@ -495,7 +495,7 @@ const startInstantReplay = () => {
   const currentActiveTabId = store.getState().currentActiveTabId;
 
   chrome.tabs.sendMessage(currentActiveTabId, {
-    action: "instantRecording",
+    action: 'instantRecording',
   });
 };
 
@@ -523,7 +523,7 @@ const showInstantReplay = () => {
         ) || [];
       console.log({ allEvents, now, replayDuration, replayDurationEvents });
       chrome.tabs.sendMessage(tabs[0].id, {
-        action: "showInstantReplayPlayer",
+        action: 'showInstantReplayPlayer',
         data: replayDurationEvents,
       });
     }

@@ -97,7 +97,7 @@ function ScreenshotSelection(props) {
             pointerEvents: 'none', // Ensure this doesn't interfere with selection
           }}
         ></div>
-        {pointerEvents === 'none' && (
+        {pointerEvents === 'none' && props.delay > 0 && (
           <div
             style={{
               position: 'absolute',
