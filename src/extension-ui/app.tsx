@@ -14,10 +14,8 @@ import { ModeEnum } from '../enums/ModeEnums.enum';
 
 import InAppLogin from './pages/in-app-login';
 import ExtensionCapturing from './pages/extension-capturing';
-import { reduxStore } from '../utils/redux-store.util';
-import { STORE_TOKEN } from '../store/actions';
 import { checkForTokenExpire } from '../utils/api-fallback';
-import localstorage from '../utils/localstorage';
+import localStorage from '../utils/localstorage';
 
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>('');
@@ -26,12 +24,8 @@ const App = () => {
 
   useEffect(() => {
     const handleAuth = async () => {
-      const accessToken: any = await localstorage.get('accessToken');
+      const accessToken: any = await localStorage.get('accessToken');
       if (accessToken) {
-        reduxStore.dispatch({
-          type: STORE_TOKEN,
-          payload: accessToken,
-        });
         setAccessToken(accessToken);
         setAuthHeader(accessToken);
       } else {
@@ -43,12 +37,8 @@ const App = () => {
       const messageListener = (message, sender, sendResponse) => {
         if (message.message === 'AUTH_TOKEN') {
           const accessToken = message.token;
-          localstorage.set('accessToken', accessToken);
+          localStorage.set('accessToken', accessToken);
           setAccessToken(accessToken);
-          reduxStore.dispatch({
-            type: STORE_TOKEN,
-            payload: accessToken,
-          });
           setAuthHeader(accessToken);
           sendResponse({ reply: 'Login success' });
         }
@@ -78,7 +68,7 @@ const App = () => {
         : false;
 
       if (isTokenExpired) {
-        localstorage.remove('accessToken');
+        localStorage.remove('accessToken');
         setAccessToken('');
       }
     }
@@ -99,7 +89,7 @@ const App = () => {
         : false;
 
       if (isTokenExpired) {
-        localstorage.remove('accessToken');
+        localStorage.remove('accessToken');
         setAccessToken('');
       }
     }

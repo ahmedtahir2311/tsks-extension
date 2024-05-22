@@ -102,10 +102,6 @@ const sendSettingData = async (data) => {
 
   return resp;
 };
-const getSettingData = async () => {
-  const resp = await query.get('getSettingData');
-  return resp;
-};
 
 const createCheck = async (body) => {
   const resp = await query.post('createCheck', body);
@@ -148,7 +144,6 @@ export {
   stopScreenRecording,
   startFullScreenRecording,
   sendSettingData,
-  getSettingData,
   toggleRecording,
   toggleAudioMic,
   dispatchStore,

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../constants/secrets';
-import localstorage from '../utils/localstorage';
+import localStorage from '../utils/localstorage';
 
 const client = axios.create({
   baseURL: API_BASE_URL,
@@ -15,7 +15,7 @@ export const setAuthHeader = (token) => {
 };
 
 client.interceptors.request.use(async (config) => {
-  let token = await localstorage.get('accessToken');
+  let token = await localStorage.get('accessToken');
 
   if (
     !config?.headers?.common?.Authorization ||

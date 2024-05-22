@@ -10,9 +10,6 @@ export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
 export const STORE_CAPTURING_STATE = 'STORE_CAPTURING_STATE';
 export const SET_RECORDING_MODE = 'SET_RECORDING_MODE';
 export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
-export const PERSONAL_INFO = 'PERSONAL_INFO';
-export const STORE_TOKEN = 'STORE_TOKEN';
-export const EXTENSION_SETTINGS = 'EXTENSION_SETTINGS';
 export const TABS_INFO = 'TABS_INFO';
 
 export const DEVTOOL_CONSOLES = 'DEVTOOL_CONSOLES';
@@ -74,14 +71,6 @@ export const setRecordingMode = (mode) => {
   };
 };
 
-export const setPersonalInfo = (payload) => {
-  return { type: PERSONAL_INFO, payload: payload };
-};
-
-export const setExtensionSettings = (payload) => {
-  return { type: EXTENSION_SETTINGS, payload: payload };
-};
-
 export const recordNewEvent = (event, tabId) => {
   return {
     type: RECORD_NEW_EVENT,
@@ -92,9 +81,6 @@ export const recordNewEvent = (event, tabId) => {
   };
 };
 
-export const setToken = (payload) => {
-  return { type: STORE_TOKEN, payload: payload };
-};
 export const setTabsData = (payload) => {
   return { type: TABS_INFO, payload: payload };
 };
@@ -113,6 +99,4 @@ export const clearDevtools = () => {
 
 export default {
   STORE_CAPTURING_STATE: capturingState,
-  STORE_TOKEN: setToken,
-  PERSONAL_INFO: setPersonalInfo,
 };

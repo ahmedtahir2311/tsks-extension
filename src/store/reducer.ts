@@ -11,9 +11,6 @@ import {
   STORE_CAPTURING_STATE,
   SET_RECORDING_MODE,
   RECORD_NEW_EVENT,
-  PERSONAL_INFO,
-  STORE_TOKEN,
-  EXTENSION_SETTINGS,
   TABS_INFO,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
@@ -38,9 +35,6 @@ const initialState = {
 
   devTools: {},
 
-  accessToken: '',
-  extensionSettings: {},
-  personalInfo: {},
   capturingState: {
     captureTabId: 0,
 
@@ -139,21 +133,6 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         capturingState: { ...state.capturingState, ...action.payload },
-      };
-    case PERSONAL_INFO:
-      return {
-        ...state,
-        personalInfo: action.payload,
-      };
-    case STORE_TOKEN:
-      return {
-        ...state,
-        accessToken: action.payload,
-      };
-    case EXTENSION_SETTINGS:
-      return {
-        ...state,
-        extensionSettings: action.payload,
       };
     case TABS_INFO:
       return {

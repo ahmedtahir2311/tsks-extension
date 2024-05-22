@@ -5,7 +5,7 @@
  */
 
 import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
-import localstorage from '../../../utils/localstorage';
+import localStorage from '../../../utils/localstorage';
 
 export default async function (request, sender, sendResponse) {
   if (![CROSSCHECK_WEBSITE].includes(sender.origin)) {
@@ -13,14 +13,14 @@ export default async function (request, sender, sendResponse) {
   } else {
     try {
       if (request && request.token) {
-        const accessToken = await localstorage.get('accessToken');
+        const accessToken = await localStorage.get('accessToken');
         if (typeof accessToken === 'string') {
           return sendResponse({
             success: true,
             message: 'Already Logged In',
           });
         } else {
-          localstorage.set('accessToken', request.token);
+          localStorage.set('accessToken', request.token);
           chrome.runtime.sendMessage(
             { message: 'AUTH_TOKEN', token: request.token },
             (response) => {

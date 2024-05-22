@@ -4,7 +4,7 @@
  *
  */
 
-import localstorage from '../../../utils/localstorage';
+import localStorage from '../../../utils/localstorage';
 import {
   getExtensionData,
   getPersonalInformation,
@@ -31,7 +31,7 @@ export default async function () {
   });
   await getPersonalInformation();
   await getExtensionData();
-  localstorage.set('location', location);
+  localStorage.set('location', location);
 
   console.log('Extension installed');
 }

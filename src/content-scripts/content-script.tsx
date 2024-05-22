@@ -10,6 +10,7 @@ import { record } from 'rrweb';
 
 import '../assets/injection-main.css';
 import InjectedApp from '../injected-ui/index';
+import localStorage from '../utils/localstorage';
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
@@ -129,16 +130,15 @@ const injectScript = (file, node, cb) => {
     `;
   rootElement.appendChild(style);
 
-  chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
-    const currentDomain = window.location.hostname;
+  const settings: any = (await localStorage.get('settings')) || {};
+  const currentDomain = window.location.hostname;
 
-    if (
-      response.data.instantReplay &&
-      response.data.alwaysEnableUrls.find((url) => url.includes(currentDomain))
-    ) {
-      handleReplayRecording();
-    }
-  });
+  if (
+    settings.instantReplay &&
+    settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+  ) {
+    handleReplayRecording();
+  }
 
   createRoot(rootElement).render(
     <React.StrictMode>
@@ -197,24 +197,20 @@ const handleStopReplayRecording = () => {
   stopFunction = null;
 };
 
-const checkForInstantRecording = () => {
-  chrome.runtime.sendMessage({ action: 'getSettingData' }, function (response) {
-    const currentDomain = window.location.hostname;
+const checkForInstantRecording = async () => {
+  const settings: any = (await localStorage.get('settings')) || {};
 
-    if (
-      response?.data?.instantReplay &&
-      response?.data?.alwaysEnableUrls.find((url) =>
-        url.includes(currentDomain)
-      )
-    ) {
-      !stopFunction && handleReplayRecording();
-    } else if (
-      !response?.data?.instantReplay ||
-      !response?.data?.alwaysEnableUrls.find((url) =>
-        url.includes(currentDomain)
-      )
-    ) {
-      stopFunction && handleStopReplayRecording();
-    }
-  });
+  const currentDomain = window.location.hostname;
+
+  if (
+    settings.instantReplay &&
+    settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+  ) {
+    !stopFunction && handleReplayRecording();
+  } else if (
+    !settings.instantReplay ||
+    !settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+  ) {
+    stopFunction && handleStopReplayRecording();
+  }
 };

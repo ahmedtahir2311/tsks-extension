@@ -1,5 +1,6 @@
 import { recordNewEvent } from '../../../store/actions';
 import store from '../../../store/store';
+import localStorage from '../../../utils/localstorage';
 
 const startInstantReplay = () => {
   const currentActiveTabId = store.getState().currentActiveTabId;
@@ -13,14 +14,14 @@ const recordInstantReplayEvent = (request, sender) => {
   store.dispatch(recordNewEvent(request.event, sender.tab.id));
 };
 
-const showInstantReplay = () => {
+export const showInstantReplay = async () => {
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
       const allEvents = store.getState().instantReplays[tabs[0].id];
+      const settings: any = (await localStorage.get('settings')) || {};
       const now = Date.now();
-      const replayDuration =
-        store.getState()?.extensionSettings?.replayDuration;
+      const replayDuration = settings?.replayDuration;
       const replayDurationEvents =
         allEvents?.filter(
           (event) =>
@@ -38,6 +39,5 @@ const showInstantReplay = () => {
 
 export default {
   recordInstantReplayEvent,
-  showInstantReplay,
   startInstantReplay,
 };

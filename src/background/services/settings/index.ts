@@ -1,22 +1,15 @@
 import { API_BASE_URL } from '../../../constants/secrets';
-import { setExtensionSettings, setPersonalInfo } from '../../../store/actions';
 import store from '../../../store/store';
-import localstorage from '../../../utils/localstorage';
+import localStorage from '../../../utils/localstorage';
 
 export const sendSettingData = async (request, sender) => {
-  return await store.dispatch(setExtensionSettings(request.data));
-};
-
-export const getSettingData = async (request, sender) => {
-  const states = store.getState();
-  return await states.extensionSettings;
+  return await localStorage.set('settings', request.data);
 };
 
 export const getExtensionData = async () => {
   try {
-    const states = store.getState();
-    const token = await localstorage.get('accessToken');
-    const AuthorizationToken = token || states.accessToken;
+    const token = await localStorage.get('accessToken');
+    const AuthorizationToken = token;
 
     if (!AuthorizationToken) {
       return;
@@ -40,7 +33,7 @@ export const getExtensionData = async () => {
     );
     const responseData = await res.json();
     if (res.ok && responseData?.extension) {
-      store.dispatch(setExtensionSettings(responseData?.extension));
+      await localStorage.set('settings', responseData?.extension);
 
       return responseData?.extension;
     } else {
@@ -56,9 +49,8 @@ export const getExtensionData = async () => {
 
 export const getPersonalInformation = async () => {
   try {
-    const states = store.getState();
-    const token = await localstorage.get('accessToken');
-    const AuthorizationToken = token || states.accessToken;
+    const token = await localStorage.get('accessToken');
+    const AuthorizationToken = token;
 
     if (!AuthorizationToken) {
       return;
@@ -79,11 +71,8 @@ export const getPersonalInformation = async () => {
     });
     const responseData = await res.json();
     if (res.ok && responseData?.user) {
-      store.dispatch(
-        setPersonalInfo({
-          ...responseData?.user,
-        })
-      );
+      await localStorage.set('personalInfo', responseData?.user);
+
       return responseData?.user;
     } else {
       const errorMessage: any =

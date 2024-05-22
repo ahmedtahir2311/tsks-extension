@@ -1,14 +1,14 @@
 import { API_BASE_URL } from '../../../constants/secrets';
 import { clearDevtools, setRecordingTabId } from '../../../store/actions';
 import store from '../../../store/store';
-import localstorage from '../../../utils/localstorage';
+import localStorage from '../../../utils/localstorage';
 
 export const createCheck = async (request, sender) => {
   try {
     const states = store.getState();
-    const extensionSetting = states?.extensionSettings || {};
+    const settings: any = (await localStorage.get('settings')) || {};
     const { tabs = [], devTools = {} } = states;
-    const recordDevTools = extensionSetting.devtoolsRecording;
+    const recordDevTools = settings.devtoolsRecording;
 
     let devtools = devTools;
 
@@ -25,8 +25,8 @@ export const createCheck = async (request, sender) => {
     }
 
     const location = await getLocation();
-    const token = await localstorage.get('accessToken');
-    const AuthorizationToken = token || states.accessToken;
+    const token = await localStorage.get('accessToken');
+    const AuthorizationToken = token;
     const headers = {
       'Content-Type': 'application/json',
     };
@@ -55,7 +55,7 @@ export const createCheck = async (request, sender) => {
         resumeTimes: request.data.resumeTimes,
         startTime: request.data.startTime,
         endTime: request.data.endTime,
-        shouldCreatePublicLink: extensionSetting.linkType === 'Public',
+        shouldCreatePublicLink: settings.linkType === 'Public',
       }),
       headers: headers,
     });
@@ -77,7 +77,7 @@ export const createCheck = async (request, sender) => {
 
           if (shouldOpenInNextTab) window.open(link, '_blank');
         },
-        args: [responseData?.link, extensionSetting?.openInNewTab || false],
+        args: [responseData?.link, settings?.openInNewTab || false],
       });
 
       return { msg: responseData.msg }; // Return the response if the request was successful
@@ -95,7 +95,7 @@ export const createCheck = async (request, sender) => {
 const getLocation = async () => {
   return new Promise((resolve, reject) => {
     try {
-      localstorage.get('location').then((location) => {
+      localStorage.get('location').then((location) => {
         if (typeof location !== 'string') {
           fetch('http://ip-api.com/json')
             .then((response) => {
@@ -110,7 +110,7 @@ const getLocation = async () => {
               if (city && country) {
                 location = `${city}, ${country}`;
               }
-              localstorage.set('location', location).then(() => {
+              localStorage.set('location', location).then(() => {
                 resolve(location);
                 return;
               });

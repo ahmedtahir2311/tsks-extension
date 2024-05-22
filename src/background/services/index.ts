@@ -25,13 +25,10 @@ import {
   toggleRecording,
   toggleRecordingFromExtension,
 } from './screen-recording/common.recording';
-import {
-  getPersonalInformation,
-  getSettingData,
-  sendSettingData,
-} from './settings';
+import { getPersonalInformation, sendSettingData } from './settings';
 import { createCheck } from './checks';
 import { dispatchStore, getStore } from './store-state';
+import { showInstantReplay } from './instant-replay';
 
 export default {
   captureFullPageScreenshot,
@@ -40,7 +37,7 @@ export default {
   stopScreenRecording,
   discardScreenRecording,
   sendSettingData,
-  getSettingData,
+  showInstantReplay,
   createCheck,
   saveVideo,
   saveVideoForTab,
