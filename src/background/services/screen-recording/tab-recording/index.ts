@@ -1,6 +1,7 @@
 import { capturingState } from '../../../../store/actions';
 
 import store from '../../../../store/store';
+import localStorage from '../../../../utils/localstorage';
 
 export const startScreenRecording = (request, sender) => {
   let recordingTabId = 0;
@@ -44,18 +45,18 @@ export const startScreenRecording = (request, sender) => {
       // { active: true, currentWindow: true },
       async function (tabs) {
         if (tabs.length > 0 && recordingTabId) {
-          const windowId = store.getState().lastActiveWindowId;
           const activeTabId = recordingTabId;
 
           //@ts-ignore
           const streamId = await chrome.tabCapture.getMediaStreamId({
             targetTabId: activeTabId,
           });
+          const enableAudio = await localStorage.get('audio');
           chrome.runtime.sendMessage({
             type: 'start-recording',
             target: 'offscreen',
             data: streamId,
-            enableAudio: request.data.enableAudio,
+            enableAudio,
             activeTabId: activeTabId,
           });
         } else {

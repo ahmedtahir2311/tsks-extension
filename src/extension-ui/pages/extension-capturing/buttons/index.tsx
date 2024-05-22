@@ -8,7 +8,7 @@ import {
   stopRecordingFromExtension,
   submitScreenShotFromExtension,
   submitVideoFromExtension,
-  toggleMicFromExtension,
+  toggleAudioMic,
   toggleRecordingFromExtension,
 } from '../../../../common';
 import { useNavigate } from 'react-router-dom';
@@ -25,24 +25,22 @@ import style from '../style.module.scss';
 import style2 from './style.module.scss';
 
 import Tooltip from '../../../../components/tooltip';
+import localStorage from '../../../../utils/localstorage';
+
 const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
-  const {
-    isRecording,
-    isPaused,
-    isCaptured,
-    isRecorded,
-    enableMic,
-    type,
-    captureTabId,
-  } = states;
+  const { isRecording, isPaused, isCaptured, isRecorded, type, captureTabId } =
+    states;
   const [audioPermission, setAudioPermission] = useState(false);
 
   useEffect(() => {
-    setAudioPermission(enableMic);
-  }, [enableMic]);
+    (async () => {
+      const enableMic: any = await localStorage.get('audio');
+      setAudioPermission(enableMic);
+    })();
+  }, []);
 
   const onDeleteCheck = async () => {
     const lastActiveTabId = captureTabId;
@@ -51,7 +49,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       isRecording: false,
       isPaused: false,
       isRecorded: false,
-      enableMic: false,
       videoURL: '',
       captureTabId: 0,
 
@@ -102,12 +99,10 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   };
 
   const handleAudioPermission = () => {
-    toggleMicFromExtension();
-    setCapturingState((pre) => ({
-      ...pre,
-      enableMic: !audioPermission ? true : false,
-    }));
-    setAudioPermission((pre) => !pre);
+    toggleAudioMic();
+    localStorage.set('audio', !audioPermission).then(() => {
+      setAudioPermission((pre) => !pre);
+    });
   };
 
   const handleDeleteRecording = async () => {
@@ -118,7 +113,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       isRecording: false,
       isPaused: false,
       isRecorded: false,
-      enableMic: false,
       videoURL: '',
 
       //universal

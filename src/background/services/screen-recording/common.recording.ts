@@ -42,7 +42,6 @@ export const saveVideo = async (request, sender) => {
         capturingState({
           isRecording: false,
           isPaused: false,
-          enableMic: false,
           isRecorded: true,
           captureTabId: tabs[0].id,
           videoURL: request?.data,
@@ -76,7 +75,6 @@ export const saveVideoForTab = async (request, sender) => {
     capturingState({
       isRecording: false,
       isPaused: false,
-      enableMic: false,
       isRecorded: true,
       captureTabId: captureTabId,
       videoURL: request?.data,
@@ -104,7 +102,6 @@ export const discardVideo = async (request, sender) => {
         isRecording: false,
         isPaused: false,
         isRecorded: false,
-        enableMic: false,
         videoURL: '',
         captureTabId: 0,
 
@@ -134,7 +131,6 @@ export const recordingStarted = async (request) => {
     store.dispatch(
       capturingState({
         ...store.getState().capturingState,
-        enableMic: request.enableAudio,
       })
     );
 
@@ -218,22 +214,6 @@ export const toggleAudioMic = async () => {
   chrome.runtime.sendMessage({
     type: 'toggle-audio-mic',
     target: 'offscreen',
-  });
-
-  const state = store.getState();
-  const enableMic = state.capturingState.enableMic;
-
-  store.dispatch(
-    capturingState({
-      enableMic: !enableMic,
-    })
-  );
-};
-
-export const toggleMicFromExtension = async () => {
-  const recordingTabId = store.getState().recordingTabId;
-  await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'audioPermission',
   });
 };
 

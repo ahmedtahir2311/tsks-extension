@@ -21,7 +21,6 @@ import {
   submitScreenShotFromExtension,
   submitVideoFromExtension,
   toggleAudioMic,
-  toggleMicFromExtension,
   toggleRecording,
   toggleRecordingFromExtension,
 } from './screen-recording/common.recording';
@@ -49,7 +48,6 @@ export default {
   getStore,
   toggleRecordingFromExtension,
   stopRecordingFromExtension,
-  toggleMicFromExtension,
   submitVideoFromExtension,
   getPersonalInformation,
   submitScreenShotFromExtension,

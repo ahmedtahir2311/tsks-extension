@@ -27,15 +27,13 @@ const callBackgroundService = async (url, body?: {}) => {
   return sendMessageToBackground({ action: url, data: body });
 };
 
-const startScreenRecording = async (enableAudio = null) => {
-  const resp = await query.post('startScreenRecording', { enableAudio });
+const startScreenRecording = async () => {
+  const resp = await query.get('startScreenRecording');
   return resp;
 };
 
-const startFullScreenRecording = async (enableAudio = null) => {
-  const resp = await query.post('startFullScreenRecording', {
-    enableAudio,
-  });
+const startFullScreenRecording = async () => {
+  const resp = await query.get('startFullScreenRecording');
   return resp;
 };
 
@@ -92,10 +90,6 @@ const toggleAudioMic = async () => {
   const resp = await query.get('toggleAudioMic');
   return resp;
 };
-const toggleMicFromExtension = async () => {
-  const resp = await query.get('toggleMicFromExtension');
-  return resp;
-};
 
 const sendSettingData = async (data) => {
   const resp = await query.post('sendSettingData', { ...data });
@@ -150,7 +144,6 @@ export {
   getStore,
   toggleRecordingFromExtension,
   stopRecordingFromExtension,
-  toggleMicFromExtension,
   submitVideoFromExtension,
   showInstantReplay,
   getPersonalInformation,

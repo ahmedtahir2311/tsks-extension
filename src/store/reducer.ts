@@ -36,14 +36,14 @@ const initialState = {
   devTools: {},
 
   capturingState: {
-    captureTabId: 0,
+    // can be moved to localstorage
+    captureTabId: 0, // can be moved to localstorage
 
     //for Recording
-    isRecording: false,
-    isPaused: false,
-    isRecorded: false,
-    enableMic: false,
-    videoURL: '',
+    isRecording: false, // can be moved to localstorage
+    isPaused: false, // can be moved to localstorage
+    isRecorded: false, // can be moved to localstorage
+    videoURL: '', // can be moved to localstorage
 
     //universal
     isDelayed: false,

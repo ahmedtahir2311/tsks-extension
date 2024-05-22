@@ -24,7 +24,7 @@ export async function startDevtoolsCapture(tabId, mode) {
   const settings: any = await localStorage.get('settings');
 
   const isPaused = states.capturingState.isPaused;
-  const enableMic = states.capturingState.enableMic;
+
   const recordDevTools = settings?.devtoolsRecording;
   const recordingToolbar = settings?.recordingToolbar;
 
@@ -49,7 +49,6 @@ export async function startDevtoolsCapture(tabId, mode) {
     capturingState({
       isRecording: isPaused ? false : true,
       captureTabId: tabId,
-      enableMic: enableMic,
       delay: 0,
       isDelayed: false,
       type: 'Recording',
@@ -61,7 +60,6 @@ export async function startDevtoolsCapture(tabId, mode) {
     data: {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
-      enableAudio: enableMic,
       recordingToolbar: recordingToolbar,
     },
   });

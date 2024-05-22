@@ -68,7 +68,7 @@ const receivingResponseBody = async (request, sender) => {
     );
   if (recordToUpdate) {
     // @ts-ignore
-    store.getState().devTools[tabId].networks[recordToUpdate].response =
+    store.getState().devTools[tabId]?.networks?.[recordToUpdate]?.response =
       request?.responseText;
   }
 };

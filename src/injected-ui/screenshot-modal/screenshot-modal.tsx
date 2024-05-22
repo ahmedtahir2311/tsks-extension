@@ -144,7 +144,6 @@ function ScreenshotUI(props) {
         isRecording: false,
         isPaused: false,
         isRecorded: false,
-        enableMic: false,
         videoURL: '',
 
         //universal

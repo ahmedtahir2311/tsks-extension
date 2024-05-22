@@ -3,7 +3,6 @@ import {
   startScreenRecording,
 } from '../../../common';
 
-import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
 import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
 
 import style from './screen-recording.module.scss';
@@ -11,6 +10,7 @@ import MicOffIcon from '../../../assets/icons/mic-off-icon';
 import { useEffect, useState } from 'react';
 import MicOnIcon from '../../../assets/icons/mic-icon';
 import Tooltip from '../../../components/tooltip';
+import localStorage from '../../../utils/localstorage';
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -20,9 +20,11 @@ const Index = ({ isSelecting }) => {
     navigator.permissions
       // @ts-ignore
       .query({ name: 'microphone' })
-      .then(function (result) {
+      .then(async function (result) {
         if (result.state === 'granted') {
           setAudioPermission(true);
+          const audio: any = await localStorage.get('audio');
+          setEnableAudio(audio);
         } else {
           setAudioPermission(false);
         }
@@ -30,6 +32,19 @@ const Index = ({ isSelecting }) => {
       .catch((err) => {
         console.error(err);
       });
+
+    const audioListener = (changes) => {
+      for (let [key, { newValue }] of Object.entries(changes)) {
+        if (key === 'audio') {
+          setEnableAudio(newValue);
+        }
+      }
+    };
+
+    chrome.storage.onChanged.addListener(audioListener);
+    () => {
+      chrome.storage.onChanged.removeListener(audioListener);
+    };
   }, []);
 
   return (
@@ -57,7 +72,9 @@ const Index = ({ isSelecting }) => {
                 url: chrome.runtime.getURL('permissions.html'),
               });
             } else {
-              setEnableAudio(!enableAudio);
+              localStorage.set('audio', !enableAudio).then(() => {
+                setEnableAudio(!enableAudio);
+              });
             }
           }}
         >
@@ -69,9 +86,7 @@ const Index = ({ isSelecting }) => {
       <div className={style.buttonsGroup}>
         <button
           className={style.button}
-          onClick={() =>
-            startScreenRecording(enableAudio).then(() => window.close())
-          }
+          onClick={() => startScreenRecording().then(() => window.close())}
         >
           Current Tab
         </button>
@@ -80,9 +95,7 @@ const Index = ({ isSelecting }) => {
           style={{
             borderLeft: '1px solid #2A2C33',
           }}
-          onClick={() =>
-            startFullScreenRecording(enableAudio).then(() => window.close())
-          }
+          onClick={() => startFullScreenRecording().then(() => window.close())}
         >
           Full Screen
         </button>

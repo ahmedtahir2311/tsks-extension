@@ -1,3 +1,5 @@
+import localStorage from '../../../../utils/localstorage';
+
 export const startFullScreenRecording = async (request, sender) => {
   //@ts-ignore
   const existingContexts = await chrome.runtime.getContexts({});
@@ -12,10 +14,10 @@ export const startFullScreenRecording = async (request, sender) => {
       justification: 'Recording from chrome.tabCapture API',
     });
   }
-
+  const enableAudio = await localStorage.get('audio');
   chrome.runtime.sendMessage({
     type: 'start-desktop-recording',
     target: 'offscreen',
-    enableAudio: request.data.enableAudio,
+    enableAudio,
   });
 };

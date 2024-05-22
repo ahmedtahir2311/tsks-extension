@@ -144,7 +144,6 @@ function VideoUI(props) {
         isRecording: false,
         isPaused: false,
         isRecorded: false,
-        enableMic: false,
         videoURL: '',
         captureTabId: 0,
 
