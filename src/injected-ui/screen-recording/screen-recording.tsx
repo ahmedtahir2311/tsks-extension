@@ -1,21 +1,25 @@
-import { useState, useEffect, useMemo } from 'react';
-import Draggable from 'react-draggable';
+import { useState, useEffect, useMemo } from "react";
+import Draggable from "react-draggable";
 
 import {
   stopScreenRecording,
   toggleAudioMic,
   toggleRecording,
-} from '../../common';
+} from "../../common";
 
-import DragDropIcon from '../../assets/icons/drag-drop-icon';
-import MicOffIcon from '../../assets/icons/mic-off-icon';
-import PausePurpleIcon from '../../assets/icons/pause-purple-icon';
-import ResumeIcon from '../../assets/icons/resume';
-import StopRedIcon from '../../assets/icons/stop-red-icon';
+import DragDropIcon from "../../assets/icons/drag-drop-icon";
+import MicOffIcon from "../../assets/icons/mic-off-icon";
+import PausePurpleIcon from "../../assets/icons/pause-purple-icon";
+import ResumeIcon from "../../assets/icons/resume";
+import StopRedIcon from "../../assets/icons/stop-red-icon";
 
-import MicOnIcon from '../../assets/icons/mic-icon';
-import Tooltip from '../../components/tooltip';
-import localStorage from '../../utils/localstorage';
+import MicOnIcon from "../../assets/icons/mic-icon";
+import Tooltip from "../../components/tooltip";
+import localStorage from "../../utils/localstorage";
+
+interface Change {
+  newValue: boolean; // Replace 'any' with the actual type of newValue if known
+}
 
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -24,21 +28,21 @@ function ScreenRecording(props) {
 
   useEffect(() => {
     (async () => {
-      const audio: any = await localStorage.get('audio');
+      const audio: any = await localStorage.get("audio");
       setAudioPermission(audio);
     })();
     setIsActive(props.initialIsActive);
     setSeconds(props.initialSeconds);
-    const audioListener = (changes) => {
+    const audioListener = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
-        if (key === 'audio') {
+        if (key === "audio") {
           setAudioPermission(newValue);
         }
       }
     };
 
     chrome.storage.onChanged.addListener(audioListener);
-    () => {
+    return () => {
       chrome.storage.onChanged.removeListener(audioListener);
     };
   }, [props]);
@@ -70,7 +74,7 @@ function ScreenRecording(props) {
   const handleAudioPermission = () => {
     toggleAudioMic();
     const newAudioPermission = !audioPermission;
-    localStorage.set('audio', newAudioPermission).then(() => {
+    localStorage.set("audio", newAudioPermission).then(() => {
       setAudioPermission(newAudioPermission);
     });
   };
@@ -78,16 +82,16 @@ function ScreenRecording(props) {
   const screenRecordingTime = useMemo(() => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds
+    return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
       .toString()
-      .padStart(2, '0')}`;
+      .padStart(2, "0")}`;
   }, [seconds]);
 
   const handleMessage = (message, sender, sendResponse) => {
-    if (message.action === 'toggleRecording') {
+    if (message.action === "toggleRecording") {
       handlePause();
     }
-    if (message.action === 'stopRecording') {
+    if (message.action === "stopRecording") {
       handleStopRecording();
     }
   };
@@ -98,37 +102,37 @@ function ScreenRecording(props) {
   }, []);
 
   return (
-    <Draggable handle=".drag-handle" bounds={'body'}>
+    <Draggable handle=".drag-handle" bounds={"body"}>
       <div
-        className={'is_recording_container'}
+        className={"is_recording_container"}
         style={{
           opacity: !props.recordingToolbar ? 0 : 1,
-          pointerEvents: !props.recordingToolbar ? 'none' : 'all',
+          pointerEvents: !props.recordingToolbar ? "none" : "all",
         }}
       >
-        <div className={`${'recording_icons'} drag-handle ${'drag_icon'}`}>
+        <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
           <DragDropIcon />
         </div>
-        <div className={'recording_icons'} onClick={handlePause}>
-          <Tooltip text={isActive ? 'Pause' : 'Resume'}>
+        <div className={"recording_icons"} onClick={handlePause}>
+          <Tooltip text={isActive ? "Pause" : "Resume"}>
             {isActive ? <PausePurpleIcon /> : <ResumeIcon />}
           </Tooltip>
         </div>
-        <div className={'recording_icons'} onClick={handleStopRecording}>
+        <div className={"recording_icons"} onClick={handleStopRecording}>
           <Tooltip text="Stop">
             <StopRedIcon />
           </Tooltip>
         </div>
-        <div className={'recording_icons'}>{screenRecordingTime}</div>
-        <div className={'straightLine'}></div>
-        <div className={'recording_icons'} onClick={handleAudioPermission}>
+        <div className={"recording_icons"}>{screenRecordingTime}</div>
+        <div className={"straightLine"}></div>
+        <div className={"recording_icons"} onClick={handleAudioPermission}>
           {audioPermission ? (
             <Tooltip text="Mute">
-              <MicOnIcon isWhite={true} />{' '}
+              <MicOnIcon isWhite={true} />{" "}
             </Tooltip>
           ) : (
             <Tooltip text="Unmute">
-              <MicOffIcon />{' '}
+              <MicOffIcon />{" "}
             </Tooltip>
           )}
         </div>

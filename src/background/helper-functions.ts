@@ -1,8 +1,8 @@
-import { setTabsData } from '../store/actions';
+import { setTabsData } from "../store/actions";
 
-import store from '../store/store';
-import { stopDevtoolsCapture } from './scripts';
-import { receivingRequest } from './services/devtools';
+import store from "../store/store";
+import { stopDevtoolsCapture } from "./scripts";
+import { receivingRequest } from "./services/devtools";
 
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
@@ -44,7 +44,11 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
       endTime: new Date().getTime(),
     };
 
-    receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
+    receivingRequest({
+      data: tabRequests,
+      tabId: responseDetails.tabId,
+      tabURL: responseDetails.initiator,
+    });
   }
 };
 
@@ -53,8 +57,8 @@ export const getAndStoreBasicData = async (change?: boolean) => {
   chrome.tabs.query(queryOptions, async ([tab]) => {
     if (
       tab &&
-      !tab?.url?.startsWith('chrome://') &&
-      !tab?.url?.startsWith('https://chrome.google.com/webstore')
+      !tab?.url?.startsWith("chrome://") &&
+      !tab?.url?.startsWith("https://chrome.google.com/webstore")
     ) {
       const currentActiveTabId = store.getState().currentActiveTabId;
       const lastActiveTabId = store.getState().lastActiveTabId;
@@ -77,27 +81,27 @@ export async function injectContentScript(tabId: number) {
       .executeScript({
         target: { tabId: tabId },
         func: () => {
-          return window.hasOwnProperty('crosscheckExtensionCSLoaded');
+          return window.hasOwnProperty("crosscheckExtensionCSLoaded");
         },
       })
       .then((results) => {
         // Check if the script is already loaded based on the results
         if (results[0].result) {
-          console.warn('Content script already injected.');
+          console.warn("Content script already injected.");
         } else {
-          console.log('Injecting content script.');
+          console.log("Injecting content script.");
           // If not loaded, inject the content script
           chrome.scripting.executeScript({
             target: { tabId: tabId },
-            files: ['assets/content-script.tsx-loader.js'],
+            files: ["assets/content-script.tsx-loader.js"],
           });
         }
       })
       .catch((error) => {
-        console.error('Error injecting content script: ', error);
+        console.error("Error injecting content script: ", error);
       });
   } catch (error) {
-    console.error('Error injecting content script: ', error);
+    console.error("Error injecting content script: ", error);
   }
 }
 
@@ -106,7 +110,7 @@ export const removeRecordingFromTabs = async () => {
     tabs.forEach(async (tab) => {
       stopDevtoolsCapture(tab.id);
       await chrome.tabs.sendMessage(tab.id, {
-        action: 'reset',
+        action: "reset",
         data: {},
       });
     });

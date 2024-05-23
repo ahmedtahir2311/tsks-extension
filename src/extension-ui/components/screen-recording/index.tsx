@@ -1,17 +1,20 @@
 import {
   startFullScreenRecording,
   startScreenRecording,
-} from '../../../common';
+} from "../../../common";
 
-import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
+import ScreenRecordingIcon from "../../../assets/icons/screen-recording.svg";
 
-import style from './screen-recording.module.scss';
-import MicOffIcon from '../../../assets/icons/mic-off-icon';
-import { useEffect, useState } from 'react';
-import MicOnIcon from '../../../assets/icons/mic-icon';
-import Tooltip from '../../../components/tooltip';
-import localStorage from '../../../utils/localstorage';
+import style from "./screen-recording.module.scss";
+import MicOffIcon from "../../../assets/icons/mic-off-icon";
+import { useEffect, useState } from "react";
+import MicOnIcon from "../../../assets/icons/mic-icon";
+import Tooltip from "../../../components/tooltip";
+import localStorage from "../../../utils/localstorage";
 
+interface Change {
+  newValue: boolean; // Replace 'any' with the actual type of newValue if known
+}
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
@@ -19,11 +22,11 @@ const Index = ({ isSelecting }) => {
   useEffect(() => {
     navigator.permissions
       // @ts-ignore
-      .query({ name: 'microphone' })
+      .query({ name: "microphone" })
       .then(async function (result) {
-        if (result.state === 'granted') {
+        if (result.state === "granted") {
           setAudioPermission(true);
-          const audio: any = await localStorage.get('audio');
+          const audio: any = await localStorage.get("audio");
           setEnableAudio(audio);
         } else {
           setAudioPermission(false);
@@ -33,9 +36,9 @@ const Index = ({ isSelecting }) => {
         console.error(err);
       });
 
-    const audioListener = (changes) => {
+    const audioListener = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
-        if (key === 'audio') {
+        if (key === "audio") {
           setEnableAudio(newValue);
         }
       }
@@ -52,9 +55,9 @@ const Index = ({ isSelecting }) => {
       <div className={style.titleContainer}>
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
           }}
         >
           <img src={ScreenRecordingIcon} />
@@ -63,22 +66,22 @@ const Index = ({ isSelecting }) => {
 
         <div
           style={{
-            cursor: 'pointer',
-            display: isSelecting ? 'none' : 'block',
+            cursor: "pointer",
+            display: isSelecting ? "none" : "block",
           }}
           onClick={() => {
             if (!audioPermission) {
               chrome.tabs.create({
-                url: chrome.runtime.getURL('permissions.html'),
+                url: chrome.runtime.getURL("permissions.html"),
               });
             } else {
-              localStorage.set('audio', !enableAudio).then(() => {
+              localStorage.set("audio", !enableAudio).then(() => {
                 setEnableAudio(!enableAudio);
               });
             }
           }}
         >
-          <Tooltip text={audioPermission && enableAudio ? 'Unmute' : 'Mute'}>
+          <Tooltip text={audioPermission && enableAudio ? "Unmute" : "Mute"}>
             {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
           </Tooltip>
         </div>
@@ -93,7 +96,7 @@ const Index = ({ isSelecting }) => {
         <button
           className={style.button}
           style={{
-            borderLeft: '1px solid #2A2C33',
+            borderLeft: "1px solid #2A2C33",
           }}
           onClick={() => startFullScreenRecording().then(() => window.close())}
         >

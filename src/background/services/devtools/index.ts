@@ -3,13 +3,17 @@ import {
   setDevtoolsActions,
   setDevtoolConsoles,
   setDevtoolsNetworks,
-} from '../../../store/actions';
+} from "../../../store/actions";
 
-import store from '../../../store/store';
+import store from "../../../store/store";
 
 export const receivingRequest = async (request) => {
   store.dispatch(
-    setDevtoolsNetworks({ network: request.data, tabId: request.tabId })
+    setDevtoolsNetworks({
+      network: request.data,
+      tabId: request.tabId,
+      tabURL: request.tabURL,
+    })
   );
 };
 
@@ -34,6 +38,7 @@ const consolingLogs = async (request, sender) => {
         data: request.args,
         type: request.type,
         tabId: sender.tab.id,
+        tabURL: sender.tab.url,
       },
     })
   );
@@ -49,6 +54,7 @@ const userActions = async (request, sender) => {
         createdAt: timestamp,
         ...request.details,
         tabId: sender.tab.id,
+        tabURL: sender.tab.url,
       },
     })
   );

@@ -4,42 +4,42 @@
  *
  */
 
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import { record } from 'rrweb';
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { record } from "rrweb";
 
-import '../assets/injection-main.css';
-import InjectedApp from '../injected-ui/index';
-import localStorage from '../utils/localstorage';
+import "../assets/injection-main.css";
+import InjectedApp from "../injected-ui/index";
+import localStorage from "../utils/localstorage";
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
 
 let stopFunction = null;
 
-const contentScriptPort = chrome.runtime.connect({ name: 'devtools' });
+const contentScriptPort = chrome.runtime.connect({ name: "devtools" });
 
 const injectScript = (file, node, cb) => {
-  const scriptId = 'inject-script-id';
+  const scriptId = "inject-script-id";
   if (document.getElementById(scriptId)) {
     cb();
     return;
   }
   const th = document.getElementsByTagName(node)[0];
-  const s = document.createElement('script');
+  const s = document.createElement("script");
   s.id = scriptId;
-  s.setAttribute('type', 'module');
-  s.setAttribute('src', file);
+  s.setAttribute("type", "module");
+  s.setAttribute("src", file);
 
   s.onload = cb;
 
   th.appendChild(s);
 
-  window.addEventListener('message', async (event) => {
+  window.addEventListener("message", async (event) => {
     if (
       event.source === window &&
       event.data.type &&
-      event.data.type !== 'FROM_EXTENSION'
+      event.data.type !== "FROM_EXTENSION"
     ) {
       try {
         contentScriptPort.postMessage(event.data);
@@ -49,16 +49,16 @@ const injectScript = (file, node, cb) => {
 };
 
 (async () => {
-  const shadowHost = document.createElement('crosscheck-ext');
+  const shadowHost = document.createElement("crosscheck-ext");
   document.body.appendChild(shadowHost);
 
   if (!shadowHost.shadowRoot) {
-    shadowHost.attachShadow({ mode: 'open' });
+    shadowHost.attachShadow({ mode: "open" });
   }
 
   const rootElement = shadowHost.shadowRoot;
 
-  const style = document.createElement('style');
+  const style = document.createElement("style");
   style.textContent = `
       @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
   
@@ -130,7 +130,7 @@ const injectScript = (file, node, cb) => {
     `;
   rootElement.appendChild(style);
 
-  const settings: any = (await localStorage.get('settings')) || {};
+  const settings: any = (await localStorage.get("settings")) || {};
   const currentDomain = window.location.hostname;
 
   if (
@@ -148,31 +148,31 @@ const injectScript = (file, node, cb) => {
 })();
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === 'startDevtoolsCapture') {
+  if (message.action === "startDevtoolsCapture") {
     injectScript(
-      chrome.runtime.getURL('assets/crosscheck-devtools.js'),
-      'body',
+      chrome.runtime.getURL("assets/crosscheck-devtools.js"),
+      "body",
       () => {
         window.postMessage(
           {
-            type: 'FROM_EXTENSION',
+            type: "FROM_EXTENSION",
             action: message.action,
             recordDevTools: message.recordDevTools,
           },
-          '*'
+          "*"
         );
       }
     );
-  } else if (message.action === 'stopDevtoolsCapture') {
+  } else if (message.action === "stopDevtoolsCapture") {
     window.postMessage(
       {
-        type: 'FROM_EXTENSION',
+        type: "FROM_EXTENSION",
         action: message.action,
         recordDevTools: message.recordDevTools,
       },
-      '*'
+      "*"
     );
-  } else if (message.action === 'instantRecording') {
+  } else if (message.action === "instantRecording") {
     checkForInstantRecording();
   }
 });
@@ -181,11 +181,11 @@ const handleReplayRecording = () => {
   stopFunction = record({
     emit: (event) => {
       contentScriptPort.postMessage({
-        action: 'recordInstantReplayEvent',
+        action: "recordInstantReplayEvent",
         event,
       });
     },
-    blockClass: 'rr-block',
+    blockClass: "rr-block",
     maskInputOptions: {
       password: true,
     },
@@ -198,7 +198,7 @@ const handleStopReplayRecording = () => {
 };
 
 const checkForInstantRecording = async () => {
-  const settings: any = (await localStorage.get('settings')) || {};
+  const settings: any = (await localStorage.get("settings")) || {};
 
   const currentDomain = window.location.hostname;
 
@@ -214,3 +214,51 @@ const checkForInstantRecording = async () => {
     stopFunction && handleStopReplayRecording();
   }
 };
+
+/**
+ * isCapturingDevtools = false;
+ *
+ * shouldStopeCapturingDevtools (tabId) =>
+ *
+ * Should stop capturing if (instant replay is off OR OR instant Replay is on and current tab URL is not part of whitelisted domains) AND AND ( devtools capturing is off OR OR Devtools Capturing is On and no video recording is in progress )
+ *
+ */
+
+/**
+ * devtools = {}
+ *
+ * start storing url of the originated website along with the timestamp in each item.
+ *
+ * getInstantReplayDevtools (tabId) =>
+ *
+ * Iterate all consoles, networks, actions of the given tab, get replay time from redux and filter only last 2/3/5 minutes devtools data based on timestamp, and check if url in these objects is one of the whitelisted domain.
+ *
+ */
+
+/**
+ * devtools = {}
+ * store new data in devtools
+ *
+ * check if screen recording is in progress. If yes, then just push the new data. if trimmed then filter the data based on the timestamp.
+ * else if screen recording is not in progress. then it is coming from instant replay so, filter the previously stored data such that it should be in instant replay time ( 2/3/5 minutes ) and the URL of the event should be in our whitelisted domain.
+ *
+ *
+ */
+
+/**
+ * Create Check Devtools
+ *
+ * if tabRecording then get devtools of the given Tab id and send it to the backend.
+ * else if fullScreenRecording then get all devtools and send it to the backend.
+ * else if instantReplay then get all devtools of the given Tab Id. then filter all consoles, networks, actions such that it timestamp is in instant replay time ( 2/3/5 minutes ) and URL is part of whitelisted Domains. && remove all devtools that are outside trimmed values in timestamp.
+ *
+ */
+
+/**
+ * After create-check API is done.
+ * devtools = {}
+ *
+ * if instant replay is off. then clear devtools completely.
+ * else if instant replay is on. Then remove all devtools where consoles, networks, actions, does not include a URL from our whitelisted domains list and also if URL does exists then delete these consoles, networks, actions if timestamp difference is more than instant replay time ( 2/3/5 minutes )
+ *
+ */
