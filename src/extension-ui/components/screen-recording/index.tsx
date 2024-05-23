@@ -1,13 +1,16 @@
-import { showModalByType } from "../../../common";
+import {
+  startFullScreenRecording,
+  startScreenRecording,
+} from '../../../common';
 
-import { ModalActionEnum } from "../../../enums/ModalActionEnum.enum";
-import ScreenRecordingIcon from "../../../assets/icons/screen-recording.svg";
+import ScreenRecordingIcon from '../../../assets/icons/screen-recording.svg';
 
-import style from "./screen-recording.module.scss";
-import MicOffIcon from "../../../assets/icons/mic-off-icon";
-import { useEffect, useState } from "react";
-import MicOnIcon from "../../../assets/icons/mic-icon";
-import Tooltip from "../../../components/tooltip";
+import style from './screen-recording.module.scss';
+import MicOffIcon from '../../../assets/icons/mic-off-icon';
+import { useEffect, useState } from 'react';
+import MicOnIcon from '../../../assets/icons/mic-icon';
+import Tooltip from '../../../components/tooltip';
+import localStorage from '../../../utils/localstorage';
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -16,10 +19,12 @@ const Index = ({ isSelecting }) => {
   useEffect(() => {
     navigator.permissions
       // @ts-ignore
-      .query({ name: "microphone" })
-      .then(function (result) {
-        if (result.state === "granted") {
+      .query({ name: 'microphone' })
+      .then(async function (result) {
+        if (result.state === 'granted') {
           setAudioPermission(true);
+          const audio: any = await localStorage.get('audio');
+          setEnableAudio(audio);
         } else {
           setAudioPermission(false);
         }
@@ -27,6 +32,19 @@ const Index = ({ isSelecting }) => {
       .catch((err) => {
         console.error(err);
       });
+
+    const audioListener = (changes) => {
+      for (let [key, { newValue }] of Object.entries(changes)) {
+        if (key === 'audio') {
+          setEnableAudio(newValue);
+        }
+      }
+    };
+
+    chrome.storage.onChanged.addListener(audioListener);
+    () => {
+      chrome.storage.onChanged.removeListener(audioListener);
+    };
   }, []);
 
   return (
@@ -34,9 +52,9 @@ const Index = ({ isSelecting }) => {
       <div className={style.titleContainer}>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
           }}
         >
           <img src={ScreenRecordingIcon} />
@@ -45,20 +63,22 @@ const Index = ({ isSelecting }) => {
 
         <div
           style={{
-            cursor: "pointer",
-            display: isSelecting ? "none" : "block",
+            cursor: 'pointer',
+            display: isSelecting ? 'none' : 'block',
           }}
           onClick={() => {
             if (!audioPermission) {
               chrome.tabs.create({
-                url: chrome.runtime.getURL("permissions.html"),
+                url: chrome.runtime.getURL('permissions.html'),
               });
             } else {
-              setEnableAudio(!enableAudio);
+              localStorage.set('audio', !enableAudio).then(() => {
+                setEnableAudio(!enableAudio);
+              });
             }
           }}
         >
-          <Tooltip text={audioPermission && enableAudio ? "Unmute" : "Mute"}>
+          <Tooltip text={audioPermission && enableAudio ? 'Unmute' : 'Mute'}>
             {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
           </Tooltip>
         </div>
@@ -66,26 +86,16 @@ const Index = ({ isSelecting }) => {
       <div className={style.buttonsGroup}>
         <button
           className={style.button}
-          onClick={() =>
-            showModalByType(
-              ModalActionEnum.START_SCREEN_RECORDING,
-              enableAudio
-            ).then(() => window.close())
-          }
+          onClick={() => startScreenRecording().then(() => window.close())}
         >
           Current Tab
         </button>
         <button
           className={style.button}
           style={{
-            borderLeft: "1px solid #2A2C33",
+            borderLeft: '1px solid #2A2C33',
           }}
-          onClick={() =>
-            showModalByType(
-              ModalActionEnum.START_FULL_SCREEN_RECORDING,
-              enableAudio
-            ).then(() => window.close())
-          }
+          onClick={() => startFullScreenRecording().then(() => window.close())}
         >
           Full Screen
         </button>

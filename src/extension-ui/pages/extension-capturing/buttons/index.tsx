@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { reduxStore } from '../../../../utils/redux-store.util';
 import { STORE_CAPTURING_STATE } from '../../../../store/actions';
 import { CustomButton } from '../../../../components';
 import {
-  deleteRecordingFromExtension,
+  discardScreenRecording,
   stopRecordingFromExtension,
   submitScreenShotFromExtension,
   submitVideoFromExtension,
-  toggleMicFromExtension,
+  toggleAudioMic,
   toggleRecordingFromExtension,
 } from '../../../../common';
 import { useNavigate } from 'react-router-dom';
@@ -23,26 +23,24 @@ import StopRedIcon from '../../../../assets/icons/stop-red-icon';
 
 import style from '../style.module.scss';
 import style2 from './style.module.scss';
-import { toast } from 'react-toastify';
+
 import Tooltip from '../../../../components/tooltip';
+import localStorage from '../../../../utils/localstorage';
+
 const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
-  const {
-    isRecording,
-    isPaused,
-    isCaptured,
-    isRecorded,
-    enableMic,
-    type,
-    captureTabId,
-  } = states;
+  const { isRecording, isPaused, isCaptured, isRecorded, type, captureTabId } =
+    states;
   const [audioPermission, setAudioPermission] = useState(false);
 
   useEffect(() => {
-    setAudioPermission(enableMic);
-  }, [enableMic]);
+    (async () => {
+      const enableMic: any = await localStorage.get('audio');
+      setAudioPermission(enableMic);
+    })();
+  }, []);
 
   const onDeleteCheck = async () => {
     const lastActiveTabId = captureTabId;
@@ -51,7 +49,6 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
       isRecording: false,
       isPaused: false,
       isRecorded: false,
-      enableMic: false,
       videoURL: '',
       captureTabId: 0,
 
@@ -102,23 +99,20 @@ const Buttons = ({ setCapturingState, states, setIsActive, isActive }) => {
   };
 
   const handleAudioPermission = () => {
-    toggleMicFromExtension();
-    setCapturingState((pre) => ({
-      ...pre,
-      enableMic: !audioPermission ? true : false,
-    }));
-    setAudioPermission((pre) => !pre);
+    toggleAudioMic();
+    localStorage.set('audio', !audioPermission).then(() => {
+      setAudioPermission((pre) => !pre);
+    });
   };
 
   const handleDeleteRecording = async () => {
-    await deleteRecordingFromExtension();
+    await discardScreenRecording();
 
     const initialState = {
       //for Recording
       isRecording: false,
       isPaused: false,
       isRecorded: false,
-      enableMic: false,
       videoURL: '',
 
       //universal

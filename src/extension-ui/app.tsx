@@ -1,36 +1,31 @@
-import { useEffect, useState } from "react";
-import { Route, MemoryRouter as Router, Routes } from "react-router-dom";
+import { useEffect, useState } from 'react';
+import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
 
-import Home from "./pages/home/home";
-import Login from "./pages/login";
-import Setting from "./pages/setting";
+import Home from './pages/home/home';
+import Login from './pages/login';
+import Setting from './pages/setting';
 
-import { setAuthHeader } from "../api/axios-config";
-import { getExtensionData } from "../api/v1/api-services";
+import { setAuthHeader } from '../api/axios-config';
+import { getExtensionData } from '../api/v1/api-services';
 
-import style from "./extension-menu.module.scss";
-import { getPersonalInformation, sendSettingData } from "../common";
-import { ModeEnum } from "../enums/ModeEnums.enum";
-import { storeToken } from "../utils/access-token-util";
-import InAppLogin from "./pages/in-app-login";
-import ExtensionCapturing from "./pages/extension-capturing";
-import { reduxStore } from "../utils/redux-store.util";
-import { STORE_TOKEN } from "../store/actions";
-import { checkForTokenExpire } from "../utils/api-fallback";
+import style from './extension-menu.module.scss';
+import { getPersonalInformation, sendSettingData } from '../common';
+import { ModeEnum } from '../enums/ModeEnums.enum';
+
+import InAppLogin from './pages/in-app-login';
+import ExtensionCapturing from './pages/extension-capturing';
+import { checkForTokenExpire } from '../utils/api-fallback';
+import localStorage from '../utils/localstorage';
 
 const App = () => {
-  const [accessToken, setAccessToken] = useState<string>("");
+  const [accessToken, setAccessToken] = useState<string>('');
   const [extensionData, setExtensionData] = useState(null);
   const [isManualAuth, setIsManualAuth] = useState<boolean>(false);
 
   useEffect(() => {
     const handleAuth = async () => {
-      const accessToken: any = await storeToken.get();
+      const accessToken: any = await localStorage.get('accessToken');
       if (accessToken) {
-        reduxStore.dispatch({
-          type: STORE_TOKEN,
-          payload: accessToken,
-        });
         setAccessToken(accessToken);
         setAuthHeader(accessToken);
       } else {
@@ -40,16 +35,12 @@ const App = () => {
 
     const handleTokenRetrieval = async () => {
       const messageListener = (message, sender, sendResponse) => {
-        if (message.message === "AUTH_TOKEN") {
+        if (message.message === 'AUTH_TOKEN') {
           const accessToken = message.token;
-          storeToken.set(accessToken);
+          localStorage.set('accessToken', accessToken);
           setAccessToken(accessToken);
-          reduxStore.dispatch({
-            type: STORE_TOKEN,
-            payload: accessToken,
-          });
           setAuthHeader(accessToken);
-          sendResponse({ reply: "Login success" });
+          sendResponse({ reply: 'Login success' });
         }
         return true;
       };
@@ -77,8 +68,8 @@ const App = () => {
         : false;
 
       if (isTokenExpired) {
-        storeToken.remove();
-        setAccessToken("");
+        localStorage.remove('accessToken');
+        setAccessToken('');
       }
     }
   };
@@ -98,14 +89,23 @@ const App = () => {
         : false;
 
       if (isTokenExpired) {
-        storeToken.remove();
-        setAccessToken("");
+        localStorage.remove('accessToken');
+        setAccessToken('');
       }
     }
   };
 
   return (
     <div className={style.body}>
+      {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT && (
+        <button
+          onClick={() => {
+            chrome.runtime.reload();
+          }}
+        >
+          reload extension
+        </button>
+      )}
       <Router>
         <Routes>
           {accessToken ? (

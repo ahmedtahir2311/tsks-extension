@@ -9,6 +9,7 @@ import {
   clearDevtools,
 } from '../store/actions';
 import store from '../store/store';
+import localStorage from '../utils/localstorage';
 
 import {
   processRequestDetails,
@@ -18,13 +19,14 @@ import {
 
 let networkListeners = {};
 
-export function startDevtoolsCapture(tabId, mode) {
+export async function startDevtoolsCapture(tabId, mode) {
   const states = store.getState();
+  const settings: any = await localStorage.get('settings');
 
   const isPaused = states.capturingState.isPaused;
-  const enableMic = states.capturingState.enableMic;
-  const recordDevTools = states.extensionSettings.devtoolsRecording;
-  const recordingToolbar = states.extensionSettings.recordingToolbar;
+
+  const recordDevTools = settings?.devtoolsRecording;
+  const recordingToolbar = settings?.recordingToolbar;
 
   if (!store.getState().isScreenCaptureOn) {
     store.dispatch(setScreenCaptureOn(true));
@@ -47,7 +49,6 @@ export function startDevtoolsCapture(tabId, mode) {
     capturingState({
       isRecording: isPaused ? false : true,
       captureTabId: tabId,
-      enableMic: enableMic,
       delay: 0,
       isDelayed: false,
       type: 'Recording',
@@ -59,7 +60,6 @@ export function startDevtoolsCapture(tabId, mode) {
     data: {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
-      enableAudio: enableMic,
       recordingToolbar: recordingToolbar,
     },
   });
@@ -70,9 +70,9 @@ export function startDevtoolsCapture(tabId, mode) {
   });
 }
 
-export function stopDevtoolsCapture(tabId) {
-  const states = store.getState();
-  const recordDevTools = states.extensionSettings.devtoolsRecording;
+export async function stopDevtoolsCapture(tabId) {
+  const settings: any = await localStorage.get('settings');
+  const recordDevTools = settings.devtoolsRecording;
   recordDevTools && removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
   store.dispatch(setRecordingStartTime(null));

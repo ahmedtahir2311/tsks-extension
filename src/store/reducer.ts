@@ -11,15 +11,12 @@ import {
   STORE_CAPTURING_STATE,
   SET_RECORDING_MODE,
   RECORD_NEW_EVENT,
-  PERSONAL_INFO,
-  STORE_TOKEN,
-  EXTENSION_SETTINGS,
   TABS_INFO,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
   DEVTOOL_NETWORKS,
-} from "./actions";
+} from './actions';
 
 const initialState = {
   recordingMode: null,
@@ -38,28 +35,25 @@ const initialState = {
 
   devTools: {},
 
-  accessToken: "",
-  extensionSettings: {},
-  personalInfo: {},
   capturingState: {
-    captureTabId: 0,
+    // can be moved to localstorage
+    captureTabId: 0, // can be moved to localstorage
 
     //for Recording
-    isRecording: false,
-    isPaused: false,
-    isRecorded: false,
-    enableMic: false,
-    videoURL: "",
+    isRecording: false, // can be moved to localstorage
+    isPaused: false, // can be moved to localstorage
+    isRecorded: false, // can be moved to localstorage
+    videoURL: '', // can be moved to localstorage
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: "",
+    type: '',
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: "",
+    capturedUrl: '',
   },
 };
 
@@ -71,8 +65,6 @@ function appReducer(state = initialState, action) {
         state.instantReplays?.[action.payload.tabId]?.filter((event) => {
           return event?.timestamp && now - event.timestamp <= 300000; // Hard coded 5 minutes limit
         }) || [];
-
-      console.log({ updatedEvents });
 
       return {
         ...state,
@@ -141,21 +133,6 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         capturingState: { ...state.capturingState, ...action.payload },
-      };
-    case PERSONAL_INFO:
-      return {
-        ...state,
-        personalInfo: action.payload,
-      };
-    case STORE_TOKEN:
-      return {
-        ...state,
-        accessToken: action.payload,
-      };
-    case EXTENSION_SETTINGS:
-      return {
-        ...state,
-        extensionSettings: action.payload,
       };
     case TABS_INFO:
       return {

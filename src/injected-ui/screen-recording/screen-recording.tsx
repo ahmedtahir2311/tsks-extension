@@ -1,7 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import Draggable from 'react-draggable';
 
-import { showModalByType, toggleAudioMic, toggleRecording } from '../../common';
+import {
+  stopScreenRecording,
+  toggleAudioMic,
+  toggleRecording,
+} from '../../common';
 
 import DragDropIcon from '../../assets/icons/drag-drop-icon';
 import MicOffIcon from '../../assets/icons/mic-off-icon';
@@ -11,6 +15,7 @@ import StopRedIcon from '../../assets/icons/stop-red-icon';
 
 import MicOnIcon from '../../assets/icons/mic-icon';
 import Tooltip from '../../components/tooltip';
+import localStorage from '../../utils/localstorage';
 
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -18,9 +23,24 @@ function ScreenRecording(props) {
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
+    (async () => {
+      const audio: any = await localStorage.get('audio');
+      setAudioPermission(audio);
+    })();
     setIsActive(props.initialIsActive);
-    setAudioPermission(props.enableAudio);
     setSeconds(props.initialSeconds);
+    const audioListener = (changes) => {
+      for (let [key, { newValue }] of Object.entries(changes)) {
+        if (key === 'audio') {
+          setAudioPermission(newValue);
+        }
+      }
+    };
+
+    chrome.storage.onChanged.addListener(audioListener);
+    () => {
+      chrome.storage.onChanged.removeListener(audioListener);
+    };
   }, [props]);
 
   useEffect(() => {
@@ -38,7 +58,7 @@ function ScreenRecording(props) {
   }, [isActive, seconds]);
 
   const handleStopRecording = () => {
-    showModalByType('stopScreenRecording');
+    stopScreenRecording();
     props.reset();
   };
 
@@ -49,8 +69,10 @@ function ScreenRecording(props) {
 
   const handleAudioPermission = () => {
     toggleAudioMic();
-
-    setAudioPermission((pre) => !pre);
+    const newAudioPermission = !audioPermission;
+    localStorage.set('audio', newAudioPermission).then(() => {
+      setAudioPermission(newAudioPermission);
+    });
   };
 
   const screenRecordingTime = useMemo(() => {
@@ -64,9 +86,6 @@ function ScreenRecording(props) {
   const handleMessage = (message, sender, sendResponse) => {
     if (message.action === 'toggleRecording') {
       handlePause();
-    }
-    if (message.action === 'audioPermission') {
-      handleAudioPermission();
     }
     if (message.action === 'stopRecording') {
       handleStopRecording();

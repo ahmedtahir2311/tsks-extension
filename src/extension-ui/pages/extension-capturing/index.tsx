@@ -1,24 +1,23 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import Text from "./text";
-import View from "./view";
-import Buttons from "./buttons";
-import { reduxStore } from "../../../utils/redux-store.util";
+import Text from './text';
+import View from './view';
+import Buttons from './buttons';
+import { reduxStore } from '../../../utils/redux-store.util';
 
-import style from "./style.module.scss";
+import style from './style.module.scss';
 
 const ExtensionCapturing = () => {
   const [capturingState, setCapturingState] = useState({
     isRecording: false,
     isPaused: false,
     isRecorded: false,
-    enableMic: false,
     isSelecting: false,
     isDelayed: false,
     isCaptured: false,
     delay: 0,
-    type: "",
-    capturedUrl: "",
+    type: '',
+    capturedUrl: '',
   });
 
   const [recordTimes, setRecordTimes] = useState({
@@ -31,10 +30,10 @@ const ExtensionCapturing = () => {
 
   useEffect(() => {
     (async () => {
-      const states = await reduxStore.getStates("");
+      const states = await reduxStore.getStates('');
       const capturingState = states.capturingState;
       const { recordingStartTime, pauseTimes, resumeTimes } = states;
-      capturingState.type !== "Screenshot" &&
+      capturingState.type !== 'Screenshot' &&
         setRecordTimes({
           recStartTime: recordingStartTime,
           pauseTimes,

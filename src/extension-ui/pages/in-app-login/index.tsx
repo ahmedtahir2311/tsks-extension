@@ -5,8 +5,9 @@ import { login } from '../../../api/v1/api-services';
 import logo from '../../../assets/icons/cross-logo.svg';
 
 import style from './styles.module.scss';
-import { storeToken } from '../../../utils/access-token-util';
+
 import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
+import localStorage from '../../../utils/localstorage';
 
 const InAppLogin = ({ setIsManualAuth }) => {
   const { register, handleSubmit } = useForm();
@@ -27,7 +28,7 @@ const InAppLogin = ({ setIsManualAuth }) => {
       const res = await login({ ...data });
 
       const accessToken = res?.headers?.authorization;
-      storeToken.set(accessToken);
+      localStorage.set('accessToken', accessToken);
       setIsManualAuth(true);
     } catch (error) {
       console.error('Error during login:', error);
