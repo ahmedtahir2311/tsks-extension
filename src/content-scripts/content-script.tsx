@@ -16,6 +16,7 @@ import localStorage from "../utils/localstorage";
 window.crosscheckExtensionCSLoaded = true;
 
 let stopFunction = null;
+let isCapturingDevtools = false;
 
 const contentScriptPort = chrome.runtime.connect({ name: "devtools" });
 
@@ -137,6 +138,12 @@ const injectScript = (file, node, cb) => {
     settings.instantReplay &&
     settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
   ) {
+    //this function will check for Devtools Recording
+    startRecordingDevTools({
+      action: "startDevtoolsCapture",
+      recordDevTools: settings.devtoolsRecording,
+    });
+
     handleReplayRecording();
   }
 
@@ -149,29 +156,13 @@ const injectScript = (file, node, cb) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "startDevtoolsCapture") {
-    injectScript(
-      chrome.runtime.getURL("assets/crosscheck-devtools.js"),
-      "body",
-      () => {
-        window.postMessage(
-          {
-            type: "FROM_EXTENSION",
-            action: message.action,
-            recordDevTools: message.recordDevTools,
-          },
-          "*"
-        );
-      }
-    );
+    if (!isCapturingDevtools) {
+      startRecordingDevTools(message);
+    } else {
+      console.log("devtoolsAlreadyRecording");
+    }
   } else if (message.action === "stopDevtoolsCapture") {
-    window.postMessage(
-      {
-        type: "FROM_EXTENSION",
-        action: message.action,
-        recordDevTools: message.recordDevTools,
-      },
-      "*"
-    );
+    stopRecordingDevTools(message);
   } else if (message.action === "instantRecording") {
     checkForInstantRecording();
   }
@@ -206,17 +197,74 @@ const checkForInstantRecording = async () => {
     settings.instantReplay &&
     settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
   ) {
-    !stopFunction && handleReplayRecording();
+    if (!stopFunction) {
+      handleReplayRecording();
+      if (!isCapturingDevtools) {
+        startRecordingDevTools({
+          action: "startDevtoolsCapture",
+          recordDevTools: settings.devtoolsRecording,
+        });
+      } else {
+        console.warn("DevTools Already Capturing ");
+      }
+    }
   } else if (
     !settings.instantReplay ||
     !settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
   ) {
-    stopFunction && handleStopReplayRecording();
+    if (stopFunction) {
+      handleStopReplayRecording();
+      if (isCapturingDevtools) {
+        stopRecordingDevTools({
+          action: "stopDevtoolsCapture",
+          recordDevTools: settings.devtoolsRecording,
+        });
+        isCapturingDevtools = false;
+      }
+    }
   }
 };
 
+const startRecordingDevTools = (message) => {
+  isCapturingDevtools = true;
+  injectScript(
+    chrome.runtime.getURL("assets/crosscheck-devtools.js"),
+    "body",
+    () => {
+      window.postMessage(
+        {
+          type: "FROM_EXTENSION",
+          action: message.action,
+          recordDevTools: message.recordDevTools,
+        },
+        "*"
+      );
+    }
+  );
+};
+
+const stopRecordingDevTools = (message) => {
+  window.postMessage(
+    {
+      type: "FROM_EXTENSION",
+      action: message.action,
+      recordDevTools: message.recordDevTools,
+    },
+    "*"
+  );
+};
+
 /**
- * isCapturingDevtools = false;
+ * isCapturingDevtools = true
+ *
+ * checkForInstantRecordingInTab (tabId) =>
+ *
+ *
+ *
+ * */
+
+/*
+ * isCapturingDevtools = false
  *
  * shouldStopeCapturingDevtools (tabId) =>
  *
@@ -236,6 +284,8 @@ const checkForInstantRecording = async () => {
  */
 
 /**
+ * // Helper fUNction
+ *
  * devtools = {}
  * store new data in devtools
  *

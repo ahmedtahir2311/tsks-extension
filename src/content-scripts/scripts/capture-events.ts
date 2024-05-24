@@ -1,6 +1,5 @@
 let typed = "";
 let urlIntervalId;
-
 let lastUrl;
 
 function debounce(func, delay) {
@@ -30,6 +29,7 @@ const actionHandler = (event) => {
     ...(event.type === "keypress" ? { keyPressed: event.textTyped } : {}),
     ...(event.type === "navigate" ? { navigateTo: event.url } : {}),
   };
+  typed = "";
 
   postMessage(
     {
@@ -51,7 +51,6 @@ const actionHandler = (event) => {
 const debouncedTypedDebounce = debounce((e, typed) => {
   e.textTyped = typed;
   actionHandler(e);
-  typed = "";
 }, 2000);
 
 const typedDebounce = (e) => {

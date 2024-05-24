@@ -6,11 +6,15 @@ import {
 } from "../../../store/actions";
 
 import store from "../../../store/store";
+import localStorage from "../../../utils/localstorage";
+import { captureNetworkRequests } from "../../scripts";
 
 export const receivingRequest = async (request) => {
+  const updatedNetworks = await filterDataAccordingToTime(request.data);
+
   store.dispatch(
     setDevtoolsNetworks({
-      network: request.data,
+      network: updatedNetworks,
       tabId: request.tabId,
       tabURL: request.tabURL,
     })
@@ -29,33 +33,53 @@ const scriptInjection = async (request, sender) => {
 };
 
 const consolingLogs = async (request, sender) => {
+  const state = store.getState();
+
+  const existingConsoles = state?.devTools?.[sender.tab.id]?.consoles || [];
+
+  const updatedConsoles = await filterDataAccordingToTime(existingConsoles);
+
   const timestamp = new Date().getTime();
+
   store.dispatch(
     setDevtoolConsoles({
       tabId: sender.tab.id,
-      console: {
-        createdAt: timestamp,
-        data: request.args,
-        type: request.type,
-        tabId: sender.tab.id,
-        tabURL: sender.tab.url,
-      },
+      console: [
+        ...(updatedConsoles || []),
+        {
+          createdAt: timestamp,
+          data: request.args,
+          type: request.type,
+          tabId: sender.tab.id,
+          tabURL: sender.tab.url,
+        },
+      ],
     })
   );
 };
 
 const userActions = async (request, sender) => {
+  const state = store.getState();
+
+  const existingActions = state?.devTools?.[sender.tab.id]?.actions || [];
+
+  const updatedActions = await filterDataAccordingToTime(existingActions);
+
   const timestamp = new Date().getTime();
+
   store.dispatch(
     setDevtoolsActions({
       tabId: sender.tab.id,
 
-      action: {
-        createdAt: timestamp,
-        ...request.details,
-        tabId: sender.tab.id,
-        tabURL: sender.tab.url,
-      },
+      action: [
+        ...(updatedActions || []),
+        {
+          createdAt: timestamp,
+          ...request.details,
+          tabId: sender.tab.id,
+          tabURL: sender.tab.url,
+        },
+      ],
     })
   );
 };
@@ -79,10 +103,42 @@ const receivingResponseBody = async (request, sender) => {
   }
 };
 
+export const filterDataAccordingToTime = async (data) => {
+  if (store.getState().capturingState.isRecording) {
+    // this should be changed to localStorage if data is not done
+    console.log("Inside if Filtering ", { data });
+
+    //if screen recording is in progress
+    return data;
+  } else {
+    const settings: any = (await localStorage.get("settings")) || {};
+
+    const now = Date.now();
+    const replayDuration = settings?.replayDuration;
+    const enabledUrl = settings?.alwaysEnableUrls;
+
+    const newData =
+      data?.filter(
+        (event) =>
+          event?.createdAt &&
+          now - event.createdAt <= replayDuration * 60 * 1000
+      ) || [];
+
+    console.log({ newData, data, settings, now });
+
+    return newData;
+  }
+};
+
+export const startListenerForNetworkRequest = () => {
+  captureNetworkRequests();
+};
+
 export default {
   consolingLogs,
   receivingRequest,
   scriptInjection,
   userActions,
   receivingResponseBody,
+  startListenerForNetworkRequest,
 };

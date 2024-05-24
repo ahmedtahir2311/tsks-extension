@@ -7,21 +7,21 @@ import {
   setRecordingMode,
   capturingState,
   clearDevtools,
-} from '../store/actions';
-import store from '../store/store';
-import localStorage from '../utils/localstorage';
+} from "../store/actions";
+import store from "../store/store";
+import localStorage from "../utils/localstorage";
 
 import {
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
-} from './helper-functions';
+} from "./helper-functions";
 
 let networkListeners = {};
 
 export async function startDevtoolsCapture(tabId, mode) {
   const states = store.getState();
-  const settings: any = await localStorage.get('settings');
+  const settings: any = await localStorage.get("settings");
 
   const isPaused = states.capturingState.isPaused;
 
@@ -51,12 +51,12 @@ export async function startDevtoolsCapture(tabId, mode) {
       captureTabId: tabId,
       delay: 0,
       isDelayed: false,
-      type: 'Recording',
+      type: "Recording",
     })
   );
 
   chrome.tabs.sendMessage(tabId, {
-    action: 'recordingStarted',
+    action: "recordingStarted",
     data: {
       initialSeconds: totalSeconds,
       initialIsActive: store.getState().isRecording,
@@ -65,13 +65,13 @@ export async function startDevtoolsCapture(tabId, mode) {
   });
 
   chrome.tabs.sendMessage(tabId, {
-    action: 'startDevtoolsCapture',
+    action: "startDevtoolsCapture",
     recordDevTools,
   });
 }
 
 export async function stopDevtoolsCapture(tabId) {
-  const settings: any = await localStorage.get('settings');
+  const settings: any = await localStorage.get("settings");
   const recordDevTools = settings.devtoolsRecording;
   recordDevTools && removeNetworkRequestListeners(networkListeners);
   store.dispatch(setRecordingMode(null));
@@ -80,7 +80,7 @@ export async function stopDevtoolsCapture(tabId) {
   store.dispatch(clearResumeRecording());
   store.dispatch(setScreenCaptureOn(false));
   chrome.tabs.sendMessage(tabId, {
-    action: 'stopDevtoolsCapture',
+    action: "stopDevtoolsCapture",
     recordDevTools,
   });
 }
@@ -122,7 +122,7 @@ function calculateActiveSeconds(
   return totalActiveTimeInSeconds;
 }
 
-export const captureNetworkRequests = () => {
+export const captureNetworkRequests = async () => {
   const tabRequests = {};
   // References to the listeners
   const listeners = {
@@ -132,65 +132,65 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onBeforeRequestListener = (requestDetails) => {
-    if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
-    ) {
-      const { tabId } = requestDetails;
-      requestDetails.startTime = new Date().getTime();
+    // if (
+    //   store.getState().isScreenCaptureOn &&
+    //   store.getState().recordingTabId === requestDetails.tabId
+    // ) {
+    const { tabId } = requestDetails;
+    requestDetails.startTime = new Date().getTime();
 
-      if (tabId !== -1) {
-        if (!tabRequests[tabId]) {
-          tabRequests[tabId] = [];
-        }
-
-        processRequestDetails(tabRequests[tabId], requestDetails);
+    if (tabId !== -1) {
+      if (!tabRequests[tabId]) {
+        tabRequests[tabId] = [];
       }
+
+      processRequestDetails(tabRequests[tabId], requestDetails);
     }
+    // }
   };
 
   listeners.onBeforeSendHeadersListener = (requestDetails) => {
-    if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
-    ) {
-      const { tabId } = requestDetails;
+    // if (
+    //   store.getState().isScreenCaptureOn &&
+    //   store.getState().recordingTabId === requestDetails.tabId
+    // ) {
+    const { tabId } = requestDetails;
 
-      if (tabId !== -1) {
-        updateRequestHeaders(tabRequests[tabId], requestDetails);
-      }
+    if (tabId !== -1) {
+      updateRequestHeaders(tabRequests[tabId], requestDetails);
     }
+    // }
   };
 
   listeners.onCompletedListener = async (responseDetails) => {
-    if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === responseDetails.tabId
-    ) {
-      const { tabId } = responseDetails;
+    // if (
+    //   store.getState().isScreenCaptureOn &&
+    //   store.getState().recordingTabId === responseDetails.tabId
+    // ) {
+    const { tabId } = responseDetails;
 
-      if (tabId !== -1) {
-        await processResponseDetails(tabRequests[tabId], responseDetails);
-      }
+    if (tabId !== -1) {
+      await processResponseDetails(tabRequests[tabId], responseDetails);
     }
+    // }
   };
 
   chrome.webRequest.onBeforeRequest.addListener(
     listeners.onBeforeRequestListener,
-    { urls: ['<all_urls>'] },
-    ['requestBody', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestBody", "extraHeaders"]
   );
 
   chrome.webRequest.onBeforeSendHeaders.addListener(
     listeners.onBeforeSendHeadersListener,
-    { urls: ['<all_urls>'] },
-    ['requestHeaders', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestHeaders", "extraHeaders"]
   );
 
   chrome.webRequest.onCompleted.addListener(
     listeners.onCompletedListener,
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
+    { urls: ["<all_urls>"] },
+    ["responseHeaders"]
   );
 
   return listeners;

@@ -16,7 +16,7 @@ import {
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
   DEVTOOL_NETWORKS,
-} from './actions';
+} from "./actions";
 
 const initialState = {
   recordingMode: null,
@@ -43,17 +43,17 @@ const initialState = {
     isRecording: false, // can be moved to localstorage
     isPaused: false, // can be moved to localstorage
     isRecorded: false, // can be moved to localstorage
-    videoURL: '', // can be moved to localstorage
+    videoURL: "", // can be moved to localstorage
 
     //universal
     isDelayed: false,
     delay: 0,
-    type: '',
+    type: "",
 
     //screenshot
     isSelecting: false,
     isCaptured: false,
-    capturedUrl: '',
+    capturedUrl: "",
   },
 };
 
@@ -153,10 +153,7 @@ function appReducer(state = initialState, action) {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            actions: [
-              ...(state.devTools?.[action.payload.tabId]?.actions || []),
-              action.payload.action,
-            ],
+            actions: action.payload.action,
           },
         },
       };
@@ -167,14 +164,12 @@ function appReducer(state = initialState, action) {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            consoles: [
-              ...(state.devTools?.[action.payload.tabId]?.consoles || []),
-              action.payload.console,
-            ],
+            consoles: action.payload.console,
           },
         },
       };
     case DEVTOOL_NETWORKS:
+      console.log("Networks to be stored", action.payload.network);
       return {
         ...state,
         devTools: {
