@@ -12,6 +12,10 @@ import MicOnIcon from '../../../assets/icons/mic-icon';
 import Tooltip from '../../../components/tooltip';
 import localStorage from '../../../utils/localstorage';
 
+interface Change {
+  newValue: boolean; // Replace 'any' with the actual type of newValue if known
+}
+
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
@@ -33,7 +37,7 @@ const Index = ({ isSelecting }) => {
         console.error(err);
       });
 
-    const audioListener = (changes) => {
+    const audioListener = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
         if (key === 'audio') {
           setEnableAudio(newValue);

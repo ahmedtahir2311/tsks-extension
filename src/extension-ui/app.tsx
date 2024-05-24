@@ -9,18 +9,19 @@ import { setAuthHeader } from '../api/axios-config';
 import { getExtensionData } from '../api/v1/api-services';
 
 import style from './extension-menu.module.scss';
-import { getPersonalInformation, sendSettingData } from '../common';
 import { ModeEnum } from '../enums/ModeEnums.enum';
 
-import InAppLogin from './pages/in-app-login';
 import ExtensionCapturing from './pages/extension-capturing';
 import { checkForTokenExpire } from '../utils/api-fallback';
 import localStorage from '../utils/localstorage';
 
+interface Change {
+  newValue: string; // Replace 'any' with the actual type of newValue if known
+}
+
 const App = () => {
   const [accessToken, setAccessToken] = useState<string>('');
   const [extensionData, setExtensionData] = useState(null);
-  const [isManualAuth, setIsManualAuth] = useState<boolean>(false);
 
   useEffect(() => {
     const handleAuth = async () => {
@@ -28,59 +29,39 @@ const App = () => {
       if (accessToken) {
         setAccessToken(accessToken);
         setAuthHeader(accessToken);
-      } else {
-        await handleTokenRetrieval();
       }
     };
 
-    const handleTokenRetrieval = async () => {
-      const messageListener = (message, sender, sendResponse) => {
-        if (message.message === 'AUTH_TOKEN') {
-          const accessToken = message.token;
-          localStorage.set('accessToken', accessToken);
-          setAccessToken(accessToken);
+    handleAuth();
+
+    const listenForTokenChanges = (changes: { [key: string]: Change }) => {
+      for (let [key, { newValue }] of Object.entries(changes)) {
+        if (key === 'accessToken') {
+          setAccessToken(newValue);
           setAuthHeader(accessToken);
-          sendResponse({ reply: 'Login success' });
         }
-        return true;
-      };
-      chrome.runtime.onMessage.addListener(messageListener);
+      }
     };
 
-    handleAuth();
-  }, [isManualAuth]);
+    chrome.storage.onChanged.addListener(listenForTokenChanges);
+    () => {
+      chrome.storage.onChanged.removeListener(listenForTokenChanges);
+    };
+  }, []);
 
   useEffect(() => {
     if (accessToken) {
       fetchData();
-      getUserPersonalInfo();
     }
   }, [accessToken]);
-
-  const getUserPersonalInfo = async () => {
-    try {
-      await getPersonalInformation();
-    } catch (error) {
-      console.error(error);
-
-      const isTokenExpired = error.response.status
-        ? checkForTokenExpire(error.response.status)
-        : false;
-
-      if (isTokenExpired) {
-        localStorage.remove('accessToken');
-        setAccessToken('');
-      }
-    }
-  };
 
   const fetchData = async () => {
     try {
       const {
         data: { extension },
       } = await getExtensionData();
+      await localStorage.set('settings', extension);
       setExtensionData(extension);
-      await sendSettingData(extension);
     } catch (error) {
       console.error(error);
 
@@ -138,16 +119,7 @@ const App = () => {
               />
             </>
           ) : (
-            <>
-              {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT ? (
-                <Route
-                  path="/"
-                  element={<InAppLogin setIsManualAuth={setIsManualAuth} />}
-                />
-              ) : (
-                <Route path="/" element={<Login />} />
-              )}
-            </>
+            <Route path="/" element={<Login />} />
           )}
         </Routes>
       </Router>

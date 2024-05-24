@@ -1,5 +1,6 @@
 import { capturingState } from '../../../../store/actions';
 import store from '../../../../store/store';
+import { startCountdown } from '../../delay';
 
 let executionStop = false;
 
@@ -14,7 +15,7 @@ export const captureSelectedArea = (request, sender) => {
       executionStop = false;
       const delay = request.data.delay || 0;
       const selectionDimensions = request?.data?.selectionDimensions;
-
+      startCountdown(activeTab, delay);
       setTimeout(() => {
         chrome.tabs
           .captureVisibleTab(activeTab?.windowId, {

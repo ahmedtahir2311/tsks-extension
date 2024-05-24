@@ -17,6 +17,10 @@ import MicOnIcon from '../../assets/icons/mic-icon';
 import Tooltip from '../../components/tooltip';
 import localStorage from '../../utils/localstorage';
 
+interface Change {
+  newValue: boolean; // Replace 'any' with the actual type of newValue if known
+}
+
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -29,7 +33,7 @@ function ScreenRecording(props) {
     })();
     setIsActive(props.initialIsActive);
     setSeconds(props.initialSeconds);
-    const audioListener = (changes) => {
+    const audioListener = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
         if (key === 'audio') {
           setAudioPermission(newValue);

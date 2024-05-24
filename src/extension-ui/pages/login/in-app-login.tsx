@@ -1,35 +1,34 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { Checkbox, CustomButton, TextField } from '../../../components';
-import { login } from '../../../api/v1/api-services';
-import logo from '../../../assets/icons/cross-logo.svg';
 
-import style from './styles.module.scss';
+import { Checkbox, CustomButton, TextField } from '../../../components';
+
+import { login } from '../../../api/v1/api-services';
 
 import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
 import localStorage from '../../../utils/localstorage';
 
-const InAppLogin = ({ setIsManualAuth }) => {
-  const { register, handleSubmit } = useForm();
+import logo from '../../../assets/icons/cross-logo.svg';
+import style from './in-app-login.module.scss';
 
-  const [password, setPassword] = useState(false);
+const InAppLogin = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const goToSignUpLink = () => {
     window.open(import.meta.env.VITE_SIGNUP_URL, '_blank');
   };
 
-  const emailValidate = (email) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email) ? true : 'Invalid Email';
-  };
-
-  const onSubmit = async (data) => {
+  const onSubmit = async (e) => {
+    e.preventDefault();
     try {
-      const res = await login({ ...data });
+      const res = await login({
+        email,
+        password,
+      });
 
       const accessToken = res?.headers?.authorization;
       localStorage.set('accessToken', accessToken);
-      setIsManualAuth(true);
     } catch (error) {
       console.error('Error during login:', error);
     }
@@ -43,19 +42,10 @@ const InAppLogin = ({ setIsManualAuth }) => {
     >
       <img src={logo} alt="logo" className={style.logo} />{' '}
       <p className={style.title}>Let’s Start</p>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        style={{ width: '100%', marginTop: '10px' }}
-      >
+      <form onSubmit={onSubmit} style={{ width: '100%', marginTop: '10px' }}>
         <div className={style.signUpSection}>
           <TextField
             label="Email"
-            register={() =>
-              register('email', {
-                required: 'Required',
-                validate: emailValidate,
-              })
-            }
             placeholder="email@address.com"
             name="email"
             type="email"
@@ -65,12 +55,12 @@ const InAppLogin = ({ setIsManualAuth }) => {
             id={undefined}
             ref={undefined}
             icon={undefined}
-            value={undefined}
+            value={email}
             onClick={undefined}
             clearIcon={undefined}
             onClear={undefined}
             readOnly={undefined}
-            onChange={undefined}
+            onChange={(e) => setEmail(e.target.value)}
             iconStart={undefined}
             isDisable={undefined}
             iconClass={undefined}
@@ -83,22 +73,21 @@ const InAppLogin = ({ setIsManualAuth }) => {
           />
           <TextField
             label="Password"
-            register={() => register('password', { required: 'Required' })}
             placeholder="*******"
             name="password"
-            type={password ? 'text' : 'password'}
+            type={isPasswordVisible ? 'text' : 'password'}
             className={style.textFieldClass}
             wraperClass={style.textFieldWrapper}
             searchField={undefined}
             id={undefined}
             ref={undefined}
             icon={undefined}
-            value={undefined}
+            value={password}
             onClick={undefined}
             clearIcon={undefined}
             onClear={undefined}
             readOnly={undefined}
-            onChange={undefined}
+            onChange={(e) => setPassword(e.target.value)}
             iconStart={undefined}
             isDisable={undefined}
             iconClass={undefined}
@@ -111,7 +100,7 @@ const InAppLogin = ({ setIsManualAuth }) => {
           />
           <Checkbox
             label={'Show Password'}
-            handleChange={() => setPassword((prev) => !prev)}
+            handleChange={() => setIsPasswordVisible((prev) => !prev)}
             id={undefined}
             name={undefined}
             checked={undefined}

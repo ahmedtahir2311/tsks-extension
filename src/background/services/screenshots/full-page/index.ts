@@ -1,5 +1,6 @@
 import { capturingState } from '../../../../store/actions';
 import store from '../../../../store/store';
+import { startCountdown } from '../../delay';
 
 let executionStop = false;
 
@@ -18,7 +19,7 @@ export const captureFullPageScreenshot = async (request, sender) => {
       executionStop = false;
       const delay = request.data.delay || 0;
       const type = request.data.type;
-
+      startCountdown(activeTab, delay);
       setTimeout(() => {
         store.dispatch(
           capturingState({
