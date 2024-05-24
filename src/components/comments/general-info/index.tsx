@@ -11,8 +11,12 @@ const GeneralInfo = ({ deviceInfo }: { deviceInfo: deviceProps }) => {
 
   useEffect(() => {
     (async () => {
-      const personalInfo: any = await localStorage.get('personalInfo');
-      setUserDetails(personalInfo);
+      const settings: any = await localStorage.get('settings');
+      setUserDetails({
+        _id: settings?.userId?._id,
+        profilePicture: settings?.userId?.profilePicture,
+        name: settings?.userId?.name,
+      });
     })();
   }, []);
 

@@ -21,6 +21,10 @@ interface Change {
   newValue: boolean; // Replace 'any' with the actual type of newValue if known
 }
 
+interface Change {
+  newValue: boolean; // Replace 'any' with the actual type of newValue if known
+}
+
 function ScreenRecording(props) {
   const [audioPermission, setAudioPermission] = useState(false);
   const [isActive, setIsActive] = useState(true);

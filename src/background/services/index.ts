@@ -24,10 +24,10 @@ import {
   toggleRecording,
   toggleRecordingFromExtension,
 } from "./screen-recording/common.recording";
-import { getPersonalInformation, sendSettingData } from "./settings";
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
 import { showInstantReplay } from "./instant-replay";
+import { getCountDownValue } from "./delay";
 
 export default {
   captureFullPageScreenshot,
@@ -35,7 +35,6 @@ export default {
   startScreenRecording,
   stopScreenRecording,
   discardScreenRecording,
-  sendSettingData,
   showInstantReplay,
   createCheck,
   saveVideo,
@@ -49,10 +48,10 @@ export default {
   toggleRecordingFromExtension,
   stopRecordingFromExtension,
   submitVideoFromExtension,
-  getPersonalInformation,
   submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
   screenshotCropped,
   captureSelectedArea,
   captureScreenShot,
+  getCountDownValue,
 };

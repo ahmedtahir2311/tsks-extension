@@ -37,6 +37,11 @@ const startFullScreenRecording = async () => {
   return resp;
 };
 
+const getCountDownValue = async () => {
+  const resp = await query.get('getCountDownValue');
+  return resp;
+};
+
 const stopScreenRecording = async () => {
   const resp = await query.get('stopScreenRecording');
   return resp;
@@ -91,12 +96,6 @@ const toggleAudioMic = async () => {
   return resp;
 };
 
-const sendSettingData = async (data) => {
-  const resp = await query.post('sendSettingData', { ...data });
-
-  return resp;
-};
-
 const createCheck = async (body) => {
   const resp = await query.post('createCheck', body);
   return { resp };
@@ -123,10 +122,7 @@ const submitScreenShotFromExtension = async () => {
   const resp = await query.get('submitScreenShotFromExtension');
   return resp;
 };
-const getPersonalInformation = async () => {
-  const resp = await query.get('getPersonalInformation');
-  return resp;
-};
+
 const stopScreenshotExecutionFullPage = async () => {
   const resp = await query.get('stopScreenshotExecutionFullPage');
   return resp;
@@ -137,7 +133,6 @@ export {
   startScreenRecording,
   stopScreenRecording,
   startFullScreenRecording,
-  sendSettingData,
   toggleRecording,
   toggleAudioMic,
   dispatchStore,
@@ -146,7 +141,6 @@ export {
   stopRecordingFromExtension,
   submitVideoFromExtension,
   showInstantReplay,
-  getPersonalInformation,
   submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
   handleStartInstantReplay,
@@ -154,5 +148,6 @@ export {
   captureScreenShot,
   captureFullPageScreenshot,
   captureSelectedArea,
+  getCountDownValue,
   discardScreenRecording,
 };

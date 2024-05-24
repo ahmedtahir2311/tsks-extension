@@ -1,5 +1,6 @@
 import { capturingState } from '../../../../store/actions';
 import store from '../../../../store/store';
+import { startCountdown } from '../../delay';
 
 let executionStop = false;
 
@@ -15,6 +16,7 @@ export const captureScreenShot = (request, sender) => {
       const delay = request.data.delay || 0;
       const type = request.data.type;
 
+      startCountdown(activeTab, delay);
       setTimeout(() => {
         chrome.tabs
           .captureVisibleTab(activeTab?.windowId, {

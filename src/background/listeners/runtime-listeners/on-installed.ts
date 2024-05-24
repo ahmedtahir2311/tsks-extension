@@ -5,10 +5,7 @@
  */
 
 import localStorage from '../../../utils/localstorage';
-import {
-  getExtensionData,
-  getPersonalInformation,
-} from '../../services/settings';
+import { getExtensionData } from '../../services/settings';
 
 export default async function () {
   chrome.tabs.query({}, (tabs) => {
@@ -29,7 +26,6 @@ export default async function () {
         });
       });
   });
-  await getPersonalInformation();
   await getExtensionData();
   localStorage.set('location', location);
 
