@@ -1,4 +1,4 @@
-import { setTabsData } from "../store/actions";
+import { clearDevtools, setDevTools, setTabsData } from "../store/actions";
 
 import store from "../store/store";
 import { shouldStopRecordingDevTools } from "./scripts";
@@ -115,4 +115,40 @@ export const removeRecordingFromTabs = async () => {
       });
     });
   });
+};
+
+export const shouldClearDevtools = async () => {
+  const devTools = store.getState().devTools;
+  const settings = (await localStorage.get("settings")) || {};
+
+  //removing the Devtools Completely
+  if (!settings.instantReplay) {
+    store.dispatch(clearDevtools());
+  }
+
+  const toBeEmptyRecords = [];
+
+  const allowedUrls = settings.alwaysEnableUrls || [];
+
+  for (const [tabId, tabData] of Object.entries(devTools)) {
+    const tab = await chrome.tabs.get(+tabId);
+    const currentDomain = tab.url;
+
+    if (
+      settings.instantReplay &&
+      !allowedUrls.some((url) => url.includes(currentDomain))
+    ) {
+      toBeEmptyRecords.push(tabId);
+    }
+  }
+
+  const newDevtools = Object.keys(devTools).reduce((acc, key) => {
+    if (!toBeEmptyRecords.includes(key)) {
+      acc[key] = devTools[key];
+    }
+    return acc;
+  }, {});
+  store.dispatch(setDevTools({ ...newDevtools }));
+
+  return false;
 };

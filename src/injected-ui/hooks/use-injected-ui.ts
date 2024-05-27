@@ -1,56 +1,57 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 const useInjectedUI = () => {
-  const [uiState, setUiState] = useState({ ui: 'default', state: {} });
+  const [uiState, setUiState] = useState({ ui: "default", state: {} });
 
   useEffect(() => {
     function handleMessages(request) {
       switch (request?.action) {
-        case 'startSelection':
+        case "startSelection":
           setUiState({
-            ui: 'startSelection',
+            ui: "startSelection",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'recordingStarted':
+        case "recordingStarted":
           setUiState({
-            ui: 'recordingStarted',
+            ui: "recordingStarted",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'captureScreenShot':
+        case "captureScreenShot":
           setUiState({
-            ui: 'captureScreenShot',
+            ui: "captureScreenShot",
             state: {
               data: request.data.captureUrl,
             },
           });
           break;
-        case 'captureFullPageScreenshot':
+        case "captureFullPageScreenshot":
           setUiState({
-            ui: 'captureScreenShot',
+            ui: "captureScreenShot",
             state: {
               imageUrls: request.data.imageUrls,
             },
           });
           break;
-        case 'showInstantReplayPlayer':
+        case "showInstantReplayPlayer":
           setUiState({
-            ui: 'showInstantReplayPlayer',
+            ui: "showInstantReplayPlayer",
             state: {
               events: request.data,
             },
           });
           break;
-        case 'saveVideo':
+        case "saveVideo":
           setUiState({
-            ui: 'saveVideo',
+            ui: "saveVideo",
             state: {
               data: request?.data,
+              type: request?.type,
               recStartTime: request?.recStartTime,
               recEndTime: request?.recEndTime,
               pauseTimes: request?.pauseTimes,
@@ -58,19 +59,19 @@ const useInjectedUI = () => {
             },
           });
           break;
-        case 'startScreenTimer':
+        case "startScreenTimer":
           setUiState({
-            ui: 'startScreenTimer',
+            ui: "startScreenTimer",
             state: { ...request?.data },
           });
           break;
-        case 'startRecordingTimer':
+        case "startRecordingTimer":
           setUiState({
-            ui: 'startRecordingTimer',
+            ui: "startRecordingTimer",
             state: {},
           });
           break;
-        case 'reset':
+        case "reset":
           reset();
           break;
         default:
@@ -85,7 +86,7 @@ const useInjectedUI = () => {
 
   const reset = () => {
     setUiState({
-      ui: 'default',
+      ui: "default",
       state: {},
     });
   };

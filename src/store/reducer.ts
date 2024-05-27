@@ -16,6 +16,7 @@ import {
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
   DEVTOOL_NETWORKS,
+  SET_DEVTOOLS,
 } from "./actions";
 
 const initialState = {
@@ -145,6 +146,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         devTools: {},
+      };
+    case SET_DEVTOOLS:
+      return {
+        ...state,
+        devTools: action.payload,
       };
     case DEVTOOL_ACTIONS:
       return {

@@ -14,6 +14,7 @@ import localStorage from "../utils/localstorage";
 import {
   processRequestDetails,
   processResponseDetails,
+  shouldClearDevtools,
   updateRequestHeaders,
 } from "./helper-functions";
 
@@ -33,7 +34,7 @@ export async function startDevtoolsCapture(tabId, mode) {
     if (mode) store.dispatch(setRecordingMode(mode));
     store.dispatch(setRecordingTabId(null));
 
-    store.dispatch(clearDevtools());
+    shouldClearDevtools();
 
     networkListeners = recordDevTools ? await captureNetworkRequests() : {};
   }

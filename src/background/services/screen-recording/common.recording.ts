@@ -57,6 +57,7 @@ export const saveVideo = async (request, sender) => {
       chrome.tabs.sendMessage(tabs[0].id, {
         action: request.action,
         data: request?.data,
+        type: "fullScreen",
         ...videoTimes,
       });
     }
@@ -90,6 +91,7 @@ export const saveVideoForTab = async (request, sender) => {
   chrome.tabs.sendMessage(captureTabId, {
     action: "saveVideo",
     data: request?.data,
+    type: "currentTab",
     ...videoTimes,
   });
 };
