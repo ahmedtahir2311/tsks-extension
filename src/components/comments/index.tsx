@@ -6,8 +6,9 @@ import { CustomButton } from '..';
 import FileInput from '../file-input';
 import AttachFile from '../../assets/icons/attach-file';
 import { getGeneralInfo } from '../../utils/device-info';
+import { reduxStore } from '../../utils/redux-store.util';
 
-const Index = ({
+const Comments = ({
   handleDownload,
   allowCopy,
   isSubmitting,
@@ -31,6 +32,10 @@ const Index = ({
     })();
   }, []);
 
+  useEffect(() => {
+    reduxStore.dispatch({ type: 'addCommentFile', payload: files });
+  }, [files]);
+
   const onFileChangeHandler = async (e) => {
     try {
       setFiles((pre) => [...pre, ...e.acceptedFiles]);
@@ -38,16 +43,10 @@ const Index = ({
       console.error(error);
     }
   };
+
   const textChangeHandler = (e) => {
     setText(e.target.value);
-  };
-
-  const handleSubmit = async () => {
-    try {
-      await handleCreate({ comment: text, file: files, deviceInfo });
-    } catch (error) {
-      console.error(error);
-    }
+    reduxStore.dispatch({ type: 'addCommentText', payload: e.target.value });
   };
 
   const { isTab, isMobile } = useMemo(() => {
@@ -134,7 +133,7 @@ const Index = ({
 
           <CustomButton
             text={'Create'}
-            handleClick={handleSubmit}
+            handleClick={handleCreate}
             disabled={isSubmitting}
             isLoading={isSubmitting}
           />
@@ -144,7 +143,7 @@ const Index = ({
   );
 };
 
-export default Index;
+export default Comments;
 
 type deviceProps = {
   url: string;

@@ -14,47 +14,11 @@ const useInjectedUI = () => {
             },
           });
           break;
-        case 'recordingStarted':
-          setUiState({
-            ui: 'recordingStarted',
-            state: {
-              ...request.data,
-            },
-          });
-          break;
-        case 'captureScreenShot':
-          setUiState({
-            ui: 'captureScreenShot',
-            state: {
-              data: request.data.captureUrl,
-            },
-          });
-          break;
-        case 'captureFullPageScreenshot':
-          setUiState({
-            ui: 'captureScreenShot',
-            state: {
-              imageUrls: request.data.imageUrls,
-            },
-          });
-          break;
         case 'showInstantReplayPlayer':
           setUiState({
             ui: 'showInstantReplayPlayer',
             state: {
               events: request.data,
-            },
-          });
-          break;
-        case 'saveVideo':
-          setUiState({
-            ui: 'saveVideo',
-            state: {
-              data: request?.data,
-              recStartTime: request?.recStartTime,
-              recEndTime: request?.recEndTime,
-              pauseTimes: request?.pauseTimes,
-              resumeTimes: request?.resumeTimes,
             },
           });
           break;
@@ -64,14 +28,32 @@ const useInjectedUI = () => {
             state: { ...request?.data },
           });
           break;
-        case 'startRecordingTimer':
-          setUiState({
-            ui: 'startRecordingTimer',
-            state: {},
-          });
-          break;
         case 'reset':
           reset();
+          break;
+
+        case 'extensionState':
+          if (
+            request.state === 'tabRecording' ||
+            request.state === 'desktopRecording'
+          ) {
+            setUiState({
+              ui: 'recordingStarted',
+              state: {},
+            });
+          } else if (request.state === 'delay') {
+            setUiState({
+              ui: 'startRecordingTimer',
+              state: {},
+            });
+          } else if (request.state === 'captured') {
+            setUiState({
+              ui: 'saveVideo',
+              state: {},
+            });
+          } else if (request.state === '/') {
+            reset();
+          }
           break;
         default:
           break;

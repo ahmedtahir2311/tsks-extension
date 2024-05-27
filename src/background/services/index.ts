@@ -16,18 +16,15 @@ import {
   recordingStarted,
   saveVideo,
   saveVideoForTab,
-  stopRecordingFromExtension,
   stopScreenRecording,
-  submitScreenShotFromExtension,
-  submitVideoFromExtension,
   toggleAudioMic,
   toggleRecording,
-  toggleRecordingFromExtension,
 } from './screen-recording/common.recording';
 import { createCheck } from './checks';
 import { dispatchStore, getStore } from './store-state';
 import { showInstantReplay } from './instant-replay';
 import { getCountDownValue } from './delay';
+import { setInitiatorTab } from './meta/meta.services';
 
 export default {
   captureFullPageScreenshot,
@@ -45,13 +42,10 @@ export default {
   toggleAudioMic,
   dispatchStore,
   getStore,
-  toggleRecordingFromExtension,
-  stopRecordingFromExtension,
-  submitVideoFromExtension,
-  submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
   screenshotCropped,
   captureSelectedArea,
   captureScreenShot,
   getCountDownValue,
+  setInitiatorTab,
 };

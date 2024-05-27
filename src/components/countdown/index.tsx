@@ -1,28 +1,25 @@
-import { useEffect, useState } from 'react';
-// import useCountDown from '../../hooks/use-count-down';
-import { reduxStore } from '../../utils/redux-store.util';
-import { STORE_CAPTURING_STATE } from '../../store/actions';
+import useCountDown from '../../hooks/use-count-down';
 
-const CountDown = ({ delay = 0 }) => {
-  // const countDown = useCountDown();
+const CountDown = () => {
+  const { countDown } = useCountDown();
 
-  const [seconds, setSeconds] = useState(delay);
+  if (countDown === -1) {
+    return <></>;
+  }
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSeconds((prevSeconds) => {
-        reduxStore.dispatch({
-          type: STORE_CAPTURING_STATE,
-          payload: {
-            delay: prevSeconds - 1,
-          },
-        });
-        return prevSeconds - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
+  if (countDown === 0) {
+    return (
+      <div
+        style={{
+          fontWeight: 'bold',
+          color: 'white',
+          textAlign: 'center',
+        }}
+      >
+        Processing....
+      </div>
+    );
+  }
 
   return (
     <div className={'timer-container'}>
@@ -30,12 +27,7 @@ const CountDown = ({ delay = 0 }) => {
         <div className={'pulse'}></div>
       </div>
       <div className={'timer'}>
-        <span className={'seconds'}>
-          {
-            seconds
-            // countDown
-          }
-        </span>
+        <span className={'seconds'}>{countDown}</span>
       </div>
     </div>
   );

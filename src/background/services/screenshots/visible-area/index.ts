@@ -1,50 +1,36 @@
-import { capturingState } from '../../../../store/actions';
-import store from '../../../../store/store';
 import { startCountdown } from '../../delay';
+import { setInitiatorTab } from '../../meta/meta.services';
 
-let executionStop = false;
+import {
+  captureScreenshot,
+  updateExtensionState,
+} from '../../../../store/actions';
+import store from '../../../../store/store';
 
-export const captureScreenShot = (request, sender) => {
-  // Query for active tab
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      const activeTab = tabs[0];
-      // If the tab is already loaded, capture screenshot and send message
+export const captureScreenShot = async (request, sender) => {
+  try {
+    const initiatorTabId = await setInitiatorTab();
+    const tab = await chrome.tabs.get(initiatorTabId);
+    const windowId = tab.windowId;
+    const delay = request.data.delay || 0;
 
-      executionStop = false;
-      const delay = request.data.delay || 0;
-      const type = request.data.type;
-
-      startCountdown(activeTab, delay);
-      setTimeout(() => {
-        chrome.tabs
-          .captureVisibleTab(activeTab?.windowId, {
-            format: 'png',
-          })
-          .then((capturedUrl) => {
-            store.dispatch(
-              capturingState({
-                isSelecting: false,
-                isCaptured: true,
-                isDelayed: false,
-                capturedUrl,
-                captureTabId: activeTab.id,
-                delay: 0,
-                type: 'Screenshot',
-              })
-            );
-            chrome.tabs.sendMessage(activeTab.id, {
-              action: type,
-              data: { type: type, captureUrl: capturedUrl },
-            });
-          })
-          .catch((error) => {
-            // Handle any errors that occur during capture
-            console.error('Error capturing the tab: ', error);
-          });
-      }, (delay + 0.5) * 1000);
+    if (delay > 0) {
+      await startCountdown(initiatorTabId, delay);
     }
-  );
-  return;
+
+    store.dispatch(updateExtensionState('/'));
+
+    setTimeout(async () => {
+      const capturedUrl = await chrome.tabs.captureVisibleTab(windowId, {
+        format: 'png',
+      });
+
+      store.dispatch(captureScreenshot(capturedUrl, 'visibleScreenshot'));
+    }, 500);
+
+    return;
+  } catch (err) {
+    console.log('Tab not found');
+    return;
+  }
 };

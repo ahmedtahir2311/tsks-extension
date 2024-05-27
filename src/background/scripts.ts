@@ -1,13 +1,4 @@
-import {
-  clearPauseRecording,
-  clearResumeRecording,
-  setRecordingStartTime,
-  setRecordingTabId,
-  setScreenCaptureOn,
-  setRecordingMode,
-  capturingState,
-  clearDevtools,
-} from '../store/actions';
+import { clearDevtools } from '../store/actions';
 import store from '../store/store';
 import localStorage from '../utils/localstorage';
 
@@ -19,50 +10,16 @@ import {
 
 let networkListeners = {};
 
-export async function startDevtoolsCapture(tabId, mode) {
-  const states = store.getState();
+export async function startDevtoolsCapture(tabId) {
   const settings: any = await localStorage.get('settings');
 
-  const isPaused = states.capturingState.isPaused;
-
   const recordDevTools = settings?.devtoolsRecording;
-  const recordingToolbar = settings?.recordingToolbar;
 
-  if (!store.getState().isScreenCaptureOn) {
-    store.dispatch(setScreenCaptureOn(true));
-    if (mode) store.dispatch(setRecordingMode(mode));
-    store.dispatch(setRecordingTabId(null));
-
+  if (!store.getState().recording.isRecording) {
     store.dispatch(clearDevtools());
 
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
-
-  store.dispatch(setRecordingTabId(tabId));
-  const totalSeconds = calculateActiveSeconds(
-    store.getState().recordingStartTime,
-    store.getState().pauseTimes,
-    store.getState().resumeTimes
-  );
-
-  store.dispatch(
-    capturingState({
-      isRecording: isPaused ? false : true,
-      captureTabId: tabId,
-      delay: 0,
-      isDelayed: false,
-      type: 'Recording',
-    })
-  );
-
-  chrome.tabs.sendMessage(tabId, {
-    action: 'recordingStarted',
-    data: {
-      initialSeconds: totalSeconds,
-      initialIsActive: store.getState().isRecording,
-      recordingToolbar: recordingToolbar,
-    },
-  });
 
   chrome.tabs.sendMessage(tabId, {
     action: 'startDevtoolsCapture',
@@ -74,52 +31,11 @@ export async function stopDevtoolsCapture(tabId) {
   const settings: any = await localStorage.get('settings');
   const recordDevTools = settings.devtoolsRecording;
   recordDevTools && removeNetworkRequestListeners(networkListeners);
-  store.dispatch(setRecordingMode(null));
-  store.dispatch(setRecordingStartTime(null));
-  store.dispatch(clearPauseRecording());
-  store.dispatch(clearResumeRecording());
-  store.dispatch(setScreenCaptureOn(false));
+
   chrome.tabs.sendMessage(tabId, {
     action: 'stopDevtoolsCapture',
     recordDevTools,
   });
-}
-
-function calculateActiveSeconds(
-  startTimeStamp,
-  pauseTimestamps,
-  resumeTimestamps
-) {
-  if (!startTimeStamp) {
-    return 0;
-  }
-  // Convert start timestamp to a Date object if it's not already
-  const startTime = new Date(startTimeStamp).getTime();
-
-  // Return 0 if the start timestamp is invalid
-  if (isNaN(startTime)) {
-    return 0;
-  }
-
-  let totalPausedTime = 0; // Initialize total paused time
-  // Calculate total paused time
-  for (let i = 0; i < pauseTimestamps.length; i++) {
-    const pauseTime = new Date(pauseTimestamps[i]).getTime();
-    // Use the corresponding resume time or the current time if there's no corresponding resume time
-    const resumeTime = resumeTimestamps[i]
-      ? new Date(resumeTimestamps[i]).getTime()
-      : Date.now();
-
-    totalPausedTime += resumeTime - pauseTime; // Accumulate total paused time
-  }
-
-  // Calculate the total active time
-  const currentTime = Date.now(); // Or replace with an end timestamp if you have one
-  const totalActiveTimeInSeconds = Math.round(
-    (currentTime - startTime - totalPausedTime) / 1000
-  );
-
-  return totalActiveTimeInSeconds;
 }
 
 export const captureNetworkRequests = () => {
@@ -133,8 +49,8 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeRequestListener = (requestDetails) => {
     if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
+      store.getState().recording.isRecording &&
+      store.getState().initiatorTabId === requestDetails.tabId
     ) {
       const { tabId } = requestDetails;
       requestDetails.startTime = new Date().getTime();
@@ -151,8 +67,8 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeSendHeadersListener = (requestDetails) => {
     if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === requestDetails.tabId
+      store.getState().recording.isRecording &&
+      store.getState().initiatorTabId === requestDetails.tabId
     ) {
       const { tabId } = requestDetails;
 
@@ -164,8 +80,8 @@ export const captureNetworkRequests = () => {
 
   listeners.onCompletedListener = async (responseDetails) => {
     if (
-      store.getState().isScreenCaptureOn &&
-      store.getState().recordingTabId === responseDetails.tabId
+      store.getState().recording.isRecording &&
+      store.getState().initiatorTabId === responseDetails.tabId
     ) {
       const { tabId } = responseDetails;
 

@@ -27,13 +27,13 @@ const callBackgroundService = async (url, body?: {}) => {
   return sendMessageToBackground({ action: url, data: body });
 };
 
-const startScreenRecording = async () => {
-  const resp = await query.get('startScreenRecording');
+const startScreenRecording = async (data) => {
+  const resp = await query.post('startScreenRecording', data);
   return resp;
 };
 
-const startFullScreenRecording = async () => {
-  const resp = await query.get('startFullScreenRecording');
+const startFullScreenRecording = async (data) => {
+  const resp = await query.post('startFullScreenRecording', data);
   return resp;
 };
 
@@ -86,8 +86,8 @@ const discardScreenRecording = async () => {
   return resp;
 };
 
-const toggleRecordingFromExtension = async () => {
-  const resp = await query.get('toggleRecordingFromExtension');
+const setInitiator = async () => {
+  const resp = await query.get('setInitiatorTab');
   return resp;
 };
 
@@ -96,8 +96,8 @@ const toggleAudioMic = async () => {
   return resp;
 };
 
-const createCheck = async (body) => {
-  const resp = await query.post('createCheck', body);
+const createCheck = async () => {
+  const resp = await query.get('createCheck');
   return { resp };
 };
 const dispatchStore = async (body) => {
@@ -107,20 +107,6 @@ const dispatchStore = async (body) => {
 const getStore = async (body) => {
   const resp = await query.post('getStore', body);
   return (resp as any).data;
-};
-
-const stopRecordingFromExtension = async () => {
-  const resp = await query.get('stopRecordingFromExtension');
-  return resp;
-};
-
-const submitVideoFromExtension = async () => {
-  const resp = await query.get('submitVideoFromExtension');
-  return resp;
-};
-const submitScreenShotFromExtension = async () => {
-  const resp = await query.get('submitScreenShotFromExtension');
-  return resp;
 };
 
 const stopScreenshotExecutionFullPage = async () => {
@@ -137,11 +123,7 @@ export {
   toggleAudioMic,
   dispatchStore,
   getStore,
-  toggleRecordingFromExtension,
-  stopRecordingFromExtension,
-  submitVideoFromExtension,
   showInstantReplay,
-  submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
   handleStartInstantReplay,
   screenshotCropped,
@@ -150,4 +132,5 @@ export {
   captureSelectedArea,
   getCountDownValue,
   discardScreenRecording,
+  setInitiator,
 };

@@ -22,12 +22,12 @@ export default async function (tab) {
     await getAndStoreBasicData();
   }
 
-  if (store.getState().isScreenCaptureOn) {
+  if (store.getState().recording.isRecording) {
     if (
-      store.getState().recordingMode === 'desktopRecording' &&
+      store.getState().recording.mode === 'desktopRecording' &&
       !(isNoGo || activeTab.url === '')
     ) {
-      startDevtoolsCapture(activeTab.id, null);
+      startDevtoolsCapture(activeTab.id);
     }
   }
 }

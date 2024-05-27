@@ -3,8 +3,6 @@ import { toast } from 'react-toastify';
 
 import { ImageEditor, Modal } from '../../components';
 import { createCheck } from '../../common';
-import { reduxStore } from '../../utils/redux-store.util';
-import { STORE_CAPTURING_STATE } from '../../store/actions';
 
 import { getGeneralInfo } from '../../utils/device-info';
 
@@ -138,28 +136,6 @@ function ScreenshotUI(props) {
 
   const closeHandler = async () => {
     try {
-      const initialState = {
-        captureTabId: 0,
-        //for Recording
-        isRecording: false,
-        isPaused: false,
-        isRecorded: false,
-        videoURL: '',
-
-        //universal
-        isDelayed: false,
-        delay: 0,
-        type: '',
-
-        //screenshot
-        isSelecting: false,
-        isCaptured: false,
-        capturedUrl: '',
-      };
-      await reduxStore.dispatch({
-        type: STORE_CAPTURING_STATE,
-        payload: initialState,
-      });
     } catch {}
 
     props.reset();

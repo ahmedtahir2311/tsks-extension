@@ -1,3 +1,6 @@
+import { updateExtensionState } from '../../../store/actions';
+import store from '../../../store/store';
+
 let countdownValue = 3;
 let countdownInterval;
 
@@ -6,22 +9,31 @@ export function getCountDownValue() {
 }
 
 export function startCountdown(tabId, countDownValue = 3) {
-  countdownValue = countDownValue;
+  let countdownValue = countDownValue;
+  store.dispatch(updateExtensionState('delay'));
+  broadcastCountDown(countdownValue, tabId);
   clearInterval(countdownInterval);
-  countdownInterval = setInterval(() => {
-    if (countdownValue > 0) {
+
+  return new Promise((resolve) => {
+    countdownInterval = setInterval(() => {
       countdownValue--;
-    } else {
-      clearInterval(countdownInterval);
-    }
-    // Broadcast the updated countdown value to all open tabs and popup
-    chrome.tabs.sendMessage(tabId, {
-      action: 'countDownChange',
-      countdownValue,
-    });
-    chrome.runtime.sendMessage({
-      action: 'countDownChange',
-      countdownValue,
-    });
-  }, 1000);
+      if (countdownValue > 0) {
+        broadcastCountDown(countdownValue, tabId);
+      } else {
+        clearInterval(countdownInterval);
+        resolve(1); // Resolve the promise when countdown reaches zero
+      }
+    }, 1000);
+  });
 }
+
+const broadcastCountDown = (countdownValue, tabId) => {
+  chrome.tabs.sendMessage(tabId, {
+    action: 'countDownChange',
+    countdownValue,
+  });
+  chrome.runtime.sendMessage({
+    action: 'countDownChange',
+    countdownValue,
+  });
+};

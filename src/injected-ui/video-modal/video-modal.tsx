@@ -7,8 +7,6 @@ import { createCheck } from '../../common';
 import PlayIcon from '../../assets/icons/play-icon';
 import PauseIcon from '../../assets/icons/pause-icon';
 
-import { STORE_CAPTURING_STATE } from '../../store/actions';
-
 import { reduxStore } from '../../utils/redux-store.util';
 import { getGeneralInfo } from '../../utils/device-info';
 
@@ -24,7 +22,14 @@ function VideoUI(props) {
   const [initialDuration, setInitialDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
+  const [recording, setRecording] = useState({});
+
   useEffect(() => {
+    (async () => {
+      const recording = await reduxStore.getStates('recording');
+      setRecording(recording);
+    })();
+
     const playPromise = videoRef.current?.play();
 
     if (playPromise !== undefined) {
@@ -78,16 +83,16 @@ function VideoUI(props) {
       setIsSubmitting(true);
       const body = {
         type: 'currentTab',
-        source: props.data,
+        source: recording.videoUrl,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
           startTime: (trimValues.start * duration) / 100,
           endTime: (trimValues.end * duration) / 100,
         }),
-        recStartTime: props.recStartTime,
-        recEndTime: props.recEndTime,
-        pauseTimes: props.pauseTimes,
-        resumeTimes: props.resumeTimes,
+        // recStartTime: props.recStartTime,
+        // recEndTime: props.recEndTime,
+        // pauseTimes: props.pauseTimes,
+        // resumeTimes: props.resumeTimes,
         ...(comment ? { comment } : {}),
         ...(file?.length ? { file } : {}),
         ...(deviceInfo ? { deviceInfo } : {}),
@@ -110,7 +115,7 @@ function VideoUI(props) {
 
   const downloadVideo = () => {
     const link = document.createElement('a');
-    link.href = props.data;
+    link.href = recording.videoUrl;
     link.download = 'downloaded_video.mp4';
     document.body.appendChild(link);
     link.click();
@@ -139,28 +144,6 @@ function VideoUI(props) {
 
   const closeHandler = async () => {
     try {
-      const initialState = {
-        //for Recording
-        isRecording: false,
-        isPaused: false,
-        isRecorded: false,
-        videoURL: '',
-        captureTabId: 0,
-
-        //universal
-        isDelayed: false,
-        delay: 0,
-        type: '',
-
-        //screenshot
-        isSelecting: false,
-        isCaptured: false,
-        capturedUrl: '',
-      };
-      await reduxStore.dispatch({
-        type: STORE_CAPTURING_STATE,
-        payload: initialState,
-      });
     } catch {}
 
     props.reset();
@@ -193,7 +176,7 @@ function VideoUI(props) {
               setIsPlaying(false);
             }}
           >
-            <source src={props.data} type="video/mp4" />
+            <source src={recording.videoUrl} type="video/mp4" />
           </video>
         </div>
         <div>

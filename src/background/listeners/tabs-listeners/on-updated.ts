@@ -13,8 +13,8 @@ import { startDevtoolsCapture } from '../../scripts';
 
 export default async function (tabId, changeInfo, tab) {
   if (changeInfo.status === 'complete') getAndStoreBasicData(true);
-  if (store.getState().isScreenCaptureOn) {
-    startDevtoolsCapture(tabId, null);
+  if (store.getState().recording.isRecording) {
+    startDevtoolsCapture(tabId);
   }
   if (
     changeInfo.status === 'complete' &&

@@ -1,12 +1,11 @@
-import CaptureScreenshot from "../../components/capture-screenshot";
-import ScreenRecording from "../../components/screen-recording";
-import InstantReplay from "../../components/instant-replay";
+import { useState } from 'react';
 
-import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
-import { ExtensionWrapper } from "../../../components";
-import { useEffect, useState } from "react";
-import { reduxStore } from "../../../utils/redux-store.util";
-import { useNavigate } from "react-router-dom";
+import CaptureScreenshot from '../../components/capture-screenshot';
+import ScreenRecording from '../../components/screen-recording';
+import InstantReplay from '../../components/instant-replay';
+
+import { ExtensionSettingsTypes } from '../../../types/extension-data-types';
+import { ExtensionWrapper } from '../../../components';
 
 export interface HomeProps {
   extensionSetting: ExtensionSettingsTypes;
@@ -16,27 +15,6 @@ export interface HomeProps {
 
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   const [isSelecting, setIsSelecting] = useState(false);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    (async () => {
-      const capturingState = await reduxStore.getStates("capturingState");
-      const {
-        isSelecting,
-        isDelayed,
-        isCaptured,
-        isRecording,
-        isPaused,
-        isRecorded,
-      } = capturingState;
-      if (isSelecting) {
-        setIsSelecting(true);
-      }
-      if (isDelayed || isCaptured || isRecording || isPaused || isRecorded) {
-        navigate("/extension-capturing");
-      }
-    })();
-  }, []);
 
   return (
     <ExtensionWrapper>

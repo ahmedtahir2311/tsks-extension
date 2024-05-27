@@ -4,17 +4,22 @@
  *
  */
 
+import { setInitiatorTabId } from '../../../store/actions';
 import store from '../../../store/store';
 import { stopDevtoolsCapture } from '../../scripts';
 
 export default async function (tabId) {
-  const recordingTabId = store.getState().recordingTabId;
-  const mode = store.getState().recordingMode;
-  if (recordingTabId === tabId && mode === 'tabRecording') {
+  const initiatorTabId = store.getState().initiatorTabId;
+  const mode = store.getState().recording.mode;
+  if (initiatorTabId === tabId && mode === 'tabRecording') {
     stopDevtoolsCapture(tabId);
     chrome.runtime.sendMessage({
       type: 'discard-recording',
       target: 'offscreen',
     });
+  }
+
+  if (initiatorTabId === tabId) {
+    store.dispatch(setInitiatorTabId(null));
   }
 }

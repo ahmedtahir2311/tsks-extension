@@ -7,10 +7,7 @@ import '../../assets/extension-main.css';
 import PlayIcon from '../../assets/icons/play-icon';
 import PauseIcon from '../../assets/icons/pause-icon';
 
-import style from './styles.module.scss';
 import Trimmer from '../../components/trimmer';
-import { reduxStore } from '../../utils/redux-store.util';
-import { STORE_CAPTURING_STATE } from '../../store/actions';
 import { getGeneralInfo } from '../../utils/device-info';
 import { toast } from 'react-toastify';
 
@@ -133,29 +130,6 @@ function VideoUI(props) {
   }, [trimValues]);
 
   const closeHandler = async () => {
-    const initialState = {
-      //for Recording
-      isRecording: false,
-      isPaused: false,
-      isRecorded: false,
-      videoURL: '',
-      captureTabId: 0,
-
-      //universal
-      isDelayed: false,
-      delay: 0,
-      type: '',
-
-      //screenshot
-      isSelecting: false,
-      isCaptured: false,
-      capturedUrl: '',
-    };
-    await reduxStore.dispatch({
-      type: STORE_CAPTURING_STATE,
-      payload: initialState,
-    });
-
     props.reset();
   };
 

@@ -1,14 +1,5 @@
-export const SET_SCREEN_CAPTURE_ON = 'SET_SCREEN_CAPTURE_ON';
-export const SET_RECORDING_TAB_ID = 'SET_RECORDING_TAB_ID';
 export const ADD_TAB = 'ADD_TAB';
 export const CLEAR_TABS = 'CLEAR_TABS';
-export const SET_RECORDING_START_TIME = 'SET_RECORDING_START_TIME';
-export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
-export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
-export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
-export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
-export const STORE_CAPTURING_STATE = 'STORE_CAPTURING_STATE';
-export const SET_RECORDING_MODE = 'SET_RECORDING_MODE';
 export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
 export const TABS_INFO = 'TABS_INFO';
 
@@ -16,39 +7,90 @@ export const DEVTOOL_CONSOLES = 'DEVTOOL_CONSOLES';
 export const DEVTOOL_ACTIONS = 'DEVTOOL_ACTIONS';
 export const DEVTOOL_NETWORKS = 'DEVTOOL_NETWORKS';
 export const CLEAR_DEVTOOLS = 'CLEAR_DEVTOOLS';
+export const SET_INITIATOR_TAB_ID = 'SET_INITIATOR_TAB_ID';
+export const START_RECORDING = 'START_RECORDING';
+export const TOGGLE_RECORDING = 'TOGGLE_RECORDING';
+export const TOGGLE_MIC = 'TOGGLE_MIC';
+export const FINISH_RECORDING = 'FINISH_RECORDING';
+export const UPDATE_EXTENSION_STATE = 'UPDATE_EXTENSION_STATE';
+export const CAPTURE_SCREENSHOT = 'CAPTURE_SCREENSHOT';
+export const UPDATE_IMAGE = 'UPDATE_IMAGE';
+export const DISCARD_CAPTURE = 'DISCARD_CAPTURE';
+export const Add_COMMENT_FILE = 'ADD_COMMENT_FILE';
+export const ADD_COMMENT_TEXT = 'ADD_COMMENT_TEXT';
 
-export const setScreenCaptureOn = (isOn) => ({
-  type: SET_SCREEN_CAPTURE_ON,
-  payload: isOn,
-});
-
-export const setRecordingTabId = (id) => ({
-  type: SET_RECORDING_TAB_ID,
+export const setInitiatorTabId = (id) => ({
+  type: SET_INITIATOR_TAB_ID,
   payload: id,
 });
 
-export const setRecordingStartTime = (payload) => ({
-  type: SET_RECORDING_START_TIME,
-  payload: payload,
+export const startTabRecording = (mode) => {
+  return {
+    type: START_RECORDING,
+    payload: mode,
+  };
+};
+
+export const togglePause = (isPaused) => ({
+  type: TOGGLE_RECORDING,
+  payload: isPaused,
 });
 
-export const setPauseRecording = () => ({
-  type: SET_PAUSE_RECORDING,
-  payload: { pauseTime: Date.now() },
+export const toggleMic = (isMuted) => ({
+  type: TOGGLE_MIC,
+  payload: isMuted,
 });
 
-export const setResumeRecording = () => ({
-  type: SET_RESUME_RECORDING,
-  payload: { resumeTime: Date.now() },
-});
+export const finishRecording = (video) => {
+  return {
+    type: FINISH_RECORDING,
+    payload: video,
+  };
+};
 
-export const clearPauseRecording = () => ({
-  type: CLEAR_PAUSE_RECORDING,
-});
+export const updateExtensionState = (state) => {
+  return {
+    type: UPDATE_EXTENSION_STATE,
+    payload: state,
+  };
+};
 
-export const clearResumeRecording = () => ({
-  type: CLEAR_RESUME_RECORDING,
-});
+export const captureScreenshot = (source, type) => {
+  return {
+    type: CAPTURE_SCREENSHOT,
+    payload: {
+      source,
+      type,
+    },
+  };
+};
+
+export const updateImage = (source) => {
+  return {
+    type: UPDATE_IMAGE,
+    payload: source,
+  };
+};
+
+export const discardCaptureData = () => {
+  return {
+    type: DISCARD_CAPTURE,
+  };
+};
+
+export const addCommentText = (text) => {
+  return {
+    type: ADD_COMMENT_TEXT,
+    payload: text,
+  };
+};
+
+export const addCommentFile = (files) => {
+  return {
+    type: Add_COMMENT_FILE,
+    payload: files,
+  };
+};
 
 export const addTab = (request) => ({
   type: ADD_TAB,
@@ -58,18 +100,6 @@ export const addTab = (request) => ({
 export const clearTabs = () => ({
   type: CLEAR_TABS,
 });
-
-export const capturingState = (request) => ({
-  type: STORE_CAPTURING_STATE,
-  payload: request,
-});
-
-export const setRecordingMode = (mode) => {
-  return {
-    type: SET_RECORDING_MODE,
-    payload: mode,
-  };
-};
 
 export const recordNewEvent = (event, tabId) => {
   return {
@@ -97,6 +127,8 @@ export const clearDevtools = () => {
   return { type: CLEAR_DEVTOOLS };
 };
 
-export default {
-  STORE_CAPTURING_STATE: capturingState,
+export const actionsForReact = {
+  discardCaptureData,
+  addCommentFile,
+  addCommentText,
 };

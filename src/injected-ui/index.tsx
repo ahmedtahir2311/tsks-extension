@@ -2,12 +2,10 @@ import { useMemo } from 'react';
 import { ToastContainer } from 'react-toastify';
 
 import ScreenRecording from './screen-recording/screen-recording';
-import ScreenshotUI from './screenshot-modal/screenshot-modal';
-import VideoUI from './video-modal/video-modal';
 import ScreenshotSelection from './screenshot-selection';
-import ScreenTimer from './screen-timer/screen-timer';
 import RecordingTimer from './recording-timer/screen-timer';
 import InstantReplay from './instant-replay/instant-replay';
+import CapturedModal from './captured-modal/captured';
 
 import useInjectedUI from './hooks/use-injected-ui';
 
@@ -46,10 +44,8 @@ export default function App() {
 const CONTENT_SCRIPT_UI = {
   startSelection: ScreenshotSelection,
   recordingStarted: ScreenRecording,
-  captureScreenShot: ScreenshotUI,
   showInstantReplayPlayer: InstantReplay,
-  saveVideo: VideoUI,
-  startScreenTimer: ScreenTimer,
+  saveVideo: CapturedModal,
   startRecordingTimer: RecordingTimer,
   default: () => <></>,
 };

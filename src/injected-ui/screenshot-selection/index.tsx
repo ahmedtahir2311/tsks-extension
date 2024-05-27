@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { captureSelectedArea } from '../../common';
 import CountDown from '../../components/countdown';
-import { reduxStore } from '../../utils/redux-store.util';
-import { STORE_CAPTURING_STATE } from '../../store/actions';
 
 function ScreenshotSelection(props) {
   const overlayRef = useRef(null);
@@ -45,18 +43,6 @@ function ScreenshotSelection(props) {
       isSelectingRef.current = false; // Update ref on mouseup
       // Use the selection dimensions as needed;
 
-      //storing Capturing State
-      await reduxStore.dispatch({
-        type: STORE_CAPTURING_STATE,
-        payload: {
-          isSelecting: false,
-          isDelayed: true,
-          isCaptured: false,
-          delay: props.delay,
-          type: 'Screenshot',
-          capturedUrl: '',
-        },
-      });
       captureSelectedArea({
         delay: props.delay,
         type: 'captureSelectedArea',
@@ -106,7 +92,7 @@ function ScreenshotSelection(props) {
               zIndex: 2,
             }}
           >
-            <CountDown delay={props.delay} />
+            <CountDown />
           </div>
         )}
         {isSelectingRef.current && (

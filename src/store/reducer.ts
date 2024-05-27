@@ -1,31 +1,26 @@
 import {
-  SET_SCREEN_CAPTURE_ON,
-  SET_RECORDING_TAB_ID,
   ADD_TAB,
   CLEAR_TABS,
-  SET_RECORDING_START_TIME,
-  SET_PAUSE_RECORDING,
-  SET_RESUME_RECORDING,
-  CLEAR_RESUME_RECORDING,
-  CLEAR_PAUSE_RECORDING,
-  STORE_CAPTURING_STATE,
-  SET_RECORDING_MODE,
   RECORD_NEW_EVENT,
   TABS_INFO,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
   DEVTOOL_NETWORKS,
+  SET_INITIATOR_TAB_ID,
+  START_RECORDING,
+  TOGGLE_RECORDING,
+  TOGGLE_MIC,
+  FINISH_RECORDING,
+  UPDATE_EXTENSION_STATE,
+  CAPTURE_SCREENSHOT,
+  UPDATE_IMAGE,
+  DISCARD_CAPTURE,
+  Add_COMMENT_FILE,
+  ADD_COMMENT_TEXT,
 } from './actions';
 
 const initialState = {
-  recordingMode: null,
-  isScreenCaptureOn: false,
-  recordingTabId: null,
-  recordingStartTime: null,
-  isRecording: false,
-  pauseTimes: [],
-  resumeTimes: [],
   tabs: [],
   instantReplays: {},
 
@@ -35,25 +30,25 @@ const initialState = {
 
   devTools: {},
 
-  capturingState: {
-    // can be moved to localstorage
-    captureTabId: 0, // can be moved to localstorage
-
-    //for Recording
-    isRecording: false, // can be moved to localstorage
-    isPaused: false, // can be moved to localstorage
-    isRecorded: false, // can be moved to localstorage
-    videoURL: '', // can be moved to localstorage
-
-    //universal
-    isDelayed: false,
-    delay: 0,
+  initiatorTabId: null,
+  extensionState: '/', // captured, tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
+  recording: {
+    isRecording: false,
+    mode: null,
+    isPaused: false,
+    isMuted: true,
+    videoUrl: '',
+    startTime: null,
+    pauseTimes: [],
+    resumeTimes: [],
+  },
+  captured: {
+    source: '',
     type: '',
-
-    //screenshot
-    isSelecting: false,
-    isCaptured: false,
-    capturedUrl: '',
+    comment: {
+      text: '',
+      files: [],
+    },
   },
 };
 
@@ -74,51 +69,145 @@ function appReducer(state = initialState, action) {
         },
       };
 
-    case SET_SCREEN_CAPTURE_ON:
+    case UPDATE_EXTENSION_STATE:
       return {
         ...state,
-        isScreenCaptureOn: action.payload,
-        isRecording: action.payload,
+        extensionState: action.payload,
       };
 
-    case SET_RECORDING_MODE: {
+    case SET_INITIATOR_TAB_ID:
       return {
         ...state,
-        recordingMode: action.payload,
+        initiatorTabId: action.payload,
       };
-    }
-    case SET_RECORDING_TAB_ID:
+
+    case START_RECORDING:
       return {
         ...state,
-        recordingTabId: action.payload,
+        extensionState: action.payload,
+        recording: {
+          isRecording: true,
+          mode: action.payload,
+          isMuted: true,
+          videoUrl: '',
+          pauseTimes: [],
+          resumeTimes: [],
+          isPaused: false,
+          startTime: Date.now(),
+        },
       };
-    case SET_RECORDING_START_TIME:
+
+    case TOGGLE_RECORDING:
       return {
         ...state,
-        recordingStartTime: action.payload,
+        recording: {
+          ...state.recording,
+          isPaused: action.payload,
+          ...(action.payload
+            ? { pauseTimes: [...state.recording.pauseTimes, Date.now()] }
+            : { resumeTimes: [...state.recording.resumeTimes, Date.now()] }),
+        },
       };
-    case SET_PAUSE_RECORDING:
+
+    case TOGGLE_MIC:
       return {
         ...state,
-        pauseTimes: [...state.pauseTimes, action.payload.pauseTime],
-        isRecording: false,
+        recording: {
+          ...state.recording,
+          isMuted: action.payload,
+        },
       };
-    case SET_RESUME_RECORDING:
+
+    case FINISH_RECORDING:
       return {
         ...state,
-        resumeTimes: [...state.resumeTimes, action.payload.resumeTime],
-        isRecording: true,
+        extensionState: 'captured',
+        recording: {
+          ...state.recording,
+          videoUrl: action.payload,
+        },
+        captured: {
+          source: action.payload,
+          type: state.recording.mode,
+          comment: {
+            text: '',
+            files: [],
+          },
+        },
       };
-    case CLEAR_PAUSE_RECORDING:
+
+    case CAPTURE_SCREENSHOT:
       return {
         ...state,
-        pauseTimes: [],
+        extensionState: 'captured',
+
+        captured: {
+          source: action.payload.source,
+          type: action.payload.type,
+          comment: {
+            text: '',
+            files: [],
+          },
+        },
       };
-    case CLEAR_RESUME_RECORDING:
+
+    case UPDATE_IMAGE:
       return {
         ...state,
-        resumeTimes: [],
+        captured: {
+          ...state.captured,
+          source: action.payload,
+        },
       };
+
+    case DISCARD_CAPTURE:
+      return {
+        ...state,
+        extensionState: '/',
+        recording: {
+          isRecording: false,
+          mode: null,
+          isPaused: false,
+          isMuted: true,
+          videoUrl: '',
+          startTime: null,
+          pauseTimes: [],
+          resumeTimes: [],
+        },
+        captured: {
+          source: '',
+          type: '',
+          comment: {
+            text: '',
+            files: [],
+          },
+        },
+      };
+
+    case ADD_COMMENT_TEXT:
+      return {
+        ...state,
+        captured: {
+          ...state.captured,
+          comment: {
+            files: state.captured.comment.files,
+            text: action.payload,
+          },
+        },
+      };
+
+    case Add_COMMENT_FILE:
+      return {
+        ...state,
+        captured: {
+          ...state.captured,
+          comment: {
+            files: action.payload,
+            text: state.captured.comment.text,
+          },
+        },
+      };
+
     case ADD_TAB:
       return {
         ...state,
@@ -128,11 +217,6 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         tabs: [],
-      };
-    case STORE_CAPTURING_STATE:
-      return {
-        ...state,
-        capturingState: { ...state.capturingState, ...action.payload },
       };
     case TABS_INFO:
       return {

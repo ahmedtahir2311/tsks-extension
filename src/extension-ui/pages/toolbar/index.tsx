@@ -1,13 +1,7 @@
-import { useState } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 import Tooltip from '../../../components/tooltip';
 
-import {
-  stopRecordingFromExtension,
-  toggleAudioMic,
-  toggleRecordingFromExtension,
-} from '../../../common';
-import localStorage from '../../../utils/localstorage';
+import { discardScreenRecording } from '../../../common';
 
 import DelIcon from '../../../assets/icons/del';
 import MicOnIcon from '../../../assets/icons/mic-icon';
@@ -18,70 +12,30 @@ import ResumeIcon from '../../../assets/icons/resume';
 
 import style from './toolbar.module.scss';
 
+import useRecordingToolbar from '../../../hooks/use-recording-toolbar';
+
 const ToolbarUI = () => {
-  const screenRecordingTime = '00:11';
-  const isActive = true;
-  const [audioPermission, setAudioPermission] = useState(false);
-
-  const handleAudioPermission = () => {
-    toggleAudioMic();
-    localStorage.set('audio', !audioPermission).then(() => {
-      setAudioPermission((pre) => !pre);
-    });
-  };
-
-  //for Recording
-  const handleStopRecording = () => {
-    stopRecordingFromExtension();
-    window.close();
-  };
-
-  const handlePause = async () => {
-    toggleRecordingFromExtension();
-
-    // setCapturingState((pre) => ({
-    //   ...pre,
-    //   isRecording: !isActive ? true : false,
-    //   isPaused: isActive ? true : false,
-    // }));
-
-    // setIsActive((pre) => !pre);
-  };
+  const navigate = useNavigate();
+  const {
+    isPaused,
+    isMuted,
+    recordingTime,
+    handlePause,
+    handleStopRecording,
+    handleMute,
+  } = useRecordingToolbar();
 
   const handleDeleteRecording = async () => {
-    localStorage.set('ui', '/');
-    // await discardScreenRecording();
+    await discardScreenRecording();
 
-    const initialState = {
-      //for Recording
-      isRecording: false,
-      isPaused: false,
-      isRecorded: false,
-      videoURL: '',
-
-      //universal
-      isDelayed: false,
-      delay: 0,
-      type: '',
-
-      //screenshot
-      isSelecting: false,
-      isCaptured: false,
-      capturedUrl: '',
-    };
-
-    // await reduxStore.dispatch({
-    //   type: STORE_CAPTURING_STATE,
-    //   payload: initialState,
-    // });
-    // setCapturingState(initialState);
+    navigate('/');
   };
 
   return (
     <div className={style.main}>
-      <p className={style.text}>Recording...</p>
+      <p className={style.text}>{isPaused ? 'Paused' : 'Recording...'}</p>
       <div className={style.timerDiv}>
-        <p className={style.timer}>{screenRecordingTime}</p>
+        <p className={style.timer}>{recordingTime}</p>
       </div>
       <div className={style.frame}>
         <div className={style.wrapper}>
@@ -93,11 +47,8 @@ const ToolbarUI = () => {
               <DelIcon />
             </Tooltip>
           </div>
-          <div
-            className={style['icon-wrapper']}
-            onClick={handleAudioPermission}
-          >
-            {audioPermission ? (
+          <div className={style['icon-wrapper']} onClick={handleMute}>
+            {!isMuted ? (
               <Tooltip text="Mute">
                 <MicOnIcon isWhite={true} />{' '}
               </Tooltip>
@@ -111,9 +62,15 @@ const ToolbarUI = () => {
         <img className={style.line} src="img/line-262.svg" alt="line" />
 
         <div className={style.div} onClick={handlePause}>
-          {isActive ? <PausePurpleIcon /> : <ResumeIcon />}
+          {!isPaused ? <PausePurpleIcon /> : <ResumeIcon />}
 
-          <div className={style['div-2']} onClick={handleStopRecording}>
+          <div
+            className={style['div-2']}
+            onClick={() => {
+              handleStopRecording();
+              window.close();
+            }}
+          >
             <StopRedIcon />
 
             <div className={style['time-wrapper']}>

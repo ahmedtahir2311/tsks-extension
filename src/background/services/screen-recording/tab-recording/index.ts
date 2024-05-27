@@ -1,30 +1,12 @@
-import { capturingState } from '../../../../store/actions';
+import { startCountdown } from '../../delay';
+import { setInitiatorTab } from '../../meta/meta.services';
 
-import store from '../../../../store/store';
-import localStorage from '../../../../utils/localstorage';
+export const startScreenRecording = async (request, sender) => {
+  try {
+    const initiatorTabId: any = await setInitiatorTab();
 
-export const startScreenRecording = (request, sender) => {
-  let recordingTabId = 0;
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      store.dispatch(
-        capturingState({
-          captureTabId: tabs[0].id,
-          isDelayed: true,
-          delay: 3,
-          type: 'Recording',
-        })
-      );
+    await startCountdown(initiatorTabId, 3);
 
-      recordingTabId = tabs[0].id;
-
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'startRecordingTimer',
-      });
-    }
-  );
-  setTimeout(async () => {
     //@ts-ignore
     const existingContexts = await chrome.runtime.getContexts({});
     const offscreenDocument = existingContexts.find(
@@ -39,30 +21,19 @@ export const startScreenRecording = (request, sender) => {
       });
     }
 
-    // Get the ID of the active tab dynamically
-    chrome.tabs.query(
-      {},
-      // { active: true, currentWindow: true },
-      async function (tabs) {
-        if (tabs.length > 0 && recordingTabId) {
-          const activeTabId = recordingTabId;
+    //@ts-ignore
+    const streamId = await chrome.tabCapture.getMediaStreamId({
+      targetTabId: initiatorTabId,
+    });
 
-          //@ts-ignore
-          const streamId = await chrome.tabCapture.getMediaStreamId({
-            targetTabId: activeTabId,
-          });
-          const enableAudio = await localStorage.get('audio');
-          chrome.runtime.sendMessage({
-            type: 'start-recording',
-            target: 'offscreen',
-            data: streamId,
-            enableAudio,
-            activeTabId: activeTabId,
-          });
-        } else {
-          console.log('No active tabs found.', recordingTabId);
-        }
-      }
-    );
-  }, 3000);
+    chrome.runtime.sendMessage({
+      type: 'start-recording',
+      target: 'offscreen',
+      data: streamId,
+      enableAudio: request.data.enableAudio,
+      activeTabId: initiatorTabId,
+    });
+  } catch (error) {
+    console.error('Error in startScreenRecording', error);
+  }
 };
