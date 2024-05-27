@@ -47,5 +47,12 @@ function stopDevtoolsCapture() {
   console.log("devtools Stopped");
   stopCapturingEvents();
   restoreConsole();
+  postMessage(
+    {
+      type: "NETWORK_CAPTURING",
+      action: "stopListenerForNetworkRequest",
+    },
+    "*"
+  );
   restoreXHROpen();
 }

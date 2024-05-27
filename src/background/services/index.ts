@@ -26,7 +26,7 @@ import {
 } from "./screen-recording/common.recording";
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
-import { showInstantReplay } from "./instant-replay";
+import { showInstantReplay, startInstantReplay } from "./instant-replay";
 import { getCountDownValue } from "./delay";
 
 export default {
@@ -54,4 +54,5 @@ export default {
   captureSelectedArea,
   captureScreenShot,
   getCountDownValue,
+  startInstantReplay,
 };

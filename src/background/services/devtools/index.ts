@@ -7,7 +7,12 @@ import {
 
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
-import { captureNetworkRequests } from "../../scripts";
+import {
+  captureNetworkRequests,
+  removeNetworkRequestListeners,
+} from "../../scripts";
+
+let networkListeners = {};
 
 export const receivingRequest = async (request) => {
   const updatedNetworks = await filterDataAccordingToTime(request.data);
@@ -104,10 +109,9 @@ const receivingResponseBody = async (request, sender) => {
 };
 
 export const filterDataAccordingToTime = async (data) => {
-  if (store.getState().capturingState.isRecording) {
+  if (store.getState().isRecording) {
     // this should be changed to localStorage if data is not done
-    console.log("Inside if Filtering ", { data });
-
+    console.log("is Video Recording is true returning Data ");
     //if screen recording is in progress
     return data;
   } else {
@@ -123,15 +127,18 @@ export const filterDataAccordingToTime = async (data) => {
           event?.createdAt &&
           now - event.createdAt <= replayDuration * 60 * 1000
       ) || [];
-
-    console.log({ newData, data, settings, now });
+    console.log("is Video Recording is false returning filtered Data  ");
 
     return newData;
   }
 };
 
-export const startListenerForNetworkRequest = () => {
-  captureNetworkRequests();
+export const startListenerForNetworkRequest = async () => {
+  networkListeners = await captureNetworkRequests();
+};
+
+export const stopListenerForNetworkRequest = () => {
+  removeNetworkRequestListeners(networkListeners);
 };
 
 export default {
@@ -141,4 +148,5 @@ export default {
   userActions,
   receivingResponseBody,
   startListenerForNetworkRequest,
+  stopListenerForNetworkRequest,
 };

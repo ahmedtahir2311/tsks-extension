@@ -138,6 +138,8 @@ const injectScript = (file, node, cb) => {
     settings.instantReplay &&
     settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
   ) {
+    console.log("Should start Instant Replay");
+
     //this function will check for Devtools Recording
     startRecordingDevTools({
       action: "startDevtoolsCapture",
@@ -145,6 +147,8 @@ const injectScript = (file, node, cb) => {
     });
 
     handleReplayRecording();
+  } else {
+    console.log("Should Not start Instant Replay & dev Recording ");
   }
 
   createRoot(rootElement).render(
@@ -192,11 +196,14 @@ const checkForInstantRecording = async () => {
   const settings: any = (await localStorage.get("settings")) || {};
 
   const currentDomain = window.location.hostname;
+  console.log("Get Message on Change of settings", { settings });
 
   if (
     settings.instantReplay &&
     settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
   ) {
+    console.log("Should Capture");
+
     if (!stopFunction) {
       handleReplayRecording();
       if (!isCapturingDevtools) {
@@ -210,8 +217,11 @@ const checkForInstantRecording = async () => {
     }
   } else if (
     !settings.instantReplay ||
-    !settings.alwaysEnableUrls.find((url) => url.includes(currentDomain))
+    (settings.instantReplay &&
+      !settings.alwaysEnableUrls.find((url) => url.includes(currentDomain)))
   ) {
+    console.log("Should Not Capture");
+
     if (stopFunction) {
       handleStopReplayRecording();
       if (isCapturingDevtools) {
@@ -231,6 +241,8 @@ const startRecordingDevTools = (message) => {
     chrome.runtime.getURL("assets/crosscheck-devtools.js"),
     "body",
     () => {
+      console.log("Should  start DevTools Recording");
+
       window.postMessage(
         {
           type: "FROM_EXTENSION",
@@ -259,9 +271,7 @@ const stopRecordingDevTools = (message) => {
  *
  * checkForInstantRecordingInTab (tabId) =>
  *
- *
- *
- * */
+ * /
 
 /*
  * isCapturingDevtools = false

@@ -1,12 +1,12 @@
-import { recordNewEvent } from '../../../store/actions';
-import store from '../../../store/store';
-import localStorage from '../../../utils/localstorage';
+import { recordNewEvent } from "../../../store/actions";
+import store from "../../../store/store";
+import localStorage from "../../../utils/localstorage";
 
-const startInstantReplay = () => {
+export const startInstantReplay = () => {
   const currentActiveTabId = store.getState().currentActiveTabId;
 
   chrome.tabs.sendMessage(currentActiveTabId, {
-    action: 'instantRecording',
+    action: "instantRecording",
   });
 };
 
@@ -19,7 +19,7 @@ export const showInstantReplay = async () => {
     { active: true, currentWindow: true },
     async function (tabs) {
       const allEvents = store.getState().instantReplays[tabs[0].id];
-      const settings: any = (await localStorage.get('settings')) || {};
+      const settings: any = (await localStorage.get("settings")) || {};
       const now = Date.now();
       const replayDuration = settings?.replayDuration;
       const replayDurationEvents =
@@ -30,7 +30,7 @@ export const showInstantReplay = async () => {
         ) || [];
 
       chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'showInstantReplayPlayer',
+        action: "showInstantReplayPlayer",
         data: replayDurationEvents,
       });
     }

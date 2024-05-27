@@ -1,31 +1,31 @@
-import { useEffect, useState } from 'react';
-import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Route, MemoryRouter as Router, Routes } from "react-router-dom";
 
-import Home from './pages/home/home';
-import Login from './pages/login';
-import Setting from './pages/setting';
+import Home from "./pages/home/home";
+import Login from "./pages/login";
+import Setting from "./pages/setting";
 
-import { setAuthHeader } from '../api/axios-config';
-import { getExtensionData } from '../api/v1/api-services';
+import { setAuthHeader } from "../api/axios-config";
+import { getExtensionData } from "../api/v1/api-services";
 
-import style from './extension-menu.module.scss';
-import { ModeEnum } from '../enums/ModeEnums.enum';
+import style from "./extension-menu.module.scss";
+import { ModeEnum } from "../enums/ModeEnums.enum";
 
-import ExtensionCapturing from './pages/extension-capturing';
-import { checkForTokenExpire } from '../utils/api-fallback';
-import localStorage from '../utils/localstorage';
+import ExtensionCapturing from "./pages/extension-capturing";
+import { checkForTokenExpire } from "../utils/api-fallback";
+import localStorage from "../utils/localstorage";
 
 interface Change {
   newValue: string; // Replace 'any' with the actual type of newValue if known
 }
 
 const App = () => {
-  const [accessToken, setAccessToken] = useState<string>('');
+  const [accessToken, setAccessToken] = useState<string>("");
   const [extensionData, setExtensionData] = useState(null);
 
   useEffect(() => {
     const handleAuth = async () => {
-      const accessToken: any = await localStorage.get('accessToken');
+      const accessToken: any = await localStorage.get("accessToken");
       if (accessToken) {
         setAccessToken(accessToken);
         setAuthHeader(accessToken);
@@ -36,7 +36,7 @@ const App = () => {
 
     const listenForTokenChanges = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
-        if (key === 'accessToken') {
+        if (key === "accessToken") {
           setAccessToken(newValue);
           setAuthHeader(accessToken);
         }
@@ -60,7 +60,7 @@ const App = () => {
       const {
         data: { extension },
       } = await getExtensionData();
-      await localStorage.set('settings', extension);
+      await localStorage.set("settings", extension);
       setExtensionData(extension);
     } catch (error) {
       console.error(error);
@@ -70,8 +70,8 @@ const App = () => {
         : false;
 
       if (isTokenExpired) {
-        localStorage.remove('accessToken');
-        setAccessToken('');
+        localStorage.remove("accessToken");
+        setAccessToken("");
       }
     }
   };
@@ -87,6 +87,7 @@ const App = () => {
           reload extension
         </button>
       )}
+
       <Router>
         <Routes>
           {accessToken ? (

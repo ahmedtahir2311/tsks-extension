@@ -35,7 +35,7 @@ export async function startDevtoolsCapture(tabId, mode) {
 
     store.dispatch(clearDevtools());
 
-    networkListeners = recordDevTools ? captureNetworkRequests() : {};
+    networkListeners = recordDevTools ? await captureNetworkRequests() : {};
   }
 
   store.dispatch(setRecordingTabId(tabId));
@@ -85,6 +85,30 @@ export async function stopDevtoolsCapture(tabId) {
   });
 }
 
+export const shouldStopRecordingDevTools = async (tabId) => {
+  const states = store.getState();
+  const settings: any = (await localStorage.get("settings")) || {};
+  const tab = await chrome.tabs.get(tabId);
+  let currentDomain = tab.url;
+
+  const isRecording = states.isRecording;
+
+  if (
+    !settings.instantReplay ||
+    (settings.instantReplay &&
+      !settings.alwaysEnableUrls.some((url) => url.includes(currentDomain)) &&
+      (!settings.devtoolsRecording ||
+        (settings.devtoolsRecording && !isRecording)))
+  ) {
+    console.log("I am calling to Stop Recording");
+    stopDevtoolsCapture(tabId);
+  } else {
+    console.log(
+      "Stop Recording is Called But due to instant Replay it is Happening"
+    );
+  }
+};
+
 function calculateActiveSeconds(
   startTimeStamp,
   pauseTimestamps,
@@ -125,6 +149,9 @@ function calculateActiveSeconds(
 export const captureNetworkRequests = async () => {
   const tabRequests = {};
   // References to the listeners
+
+  //add a check to check the setting to only allow those request whose base URL is added in Enabled Url in case of instant Replay
+
   const listeners = {
     onBeforeRequestListener: null,
     onBeforeSendHeadersListener: null,
@@ -197,6 +224,7 @@ export const captureNetworkRequests = async () => {
 };
 
 export const removeNetworkRequestListeners = (listeners) => {
+  console.log(" i should Stop listening to networks", listeners);
   if (listeners.onBeforeRequestListener) {
     chrome.webRequest.onBeforeRequest.removeListener(
       listeners.onBeforeRequestListener

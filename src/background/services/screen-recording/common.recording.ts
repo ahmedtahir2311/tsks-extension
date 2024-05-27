@@ -3,23 +3,27 @@ import {
   setPauseRecording,
   setRecordingStartTime,
   setResumeRecording,
-} from '../../../store/actions';
+} from "../../../store/actions";
 
-import store from '../../../store/store';
-import { removeRecordingFromTabs } from '../../helper-functions';
-import { startDevtoolsCapture, stopDevtoolsCapture } from '../../scripts';
+import store from "../../../store/store";
+import { removeRecordingFromTabs } from "../../helper-functions";
+import {
+  startDevtoolsCapture,
+  stopDevtoolsCapture,
+  shouldStopRecordingDevTools,
+} from "../../scripts";
 
 export const stopScreenRecording = (request, sender) => {
   chrome.runtime.sendMessage({
-    type: 'stop-recording',
-    target: 'offscreen',
+    type: "stop-recording",
+    target: "offscreen",
   });
 };
 
 export const discardScreenRecording = (request, sender) => {
   chrome.runtime.sendMessage({
-    type: 'discard-recording',
-    target: 'offscreen',
+    type: "discard-recording",
+    target: "offscreen",
   });
 };
 
@@ -36,7 +40,8 @@ export const saveVideo = async (request, sender) => {
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
-      stopDevtoolsCapture(tabs[0].id);
+      shouldStopRecordingDevTools(tabs[0].id);
+      console.log(tabs[0]);
 
       store.dispatch(
         capturingState({
@@ -45,7 +50,7 @@ export const saveVideo = async (request, sender) => {
           isRecorded: true,
           captureTabId: tabs[0].id,
           videoURL: request?.data,
-          type: 'Recording',
+          type: "Recording",
         })
       );
 
@@ -69,7 +74,7 @@ export const saveVideoForTab = async (request, sender) => {
     pauseTimes: store.getState().pauseTimes,
     resumeTimes: store.getState().resumeTimes,
   };
-  stopDevtoolsCapture(captureTabId);
+  shouldStopRecordingDevTools(captureTabId);
 
   store.dispatch(
     capturingState({
@@ -78,12 +83,12 @@ export const saveVideoForTab = async (request, sender) => {
       isRecorded: true,
       captureTabId: captureTabId,
       videoURL: request?.data,
-      type: 'Recording',
+      type: "Recording",
     })
   );
 
   chrome.tabs.sendMessage(captureTabId, {
-    action: 'saveVideo',
+    action: "saveVideo",
     data: request?.data,
     ...videoTimes,
   });
@@ -95,25 +100,25 @@ export const discardVideo = async (request, sender) => {
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
-      stopDevtoolsCapture(tabs[0].id);
+      shouldStopRecordingDevTools(tabs[0].id);
 
       const initialState = {
         //for Recording
         isRecording: false,
         isPaused: false,
         isRecorded: false,
-        videoURL: '',
+        videoURL: "",
         captureTabId: 0,
 
         //universal
         isDelayed: false,
         delay: 0,
-        type: '',
+        type: "",
 
         //screenshot
         isSelecting: false,
         isCaptured: false,
-        capturedUrl: '',
+        capturedUrl: "",
       };
       store.dispatch(
         capturingState({
@@ -135,7 +140,7 @@ export const recordingStarted = async (request) => {
     );
 
     startDevtoolsCapture(
-      request.mode === 'tabRecording' ? request.activeTabId : tabs[0].id,
+      request.mode === "tabRecording" ? request.activeTabId : tabs[0].id,
       request.mode
     );
   });
@@ -148,11 +153,11 @@ export const toggleRecording = async (request, sender) => {
   ) {
     chrome.runtime.sendMessage(
       {
-        type: 'toggle-recording',
-        target: 'offscreen',
+        type: "toggle-recording",
+        target: "offscreen",
       },
       (res) => {
-        if (res?.status === 'paused') {
+        if (res?.status === "paused") {
           store.dispatch(setPauseRecording());
           store.dispatch(
             capturingState({
@@ -177,7 +182,7 @@ export const toggleRecording = async (request, sender) => {
 export const toggleRecordingFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
   return await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'toggleRecording',
+    action: "toggleRecording",
   });
 };
 
@@ -185,7 +190,7 @@ export const submitVideoFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
 
   return await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'submitVideo',
+    action: "submitVideo",
   });
 };
 
@@ -193,14 +198,14 @@ export const submitScreenShotFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().capturingState.captureTabId;
 
   return await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'submitScreenShot',
+    action: "submitScreenShot",
   });
 };
 
 export const stopRecordingFromExtension = async (request, sender) => {
   const recordingTabId = store.getState().recordingTabId;
   await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'stopRecording',
+    action: "stopRecording",
   });
 };
 
@@ -208,27 +213,27 @@ export const toggleAudioMic = async () => {
   const micPerm = await checkMicrophonePermission();
   if (!micPerm) {
     chrome.tabs.create({
-      url: chrome.runtime.getURL('permissions.html'),
+      url: chrome.runtime.getURL("permissions.html"),
     });
   }
   chrome.runtime.sendMessage({
-    type: 'toggle-audio-mic',
-    target: 'offscreen',
+    type: "toggle-audio-mic",
+    target: "offscreen",
   });
 };
 
 async function checkMicrophonePermission() {
   try {
     // @ts-ignore
-    const result = await navigator.permissions.query({ name: 'microphone' });
+    const result = await navigator.permissions.query({ name: "microphone" });
 
-    if (result.state === 'granted') {
+    if (result.state === "granted") {
       return true;
     } else {
       return false;
     }
   } catch (error) {
-    console.error('Error checking microphone permission:', error);
+    console.error("Error checking microphone permission:", error);
     return false;
   }
 }

@@ -169,7 +169,6 @@ function appReducer(state = initialState, action) {
         },
       };
     case DEVTOOL_NETWORKS:
-      console.log("Networks to be stored", action.payload.network);
       return {
         ...state,
         devTools: {

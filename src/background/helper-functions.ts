@@ -1,7 +1,7 @@
 import { setTabsData } from "../store/actions";
 
 import store from "../store/store";
-import { stopDevtoolsCapture } from "./scripts";
+import { shouldStopRecordingDevTools } from "./scripts";
 import { receivingRequest } from "./services/devtools";
 
 export const processRequestDetails = (tabRequests, requestDetails) => {
@@ -108,7 +108,7 @@ export async function injectContentScript(tabId: number) {
 export const removeRecordingFromTabs = async () => {
   chrome.tabs.query({}, async (tabs) => {
     tabs.forEach(async (tab) => {
-      stopDevtoolsCapture(tab.id);
+      shouldStopRecordingDevTools(tab.id);
       await chrome.tabs.sendMessage(tab.id, {
         action: "reset",
         data: {},
