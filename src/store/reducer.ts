@@ -18,7 +18,7 @@ import {
   DISCARD_CAPTURE,
   Add_COMMENT_FILE,
   ADD_COMMENT_TEXT,
-} from './actions';
+} from "./actions";
 
 const initialState = {
   tabs: [],
@@ -31,22 +31,28 @@ const initialState = {
   devTools: {},
 
   initiatorTabId: null,
-  extensionState: '/', // captured, tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
+  extensionState: "/", // captured, tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
   recording: {
     isRecording: false,
     mode: null,
     isPaused: false,
     isMuted: true,
-    videoUrl: '',
+    videoUrl: "",
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
   },
+
+  delay: {
+    type: "screenshot", //video
+    value: 0,
+  },
+
   captured: {
-    source: '',
-    type: '',
+    source: "",
+    type: "",
     comment: {
-      text: '',
+      text: "",
       files: [],
     },
   },
@@ -89,7 +95,7 @@ function appReducer(state = initialState, action) {
           isRecording: true,
           mode: action.payload,
           isMuted: true,
-          videoUrl: '',
+          videoUrl: "",
           pauseTimes: [],
           resumeTimes: [],
           isPaused: false,
@@ -121,7 +127,7 @@ function appReducer(state = initialState, action) {
     case FINISH_RECORDING:
       return {
         ...state,
-        extensionState: 'captured',
+        extensionState: "captured",
         recording: {
           ...state.recording,
           videoUrl: action.payload,
@@ -130,7 +136,7 @@ function appReducer(state = initialState, action) {
           source: action.payload,
           type: state.recording.mode,
           comment: {
-            text: '',
+            text: "",
             files: [],
           },
         },
@@ -139,13 +145,13 @@ function appReducer(state = initialState, action) {
     case CAPTURE_SCREENSHOT:
       return {
         ...state,
-        extensionState: 'captured',
+        extensionState: "captured",
 
         captured: {
           source: action.payload.source,
           type: action.payload.type,
           comment: {
-            text: '',
+            text: "",
             files: [],
           },
         },
@@ -163,22 +169,22 @@ function appReducer(state = initialState, action) {
     case DISCARD_CAPTURE:
       return {
         ...state,
-        extensionState: '/',
+        extensionState: "/",
         recording: {
           isRecording: false,
           mode: null,
           isPaused: false,
           isMuted: true,
-          videoUrl: '',
+          videoUrl: "",
           startTime: null,
           pauseTimes: [],
           resumeTimes: [],
         },
         captured: {
-          source: '',
-          type: '',
+          source: "",
+          type: "",
           comment: {
-            text: '',
+            text: "",
             files: [],
           },
         },
