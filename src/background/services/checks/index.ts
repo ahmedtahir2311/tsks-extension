@@ -1,16 +1,18 @@
-import { API_BASE_URL } from '../../../constants/secrets';
-import { clearDevtools, discardCaptureData } from '../../../store/actions';
-import store from '../../../store/store';
-import localStorage from '../../../utils/localstorage';
+import { API_BASE_URL } from "../../../constants/secrets";
+import { clearDevtools, discardCaptureData } from "../../../store/actions";
+import store from "../../../store/store";
+import localStorage from "../../../utils/localstorage";
+import {
+  closeOffscreenDocument,
+  ensureOffscreenDocument,
+} from "../../helpers/off-screen";
 
 export const createCheck = async (request, sender) => {
   try {
     const states: any = store.getState();
-    const generalInfo: any = await getGeneralInfo(
-      sender?.tab?.id || states.initiatorTabId
-    );
+    const generalInfo: any = states.captured.deviceInfo;
 
-    const settings: any = (await localStorage.get('settings')) || {};
+    const settings: any = (await localStorage.get("settings")) || {};
     const { tabs = [], devTools = {} } = states;
     const recordDevTools = settings.devtoolsRecording;
 
@@ -29,14 +31,14 @@ export const createCheck = async (request, sender) => {
     }
 
     const location = await getLocation();
-    const token = await localStorage.get('accessToken');
+    const token = await localStorage.get("accessToken");
     const AuthorizationToken = token;
     const headers = {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     };
 
     if (token) {
-      headers['Authorization'] = AuthorizationToken;
+      headers["Authorization"] = AuthorizationToken;
     }
 
     let body: any = {
@@ -46,7 +48,7 @@ export const createCheck = async (request, sender) => {
       viewPortSize: generalInfo?.viewPortSize,
       networkSpeed: generalInfo?.networkSpeed,
       country: location,
-      shouldCreatePublicLink: settings.linkType === 'Public',
+      shouldCreatePublicLink: settings.linkType === "Public",
       type: states.captured.type,
       source: states.captured.source,
       ...(states?.captured?.comment?.text
@@ -60,8 +62,8 @@ export const createCheck = async (request, sender) => {
     };
 
     if (
-      states.captured.type === 'currentTab' ||
-      states.captured.type === 'fullScreen'
+      states.captured.type === "currentTab" ||
+      states.captured.type === "fullScreen"
     ) {
       body.duration = states.recording.duration;
       body.recStartTime = states.recording.startTime;
@@ -73,7 +75,7 @@ export const createCheck = async (request, sender) => {
     }
 
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(body),
       headers: headers,
     });
@@ -85,24 +87,43 @@ export const createCheck = async (request, sender) => {
 
       chrome.scripting.executeScript({
         target: { tabId: sender.tab?.id || states.initiatorTabId },
-        func: (link, shouldOpenInNextTab) => {
+        func: (link) => {
           navigator.clipboard
             .writeText(link)
             .then(function () {})
             .catch(function (error) {
-              console.error('Error copying text to clipboard: ', error);
+              console.error("Error copying text to clipboard: ", error);
             });
-
-          if (shouldOpenInNextTab) window.open(link, '_blank');
         },
-        args: [responseData?.link, settings?.openInNewTab || false],
+        args: [responseData?.link],
       });
 
-      return { msg: responseData.msg }; // Return the response if the request was successful
+      //todo: with off-screen
+      // await ensureOffscreenDocument(
+      //   () => {
+      //     console.log("i want to sned messa");
+      //     chrome.runtime
+      //       .sendMessage({
+      //         type: "copy-to-clipboard",
+      //         target: "offscreen",
+      //         data: responseData?.link,
+      //       })
+      //       .then((res) => {
+
+      //       });
+      //   },
+      //   {
+      //     reasons: [chrome.offscreen.Reason.CLIPBOARD],
+      //     justification: "Clipboard access to Copy to Clipboard",
+      //   }
+      // );
+      if (settings?.openInNewTab)
+        chrome.tabs.create({ url: responseData?.link, active: false });
+      return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
     } else {
       const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message
-      console.error('Error:', errorMessage);
+        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+      console.error("Error:", errorMessage);
     }
   } catch (error) {
     console.error(error);
@@ -113,12 +134,12 @@ export const createCheck = async (request, sender) => {
 const getLocation = async () => {
   return new Promise((resolve, reject) => {
     try {
-      localStorage.get('location').then((location) => {
-        if (typeof location !== 'string') {
-          fetch('http://ip-api.com/json')
+      localStorage.get("location").then((location) => {
+        if (typeof location !== "string") {
+          fetch("http://ip-api.com/json")
             .then((response) => {
               if (!response.ok) {
-                reject('Error fetching location details');
+                reject("Error fetching location details");
               }
               return response.json();
             })
@@ -128,7 +149,7 @@ const getLocation = async () => {
               if (city && country) {
                 location = `${city}, ${country}`;
               }
-              localStorage.set('location', location).then(() => {
+              localStorage.set("location", location).then(() => {
                 resolve(location);
                 return;
               });
@@ -139,112 +160,112 @@ const getLocation = async () => {
         }
       });
     } catch (error) {
-      reject('Error fetching location details');
+      reject("Error fetching location details");
       return;
     }
   });
 };
 
-const getGeneralInfo = async (tabId) => {
-  const [result] = await chrome.scripting.executeScript({
-    target: { tabId: tabId },
-    func: () => {
-      function getOSVersion() {
-        const userAgent = navigator.userAgent;
-        let osVersion = '';
-        if (userAgent.includes('Windows NT')) {
-          osVersion = 'Windows OS';
-        } else if (userAgent.includes('Mac OS X')) {
-          osVersion = 'Mac OS';
-        } else if (userAgent.includes('Linux')) {
-          osVersion = 'Linux OS';
-        } else {
-          osVersion = 'Unknown OS';
-        }
-        return osVersion.replace(/_/g, '.');
-      }
+// const getGeneralInfo = async (tabId) => {
+//   const [result] = await chrome.scripting.executeScript({
+//     target: { tabId: tabId },
+//     func: () => {
+//       function getOSVersion() {
+//         const userAgent = navigator.userAgent;
+//         let osVersion = "";
+//         if (userAgent.includes("Windows NT")) {
+//           osVersion = "Windows OS";
+//         } else if (userAgent.includes("Mac OS X")) {
+//           osVersion = "Mac OS";
+//         } else if (userAgent.includes("Linux")) {
+//           osVersion = "Linux OS";
+//         } else {
+//           osVersion = "Unknown OS";
+//         }
+//         return osVersion.replace(/_/g, ".");
+//       }
 
-      function getBrowserInfo() {
-        const userAgent = navigator.userAgent;
-        let browserName = navigator.appName;
-        let fullVersion = '';
+//       function getBrowserInfo() {
+//         const userAgent = navigator.userAgent;
+//         let browserName = navigator.appName;
+//         let fullVersion = "";
 
-        if (userAgent.includes('OPR/')) {
-          browserName = 'Opera';
-          fullVersion = userAgent.split('OPR/')[1].split(' ')[0];
-        } else if (userAgent.includes('Edg/')) {
-          browserName = 'Microsoft Edge';
-          fullVersion = userAgent.split('Edg/')[1].split(' ')[0];
-        } else if (userAgent.includes('Chrome')) {
-          browserName = 'Chrome';
-          fullVersion = userAgent.split('Chrome/')[1].split(' ')[0];
-        } else if (
-          userAgent.includes('Safari') &&
-          !userAgent.includes('Chrome')
-        ) {
-          browserName = 'Safari';
-          fullVersion = userAgent.split('Version/')[1].split(' ')[0];
-        } else if (userAgent.includes('Firefox')) {
-          browserName = 'Firefox';
-          fullVersion = userAgent.split('Firefox/')[1].split(' ')[0];
-        } else if (userAgent.includes('MSIE')) {
-          browserName = 'Internet Explorer';
-          fullVersion = userAgent.split('MSIE ')[1].split(';')[0];
-        } else if (userAgent.includes('Trident')) {
-          browserName = 'Internet Explorer';
-          fullVersion = userAgent.split('rv:')[1].split(')')[0];
-        } else {
-          fullVersion = 'unknown';
-        }
+//         if (userAgent.includes("OPR/")) {
+//           browserName = "Opera";
+//           fullVersion = userAgent.split("OPR/")[1].split(" ")[0];
+//         } else if (userAgent.includes("Edg/")) {
+//           browserName = "Microsoft Edge";
+//           fullVersion = userAgent.split("Edg/")[1].split(" ")[0];
+//         } else if (userAgent.includes("Chrome")) {
+//           browserName = "Chrome";
+//           fullVersion = userAgent.split("Chrome/")[1].split(" ")[0];
+//         } else if (
+//           userAgent.includes("Safari") &&
+//           !userAgent.includes("Chrome")
+//         ) {
+//           browserName = "Safari";
+//           fullVersion = userAgent.split("Version/")[1].split(" ")[0];
+//         } else if (userAgent.includes("Firefox")) {
+//           browserName = "Firefox";
+//           fullVersion = userAgent.split("Firefox/")[1].split(" ")[0];
+//         } else if (userAgent.includes("MSIE")) {
+//           browserName = "Internet Explorer";
+//           fullVersion = userAgent.split("MSIE ")[1].split(";")[0];
+//         } else if (userAgent.includes("Trident")) {
+//           browserName = "Internet Explorer";
+//           fullVersion = userAgent.split("rv:")[1].split(")")[0];
+//         } else {
+//           fullVersion = "unknown";
+//         }
 
-        if (fullVersion == 'unknown' || fullVersion == '') {
-          fullVersion = navigator.appVersion;
-        }
+//         if (fullVersion == "unknown" || fullVersion == "") {
+//           fullVersion = navigator.appVersion;
+//         }
 
-        return `${browserName} ${fullVersion}`;
-      }
+//         return `${browserName} ${fullVersion}`;
+//       }
 
-      function getInternetSpeedCategory() {
-        if (navigator && 'connection' in navigator) {
-          const { downlink, effectiveType }: any = navigator.connection;
-          let connectionSpeed = '';
-          if (downlink <= 0 || !downlink) {
-            connectionSpeed = 'No Internet';
-          } else if (downlink <= 10) {
-            connectionSpeed = 'Slow';
-          } else if (downlink >= 10 && downlink <= 100) {
-            connectionSpeed = 'Medium';
-          } else if (downlink >= 100) {
-            connectionSpeed = 'Fast';
-          }
-          return `${connectionSpeed} (${effectiveType})`;
-        } else {
-          return `Connection API not supported `;
-        }
-      }
+//       function getInternetSpeedCategory() {
+//         if (navigator && "connection" in navigator) {
+//           const { downlink, effectiveType }: any = navigator.connection;
+//           let connectionSpeed = "";
+//           if (downlink <= 0 || !downlink) {
+//             connectionSpeed = "No Internet";
+//           } else if (downlink <= 10) {
+//             connectionSpeed = "Slow";
+//           } else if (downlink >= 10 && downlink <= 100) {
+//             connectionSpeed = "Medium";
+//           } else if (downlink >= 100) {
+//             connectionSpeed = "Fast";
+//           }
+//           return `${connectionSpeed} (${effectiveType})`;
+//         } else {
+//           return `Connection API not supported `;
+//         }
+//       }
 
-      function getScreenDimensions() {
-        const screenWidth = window.innerWidth;
-        const screenHeight = window.innerHeight;
+//       function getScreenDimensions() {
+//         const screenWidth = window.innerWidth;
+//         const screenHeight = window.innerHeight;
 
-        return `${screenWidth}x${screenHeight}`;
-      }
+//         return `${screenWidth}x${screenHeight}`;
+//       }
 
-      const viewPortSize = getScreenDimensions();
-      const networkSpeed = getInternetSpeedCategory();
-      const device = getOSVersion();
-      const browser = getBrowserInfo();
-      const url = window.location.href;
-      return {
-        url,
-        device,
-        browser,
-        viewPortSize,
-        networkSpeed,
-      };
-    },
-  });
+//       const viewPortSize = getScreenDimensions();
+//       const networkSpeed = getInternetSpeedCategory();
+//       const device = getOSVersion();
+//       const browser = getBrowserInfo();
+//       const url = window.location.href;
+//       return {
+//         url,
+//         device,
+//         browser,
+//         viewPortSize,
+//         networkSpeed,
+//       };
+//     },
+//   });
 
-  const { url, device, browser, viewPortSize, networkSpeed } = result.result;
-  return { url, device, browser, viewPortSize, networkSpeed };
-};
+//   const { url, device, browser, viewPortSize, networkSpeed } = result.result;
+//   return { url, device, browser, viewPortSize, networkSpeed };
+// };

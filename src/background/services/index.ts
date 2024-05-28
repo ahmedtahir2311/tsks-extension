@@ -1,15 +1,15 @@
-import { captureScreenShot } from './screenshots/visible-area';
+import { captureScreenShot } from "./screenshots/visible-area";
 import {
   screenshotCropped,
   captureSelectedArea,
-} from './screenshots/selected-area';
+} from "./screenshots/selected-area";
 
 import {
   captureFullPageScreenshot,
   stopScreenshotExecutionFullPage,
-} from './screenshots/full-page';
-import { startFullScreenRecording } from './screen-recording/fullscreen-recording';
-import { startScreenRecording } from './screen-recording/tab-recording';
+} from "./screenshots/full-page";
+import { startFullScreenRecording } from "./screen-recording/fullscreen-recording";
+import { startScreenRecording } from "./screen-recording/tab-recording";
 import {
   discardScreenRecording,
   discardVideo,
@@ -19,12 +19,12 @@ import {
   stopScreenRecording,
   toggleAudioMic,
   toggleRecording,
-} from './screen-recording/common.recording';
-import { createCheck } from './checks';
-import { dispatchStore, getStore } from './store-state';
-import { showInstantReplay } from './instant-replay';
-import { getCountDownValue } from './delay';
-import { setInitiatorTab } from './meta/meta.services';
+} from "./screen-recording/common.recording";
+import { createCheck } from "./checks";
+import { dispatchStore, getStore } from "./store-state";
+import { showInstantReplay } from "./instant-replay";
+import { getCountDownValue, getCountDownType } from "./delay";
+import { setInitiatorTab, getDeviceInfo } from "./meta/meta.services";
 
 export default {
   captureFullPageScreenshot,
@@ -47,5 +47,7 @@ export default {
   captureSelectedArea,
   captureScreenShot,
   getCountDownValue,
+  getCountDownType,
   setInitiatorTab,
+  getDeviceInfo,
 };

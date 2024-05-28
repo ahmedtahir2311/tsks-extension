@@ -1,18 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import { getCountDownValue } from '../common';
-import { reduxStore } from '../utils/redux-store.util';
+import { getCountDownType, getCountDownValue } from "../common";
 
 const useCountDown = () => {
   const [countDown, setCountDown] = useState(-1);
-  const [type, setType] = useState('');
+  const [type, setType] = useState("screenshot");
 
   useEffect(() => {
-    getState();
     getCurrentValue();
+    getCurrentType();
 
     function listenForCountDown(request) {
-      if (request?.action === 'countDownChange')
+      if (request?.action === "countDownChange")
         setCountDown(request?.countdownValue);
     }
 
@@ -26,10 +25,10 @@ const useCountDown = () => {
     setCountDown(seconds.data);
   };
 
-  const getState = async () => {
-    const states = await reduxStore.getStates('');
-    console.log(states, 'states');
-    // setType(states.type);
+  //getting the Type of Delay  //screenshot or video
+  const getCurrentType = async () => {
+    const type: any = await getCountDownType();
+    setType(type.data);
   };
 
   return { countDown, type };

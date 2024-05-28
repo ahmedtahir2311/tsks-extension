@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'react-toastify';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 
-import { Modal, Trimmer } from '../../components';
-import { createCheck } from '../../common';
+import { Modal, Trimmer } from "../../components";
+import { createCheck } from "../../common";
 
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
 
-import { reduxStore } from '../../utils/redux-store.util';
-import { getGeneralInfo } from '../../utils/device-info';
+import { reduxStore } from "../../utils/redux-store.util";
+import { getGeneralInfo } from "../../utils/device-info";
 
 function VideoUI(props) {
   const videoRef = useRef(null);
@@ -26,7 +26,7 @@ function VideoUI(props) {
 
   useEffect(() => {
     (async () => {
-      const recording = await reduxStore.getStates('recording');
+      const recording = await reduxStore.getStates("recording");
       setRecording(recording);
     })();
 
@@ -82,8 +82,8 @@ function VideoUI(props) {
     try {
       setIsSubmitting(true);
       const body = {
-        type: 'currentTab',
-        source: recording.videoUrl,
+        type: "currentTab",
+        source: (recording as any).videoUrl,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
           startTime: (trimValues.start * duration) / 100,
@@ -99,7 +99,7 @@ function VideoUI(props) {
       };
 
       // Make API call to check checks
-      const { resp }: any = await createCheck(body);
+      const { resp }: any = await createCheck(); //body
       if (resp.data.msg) {
         toast.success(resp.data.msg);
         closeHandler();
@@ -107,25 +107,25 @@ function VideoUI(props) {
         console.error(resp.data.error);
       }
     } catch (error) {
-      console.error('Submit error:', error);
+      console.error("Submit error:", error);
       toast.error(error.message);
     }
     setIsSubmitting(false);
   };
 
   const downloadVideo = () => {
-    const link = document.createElement('a');
-    link.href = recording.videoUrl;
-    link.download = 'downloaded_video.mp4';
+    const link = document.createElement("a");
+    link.href = (recording as any).videoUrl;
+    link.download = "downloaded_video.mp4";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   const handleMessage = async (message, sender, sendResponse) => {
-    if (message.action === 'submitVideo') {
+    if (message.action === "submitVideo") {
       const deviceInfo = await getGeneralInfo();
-      onSubmit({ comment: '', file: [], deviceInfo });
+      onSubmit({ comment: "", file: [], deviceInfo });
     }
   };
 
@@ -155,7 +155,7 @@ function VideoUI(props) {
   );
 
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -166,7 +166,7 @@ function VideoUI(props) {
         handleCopy={() => null}
         allowComments
       >
-        <div className={'videoContainer'}>
+        <div className={"videoContainer"}>
           <video
             ref={videoRef}
             onLoadedMetadata={handleMetadataLoaded}
@@ -176,13 +176,13 @@ function VideoUI(props) {
               setIsPlaying(false);
             }}
           >
-            <source src={recording.videoUrl} type="video/mp4" />
+            <source src={(recording as any).videoUrl} type="video/mp4" />
           </video>
         </div>
         <div>
-          <p className={'duration'}>{durationTime}</p>
-          <div className={'flexClass'}>
-            <button onClick={togglePlayPause} className={'btnClass'}>
+          <p className={"duration"}>{durationTime}</p>
+          <div className={"flexClass"}>
+            <button onClick={togglePlayPause} className={"btnClass"}>
               {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
             </button>
             <Trimmer

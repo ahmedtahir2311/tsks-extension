@@ -1,16 +1,21 @@
-import { updateExtensionState } from '../../../store/actions';
-import store from '../../../store/store';
+import { setDelayAndType, updateExtensionState } from "../../../store/actions";
+import store from "../../../store/store";
 
 let countdownValue = 3;
 let countdownInterval;
 
 export function getCountDownValue() {
-  return countdownValue;
+  const delay = store.getState().delay.value;
+  return delay || countdownValue;
+}
+export function getCountDownType() {
+  const delayType = store.getState().delay.type;
+  return delayType || "screenshot";
 }
 
 export function startCountdown(tabId, countDownValue = 3) {
   let countdownValue = countDownValue;
-  store.dispatch(updateExtensionState('delay'));
+  store.dispatch(updateExtensionState("delay"));
   broadcastCountDown(countdownValue, tabId);
   clearInterval(countdownInterval);
 
@@ -21,6 +26,7 @@ export function startCountdown(tabId, countDownValue = 3) {
         broadcastCountDown(countdownValue, tabId);
       } else {
         clearInterval(countdownInterval);
+        store.dispatch(setDelayAndType({ value: 0 }));
         resolve(1); // Resolve the promise when countdown reaches zero
       }
     }, 1000);
@@ -29,11 +35,11 @@ export function startCountdown(tabId, countDownValue = 3) {
 
 const broadcastCountDown = (countdownValue, tabId) => {
   chrome.tabs.sendMessage(tabId, {
-    action: 'countDownChange',
+    action: "countDownChange",
     countdownValue,
   });
   chrome.runtime.sendMessage({
-    action: 'countDownChange',
+    action: "countDownChange",
     countdownValue,
   });
 };

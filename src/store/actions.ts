@@ -1,27 +1,36 @@
-export const ADD_TAB = 'ADD_TAB';
-export const CLEAR_TABS = 'CLEAR_TABS';
-export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
-export const TABS_INFO = 'TABS_INFO';
+export const ADD_TAB = "ADD_TAB";
+export const CLEAR_TABS = "CLEAR_TABS";
+export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
+export const TABS_INFO = "TABS_INFO";
 
-export const DEVTOOL_CONSOLES = 'DEVTOOL_CONSOLES';
-export const DEVTOOL_ACTIONS = 'DEVTOOL_ACTIONS';
-export const DEVTOOL_NETWORKS = 'DEVTOOL_NETWORKS';
-export const CLEAR_DEVTOOLS = 'CLEAR_DEVTOOLS';
-export const SET_INITIATOR_TAB_ID = 'SET_INITIATOR_TAB_ID';
-export const START_RECORDING = 'START_RECORDING';
-export const TOGGLE_RECORDING = 'TOGGLE_RECORDING';
-export const TOGGLE_MIC = 'TOGGLE_MIC';
-export const FINISH_RECORDING = 'FINISH_RECORDING';
-export const UPDATE_EXTENSION_STATE = 'UPDATE_EXTENSION_STATE';
-export const CAPTURE_SCREENSHOT = 'CAPTURE_SCREENSHOT';
-export const UPDATE_IMAGE = 'UPDATE_IMAGE';
-export const DISCARD_CAPTURE = 'DISCARD_CAPTURE';
-export const Add_COMMENT_FILE = 'ADD_COMMENT_FILE';
-export const ADD_COMMENT_TEXT = 'ADD_COMMENT_TEXT';
+export const DEVTOOL_CONSOLES = "DEVTOOL_CONSOLES";
+export const DEVTOOL_ACTIONS = "DEVTOOL_ACTIONS";
+export const DEVTOOL_NETWORKS = "DEVTOOL_NETWORKS";
+export const CLEAR_DEVTOOLS = "CLEAR_DEVTOOLS";
+export const SET_INITIATOR_TAB_ID = "SET_INITIATOR_TAB_ID";
+export const START_RECORDING = "START_RECORDING";
+export const TOGGLE_RECORDING = "TOGGLE_RECORDING";
+export const TOGGLE_MIC = "TOGGLE_MIC";
+export const FINISH_RECORDING = "FINISH_RECORDING";
+export const UPDATE_EXTENSION_STATE = "UPDATE_EXTENSION_STATE";
+export const CAPTURE_SCREENSHOT = "CAPTURE_SCREENSHOT";
+export const UPDATE_IMAGE = "UPDATE_IMAGE";
+export const DISCARD_CAPTURE = "DISCARD_CAPTURE";
+export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
+export const ADD_COMMENT_TEXT = "ADD_COMMENT_TEXT";
+export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
+export const INITIAL_STATE = "INITIAL_STATE";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
   payload: id,
+});
+export const setDelayAndType = (payload) => ({
+  type: SET_DELAY_TYPE,
+  payload: payload,
+});
+export const setInitialState = () => ({
+  type: INITIAL_STATE,
 });
 
 export const startTabRecording = (mode) => {
@@ -55,12 +64,13 @@ export const updateExtensionState = (state) => {
   };
 };
 
-export const captureScreenshot = (source, type) => {
+export const captureScreenshot = (source, type, deviceInfo) => {
   return {
     type: CAPTURE_SCREENSHOT,
     payload: {
       source,
       type,
+      deviceInfo,
     },
   };
 };

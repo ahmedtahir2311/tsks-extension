@@ -1,20 +1,20 @@
-import { Modal } from '../../components';
-import CapturedVideo from './video.captured';
+import { Modal } from "../../components";
+import CapturedVideo from "./video.captured";
 
-import CapturedScreenshot from './screenshot.captured';
-import useCaptured from '../../hooks/use-captured';
+import CapturedScreenshot from "./screenshot.captured";
+import useCaptured from "../../hooks/use-captured";
 
 function CapturedModal(props) {
   const { captureType, captured, discardCapture, handleSubmit, isSubmitting } =
     useCaptured();
 
   const handleDownload = () => {
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = captured?.source;
-    if (captureType === 'Recording') {
-      link.download = 'downloaded_video.mp4';
-    } else if (captureType === 'Screenshot') {
-      link.download = 'downloaded_screenshot.png';
+    if (captureType === "Recording") {
+      link.download = "downloaded_video.mp4";
+    } else if (captureType === "Screenshot") {
+      link.download = "downloaded_screenshot.png";
     }
 
     document.body.appendChild(link);
@@ -23,7 +23,7 @@ function CapturedModal(props) {
   };
 
   const handleCopy = async () => {
-    if (captureType === 'Screenshot') {
+    if (captureType === "Screenshot") {
       if (!navigator.clipboard || !window.ClipboardItem) {
         return;
       }
@@ -37,7 +37,7 @@ function CapturedModal(props) {
           }),
         ]);
       } catch (error) {
-        console.error('Failed to copy image:', error);
+        console.error("Failed to copy image:", error);
       }
     }
   };
@@ -47,28 +47,28 @@ function CapturedModal(props) {
     props.reset();
   };
 
-  const onSubmit = () => {
-    handleSubmit();
+  const onSubmit = async () => {
+    await handleSubmit();
     props.reset();
   };
 
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
         handleCreate={onSubmit}
         isSubmitting={isSubmitting}
         handleDownload={handleDownload}
-        allowCopy={captureType === 'Screenshot'}
+        allowCopy={captureType === "Screenshot"}
         handleCopy={handleCopy}
         allowComments
       >
-        {captureType === 'Recording' && captured?.source && (
+        {captureType === "Recording" && captured?.source && (
           <CapturedVideo videoUrl={captured?.source} />
         )}
 
-        {captureType === 'Screenshot' && captured?.source && (
+        {captureType === "Screenshot" && captured?.source && (
           <CapturedScreenshot source={captured?.source} />
         )}
       </Modal>

@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from "react";
 
-import { reduxStore } from '../utils/redux-store.util';
+import { reduxStore } from "../utils/redux-store.util";
 
-import { createCheck } from '../common';
+import { createCheck } from "../common";
+import { toast } from "react-toastify";
 
 const useCaptured = () => {
   const [captured, setCaptured] = useState<any>({
-    type: '',
-    source: '',
+    type: "",
+    source: "",
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     const getCapturedData = async () => {
-      const state = await reduxStore.getStates('captured');
+      const state = await reduxStore.getStates("captured");
       setCaptured({ ...state });
     };
 
@@ -23,17 +24,17 @@ const useCaptured = () => {
   const captureType = useMemo(
     () =>
       [
-        'visibleScreenshot',
-        'fullPageScreenshot',
-        'selectedAreaScreenshot',
+        "visibleScreenshot",
+        "fullPageScreenshot",
+        "selectedAreaScreenshot",
       ].includes(captured.type)
-        ? 'Screenshot'
-        : 'Recording',
+        ? "Screenshot"
+        : "Recording",
     [captured.type]
   );
 
   const discardCapture = async () => {
-    await reduxStore.dispatch({ type: 'discardCaptureData' });
+    await reduxStore.dispatch({ type: "discardCaptureData" });
   };
 
   const handleSubmit = async () => {
@@ -41,9 +42,19 @@ const useCaptured = () => {
       setIsSubmitting(true);
 
       // Make API call to check checks
-      await createCheck();
+      const res: any = await createCheck();
+
+      if (res.data.msg) {
+        toast.success(res.data.msg);
+        setIsSubmitting(false);
+      } else if (res.data.error) {
+        console.error(res.data.error);
+        toast.error(res.data.error.msg);
+        setIsSubmitting(false);
+      }
     } catch (error) {
-      console.error('Submit error:', error);
+      console.error("Submit error:", error);
+      toast.error(error.message);
     }
     setIsSubmitting(false);
   };
