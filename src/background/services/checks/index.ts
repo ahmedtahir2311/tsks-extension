@@ -85,38 +85,41 @@ export const createCheck = async (request, sender) => {
       store.dispatch(discardCaptureData());
       store.dispatch(clearDevtools());
 
-      // chrome.scripting.executeScript({
-      //   target: { tabId: sender.tab?.id || states.initiatorTabId },
-      //   func: (link) => {
-      //     navigator.clipboard
-      //       .writeText(link)
-      //       .then(function () {})
-      //       .catch(function (error) {
-      //         console.error("Error copying text to clipboard: ", error);
-      //       });
-      //   },
-      //   args: [responseData?.link],
-      // });
-
-      await ensureOffscreenDocument(
-        () => {
-          chrome.runtime
-            .sendMessage({
-              type: "copy-to-clipboard",
-              target: "offscreen",
-              data: responseData?.link,
+      chrome.scripting.executeScript({
+        target: { tabId: sender.tab?.id || states.initiatorTabId },
+        func: (link, shouldITOpenInTab) => {
+          navigator.clipboard
+            .writeText(link)
+            .then(function () {
+              if (shouldITOpenInTab)
+                chrome.tabs.create({ url: responseData?.link, active: false });
             })
-            .then((res) => {
-              closeOffscreenDocument();
-              if (settings?.openInNewTab)
-                chrome.tabs.create({ url: responseData?.link });
+            .catch(function (error) {
+              console.error("Error copying text to clipboard: ", error);
             });
         },
-        {
-          reasons: [chrome.offscreen.Reason.CLIPBOARD],
-          justification: "Clipboard access to Copy to Clipboard",
-        }
-      );
+        args: [responseData?.link, settings?.openInNewTab],
+      });
+
+      //todo: with off-screen
+      // await ensureOffscreenDocument(
+      //   () => {
+      //     console.log("i want to sned messa");
+      //     chrome.runtime
+      //       .sendMessage({
+      //         type: "copy-to-clipboard",
+      //         target: "offscreen",
+      //         data: responseData?.link,
+      //       })
+      //       .then((res) => {
+
+      //       });
+      //   },
+      //   {
+      //     reasons: [chrome.offscreen.Reason.CLIPBOARD],
+      //     justification: "Clipboard access to Copy to Clipboard",
+      //   }
+      // );
 
       return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
     } else {
@@ -165,106 +168,106 @@ const getLocation = async () => {
   });
 };
 
-const getGeneralInfo = async (tabId) => {
-  const [result] = await chrome.scripting.executeScript({
-    target: { tabId: tabId },
-    func: () => {
-      function getOSVersion() {
-        const userAgent = navigator.userAgent;
-        let osVersion = "";
-        if (userAgent.includes("Windows NT")) {
-          osVersion = "Windows OS";
-        } else if (userAgent.includes("Mac OS X")) {
-          osVersion = "Mac OS";
-        } else if (userAgent.includes("Linux")) {
-          osVersion = "Linux OS";
-        } else {
-          osVersion = "Unknown OS";
-        }
-        return osVersion.replace(/_/g, ".");
-      }
+// const getGeneralInfo = async (tabId) => {
+//   const [result] = await chrome.scripting.executeScript({
+//     target: { tabId: tabId },
+//     func: () => {
+//       function getOSVersion() {
+//         const userAgent = navigator.userAgent;
+//         let osVersion = "";
+//         if (userAgent.includes("Windows NT")) {
+//           osVersion = "Windows OS";
+//         } else if (userAgent.includes("Mac OS X")) {
+//           osVersion = "Mac OS";
+//         } else if (userAgent.includes("Linux")) {
+//           osVersion = "Linux OS";
+//         } else {
+//           osVersion = "Unknown OS";
+//         }
+//         return osVersion.replace(/_/g, ".");
+//       }
 
-      function getBrowserInfo() {
-        const userAgent = navigator.userAgent;
-        let browserName = navigator.appName;
-        let fullVersion = "";
+//       function getBrowserInfo() {
+//         const userAgent = navigator.userAgent;
+//         let browserName = navigator.appName;
+//         let fullVersion = "";
 
-        if (userAgent.includes("OPR/")) {
-          browserName = "Opera";
-          fullVersion = userAgent.split("OPR/")[1].split(" ")[0];
-        } else if (userAgent.includes("Edg/")) {
-          browserName = "Microsoft Edge";
-          fullVersion = userAgent.split("Edg/")[1].split(" ")[0];
-        } else if (userAgent.includes("Chrome")) {
-          browserName = "Chrome";
-          fullVersion = userAgent.split("Chrome/")[1].split(" ")[0];
-        } else if (
-          userAgent.includes("Safari") &&
-          !userAgent.includes("Chrome")
-        ) {
-          browserName = "Safari";
-          fullVersion = userAgent.split("Version/")[1].split(" ")[0];
-        } else if (userAgent.includes("Firefox")) {
-          browserName = "Firefox";
-          fullVersion = userAgent.split("Firefox/")[1].split(" ")[0];
-        } else if (userAgent.includes("MSIE")) {
-          browserName = "Internet Explorer";
-          fullVersion = userAgent.split("MSIE ")[1].split(";")[0];
-        } else if (userAgent.includes("Trident")) {
-          browserName = "Internet Explorer";
-          fullVersion = userAgent.split("rv:")[1].split(")")[0];
-        } else {
-          fullVersion = "unknown";
-        }
+//         if (userAgent.includes("OPR/")) {
+//           browserName = "Opera";
+//           fullVersion = userAgent.split("OPR/")[1].split(" ")[0];
+//         } else if (userAgent.includes("Edg/")) {
+//           browserName = "Microsoft Edge";
+//           fullVersion = userAgent.split("Edg/")[1].split(" ")[0];
+//         } else if (userAgent.includes("Chrome")) {
+//           browserName = "Chrome";
+//           fullVersion = userAgent.split("Chrome/")[1].split(" ")[0];
+//         } else if (
+//           userAgent.includes("Safari") &&
+//           !userAgent.includes("Chrome")
+//         ) {
+//           browserName = "Safari";
+//           fullVersion = userAgent.split("Version/")[1].split(" ")[0];
+//         } else if (userAgent.includes("Firefox")) {
+//           browserName = "Firefox";
+//           fullVersion = userAgent.split("Firefox/")[1].split(" ")[0];
+//         } else if (userAgent.includes("MSIE")) {
+//           browserName = "Internet Explorer";
+//           fullVersion = userAgent.split("MSIE ")[1].split(";")[0];
+//         } else if (userAgent.includes("Trident")) {
+//           browserName = "Internet Explorer";
+//           fullVersion = userAgent.split("rv:")[1].split(")")[0];
+//         } else {
+//           fullVersion = "unknown";
+//         }
 
-        if (fullVersion == "unknown" || fullVersion == "") {
-          fullVersion = navigator.appVersion;
-        }
+//         if (fullVersion == "unknown" || fullVersion == "") {
+//           fullVersion = navigator.appVersion;
+//         }
 
-        return `${browserName} ${fullVersion}`;
-      }
+//         return `${browserName} ${fullVersion}`;
+//       }
 
-      function getInternetSpeedCategory() {
-        if (navigator && "connection" in navigator) {
-          const { downlink, effectiveType }: any = navigator.connection;
-          let connectionSpeed = "";
-          if (downlink <= 0 || !downlink) {
-            connectionSpeed = "No Internet";
-          } else if (downlink <= 10) {
-            connectionSpeed = "Slow";
-          } else if (downlink >= 10 && downlink <= 100) {
-            connectionSpeed = "Medium";
-          } else if (downlink >= 100) {
-            connectionSpeed = "Fast";
-          }
-          return `${connectionSpeed} (${effectiveType})`;
-        } else {
-          return `Connection API not supported `;
-        }
-      }
+//       function getInternetSpeedCategory() {
+//         if (navigator && "connection" in navigator) {
+//           const { downlink, effectiveType }: any = navigator.connection;
+//           let connectionSpeed = "";
+//           if (downlink <= 0 || !downlink) {
+//             connectionSpeed = "No Internet";
+//           } else if (downlink <= 10) {
+//             connectionSpeed = "Slow";
+//           } else if (downlink >= 10 && downlink <= 100) {
+//             connectionSpeed = "Medium";
+//           } else if (downlink >= 100) {
+//             connectionSpeed = "Fast";
+//           }
+//           return `${connectionSpeed} (${effectiveType})`;
+//         } else {
+//           return `Connection API not supported `;
+//         }
+//       }
 
-      function getScreenDimensions() {
-        const screenWidth = window.innerWidth;
-        const screenHeight = window.innerHeight;
+//       function getScreenDimensions() {
+//         const screenWidth = window.innerWidth;
+//         const screenHeight = window.innerHeight;
 
-        return `${screenWidth}x${screenHeight}`;
-      }
+//         return `${screenWidth}x${screenHeight}`;
+//       }
 
-      const viewPortSize = getScreenDimensions();
-      const networkSpeed = getInternetSpeedCategory();
-      const device = getOSVersion();
-      const browser = getBrowserInfo();
-      const url = window.location.href;
-      return {
-        url,
-        device,
-        browser,
-        viewPortSize,
-        networkSpeed,
-      };
-    },
-  });
+//       const viewPortSize = getScreenDimensions();
+//       const networkSpeed = getInternetSpeedCategory();
+//       const device = getOSVersion();
+//       const browser = getBrowserInfo();
+//       const url = window.location.href;
+//       return {
+//         url,
+//         device,
+//         browser,
+//         viewPortSize,
+//         networkSpeed,
+//       };
+//     },
+//   });
 
-  const { url, device, browser, viewPortSize, networkSpeed } = result.result;
-  return { url, device, browser, viewPortSize, networkSpeed };
-};
+//   const { url, device, browser, viewPortSize, networkSpeed } = result.result;
+//   return { url, device, browser, viewPortSize, networkSpeed };
+// };
