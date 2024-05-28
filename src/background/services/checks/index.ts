@@ -87,18 +87,15 @@ export const createCheck = async (request, sender) => {
 
       chrome.scripting.executeScript({
         target: { tabId: sender.tab?.id || states.initiatorTabId },
-        func: (link, shouldITOpenInTab) => {
+        func: (link) => {
           navigator.clipboard
             .writeText(link)
-            .then(function () {
-              if (shouldITOpenInTab)
-                chrome.tabs.create({ url: responseData?.link, active: false });
-            })
+            .then(function () {})
             .catch(function (error) {
               console.error("Error copying text to clipboard: ", error);
             });
         },
-        args: [responseData?.link, settings?.openInNewTab],
+        args: [responseData?.link],
       });
 
       //todo: with off-screen
@@ -120,7 +117,8 @@ export const createCheck = async (request, sender) => {
       //     justification: "Clipboard access to Copy to Clipboard",
       //   }
       // );
-
+      if (settings?.openInNewTab)
+        chrome.tabs.create({ url: responseData?.link, active: false });
       return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
     } else {
       const errorMessage: any =

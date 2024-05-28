@@ -1,9 +1,10 @@
 import {
   captureScreenshot,
+  setDelayAndType,
   updateExtensionState,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
-import { getGeneralInfo } from "../../../../utils/device-info";
+import { getGeneralInfo } from "../../../helper-functions";
 import { startCountdown } from "../../delay";
 import { setInitiatorTab } from "../../meta/meta.services";
 
@@ -11,6 +12,8 @@ let executionStop = false;
 
 export const stopScreenshotExecutionFullPage = async (request, sender) => {
   executionStop = true;
+  store.dispatch(updateExtensionState("/"));
+  console.log(store.getState());
 };
 
 export const captureFullPageScreenshot = async (request, sender) => {
@@ -22,11 +25,19 @@ export const captureFullPageScreenshot = async (request, sender) => {
 
     executionStop = false;
 
+    //store delay and type in redux
+    store.dispatch(
+      setDelayAndType({
+        value: delay,
+        type: "screenshot",
+      })
+    );
+
     if (delay > 0) {
       await startCountdown(initiatorTabId, delay);
     }
 
-    store.dispatch(updateExtensionState("/"));
+    store.dispatch(updateExtensionState("capturing"));
 
     setTimeout(async () => {
       captureFullPage(initiatorTabId, windowId, (images) => {
@@ -96,7 +107,7 @@ export const captureFullPageScreenshot = async (request, sender) => {
 
         chrome.runtime.onMessage.addListener(async (message) => {
           if (message.type === "FULL_PAGE_SCREENSHOT_READY") {
-            const deviceInfo = await getGeneralInfo();
+            const deviceInfo = await getGeneralInfo(initiatorTabId);
 
             store.dispatch(
               captureScreenshot(

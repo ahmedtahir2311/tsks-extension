@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import CaptureScreenshot from '../../components/capture-screenshot';
-import ScreenRecording from '../../components/screen-recording';
-import InstantReplay from '../../components/instant-replay';
+import CaptureScreenshot from "../../components/capture-screenshot";
+import ScreenRecording from "../../components/screen-recording";
+import InstantReplay from "../../components/instant-replay";
 
-import { ExtensionSettingsTypes } from '../../../types/extension-data-types';
-import { ExtensionWrapper } from '../../../components';
+import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
+import { ExtensionWrapper } from "../../../components";
+import { useSearchParams } from "react-router-dom";
 
 export interface HomeProps {
   extensionSetting: ExtensionSettingsTypes;
@@ -14,17 +15,16 @@ export interface HomeProps {
 }
 
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
-  const [isSelecting, setIsSelecting] = useState(false);
+  const [searchParams] = useSearchParams();
+
+  const isSelecting = searchParams.get("capturing");
 
   return (
     <ExtensionWrapper>
-      <CaptureScreenshot
-        isSelecting={isSelecting}
-        setSelecting={setIsSelecting}
-      />
-      <ScreenRecording isSelecting={isSelecting} />
+      <CaptureScreenshot isSelecting={!!isSelecting} />
+      <ScreenRecording isSelecting={!!isSelecting} />
       <InstantReplay
-        isSelecting={isSelecting}
+        isSelecting={!!isSelecting}
         onUrlAddition={onUrlAddition}
         extensionSetting={extensionSetting}
       />

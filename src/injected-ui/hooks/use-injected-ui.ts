@@ -1,57 +1,57 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 const useInjectedUI = () => {
-  const [uiState, setUiState] = useState({ ui: 'default', state: {} });
+  const [uiState, setUiState] = useState({ ui: "default", state: {} });
 
   useEffect(() => {
     function handleMessages(request) {
       switch (request?.action) {
-        case 'startSelection':
+        case "startSelection":
           setUiState({
-            ui: 'startSelection',
+            ui: "startSelection",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'showInstantReplayPlayer':
+        case "showInstantReplayPlayer":
           setUiState({
-            ui: 'showInstantReplayPlayer',
+            ui: "showInstantReplayPlayer",
             state: {
               events: request.data,
             },
           });
           break;
-        case 'startScreenTimer':
+        case "startScreenTimer":
           setUiState({
-            ui: 'startScreenTimer',
+            ui: "startScreenTimer",
             state: { ...request?.data },
           });
           break;
-        case 'reset':
+        case "reset":
           reset();
           break;
 
-        case 'extensionState':
+        case "extensionState":
           if (
-            request.state === 'tabRecording' ||
-            request.state === 'desktopRecording'
+            request.state === "tabRecording" ||
+            request.state === "desktopRecording"
           ) {
             setUiState({
-              ui: 'recordingStarted',
+              ui: "recordingStarted",
               state: {},
             });
-          } else if (request.state === 'delay') {
+          } else if (request.state === "delay") {
             setUiState({
-              ui: 'startRecordingTimer',
+              ui: "startRecordingTimer",
               state: {},
             });
-          } else if (request.state === 'captured') {
+          } else if (request.state === "captured") {
             setUiState({
-              ui: 'saveVideo',
+              ui: "saveVideo",
               state: {},
             });
-          } else if (request.state === '/') {
+          } else if (request.state === "/" || request.state === "capturing") {
             reset();
           }
           break;
@@ -67,7 +67,7 @@ const useInjectedUI = () => {
 
   const reset = () => {
     setUiState({
-      ui: 'default',
+      ui: "default",
       state: {},
     });
   };

@@ -33,7 +33,7 @@ const initialState = {
   devTools: {},
 
   initiatorTabId: null,
-  extensionState: "/", // captured, tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
+  extensionState: "/", // /?capturing=true,  captured, tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
   recording: {
     isRecording: false,
     mode: null,

@@ -1,19 +1,19 @@
-import { useEffect, useState } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Route, Routes, useNavigate } from "react-router-dom";
 
-import Home from './pages/home/home';
-import Login from './pages/login';
-import Setting from './pages/setting';
-import DelayUI from './pages/delay';
-import CapturedUI from './pages/captured';
-import ToolbarUI from './pages/toolbar';
+import Home from "./pages/home/home";
+import Login from "./pages/login";
+import Setting from "./pages/setting";
+import DelayUI from "./pages/delay";
+import CapturedUI from "./pages/captured";
+import ToolbarUI from "./pages/toolbar";
 
-import { setAuthHeader } from '../api/axios-config';
-import { getExtensionData } from '../api/v1/api-services';
+import { setAuthHeader } from "../api/axios-config";
+import { getExtensionData } from "../api/v1/api-services";
 
-import { checkForTokenExpire } from '../utils/api-fallback';
-import localStorage from '../utils/localstorage';
-import { reduxStore } from '../utils/redux-store.util';
+import { checkForTokenExpire } from "../utils/api-fallback";
+import localStorage from "../utils/localstorage";
+import { reduxStore } from "../utils/redux-store.util";
 
 interface Change {
   newValue: string; // Replace 'any' with the actual type of newValue if known
@@ -21,12 +21,12 @@ interface Change {
 
 const App = () => {
   const navigate = useNavigate();
-  const [accessToken, setAccessToken] = useState<string>('');
+  const [accessToken, setAccessToken] = useState<string>("");
   const [extensionData, setExtensionData] = useState(null);
 
   useEffect(() => {
     const handleAuth = async () => {
-      const accessToken: any = await localStorage.get('accessToken');
+      const accessToken: any = await localStorage.get("accessToken");
       if (accessToken) {
         setAccessToken(accessToken);
         setAuthHeader(accessToken);
@@ -37,7 +37,7 @@ const App = () => {
 
     const listenForTokenChanges = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
-        if (key === 'accessToken') {
+        if (key === "accessToken") {
           setAccessToken(newValue);
           setAuthHeader(accessToken);
         }
@@ -45,31 +45,34 @@ const App = () => {
     };
 
     (async () => {
-      const extensionState = await reduxStore.getStates('extensionState');
+      const extensionState = await reduxStore.getStates("extensionState");
 
       navigateToThePage(extensionState);
     })();
 
     const navigateToThePage = (state) => {
       switch (state) {
-        case 'delay':
-          navigate('/delay');
+        case "delay":
+          navigate("/delay");
           break;
-        case 'tabRecording':
-        case 'desktopRecording':
-          navigate('/toolbar');
+        case "tabRecording":
+        case "desktopRecording":
+          navigate("/toolbar");
           break;
-        case 'captured':
-          navigate('/captured');
+        case "captured":
+          navigate("/captured");
+          break;
+        case "capturing":
+          navigate("/?capturing=true");
           break;
         default:
-          navigate('/');
+          navigate("/");
           break;
       }
     };
 
     const listener = (request) => {
-      if (request?.action === 'extensionState') {
+      if (request?.action === "extensionState") {
         navigateToThePage(request.state);
       }
     };
@@ -93,7 +96,7 @@ const App = () => {
       const {
         data: { extension },
       } = await getExtensionData();
-      await localStorage.set('settings', extension);
+      await localStorage.set("settings", extension);
       setExtensionData(extension);
     } catch (error) {
       console.error(error);
@@ -103,8 +106,8 @@ const App = () => {
         : false;
 
       if (isTokenExpired) {
-        localStorage.remove('accessToken');
-        setAccessToken('');
+        localStorage.remove("accessToken");
+        setAccessToken("");
       }
     }
   };
