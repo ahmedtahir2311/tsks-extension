@@ -18,6 +18,7 @@ import {
   DISCARD_CAPTURE,
   Add_COMMENT_FILE,
   ADD_COMMENT_TEXT,
+  SET_DELAY_TYPE,
 } from "./actions";
 
 const initialState = {
@@ -43,9 +44,10 @@ const initialState = {
     resumeTimes: [],
   },
 
+  //ahmed added to store Delay and Type
   delay: {
-    type: "screenshot", //video
     value: 0,
+    type: "screenshot", //video
   },
 
   captured: {
@@ -85,6 +87,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         initiatorTabId: action.payload,
+      };
+    case SET_DELAY_TYPE:
+      return {
+        ...state,
+        delay: { ...state.delay, ...action.payload },
       };
 
     case START_RECORDING:

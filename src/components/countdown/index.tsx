@@ -1,7 +1,7 @@
-import useCountDown from '../../hooks/use-count-down';
+import useCountDown from "../../hooks/use-count-down";
 
 const CountDown = () => {
-  const { countDown } = useCountDown();
+  const { countDown, type } = useCountDown();
 
   if (countDown === -1) {
     return <></>;
@@ -11,9 +11,9 @@ const CountDown = () => {
     return (
       <div
         style={{
-          fontWeight: 'bold',
-          color: 'white',
-          textAlign: 'center',
+          fontWeight: "bold",
+          color: "white",
+          textAlign: "center",
         }}
       >
         Processing....
@@ -22,12 +22,16 @@ const CountDown = () => {
   }
 
   return (
-    <div className={'timer-container'}>
-      <div className={'timer-pulser'}>
-        <div className={'pulse'}></div>
-      </div>
-      <div className={'timer'}>
-        <span className={'seconds'}>{countDown}</span>
+    <div
+      className={type === "video" ? "overlay-recorder" : "overlay-screenTimer"}
+    >
+      <div className={"timer-container"}>
+        <div className={"timer-pulser"}>
+          <div className={"pulse"}></div>
+        </div>
+        <div className={"timer"}>
+          <span className={"seconds"}>{countDown}</span>
+        </div>
       </div>
     </div>
   );

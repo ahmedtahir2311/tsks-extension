@@ -3,6 +3,7 @@ import { setInitiatorTab } from "../../meta/meta.services";
 
 import {
   captureScreenshot,
+  setDelayAndType,
   updateExtensionState,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
@@ -15,6 +16,12 @@ export const captureScreenShot = async (request, sender) => {
     const delay = request.data.delay || 0;
 
     //store delay and type in redux
+    store.dispatch(
+      setDelayAndType({
+        value: delay,
+        type: "screenshot",
+      })
+    );
 
     if (delay > 0) {
       await startCountdown(initiatorTabId, delay);

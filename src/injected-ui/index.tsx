@@ -1,15 +1,15 @@
-import { useMemo } from 'react';
-import { ToastContainer } from 'react-toastify';
+import { useMemo } from "react";
+import { ToastContainer } from "react-toastify";
 
-import ScreenRecording from './screen-recording/screen-recording';
-import ScreenshotSelection from './screenshot-selection';
-import RecordingTimer from './recording-timer/screen-timer';
-import InstantReplay from './instant-replay/instant-replay';
-import CapturedModal from './captured-modal/captured';
+import ScreenRecording from "./screen-recording/screen-recording";
+import ScreenshotSelection from "./screenshot-selection";
+import DelayTimer from "./delay-timer/screen-timer";
+import InstantReplay from "./instant-replay/instant-replay";
+import CapturedModal from "./captured-modal/captured";
 
-import useInjectedUI from './hooks/use-injected-ui';
+import useInjectedUI from "./hooks/use-injected-ui";
 
-import InjectedStyles from './styles';
+import InjectedStyles from "./styles";
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
@@ -19,7 +19,7 @@ export default function App() {
   return (
     <>
       <InjectedStyles />
-      <div className={'crosscheck-ui rr-block'}>
+      <div className={"crosscheck-ui rr-block"}>
         <PageUI {...uiState.state} reset={reset} />
 
         <ToastContainer
@@ -34,7 +34,7 @@ export default function App() {
           pauseOnHover
           theme="light"
           className="toaster"
-          style={{ zIndex: '2147483647 !important' }}
+          style={{ zIndex: "2147483647 !important" }}
         />
       </div>
     </>
@@ -46,6 +46,6 @@ const CONTENT_SCRIPT_UI = {
   recordingStarted: ScreenRecording,
   showInstantReplayPlayer: InstantReplay,
   saveVideo: CapturedModal,
-  startRecordingTimer: RecordingTimer,
+  startRecordingTimer: DelayTimer,
   default: () => <></>,
 };

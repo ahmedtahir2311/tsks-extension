@@ -28,89 +28,93 @@ const callBackgroundService = async (url, body?: {}) => {
 };
 
 const startScreenRecording = async (data) => {
-  const resp = await query.post('startScreenRecording', data);
+  const resp = await query.post("startScreenRecording", data);
   return resp;
 };
 
 const startFullScreenRecording = async (data) => {
-  const resp = await query.post('startFullScreenRecording', data);
+  const resp = await query.post("startFullScreenRecording", data);
   return resp;
 };
 
 const getCountDownValue = async () => {
-  const resp = await query.get('getCountDownValue');
+  const resp = await query.get("getCountDownValue");
+  return resp;
+};
+const getCountDownType = async () => {
+  const resp = await query.get("getCountDownType");
   return resp;
 };
 
 const stopScreenRecording = async () => {
-  const resp = await query.get('stopScreenRecording');
+  const resp = await query.get("stopScreenRecording");
   return resp;
 };
 
 const showInstantReplay = async () => {
-  const resp = await query.get('showInstantReplay');
+  const resp = await query.get("showInstantReplay");
   return resp;
 };
 const handleStartInstantReplay = async () => {
-  const resp = await query.get('startInstantReplay');
+  const resp = await query.get("startInstantReplay");
   return resp;
 };
 
 const screenshotCropped = async (data) => {
-  const resp = await query.post('screenshotCropped', { ...data });
+  const resp = await query.post("screenshotCropped", { ...data });
   return resp;
 };
 
 const captureScreenShot = async (data) => {
-  const resp = await query.post('captureScreenShot', { ...data });
+  const resp = await query.post("captureScreenShot", { ...data });
   return resp;
 };
 
 const captureFullPageScreenshot = async (data) => {
-  const resp = await query.post('captureFullPageScreenshot', { ...data });
+  const resp = await query.post("captureFullPageScreenshot", { ...data });
   return resp;
 };
 
 const captureSelectedArea = async (data) => {
-  const resp = await query.post('captureSelectedArea', { ...data });
+  const resp = await query.post("captureSelectedArea", { ...data });
   return resp;
 };
 
 const toggleRecording = async () => {
-  const resp = await query.get('toggleRecording');
+  const resp = await query.get("toggleRecording");
   return resp;
 };
 
 const discardScreenRecording = async () => {
-  const resp = await query.get('discardScreenRecording');
+  const resp = await query.get("discardScreenRecording");
   return resp;
 };
 
 const setInitiator = async () => {
-  const resp = await query.get('setInitiatorTab');
+  const resp = await query.get("setInitiatorTab");
   return resp;
 };
 
 const toggleAudioMic = async () => {
-  const resp = await query.get('toggleAudioMic');
+  const resp = await query.get("toggleAudioMic");
   return resp;
 };
 
 const createCheck = async () => {
-  const resp = await query.get('createCheck');
+  const resp = await query.get("createCheck");
   return { resp };
 };
 const dispatchStore = async (body) => {
-  const resp = await query.post('dispatchStore', body);
+  const resp = await query.post("dispatchStore", body);
   return { resp };
 };
 const getStore = async (body) => {
-  const resp = await query.post('getStore', body);
+  const resp = await query.post("getStore", body);
   return (resp as any).data;
 };
 
 const stopScreenshotExecutionFullPage = async () => {
-  const resp = await query.get('stopScreenshotExecutionFullPage');
+  const resp = await query.get("stopScreenshotExecutionFullPage");
   return resp;
 };
 
@@ -131,6 +135,7 @@ export {
   captureFullPageScreenshot,
   captureSelectedArea,
   getCountDownValue,
+  getCountDownType,
   discardScreenRecording,
   setInitiator,
 };
