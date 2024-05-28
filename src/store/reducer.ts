@@ -19,6 +19,7 @@ import {
   Add_COMMENT_FILE,
   ADD_COMMENT_TEXT,
   SET_DELAY_TYPE,
+  INITIAL_STATE,
 } from "./actions";
 
 const initialState = {
@@ -62,6 +63,11 @@ const initialState = {
 
 function appReducer(state = initialState, action) {
   switch (action.type) {
+    case INITIAL_STATE:
+      return {
+        ...initialState,
+      };
+
     case RECORD_NEW_EVENT:
       const now = Date.now();
       const updatedEvents =

@@ -19,6 +19,7 @@ export const DISCARD_CAPTURE = "DISCARD_CAPTURE";
 export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
 export const ADD_COMMENT_TEXT = "ADD_COMMENT_TEXT";
 export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
+export const INITIAL_STATE = "INITIAL_STATE";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -27,6 +28,9 @@ export const setInitiatorTabId = (id) => ({
 export const setDelayAndType = (payload) => ({
   type: SET_DELAY_TYPE,
   payload: payload,
+});
+export const setInitialState = () => ({
+  type: INITIAL_STATE,
 });
 
 export const startTabRecording = (mode) => {

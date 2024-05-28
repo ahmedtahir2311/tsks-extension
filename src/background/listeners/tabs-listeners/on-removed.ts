@@ -4,22 +4,24 @@
  *
  */
 
-import { setInitiatorTabId } from '../../../store/actions';
-import store from '../../../store/store';
-import { stopDevtoolsCapture } from '../../scripts';
+import { setInitialState, setInitiatorTabId } from "../../../store/actions";
+import store from "../../../store/store";
+import { stopDevtoolsCapture } from "../../scripts";
 
 export default async function (tabId) {
   const initiatorTabId = store.getState().initiatorTabId;
   const mode = store.getState().recording.mode;
-  if (initiatorTabId === tabId && mode === 'tabRecording') {
+  if (initiatorTabId === tabId && mode === "tabRecording") {
     stopDevtoolsCapture(tabId);
     chrome.runtime.sendMessage({
-      type: 'discard-recording',
-      target: 'offscreen',
+      type: "discard-recording",
+      target: "offscreen",
     });
   }
 
   if (initiatorTabId === tabId) {
     store.dispatch(setInitiatorTabId(null));
+    //on removing, redux is Emptied
+    store.dispatch(setInitialState());
   }
 }
