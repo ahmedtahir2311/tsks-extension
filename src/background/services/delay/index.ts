@@ -13,17 +13,21 @@ export function getCountDownType() {
   return delayType || "screenshot";
 }
 
-export function startCountdown(tabId, countDownValue = 3) {
+export function startCountdown(
+  tabId,
+  countDownValue = 3,
+  selectionDimensions = {}
+) {
   let countdownValue = countDownValue;
   store.dispatch(updateExtensionState("delay"));
-  broadcastCountDown(countdownValue, tabId);
+  broadcastCountDown(countdownValue, tabId, selectionDimensions);
   clearInterval(countdownInterval);
 
   return new Promise((resolve) => {
     countdownInterval = setInterval(() => {
       countdownValue--;
       if (countdownValue > 0) {
-        broadcastCountDown(countdownValue, tabId);
+        broadcastCountDown(countdownValue, tabId, selectionDimensions);
       } else {
         clearInterval(countdownInterval);
         store.dispatch(setDelayAndType({ value: 0 }));
@@ -33,13 +37,15 @@ export function startCountdown(tabId, countDownValue = 3) {
   });
 }
 
-const broadcastCountDown = (countdownValue, tabId) => {
+const broadcastCountDown = (countdownValue, tabId, selectionDimensions) => {
   chrome.tabs.sendMessage(tabId, {
     action: "countDownChange",
     countdownValue,
+    selectionDimensions,
   });
   chrome.runtime.sendMessage({
     action: "countDownChange",
     countdownValue,
+    selectionDimensions,
   });
 };

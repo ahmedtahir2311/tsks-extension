@@ -1,7 +1,7 @@
 import useCountDown from "../../hooks/use-count-down";
 
 const CountDown = () => {
-  const { countDown, type } = useCountDown();
+  const { countDown, type, selectedArea = {} } = useCountDown();
 
   if (countDown === -1) {
     return <></>;
@@ -21,7 +21,11 @@ const CountDown = () => {
     );
   }
 
-  return (
+  return (selectedArea as any)?.x ? (
+    <span className={"seconds"} style={{ color: "red" }}>
+      {JSON.stringify(selectedArea)}
+    </span>
+  ) : (
     <div
       className={type === "video" ? "overlay-recorder" : "overlay-screenTimer"}
     >

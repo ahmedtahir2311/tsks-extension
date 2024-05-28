@@ -5,6 +5,7 @@ import { getCountDownType, getCountDownValue } from "../common";
 const useCountDown = () => {
   const [countDown, setCountDown] = useState(-1);
   const [type, setType] = useState("screenshot");
+  const [selectedArea, setSelectedArea] = useState({});
 
   useEffect(() => {
     getCurrentValue();
@@ -13,6 +14,8 @@ const useCountDown = () => {
     function listenForCountDown(request) {
       if (request?.action === "countDownChange")
         setCountDown(request?.countdownValue);
+      request?.selectionDimensions?.x &&
+        setSelectedArea(request?.selectionDimensions);
     }
 
     chrome.runtime.onMessage.addListener(listenForCountDown);
@@ -31,7 +34,7 @@ const useCountDown = () => {
     setType(type.data);
   };
 
-  return { countDown, type };
+  return { countDown, type, selectedArea };
 };
 
 export default useCountDown;
