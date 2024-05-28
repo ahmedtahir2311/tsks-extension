@@ -108,6 +108,10 @@ const dispatchStore = async (body) => {
   const resp = await query.post("dispatchStore", body);
   return { resp };
 };
+const getDeviceInfo = async () => {
+  const resp = await query.get("getDeviceInfo");
+  return (resp as any).data;
+};
 const getStore = async (body) => {
   const resp = await query.post("getStore", body);
   return (resp as any).data;
@@ -138,4 +142,5 @@ export {
   getCountDownType,
   discardScreenRecording,
   setInitiator,
+  getDeviceInfo,
 };

@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import localStorage from '../../../utils/localstorage';
+import localStorage from "../../../utils/localstorage";
+import useDeviceInfo from "../../../hooks/use-deviceInfo";
 
-const GeneralInfo = ({ deviceInfo }: { deviceInfo: deviceProps }) => {
+const GeneralInfo = () => {
   const [userDetails, setUserDetails] = useState<userProps>({
-    _id: '',
-    profilePicture: '',
-    name: '',
+    _id: "",
+    profilePicture: "",
+    name: "",
   });
+
+  const { deviceInfo } = useDeviceInfo();
 
   useEffect(() => {
     (async () => {
-      const settings: any = await localStorage.get('settings');
+      const settings: any = await localStorage.get("settings");
       setUserDetails({
         _id: settings?.userId?._id,
         profilePicture: settings?.userId?.profilePicture,
@@ -25,16 +28,16 @@ const GeneralInfo = ({ deviceInfo }: { deviceInfo: deviceProps }) => {
       .writeText(text)
       .then(() => {})
       .catch((err) => {
-        console.error('Failed to copy text: ', err);
+        console.error("Failed to copy text: ", err);
       });
   };
 
   return (
     <>
-      <div className={'generalDiv'}>
-        <div className={'userInfo_container'}>
+      <div className={"generalDiv"}>
+        <div className={"userInfo_container"}>
           {userDetails?.profilePicture ? (
-            <img src={userDetails?.profilePicture} alt="" className={'logo2'} />
+            <img src={userDetails?.profilePicture} alt="" className={"logo2"} />
           ) : (
             <span>{userDetails?.name?.charAt(0)?.toUpperCase()}</span>
           )}
@@ -42,36 +45,36 @@ const GeneralInfo = ({ deviceInfo }: { deviceInfo: deviceProps }) => {
         </div>
 
         <h6>General Info</h6>
-        <div className={'generalInfo'}>
-          <div className={'infoFlex'}>
-            <p className={'innerP'}>URL</p>
+        <div className={"generalInfo"}>
+          <div className={"infoFlex"}>
+            <p className={"innerP"}>URL</p>
             <p
-              className={'textSm'}
-              style={{ cursor: 'pointer' }}
+              className={"textSm"}
+              style={{ cursor: "pointer" }}
               onClick={() => copyText(deviceInfo?.url)}
             >
               {deviceInfo?.url}
             </p>
           </div>
-          <div className={'infoFlex'}>
-            <p className={'innerP'}>Device</p>
-            <p className={'textSm'}>{deviceInfo?.device}</p>
+          <div className={"infoFlex"}>
+            <p className={"innerP"}>Device</p>
+            <p className={"textSm"}>{deviceInfo?.device}</p>
           </div>
-          <div className={'infoFlex'}>
-            <p className={'innerP'}>Browser</p>
-            <p className={'textSm'}>{deviceInfo?.browser}</p>
+          <div className={"infoFlex"}>
+            <p className={"innerP"}>Browser</p>
+            <p className={"textSm"}>{deviceInfo?.browser}</p>
           </div>
-          <div className={'infoFlex'}>
-            <p className={'innerP'}>Network Speed</p>
-            <p className={'textSm'}>{deviceInfo?.networkSpeed}</p>
+          <div className={"infoFlex"}>
+            <p className={"innerP"}>Network Speed</p>
+            <p className={"textSm"}>{deviceInfo?.networkSpeed}</p>
           </div>
-          <div className={'infoFlex'}>
-            <p className={'innerP'}>View-port Size</p>
-            <p className={'textSm'}>{deviceInfo?.viewPortSize}</p>
+          <div className={"infoFlex"}>
+            <p className={"innerP"}>View-port Size</p>
+            <p className={"textSm"}>{deviceInfo?.viewPortSize}</p>
           </div>
         </div>
       </div>
-      <div className={'separator'} />
+      <div className={"separator"} />
     </>
   );
 };

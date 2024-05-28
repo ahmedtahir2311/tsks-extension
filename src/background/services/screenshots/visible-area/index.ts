@@ -7,6 +7,7 @@ import {
   updateExtensionState,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
+import { getGeneralInfo } from "../../../helper-functions";
 
 export const captureScreenShot = async (request, sender) => {
   try {
@@ -33,8 +34,11 @@ export const captureScreenShot = async (request, sender) => {
       const capturedUrl = await chrome.tabs.captureVisibleTab(windowId, {
         format: "png",
       });
+      const deviceInfo = await getGeneralInfo(initiatorTabId);
 
-      store.dispatch(captureScreenshot(capturedUrl, "visibleScreenshot"));
+      store.dispatch(
+        captureScreenshot(capturedUrl, "visibleScreenshot", deviceInfo)
+      );
     }, 500);
 
     return;

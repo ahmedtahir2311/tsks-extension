@@ -64,12 +64,13 @@ export const updateExtensionState = (state) => {
   };
 };
 
-export const captureScreenshot = (source, type) => {
+export const captureScreenshot = (source, type, deviceInfo) => {
   return {
     type: CAPTURE_SCREENSHOT,
     payload: {
       source,
       type,
+      deviceInfo,
     },
   };
 };

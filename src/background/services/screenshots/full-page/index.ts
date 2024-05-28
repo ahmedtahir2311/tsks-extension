@@ -1,10 +1,11 @@
 import {
   captureScreenshot,
   updateExtensionState,
-} from '../../../../store/actions';
-import store from '../../../../store/store';
-import { startCountdown } from '../../delay';
-import { setInitiatorTab } from '../../meta/meta.services';
+} from "../../../../store/actions";
+import store from "../../../../store/store";
+import { getGeneralInfo } from "../../../../utils/device-info";
+import { startCountdown } from "../../delay";
+import { setInitiatorTab } from "../../meta/meta.services";
 
 let executionStop = false;
 
@@ -25,7 +26,7 @@ export const captureFullPageScreenshot = async (request, sender) => {
       await startCountdown(initiatorTabId, delay);
     }
 
-    store.dispatch(updateExtensionState('/'));
+    store.dispatch(updateExtensionState("/"));
 
     setTimeout(async () => {
       captureFullPage(initiatorTabId, windowId, (images) => {
@@ -35,7 +36,7 @@ export const captureFullPageScreenshot = async (request, sender) => {
             const loadImage = (url) => {
               return new Promise((resolve, reject) => {
                 const img = new Image();
-                img.crossOrigin = 'Anonymous'; // This might be necessary for loading images from different origins
+                img.crossOrigin = "Anonymous"; // This might be necessary for loading images from different origins
                 img.onload = () => resolve(img);
                 img.onerror = reject;
                 img.src = url;
@@ -48,8 +49,8 @@ export const captureFullPageScreenshot = async (request, sender) => {
             Promise.all(imageLoadPromises)
               .then((images) => {
                 // Create a canvas
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
 
                 // Calculate the total height and maximum width of all images
                 let totalHeight = 0;
@@ -78,32 +79,38 @@ export const captureFullPageScreenshot = async (request, sender) => {
                 });
 
                 // Convert canvas to a data URL
-                const mergedImageDataUrl = canvas.toDataURL('image/png');
+                const mergedImageDataUrl = canvas.toDataURL("image/png");
 
                 // Send the merged image data URL to the background script
                 chrome.runtime.sendMessage({
-                  type: 'FULL_PAGE_SCREENSHOT_READY',
+                  type: "FULL_PAGE_SCREENSHOT_READY",
                   dataUrl: mergedImageDataUrl,
                 });
               })
               .catch((error) => {
-                console.error('Failed to load images:', error);
+                console.error("Failed to load images:", error);
               });
           },
           args: [images || []],
         });
 
-        chrome.runtime.onMessage.addListener((message) => {
-          if (message.type === 'FULL_PAGE_SCREENSHOT_READY') {
+        chrome.runtime.onMessage.addListener(async (message) => {
+          if (message.type === "FULL_PAGE_SCREENSHOT_READY") {
+            const deviceInfo = await getGeneralInfo();
+
             store.dispatch(
-              captureScreenshot(message.dataUrl, 'fullPageScreenshot')
+              captureScreenshot(
+                message.dataUrl,
+                "fullPageScreenshot",
+                deviceInfo
+              )
             );
           }
         });
       });
     }, 500);
   } catch (err) {
-    console.log('Tab not found');
+    console.log("Tab not found");
     return;
   }
 };
@@ -126,10 +133,10 @@ function captureFullPage(tabId, windowId, callback) {
 
                 const computedStyle = window.getComputedStyle(currentElement);
                 if (
-                  computedStyle.overflow === 'scroll' ||
-                  computedStyle.overflow === 'auto'
+                  computedStyle.overflow === "scroll" ||
+                  computedStyle.overflow === "auto"
                 ) {
-                  if (computedStyle.display !== 'none') {
+                  if (computedStyle.display !== "none") {
                     var hasVerticalScrollbar =
                       currentElement.scrollHeight > currentElement.clientHeight;
                     if (hasVerticalScrollbar) return currentElement;
@@ -176,10 +183,10 @@ function captureFullPage(tabId, windowId, callback) {
 
                   const computedStyle = window.getComputedStyle(currentElement);
                   if (
-                    computedStyle.overflow === 'scroll' ||
-                    computedStyle.overflow === 'auto'
+                    computedStyle.overflow === "scroll" ||
+                    computedStyle.overflow === "auto"
                   ) {
-                    if (computedStyle.display !== 'none') {
+                    if (computedStyle.display !== "none") {
                       var hasVerticalScrollbar =
                         currentElement.scrollHeight >
                         currentElement.clientHeight;
@@ -223,7 +230,7 @@ function captureFullPage(tabId, windowId, callback) {
 
           chrome.tabs.captureVisibleTab(
             windowId,
-            { format: 'png' },
+            { format: "png" },
             (dataUrl) => {
               images.push(dataUrl);
 
@@ -250,10 +257,10 @@ function captureFullPage(tabId, windowId, callback) {
                           const computedStyle =
                             window.getComputedStyle(currentElement);
                           if (
-                            computedStyle.overflow === 'scroll' ||
-                            computedStyle.overflow === 'auto'
+                            computedStyle.overflow === "scroll" ||
+                            computedStyle.overflow === "auto"
                           ) {
-                            if (computedStyle.display !== 'none') {
+                            if (computedStyle.display !== "none") {
                               var hasVerticalScrollbar =
                                 currentElement.scrollHeight >
                                 currentElement.clientHeight;

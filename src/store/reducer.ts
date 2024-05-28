@@ -54,6 +54,13 @@ const initialState = {
   captured: {
     source: "",
     type: "",
+    deviceInfo: {
+      url: "",
+      device: "",
+      browser: "",
+      viewPortSize: "",
+      networkSpeed: "",
+    },
     comment: {
       text: "",
       files: [],
@@ -148,6 +155,7 @@ function appReducer(state = initialState, action) {
         captured: {
           source: action.payload,
           type: state.recording.mode,
+          deviceInfo: action.payload.deviceInfo,
           comment: {
             text: "",
             files: [],
@@ -163,6 +171,7 @@ function appReducer(state = initialState, action) {
         captured: {
           source: action.payload.source,
           type: action.payload.type,
+          deviceInfo: action.payload.deviceInfo,
           comment: {
             text: "",
             files: [],

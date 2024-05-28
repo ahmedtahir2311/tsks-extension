@@ -10,9 +10,7 @@ import {
 export const createCheck = async (request, sender) => {
   try {
     const states: any = store.getState();
-    const generalInfo: any = await getGeneralInfo(
-      sender?.tab?.id || states.initiatorTabId
-    );
+    const generalInfo: any = states.captured.deviceInfo;
 
     const settings: any = (await localStorage.get("settings")) || {};
     const { tabs = [], devTools = {} } = states;

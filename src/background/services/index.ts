@@ -24,7 +24,7 @@ import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
 import { showInstantReplay } from "./instant-replay";
 import { getCountDownValue, getCountDownType } from "./delay";
-import { setInitiatorTab } from "./meta/meta.services";
+import { setInitiatorTab, getDeviceInfo } from "./meta/meta.services";
 
 export default {
   captureFullPageScreenshot,
@@ -49,4 +49,5 @@ export default {
   getCountDownValue,
   getCountDownType,
   setInitiatorTab,
+  getDeviceInfo,
 };
