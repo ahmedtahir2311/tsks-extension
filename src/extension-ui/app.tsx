@@ -55,7 +55,7 @@ const App = () => {
         case "delay":
           navigate("/delay");
           break;
-        case "tabRecording":
+        case "currentTab":
         case "desktopRecording":
           navigate("/toolbar");
           break;

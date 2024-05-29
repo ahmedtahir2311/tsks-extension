@@ -58,6 +58,13 @@ const useCaptured = () => {
     }
     setIsSubmitting(false);
   };
+  console.log(
+    captured,
+    captureType,
+    discardCapture,
+    handleSubmit,
+    isSubmitting
+  );
 
   return { captured, captureType, discardCapture, handleSubmit, isSubmitting };
 };

@@ -33,16 +33,12 @@ const Index = ({ isSelecting }) => {
   }, []);
 
   const handleTabRecording = () => {
-    setInitiator().then(
-      () => startScreenRecording({ enableAudio })
-      // .then(() => window.close())
-    );
+    startScreenRecording({ enableAudio });
+    window.close();
   };
 
   const handleFullScreenRecording = () => {
     startFullScreenRecording({ enableAudio });
-    // .then(() => window.close()
-    // );
   };
 
   return (

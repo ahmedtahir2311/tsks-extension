@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react';
-import Draggable from 'react-draggable';
+import { useEffect, useState } from "react";
+import Draggable from "react-draggable";
 
-import DragDropIcon from '../../assets/icons/drag-drop-icon';
-import MicOffIcon from '../../assets/icons/mic-off-icon';
-import PausePurpleIcon from '../../assets/icons/pause-purple-icon';
-import ResumeIcon from '../../assets/icons/resume';
-import StopRedIcon from '../../assets/icons/stop-red-icon';
+import DragDropIcon from "../../assets/icons/drag-drop-icon";
+import MicOffIcon from "../../assets/icons/mic-off-icon";
+import PausePurpleIcon from "../../assets/icons/pause-purple-icon";
+import ResumeIcon from "../../assets/icons/resume";
+import StopRedIcon from "../../assets/icons/stop-red-icon";
 
-import MicOnIcon from '../../assets/icons/mic-icon';
-import Tooltip from '../../components/tooltip';
+import MicOnIcon from "../../assets/icons/mic-icon";
+import Tooltip from "../../components/tooltip";
 
-import useRecordingToolbar from '../../hooks/use-recording-toolbar';
-import localstorage from '../../utils/localstorage';
+import useRecordingToolbar from "../../hooks/use-recording-toolbar";
+import localstorage from "../../utils/localstorage";
 
 function ScreenRecording(props) {
   const {
@@ -26,30 +26,30 @@ function ScreenRecording(props) {
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
 
   useEffect(() => {
-    localstorage.get('settings').then((settings: any) => {
+    localstorage.get("settings").then((settings: any) => {
       setShouldShowToolbar(settings?.recordingToolbar);
     });
   }, []);
 
   return (
-    <Draggable handle=".drag-handle" bounds={'body'}>
+    <Draggable handle=".drag-handle" bounds={"body"}>
       <div
-        className={'is_recording_container'}
+        className={"is_recording_container"}
         style={{
           opacity: !shouldShowToolbar ? 0 : 1,
-          pointerEvents: !shouldShowToolbar ? 'none' : 'all',
+          pointerEvents: !shouldShowToolbar ? "none" : "all",
         }}
       >
-        <div className={`${'recording_icons'} drag-handle ${'drag_icon'}`}>
+        <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
           <DragDropIcon />
         </div>
-        <div className={'recording_icons'} onClick={handlePause}>
-          <Tooltip text={!isPaused ? 'Pause' : 'Resume'}>
+        <div className={"recording_icons"} onClick={handlePause}>
+          <Tooltip text={!isPaused ? "Pause" : "Resume"}>
             {!isPaused ? <PausePurpleIcon /> : <ResumeIcon />}
           </Tooltip>
         </div>
         <div
-          className={'recording_icons'}
+          className={"recording_icons"}
           onClick={() => {
             handleStopRecording();
             props.reset();
@@ -59,16 +59,16 @@ function ScreenRecording(props) {
             <StopRedIcon />
           </Tooltip>
         </div>
-        <div className={'recording_icons'}>{recordingTime}</div>
-        <div className={'straightLine'}></div>
-        <div className={'recording_icons'} onClick={handleMute}>
+        <div className={"recording_icons"}>{recordingTime}</div>
+        <div className={"straightLine"}></div>
+        <div className={"recording_icons"} onClick={handleMute}>
           {!isMuted ? (
             <Tooltip text="Mute">
-              <MicOnIcon isWhite={true} />{' '}
+              <MicOnIcon isWhite={true} />{" "}
             </Tooltip>
           ) : (
             <Tooltip text="Unmute">
-              <MicOffIcon />{' '}
+              <MicOffIcon />{" "}
             </Tooltip>
           )}
         </div>

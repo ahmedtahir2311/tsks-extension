@@ -20,6 +20,7 @@ import {
   ADD_COMMENT_TEXT,
   SET_DELAY_TYPE,
   INITIAL_STATE,
+  DISCARD_RECORDING,
 } from "./actions";
 
 const initialState = {
@@ -153,13 +154,24 @@ function appReducer(state = initialState, action) {
           videoUrl: action.payload,
         },
         captured: {
-          source: action.payload,
+          source: action.payload.video,
           type: state.recording.mode,
           deviceInfo: action.payload.deviceInfo,
           comment: {
             text: "",
             files: [],
           },
+        },
+      };
+    case DISCARD_RECORDING:
+      return {
+        ...state,
+        extensionState: "/",
+        recording: {
+          ...initialState.recording,
+        },
+        captured: {
+          ...initialState.captured,
         },
       };
 

@@ -34,7 +34,7 @@ const useInjectedUI = () => {
 
         case "extensionState":
           if (
-            request.state === "tabRecording" ||
+            request.state === "currentTab" ||
             request.state === "desktopRecording"
           ) {
             setUiState({
