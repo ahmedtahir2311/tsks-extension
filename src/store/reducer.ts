@@ -21,49 +21,50 @@ import {
   SET_DELAY_TYPE,
   INITIAL_STATE,
   DISCARD_RECORDING,
-} from "./actions";
+} from './actions';
 
 const initialState = {
-  tabs: [],
+  tabs: [], // TODO Needs to be removed
   instantReplays: {},
 
-  lastActiveTabId: 0,
-  lastActiveWindowId: 0,
-  currentActiveTabId: 0,
+  lastActiveTabId: 0, // TODO Needs to be removed
+  lastActiveWindowId: 0, // TODO Needs to be removed
+  currentActiveTabId: 0, // TODO  Needs to be removed
 
   devTools: {},
 
   initiatorTabId: null,
-  extensionState: "/", //capturing ,selecting ,  captured, , tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
+  extensionState: '/', //capturing ,selecting ,  captured, , tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
   recording: {
     isRecording: false,
     mode: null,
     isPaused: false,
     isMuted: true,
-    videoUrl: "",
+    videoUrl: '', // TODO Needs to be removed
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
+    // TODO endTime, trimStart & trimEnd
   },
 
   //ahmed added to store Delay and Type
   delay: {
     value: 0,
-    type: "screenshot", //video
+    type: 'screenshot', //video
   },
 
   captured: {
-    source: "",
-    type: "",
+    source: '',
+    type: '',
     deviceInfo: {
-      url: "",
-      device: "",
-      browser: "",
-      viewPortSize: "",
-      networkSpeed: "",
+      url: '',
+      device: '',
+      browser: '',
+      viewPortSize: '',
+      networkSpeed: '',
     },
     comment: {
-      text: "",
+      text: '',
       files: [],
     },
   },
@@ -116,7 +117,7 @@ function appReducer(state = initialState, action) {
           isRecording: true,
           mode: action.payload,
           isMuted: true,
-          videoUrl: "",
+          videoUrl: '',
           pauseTimes: [],
           resumeTimes: [],
           isPaused: false,
@@ -148,7 +149,7 @@ function appReducer(state = initialState, action) {
     case FINISH_RECORDING:
       return {
         ...state,
-        extensionState: "captured",
+        extensionState: 'captured',
         recording: {
           ...state.recording,
           videoUrl: action.payload,
@@ -158,7 +159,7 @@ function appReducer(state = initialState, action) {
           type: state.recording.mode,
           deviceInfo: action.payload.deviceInfo,
           comment: {
-            text: "",
+            text: '',
             files: [],
           },
         },
@@ -166,7 +167,7 @@ function appReducer(state = initialState, action) {
     case DISCARD_RECORDING:
       return {
         ...state,
-        extensionState: "/",
+        extensionState: '/',
         recording: {
           ...initialState.recording,
         },
@@ -178,14 +179,14 @@ function appReducer(state = initialState, action) {
     case CAPTURE_SCREENSHOT:
       return {
         ...state,
-        extensionState: "captured",
+        extensionState: 'captured',
 
         captured: {
           source: action.payload.source,
           type: action.payload.type,
           deviceInfo: action.payload.deviceInfo,
           comment: {
-            text: "",
+            text: '',
             files: [],
           },
         },
@@ -201,24 +202,32 @@ function appReducer(state = initialState, action) {
       };
 
     case DISCARD_CAPTURE:
+      // TODO common initial state.
       return {
         ...state,
-        extensionState: "/",
+        extensionState: '/',
         recording: {
           isRecording: false,
           mode: null,
           isPaused: false,
           isMuted: true,
-          videoUrl: "",
+          videoUrl: '',
           startTime: null,
           pauseTimes: [],
           resumeTimes: [],
         },
         captured: {
-          source: "",
-          type: "",
+          source: '',
+          type: '',
+          deviceInfo: {
+            url: '',
+            device: '',
+            browser: '',
+            viewPortSize: '',
+            networkSpeed: '',
+          },
           comment: {
-            text: "",
+            text: '',
             files: [],
           },
         },

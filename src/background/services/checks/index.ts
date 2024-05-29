@@ -1,18 +1,18 @@
-import { API_BASE_URL } from "../../../constants/secrets";
-import { clearDevtools, discardCaptureData } from "../../../store/actions";
-import store from "../../../store/store";
-import localStorage from "../../../utils/localstorage";
+import { API_BASE_URL } from '../../../constants/secrets';
+import { clearDevtools, discardCaptureData } from '../../../store/actions';
+import store from '../../../store/store';
+import localStorage from '../../../utils/localstorage';
 import {
   closeOffscreenDocument,
   ensureOffscreenDocument,
-} from "../../helpers/off-screen";
+} from '../../helpers/off-screen';
 
 export const createCheck = async (request, sender) => {
   try {
     const states: any = store.getState();
     const generalInfo: any = states.captured.deviceInfo;
 
-    const settings: any = (await localStorage.get("settings")) || {};
+    const settings: any = (await localStorage.get('settings')) || {};
     const { tabs = [], devTools = {} } = states;
     const recordDevTools = settings.devtoolsRecording;
 
@@ -31,14 +31,14 @@ export const createCheck = async (request, sender) => {
     }
 
     const location = await getLocation();
-    const token = await localStorage.get("accessToken");
+    const token = await localStorage.get('accessToken');
     const AuthorizationToken = token;
     const headers = {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
 
     if (token) {
-      headers["Authorization"] = AuthorizationToken;
+      headers['Authorization'] = AuthorizationToken;
     }
 
     let body: any = {
@@ -48,7 +48,7 @@ export const createCheck = async (request, sender) => {
       viewPortSize: generalInfo?.viewPortSize,
       networkSpeed: generalInfo?.networkSpeed,
       country: location,
-      shouldCreatePublicLink: settings.linkType === "Public",
+      shouldCreatePublicLink: settings.linkType === 'Public',
       type: states.captured.type,
       source: states.captured.source,
       ...(states?.captured?.comment?.text
@@ -62,10 +62,10 @@ export const createCheck = async (request, sender) => {
     };
 
     if (
-      states.captured.type === "currentTab" ||
-      states.captured.type === "fullScreen"
+      states.captured.type === 'currentTab' ||
+      states.captured.type === 'fullScreen'
     ) {
-      body.duration = states.recording.duration;
+      body.duration = states.recording.duration; // TODO Calculate on runtime.
       body.recStartTime = states.recording.startTime;
       body.recEndTime = states.recording.endTime;
       body.pauseTimes = states.recording.pauseTimes;
@@ -75,7 +75,7 @@ export const createCheck = async (request, sender) => {
     }
 
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(body),
       headers: headers,
     });
@@ -92,7 +92,7 @@ export const createCheck = async (request, sender) => {
             .writeText(link)
             .then(function () {})
             .catch(function (error) {
-              console.error("Error copying text to clipboard: ", error);
+              console.error('Error copying text to clipboard: ', error);
             });
         },
         args: [responseData?.link],
@@ -122,8 +122,8 @@ export const createCheck = async (request, sender) => {
       return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
     } else {
       const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      console.error("Error:", errorMessage);
+        Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message
+      console.error('Error:', errorMessage);
     }
   } catch (error) {
     console.error(error);
@@ -134,12 +134,12 @@ export const createCheck = async (request, sender) => {
 const getLocation = async () => {
   return new Promise((resolve, reject) => {
     try {
-      localStorage.get("location").then((location) => {
-        if (typeof location !== "string") {
-          fetch("http://ip-api.com/json")
+      localStorage.get('location').then((location) => {
+        if (typeof location !== 'string') {
+          fetch('http://ip-api.com/json')
             .then((response) => {
               if (!response.ok) {
-                reject("Error fetching location details");
+                reject('Error fetching location details');
               }
               return response.json();
             })
@@ -149,7 +149,7 @@ const getLocation = async () => {
               if (city && country) {
                 location = `${city}, ${country}`;
               }
-              localStorage.set("location", location).then(() => {
+              localStorage.set('location', location).then(() => {
                 resolve(location);
                 return;
               });
@@ -160,7 +160,7 @@ const getLocation = async () => {
         }
       });
     } catch (error) {
-      reject("Error fetching location details");
+      reject('Error fetching location details');
       return;
     }
   });
