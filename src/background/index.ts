@@ -1,5 +1,5 @@
-import store, { observeStore } from '../store/store';
-import listeners from './listeners/index';
+import store, { observeStore } from "../store/store";
+import listeners from "./listeners/index";
 
 listeners();
 
@@ -12,7 +12,7 @@ const selectExtensionState = (state) => state.extensionState;
 observeStore(store, selectExtensionState, (extensionState) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
   if (initiatorTabId)
-    broadcast(initiatorTabId, 'extensionState', extensionState);
+    broadcast(initiatorTabId, "extensionState", extensionState);
 });
 
 const broadcast = (tabId, action, state) => {

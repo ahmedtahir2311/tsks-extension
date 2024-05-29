@@ -34,6 +34,7 @@ const ExtensionWrapper = ({ children }) => {
     });
 
     const listener = (tabId, changeInfo, tab) => {
+      console.log(changeInfo);
       if (changeInfo.status === "complete") {
         setIsTabLoading(false);
       } else {

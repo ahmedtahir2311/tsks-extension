@@ -3,11 +3,11 @@ import {
   startTabRecording,
   toggleMic,
   togglePause,
-} from '../../../store/actions';
+} from "../../../store/actions";
 
-import store from '../../../store/store';
-import { removeRecordingFromTabs } from '../../helper-functions';
-import { startDevtoolsCapture, stopDevtoolsCapture } from '../../scripts';
+import store from "../../../store/store";
+import { removeRecordingFromTabs } from "../../helper-functions";
+import { startDevtoolsCapture, stopDevtoolsCapture } from "../../scripts";
 
 let seconds = 0;
 let intervalId;
@@ -16,15 +16,15 @@ export const stopScreenRecording = (request, sender) => {
   clearInterval(intervalId);
   intervalId = null;
   chrome.runtime.sendMessage({
-    type: 'stop-recording',
-    target: 'offscreen',
+    type: "stop-recording",
+    target: "offscreen",
   });
 };
 
 export const discardScreenRecording = (request, sender) => {
   chrome.runtime.sendMessage({
-    type: 'discard-recording',
-    target: 'offscreen',
+    type: "discard-recording",
+    target: "offscreen",
   });
 };
 
@@ -82,25 +82,45 @@ export const recordingStarted = async (request) => {
     screenRecordingTime();
 
     startDevtoolsCapture(
-      request.mode === 'tabRecording' ? request.activeTabId : tabs[0].id
+      request.mode === "tabRecording" ? request.activeTabId : tabs[0].id
     );
+  });
+};
+
+const broadcastRecordingTime = () => {
+  const { isMuted, isPaused } = store.getState().recording;
+
+  chrome.tabs.query({}, (tabs) => {
+    tabs.forEach((tab) => {
+      chrome.tabs.sendMessage(tab.id, {
+        action: "toolbarChange",
+        isMuted,
+        isPaused,
+      });
+      chrome.runtime.sendMessage({
+        action: "toolbarChange",
+        isMuted,
+        isPaused,
+      });
+    });
   });
 };
 
 export const toggleRecording = async (request, sender) => {
   chrome.runtime.sendMessage(
     {
-      type: 'toggle-recording',
-      target: 'offscreen',
+      type: "toggle-recording",
+      target: "offscreen",
     },
     (res) => {
-      if (res?.status === 'paused') {
+      if (res?.status === "paused") {
         store.dispatch(togglePause(true));
-        screenRecordingTime('paused');
+        screenRecordingTime("paused");
       } else {
         store.dispatch(togglePause(false));
         screenRecordingTime();
       }
+      broadcastRecordingTime();
     }
   );
 };
@@ -109,33 +129,45 @@ export const toggleAudioMic = async () => {
   const micPerm = await checkMicrophonePermission();
   if (!micPerm) {
     chrome.tabs.create({
-      url: chrome.runtime.getURL('permissions.html'),
+      url: chrome.runtime.getURL("permissions.html"),
     });
   }
   chrome.runtime.sendMessage({
-    type: 'toggle-audio-mic',
-    target: 'offscreen',
+    type: "toggle-audio-mic",
+    target: "offscreen",
   });
   store.dispatch(toggleMic(!store.getState().recording.isMuted));
+  broadcastRecordingTime();
 };
 
 async function checkMicrophonePermission() {
   try {
     // @ts-ignore
-    const result = await navigator.permissions.query({ name: 'microphone' });
+    const result = await navigator.permissions.query({ name: "microphone" });
 
-    if (result.state === 'granted') {
+    if (result.state === "granted") {
       return true;
     } else {
       return false;
     }
   } catch (error) {
-    console.error('Error checking microphone permission:', error);
+    console.error("Error checking microphone permission:", error);
     return false;
   }
 }
 
-export const screenRecordingTime = (status = 'playing') => {
+// export const getInitialSeconds = () => {
+//   const startTime = store.getState().recording.startTime;
+//   const initiatorTabId = store.getState().initiatorTabId;
+//   const pauseTimes = store.getState().recording.pauseTimes;
+//   const resumeTimes = store.getState().recording.resumeTimes;
+
+//   const seconds = calculateActiveSeconds(startTime, pauseTimes, resumeTimes);
+
+//   return seconds;
+// };
+
+export const screenRecordingTime = (status = "playing") => {
   const startTime = store.getState().recording.startTime;
   const initiatorTabId = store.getState().initiatorTabId;
   const pauseTimes = store.getState().recording.pauseTimes;
@@ -143,11 +175,11 @@ export const screenRecordingTime = (status = 'playing') => {
 
   const broadcastRecordingTime = (tabId, seconds) => {
     chrome.tabs.sendMessage(tabId, {
-      action: 'recordingTime',
+      action: "recordingTime",
       seconds,
     });
     chrome.runtime.sendMessage({
-      action: 'recordingTime',
+      action: "recordingTime",
       seconds,
     });
   };
@@ -157,11 +189,11 @@ export const screenRecordingTime = (status = 'playing') => {
     broadcastRecordingTime(initiatorTabId, seconds);
   };
 
-  if (status === 'playing') {
+  if (status === "playing") {
     if (!intervalId) {
       intervalId = setInterval(calculateAndBroadcast, 1000);
     }
-  } else if (status === 'paused') {
+  } else if (status === "paused") {
     clearInterval(intervalId);
     intervalId = null;
   }

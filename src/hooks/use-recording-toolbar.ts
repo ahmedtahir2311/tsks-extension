@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from "react";
 
-import { reduxStore } from '../utils/redux-store.util';
+import { reduxStore } from "../utils/redux-store.util";
 import {
   stopScreenRecording,
   toggleAudioMic,
   toggleRecording,
-} from '../common';
+} from "../common";
 
 const useRecordingToolbar = () => {
   const [isPaused, setIsPaused] = useState(false);
@@ -17,10 +17,11 @@ const useRecordingToolbar = () => {
 
     const listener = (request) => {
       // change actions
-      if (request?.action === 'toolbarChange') {
-        setIsMuted(request?.state?.isMuted);
-        setIsPaused(request?.state?.isPaused);
-      } else if (request?.action === 'recordingTime') {
+      if (request?.action === "toolbarChange") {
+        setIsMuted(request?.isMuted);
+        setIsPaused(request?.isPaused);
+        console.log({ request });
+      } else if (request?.action === "recordingTime") {
         setSeconds(request?.seconds);
       }
     };
@@ -30,7 +31,6 @@ const useRecordingToolbar = () => {
   }, []);
 
   const handlePause = async () => {
-    setIsPaused((pre) => !pre);
     toggleRecording();
   };
 
@@ -43,7 +43,7 @@ const useRecordingToolbar = () => {
   };
 
   const getRecordingData = async () => {
-    const states = await reduxStore.getStates('recording');
+    const states = await reduxStore.getStates("recording");
     setIsPaused(states.isPaused);
     setIsMuted(states.isMuted);
   };
@@ -51,9 +51,9 @@ const useRecordingToolbar = () => {
   const recordingTime = useMemo(() => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds
+    return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
       .toString()
-      .padStart(2, '0')}`;
+      .padStart(2, "0")}`;
   }, [seconds]);
 
   return {
