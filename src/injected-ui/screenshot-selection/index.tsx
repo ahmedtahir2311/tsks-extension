@@ -7,10 +7,10 @@ function ScreenshotSelection() {
   const isSelectingRef = useRef(false); // Ref to track isSelecting state
   const [startPosition, setStartPosition] = useState({ x: 0, y: 0 });
   const [selectionDimensions, setSelectionDimensions] = useState({
+    height: 0,
+    width: 0,
     x: 0,
     y: 0,
-    width: 0,
-    height: 0,
   });
 
   useEffect(() => {

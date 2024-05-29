@@ -24,7 +24,6 @@ export const startSelection = async (request, sender) => {
 };
 
 export const captureSelectedArea = async (request, sender) => {
-  console.log({ request, sender, store: store.getState() });
   try {
     const initiatorTabId = store.getState().initiatorTabId;
     const tab = await chrome.tabs.get(initiatorTabId);
