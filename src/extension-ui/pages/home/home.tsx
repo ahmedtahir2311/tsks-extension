@@ -17,7 +17,9 @@ export interface HomeProps {
 const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
   const [searchParams] = useSearchParams();
 
-  const isSelecting = searchParams.get("capturing");
+  console.log(searchParams.get("selecting"));
+  const isSelecting =
+    searchParams.get("capturing") || searchParams.get("selecting");
 
   return (
     <ExtensionWrapper>

@@ -51,6 +51,11 @@ const useInjectedUI = () => {
               ui: "saveVideo",
               state: {},
             });
+          } else if (request.state === "selecting") {
+            setUiState({
+              ui: "startSelection",
+              state: {},
+            });
           } else if (request.state === "/" || request.state === "capturing") {
             reset();
           }

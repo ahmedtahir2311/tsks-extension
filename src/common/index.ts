@@ -69,6 +69,10 @@ const captureScreenShot = async (data) => {
   const resp = await query.post("captureScreenShot", { ...data });
   return resp;
 };
+const startSelection = async (data) => {
+  const resp = await query.post("startSelection", { ...data });
+  return resp;
+};
 
 const captureFullPageScreenshot = async (data) => {
   const resp = await query.post("captureFullPageScreenshot", { ...data });
@@ -136,6 +140,7 @@ export {
   handleStartInstantReplay,
   screenshotCropped,
   captureScreenShot,
+  startSelection,
   captureFullPageScreenshot,
   captureSelectedArea,
   getCountDownValue,

@@ -5,7 +5,7 @@ import Dropdown from "../../../components/drop-down";
 import {
   captureFullPageScreenshot,
   captureScreenShot,
-  setInitiator,
+  startSelection,
   stopScreenshotExecutionFullPage,
 } from "../../../common";
 
@@ -21,32 +21,14 @@ const CaptureScreenshot = ({ isSelecting }) => {
   };
 
   const handleSelectedArea = () => {
-    setInitiator();
-
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        {
-          action: "startSelection",
-          data: { delay: selectedDelay },
-        },
-        async () => {
-          window.close();
-        }
-      );
-    });
+    //do Initator
+    startSelection({ delay: selectedDelay });
+    window.close();
   };
 
   const onDelete = async () => {
     await stopScreenshotExecutionFullPage();
-
     // setSelecting(false);
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: "reset",
-        data: {},
-      });
-    });
   };
 
   const handleVisibleArea = () => {

@@ -1,5 +1,27 @@
-import store from '../../../../store/store';
-import { startCountdown } from '../../delay';
+import {
+  captureScreenshot,
+  setDelayAndType,
+  updateExtensionState,
+} from "../../../../store/actions";
+import store from "../../../../store/store";
+import { getGeneralInfo } from "../../../helper-functions";
+import { startCountdown } from "../../delay";
+import { setInitiatorTab } from "../../meta/meta.services";
+
+export const startSelection = async (request, sender) => {
+  const initiatorTabId = await setInitiatorTab();
+  const delay = request.data.delay || 0;
+
+  //store delay and type in redux
+  store.dispatch(
+    setDelayAndType({
+      value: delay,
+      type: "screenshot",
+    })
+  );
+  store.dispatch(updateExtensionState("selecting"));
+  return;
+};
 
 export const captureSelectedArea = async (request, sender) => {
   try {
@@ -7,13 +29,18 @@ export const captureSelectedArea = async (request, sender) => {
     const tab = await chrome.tabs.get(initiatorTabId);
     const windowId = tab.windowId;
 
-    const delay = request.data.delay || 0;
+    const delay = store.getState().delay.value || request.data.delay || 0;
     const selectionDimensions = request?.data?.selectionDimensions;
-    startCountdown(initiatorTabId, delay);
+
+    if (delay > 0) {
+      await startCountdown(initiatorTabId, delay, selectionDimensions);
+    }
+    store.dispatch(updateExtensionState("/"));
+
     setTimeout(() => {
       chrome.tabs
         .captureVisibleTab(windowId, {
-          format: 'png',
+          format: "png",
         })
         .then((capturedUrl) => {
           chrome.scripting.executeScript({
@@ -24,11 +51,11 @@ export const captureSelectedArea = async (request, sender) => {
               img.src = capturedUrl;
               img.onload = () => {
                 const scalingFactor = window.devicePixelRatio || 1;
-                const canvas = document.createElement('canvas');
+                const canvas = document.createElement("canvas");
 
                 canvas.width = selectionDimensions.width * scalingFactor;
                 canvas.height = selectionDimensions.height * scalingFactor;
-                const ctx = canvas.getContext('2d');
+                const ctx = canvas.getContext("2d");
 
                 ctx.drawImage(
                   img,
@@ -44,7 +71,7 @@ export const captureSelectedArea = async (request, sender) => {
 
                 const croppedImageUrl = canvas.toDataURL();
                 chrome.runtime.sendMessage({
-                  action: 'screenshotCropped',
+                  action: "screenshotCropped",
                   data: {
                     croppedImageUrl: croppedImageUrl,
                   },
@@ -55,25 +82,24 @@ export const captureSelectedArea = async (request, sender) => {
         });
     }, (delay + 0.5) * 1000 || 300);
   } catch (err) {
-    console.log('Tab not found');
+    console.log("Tab not found");
     return;
   }
 };
 
-export const screenshotCropped = (request, sender) => {
+export const screenshotCropped = async (request, sender) => {
   try {
     const initiatorTabId = store.getState().initiatorTabId;
 
     const croppedScreenshot = request?.data?.croppedImageUrl;
 
-    const type = request.data.type;
+    const deviceInfo = await getGeneralInfo(initiatorTabId);
 
-    chrome.tabs.sendMessage(initiatorTabId, {
-      action: 'captureScreenShot',
-      data: { type: type, captureUrl: croppedScreenshot },
-    });
+    store.dispatch(
+      captureScreenshot(croppedScreenshot, "selectedAreaScreenshot", deviceInfo)
+    );
   } catch (err) {
-    console.log('Tab not found');
+    console.log("Tab not found");
     return;
   }
 };

@@ -2,6 +2,7 @@ import { captureScreenShot } from "./screenshots/visible-area";
 import {
   screenshotCropped,
   captureSelectedArea,
+  startSelection,
 } from "./screenshots/selected-area";
 
 import {
@@ -44,6 +45,7 @@ export default {
   getStore,
   stopScreenshotExecutionFullPage,
   screenshotCropped,
+  startSelection,
   captureSelectedArea,
   captureScreenShot,
   getCountDownValue,

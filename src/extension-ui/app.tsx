@@ -65,6 +65,9 @@ const App = () => {
         case "capturing":
           navigate("/?capturing=true");
           break;
+        case "selecting":
+          navigate("/?selecting=true");
+          break;
         default:
           navigate("/");
           break;

@@ -1,6 +1,7 @@
 import {
   captureScreenshot,
   setDelayAndType,
+  setInitialState,
   updateExtensionState,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
@@ -13,7 +14,6 @@ let executionStop = false;
 export const stopScreenshotExecutionFullPage = async (request, sender) => {
   executionStop = true;
   store.dispatch(updateExtensionState("/"));
-  console.log(store.getState());
 };
 
 export const captureFullPageScreenshot = async (request, sender) => {
