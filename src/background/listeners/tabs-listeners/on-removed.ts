@@ -11,7 +11,7 @@ import { stopDevtoolsCapture } from "../../scripts";
 export default async function (tabId) {
   const initiatorTabId = store.getState().initiatorTabId;
   const mode = store.getState().recording.mode;
-  if (initiatorTabId === tabId && mode === "tabRecording") {
+  if (initiatorTabId === tabId && mode === "currentTab") {
     stopDevtoolsCapture(tabId);
     chrome.runtime.sendMessage({
       type: "discard-recording",

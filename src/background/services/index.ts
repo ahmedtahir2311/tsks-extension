@@ -20,6 +20,7 @@ import {
   stopScreenRecording,
   toggleAudioMic,
   toggleRecording,
+  getInitialSeconds,
 } from "./screen-recording/common.recording";
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
@@ -52,4 +53,5 @@ export default {
   getCountDownType,
   setInitiatorTab,
   getDeviceInfo,
+  getInitialSeconds,
 };

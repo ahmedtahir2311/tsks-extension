@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { reduxStore } from "../utils/redux-store.util";
 import {
+  getInitialSeconds,
   stopScreenRecording,
   toggleAudioMic,
   toggleRecording,
@@ -14,13 +15,13 @@ const useRecordingToolbar = () => {
 
   useEffect(() => {
     getRecordingData();
+    getInitialRecordingSeconds();
 
     const listener = (request) => {
       // change actions
       if (request?.action === "toolbarChange") {
         setIsMuted(request?.isMuted);
         setIsPaused(request?.isPaused);
-        console.log({ request });
       } else if (request?.action === "recordingTime") {
         setSeconds(request?.seconds);
       }
@@ -46,6 +47,10 @@ const useRecordingToolbar = () => {
     const states = await reduxStore.getStates("recording");
     setIsPaused(states.isPaused);
     setIsMuted(states.isMuted);
+  };
+  const getInitialRecordingSeconds = async () => {
+    const seconds: any = await getInitialSeconds();
+    setSeconds(seconds);
   };
 
   const recordingTime = useMemo(() => {

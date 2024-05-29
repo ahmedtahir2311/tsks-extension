@@ -20,6 +20,7 @@ export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
 export const ADD_COMMENT_TEXT = "ADD_COMMENT_TEXT";
 export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
 export const INITIAL_STATE = "INITIAL_STATE";
+export const DISCARD_RECORDING = "DISCARD_RECORDING";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -50,10 +51,15 @@ export const toggleMic = (isMuted) => ({
   payload: isMuted,
 });
 
-export const finishRecording = (video) => {
+export const finishRecording = (video, deviceInfo) => {
   return {
     type: FINISH_RECORDING,
-    payload: video,
+    payload: { video, deviceInfo },
+  };
+};
+export const discardRecording = () => {
+  return {
+    type: DISCARD_RECORDING,
   };
 };
 

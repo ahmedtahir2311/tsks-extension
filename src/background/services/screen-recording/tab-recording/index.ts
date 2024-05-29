@@ -33,7 +33,6 @@ export const startScreenRecording = async (request, sender) => {
 
     await ensureOffscreenDocument(
       async () => {
-        console.log("CallBack");
         try {
           //@ts-ignore
           const streamId = await chrome.tabCapture.getMediaStreamId({

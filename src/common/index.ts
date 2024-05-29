@@ -45,6 +45,10 @@ const getCountDownType = async () => {
   const resp = await query.get("getCountDownType");
   return resp;
 };
+const getInitialSeconds = async () => {
+  const resp = await query.get("getInitialSeconds");
+  return (resp as any)?.data;
+};
 
 const stopScreenRecording = async () => {
   const resp = await query.get("stopScreenRecording");
@@ -148,4 +152,5 @@ export {
   discardScreenRecording,
   setInitiator,
   getDeviceInfo,
+  getInitialSeconds,
 };

@@ -23,14 +23,6 @@ function ScreenRecording(props) {
     handleMute,
   } = useRecordingToolbar();
 
-  console.log({
-    isPaused,
-    isMuted,
-    recordingTime,
-    handlePause,
-    handleStopRecording,
-    handleMute,
-  });
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
 
   useEffect(() => {

@@ -101,7 +101,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
 
   chrome.runtime.sendMessage({
     action: "recordingStarted",
-    mode: "tabRecording",
+    mode: "currentTab",
     enableAudio: enableAudio,
     activeTabId: activeTabId,
   });

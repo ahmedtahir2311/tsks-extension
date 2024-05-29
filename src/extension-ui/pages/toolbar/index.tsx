@@ -25,15 +25,6 @@ const ToolbarUI = () => {
     handleMute,
   } = useRecordingToolbar();
 
-  console.log({
-    isPaused,
-    isMuted,
-    recordingTime,
-    handlePause,
-    handleStopRecording,
-    handleMute,
-  });
-
   const handleDeleteRecording = async () => {
     await discardScreenRecording();
 
