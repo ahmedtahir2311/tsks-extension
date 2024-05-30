@@ -34,6 +34,7 @@ const initialState = {
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
+    endTime: null,
     // TODO endTime, trimStart & trimEnd
   },
 
@@ -111,6 +112,7 @@ function appReducer(state = initialState, action) {
           resumeTimes: [],
           isPaused: false,
           startTime: Date.now(),
+          endTime: null,
         },
       };
 
@@ -141,6 +143,7 @@ function appReducer(state = initialState, action) {
         extensionState: "captured",
         recording: {
           ...state.recording,
+          endTime: Date.now(),
         },
         captured: {
           source: action.payload.video,
