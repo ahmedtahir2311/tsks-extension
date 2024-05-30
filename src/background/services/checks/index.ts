@@ -65,7 +65,7 @@ export const createCheck = async (request, sender) => {
       states.captured.type === "currentTab" ||
       states.captured.type === "fullScreen"
     ) {
-      body.duration = states.recording.duration; // TODO Calculate on runtime.
+      body.duration = states.recording.duration; // Note: it can not be calculated in background.js as we do not have initial seconds
       body.recStartTime = states.recording.startTime;
       body.recEndTime = states.recording.endTime;
       body.pauseTimes = states.recording.pauseTimes;

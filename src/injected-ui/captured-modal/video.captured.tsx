@@ -6,7 +6,10 @@ import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";
 import debounce from "../../utils/debounce-util";
 
-function CapturedVideo({ videoUrl, onTrimUpdate = (start, end) => {} }) {
+function CapturedVideo({
+  videoUrl,
+  onTrimUpdate = (start, end, duration) => {},
+}) {
   const videoRef = useRef(null);
 
   const [trimValues, setTrimValues] = useState({
@@ -59,8 +62,8 @@ function CapturedVideo({ videoUrl, onTrimUpdate = (start, end) => {} }) {
   };
 
   const debouncedOnTrimUpdate = useCallback(
-    debounce((start, end) => {
-      onTrimUpdate(start, end);
+    debounce((start, end, duration) => {
+      onTrimUpdate(start, end, duration);
     }, 1000),
     [onTrimUpdate]
   );
@@ -72,7 +75,7 @@ function CapturedVideo({ videoUrl, onTrimUpdate = (start, end) => {} }) {
 
     setDuration(newSeconds);
 
-    debouncedOnTrimUpdate(trimValues.start, trimValues.end);
+    debouncedOnTrimUpdate(trimValues.start, trimValues.end, newSeconds);
   }, [trimValues]);
 
   const durationTime = useMemo(

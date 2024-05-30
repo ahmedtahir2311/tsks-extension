@@ -38,10 +38,9 @@ const initialState = {
     endTime: null,
     trimStart: 0,
     trimEnd: 100,
-    // TODO endTime, trimStart & trimEnd
   },
 
-  //ahmed added to store Delay and Type
+  // added to store Delay and Type
   delay: {
     value: 0,
     type: "screenshot", //video
@@ -168,6 +167,7 @@ function appReducer(state = initialState, action) {
           ...state.recording,
           trimStart: action.payload.start,
           trimEnd: action.payload.end,
+          duration: action.payload.duration,
         },
       };
 

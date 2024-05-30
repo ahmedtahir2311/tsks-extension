@@ -20,7 +20,6 @@ const CountDown = () => {
       </div>
     );
   }
-  // TODO Show text based on type. if video. show "Recording will start in"
 
   return (selectedArea as any)?.x ? (
     <div className={"overlay"} style={{ pointerEvents: "none" }}>

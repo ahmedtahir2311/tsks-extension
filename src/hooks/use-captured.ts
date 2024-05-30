@@ -59,11 +59,11 @@ const useCaptured = () => {
     setIsSubmitting(false);
   };
 
-  const onTrimUpdate = async (start, end) => {
-    console.log("try to update trim Value", start, end);
+  const onTrimUpdate = async (start, end, duration) => {
+    console.log("try to update trim Value", start, end, duration);
     await reduxStore.dispatch({
       type: "setTrimValues",
-      payload: { start, end },
+      payload: { start, end, duration },
     });
   };
 
