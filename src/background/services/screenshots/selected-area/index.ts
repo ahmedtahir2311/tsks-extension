@@ -82,7 +82,7 @@ export const captureSelectedArea = async (request, sender) => {
         });
     }, (delay + 0.5) * 1000 || 300);
   } catch (err) {
-    console.log("Tab not found");
+    console.warn("Tab not found , so recording will not start");
     return;
   }
 };
@@ -99,7 +99,7 @@ export const screenshotCropped = async (request, sender) => {
       captureScreenshot(croppedScreenshot, "selectedAreaScreenshot", deviceInfo)
     );
   } catch (err) {
-    console.log("Tab not found");
+    console.warn("Tab not found , so recording will not start");
     return;
   }
 };

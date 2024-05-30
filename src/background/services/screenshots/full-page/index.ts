@@ -121,7 +121,7 @@ export const captureFullPageScreenshot = async (request, sender) => {
       });
     }, 500);
   } catch (err) {
-    console.log("Tab not found");
+    console.warn("Tab not found , so recording will not start");
     return;
   }
 };

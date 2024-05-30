@@ -101,7 +101,6 @@ export const createCheck = async (request, sender) => {
       //todo: with off-screen
       // await ensureOffscreenDocument(
       //   () => {
-      //     console.log("i want to sned messa");
       //     chrome.runtime
       //       .sendMessage({
       //         type: "copy-to-clipboard",

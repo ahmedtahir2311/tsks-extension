@@ -38,7 +38,7 @@ export const startFullScreenRecording = async (request, sender) => {
       }
     );
   } catch (error) {
-    console.log("Error in starting full screen recording: ", error);
+    console.error("Error in starting full screen recording: ", error);
   }
 
   // //@ts-ignore

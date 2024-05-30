@@ -62,7 +62,6 @@ export const discardRecording = () => {
   };
 };
 export const setTrimValues = ({ start, end, duration }) => {
-  console.log({ start, end });
   return {
     type: SET_TRIM_VALUES,
     payload: {

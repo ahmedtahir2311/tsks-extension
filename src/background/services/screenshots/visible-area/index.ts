@@ -43,7 +43,7 @@ export const captureScreenShot = async (request, sender) => {
 
     return;
   } catch (err) {
-    console.log("Tab not found");
+    console.warn("Tab not found , so recording will not start");
     return;
   }
 };
