@@ -18,6 +18,7 @@ import { startDevtoolsCapture, stopDevtoolsCapture } from "../../scripts";
 let seconds = 0;
 let intervalId;
 export const stopScreenRecording = (request, sender) => {
+  console.log("stopping video ", intervalId, seconds);
   seconds = 0;
   clearInterval(intervalId);
   intervalId = null;
@@ -28,6 +29,10 @@ export const stopScreenRecording = (request, sender) => {
 };
 
 export const discardScreenRecording = (request, sender) => {
+  console.log("discarding video ", intervalId, seconds);
+  seconds = 0;
+  clearInterval(intervalId);
+  intervalId = null;
   chrome.runtime.sendMessage({
     type: "discard-recording",
     target: "offscreen",
@@ -35,6 +40,11 @@ export const discardScreenRecording = (request, sender) => {
 };
 
 export const saveVideo = async (request, sender) => {
+  if (intervalId) {
+    seconds = 0;
+    clearInterval(intervalId);
+    intervalId = null;
+  }
   const videoTimes = {
     recStartTime: store.getState().recording.startTime,
     recEndTime: new Date().getTime(),
@@ -63,19 +73,33 @@ export const saveVideo = async (request, sender) => {
 };
 
 export const saveVideoForTab = async (request, sender) => {
-  const states = store.getState();
+  try {
+    if (intervalId) {
+      seconds = 0;
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+    const states = store.getState();
 
-  const initiatorTabId = states.initiatorTabId;
+    const initiatorTabId = states.initiatorTabId;
 
-  stopDevtoolsCapture(initiatorTabId);
+    stopDevtoolsCapture(initiatorTabId);
 
-  const deviceInfo = await getGeneralInfo(initiatorTabId);
+    const deviceInfo = await getGeneralInfo(initiatorTabId);
 
-  store.dispatch(finishRecording(request?.data, deviceInfo));
-  closeOffscreenDocument();
+    store.dispatch(finishRecording(request?.data, deviceInfo));
+    closeOffscreenDocument();
+  } catch (error) {
+    console.error("Error Saving Video for Tab ", error);
+  }
 };
 
 export const discardVideo = async (request, sender) => {
+  if (intervalId) {
+    seconds = 0;
+    clearInterval(intervalId);
+    intervalId = null;
+  }
   store.dispatch(discardRecording());
 
   await removeRecordingFromTabs();
@@ -86,8 +110,6 @@ export const discardVideo = async (request, sender) => {
       stopDevtoolsCapture(tabs[0].id);
     }
   );
-  clearInterval(intervalId);
-  intervalId = null;
 
   closeOffscreenDocument();
 };
@@ -169,6 +191,7 @@ export const screenRecordingTime = (status = "playing") => {
   const resumeTimes = store.getState().recording.resumeTimes;
 
   const broadcastRecordingTime = (tabId, seconds) => {
+    console.log("interval ID ", intervalId);
     chrome.tabs.sendMessage(tabId, {
       action: "recordingTime",
       seconds,

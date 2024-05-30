@@ -21,6 +21,7 @@ export default async function (tab) {
   if (store.getState().recording.isRecording) {
     if (
       store.getState().recording.mode === "desktopRecording" &&
+      // todo: check would be made to see if instant replay is on and user has added the website in URL
       !(isNoGo || activeTab.url === "")
     ) {
       startDevtoolsCapture(activeTab.id);

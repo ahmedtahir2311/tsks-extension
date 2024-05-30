@@ -1,39 +1,39 @@
-import { clearDevtools } from '../store/actions';
-import store from '../store/store';
-import localStorage from '../utils/localstorage';
+import { clearDevtools } from "../store/actions";
+import store from "../store/store";
+import localStorage from "../utils/localstorage";
 
 import {
   processRequestDetails,
   processResponseDetails,
   updateRequestHeaders,
-} from './helper-functions';
+} from "./helper-functions";
 
 let networkListeners = {};
 
 export async function startDevtoolsCapture(tabId) {
-  const settings: any = await localStorage.get('settings');
+  const settings: any = await localStorage.get("settings");
 
   const recordDevTools = settings?.devtoolsRecording;
 
   if (!store.getState().recording.isRecording) {
-    store.dispatch(clearDevtools());
+    store.dispatch(clearDevtools()); //TODO:  will override by function that will check for the if recording should be stopped or not
 
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
 
   chrome.tabs.sendMessage(tabId, {
-    action: 'startDevtoolsCapture',
+    action: "startDevtoolsCapture",
     recordDevTools,
   });
 }
 
 export async function stopDevtoolsCapture(tabId) {
-  const settings: any = await localStorage.get('settings');
+  const settings: any = await localStorage.get("settings");
   const recordDevTools = settings.devtoolsRecording;
   recordDevTools && removeNetworkRequestListeners(networkListeners);
 
   chrome.tabs.sendMessage(tabId, {
-    action: 'stopDevtoolsCapture',
+    action: "stopDevtoolsCapture",
     recordDevTools,
   });
 }
@@ -93,20 +93,20 @@ export const captureNetworkRequests = () => {
 
   chrome.webRequest.onBeforeRequest.addListener(
     listeners.onBeforeRequestListener,
-    { urls: ['<all_urls>'] },
-    ['requestBody', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestBody", "extraHeaders"]
   );
 
   chrome.webRequest.onBeforeSendHeaders.addListener(
     listeners.onBeforeSendHeadersListener,
-    { urls: ['<all_urls>'] },
-    ['requestHeaders', 'extraHeaders']
+    { urls: ["<all_urls>"] },
+    ["requestHeaders", "extraHeaders"]
   );
 
   chrome.webRequest.onCompleted.addListener(
     listeners.onCompletedListener,
-    { urls: ['<all_urls>'] },
-    ['responseHeaders']
+    { urls: ["<all_urls>"] },
+    ["responseHeaders"]
   );
 
   return listeners;

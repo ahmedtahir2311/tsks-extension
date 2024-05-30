@@ -4,7 +4,6 @@ import store from "../../../store/store";
 
 export const dispatchStore = async (request) => {
   try {
-    console.log(" i am in services worker debounce");
     const res = store.dispatch(
       actionsForReact[request.data.type](request.data.payload)
     );
