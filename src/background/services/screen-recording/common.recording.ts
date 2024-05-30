@@ -18,7 +18,6 @@ import { startDevtoolsCapture, stopDevtoolsCapture } from "../../scripts";
 let seconds = 0;
 let intervalId;
 export const stopScreenRecording = (request, sender) => {
-  console.log("stopping video ", intervalId, seconds);
   seconds = 0;
   clearInterval(intervalId);
   intervalId = null;
@@ -29,7 +28,6 @@ export const stopScreenRecording = (request, sender) => {
 };
 
 export const discardScreenRecording = (request, sender) => {
-  console.log("discarding video ", intervalId, seconds);
   seconds = 0;
   clearInterval(intervalId);
   intervalId = null;
@@ -191,7 +189,6 @@ export const screenRecordingTime = (status = "playing") => {
   const resumeTimes = store.getState().recording.resumeTimes;
 
   const broadcastRecordingTime = (tabId, seconds) => {
-    console.log("interval ID ", intervalId);
     chrome.tabs.sendMessage(tabId, {
       action: "recordingTime",
       seconds,
