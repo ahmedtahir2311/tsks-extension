@@ -4,23 +4,19 @@
  *
  */
 
-import store from '../../../store/store';
-import {
-  getAndStoreBasicData,
-  injectContentScript,
-} from '../../helper-functions';
-import { startDevtoolsCapture } from '../../scripts';
+import store from "../../../store/store";
+import { injectContentScript } from "../../helper-functions";
+import { startDevtoolsCapture } from "../../scripts";
 
 export default async function (tabId, changeInfo, tab) {
-  if (changeInfo.status === 'complete') getAndStoreBasicData(true);
   if (store.getState().recording.isRecording) {
     startDevtoolsCapture(tabId);
   }
   if (
-    changeInfo.status === 'complete' &&
+    changeInfo.status === "complete" &&
     tab.url &&
-    !tab.url.startsWith('chrome://') &&
-    !tab.url?.startsWith('https://chrome.google.com/webstore')
+    !tab.url.startsWith("chrome://") &&
+    !tab.url?.startsWith("https://chrome.google.com/webstore")
   ) {
     injectContentScript(tabId);
   }

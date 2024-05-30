@@ -1,7 +1,6 @@
 export const ADD_TAB = "ADD_TAB";
 export const CLEAR_TABS = "CLEAR_TABS";
 export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
-export const TABS_INFO = "TABS_INFO";
 
 export const DEVTOOL_CONSOLES = "DEVTOOL_CONSOLES";
 export const DEVTOOL_ACTIONS = "DEVTOOL_ACTIONS";
@@ -127,9 +126,6 @@ export const recordNewEvent = (event, tabId) => {
   };
 };
 
-export const setTabsData = (payload) => {
-  return { type: TABS_INFO, payload: payload };
-};
 export const setDevtoolConsoles = (payload) => {
   return { type: DEVTOOL_CONSOLES, payload: payload };
 };

@@ -5,13 +5,10 @@
  *
  */
 
-import { NO_GO_SITES } from '../../../constants/secrets';
-import store from '../../../store/store';
-import {
-  getAndStoreBasicData,
-  injectContentScript,
-} from '../../helper-functions';
-import { startDevtoolsCapture } from '../../scripts';
+import { NO_GO_SITES } from "../../../constants/secrets";
+import store from "../../../store/store";
+import { injectContentScript } from "../../helper-functions";
+import { startDevtoolsCapture } from "../../scripts";
 
 export default async function (tab) {
   const activeTab = await chrome.tabs.get(tab.tabId);
@@ -19,13 +16,12 @@ export default async function (tab) {
 
   if (activeTab.url && !isNoGo) {
     injectContentScript(tab.tabId);
-    await getAndStoreBasicData();
   }
 
   if (store.getState().recording.isRecording) {
     if (
-      store.getState().recording.mode === 'desktopRecording' &&
-      !(isNoGo || activeTab.url === '')
+      store.getState().recording.mode === "desktopRecording" &&
+      !(isNoGo || activeTab.url === "")
     ) {
       startDevtoolsCapture(activeTab.id);
     }

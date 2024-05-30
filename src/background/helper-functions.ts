@@ -1,5 +1,3 @@
-import { setTabsData } from "../store/actions";
-
 import store from "../store/store";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services/devtools";
@@ -46,27 +44,6 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
 
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
-};
-
-export const getAndStoreBasicData = async (change?: boolean) => {
-  let queryOptions = { active: true, lastFocusedWindow: true };
-  chrome.tabs.query(queryOptions, async ([tab]) => {
-    if (
-      tab &&
-      !tab?.url?.startsWith("chrome://") &&
-      !tab?.url?.startsWith("https://chrome.google.com/webstore")
-    ) {
-      const currentActiveTabId = store.getState().currentActiveTabId;
-      const lastActiveTabId = store.getState().lastActiveTabId;
-      store.dispatch(
-        setTabsData({
-          lastActiveTabId: !change ? currentActiveTabId : lastActiveTabId,
-          currentActiveTabId: tab?.id,
-          ...(tab?.windowId ? { lastActiveWindowId: tab?.windowId } : {}),
-        })
-      );
-    }
-  });
 };
 
 export async function injectContentScript(tabId: number) {
