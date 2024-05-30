@@ -1,6 +1,6 @@
 import {
-  ADD_TAB,
-  CLEAR_TABS,
+  // ADD_TAB,
+  // CLEAR_TABS,
   RECORD_NEW_EVENT,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
@@ -23,7 +23,7 @@ import {
 } from "./actions";
 
 const initialState = {
-  tabs: [], // TODO Needs to be removed
+  // tabs: [], // TODO Needs to be removed
   instantReplays: {},
 
   devTools: {},
@@ -252,16 +252,16 @@ function appReducer(state = initialState, action) {
         },
       };
 
-    case ADD_TAB:
-      return {
-        ...state,
-        tabs: [...state.tabs, action.payload],
-      };
-    case CLEAR_TABS:
-      return {
-        ...state,
-        tabs: [],
-      };
+    // case ADD_TAB:
+    //   return {
+    //     ...state,
+    //     tabs: [...state.tabs, action.payload],
+    //   };
+    // case CLEAR_TABS:
+    //   return {
+    //     ...state,
+    //     tabs: [],
+    //   };
 
     case CLEAR_DEVTOOLS:
       return {

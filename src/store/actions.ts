@@ -1,4 +1,4 @@
-export const ADD_TAB = "ADD_TAB";
+// export const ADD_TAB = "ADD_TAB";
 export const CLEAR_TABS = "CLEAR_TABS";
 export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
 
@@ -107,14 +107,14 @@ export const addCommentFile = (files) => {
   };
 };
 
-export const addTab = (request) => ({
-  type: ADD_TAB,
-  payload: request,
-});
+// export const addTab = (request) => ({
+//   type: ADD_TAB,
+//   payload: request,
+// });
 
-export const clearTabs = () => ({
-  type: CLEAR_TABS,
-});
+// export const clearTabs = () => ({
+//   type: CLEAR_TABS,
+// });
 
 export const recordNewEvent = (event, tabId) => {
   return {
