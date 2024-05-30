@@ -1,11 +1,7 @@
 import { API_BASE_URL } from "../../../constants/secrets";
-import { clearDevtools, discardCaptureData } from "../../../store/actions";
+import { clearDevtools, discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
-import {
-  closeOffscreenDocument,
-  ensureOffscreenDocument,
-} from "../../helpers/off-screen";
 
 export const createCheck = async (request, sender) => {
   try {
@@ -86,7 +82,7 @@ export const createCheck = async (request, sender) => {
     const responseData = await res.json();
 
     if (res.ok) {
-      store.dispatch(discardCaptureData());
+      store.dispatch(discardRecording());
       store.dispatch(clearDevtools());
 
       chrome.scripting.executeScript({

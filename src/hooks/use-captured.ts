@@ -34,7 +34,7 @@ const useCaptured = () => {
   );
 
   const discardCapture = async () => {
-    await reduxStore.dispatch({ type: "discardCaptureData" });
+    await reduxStore.dispatch({ type: "discardRecording" });
   };
 
   const handleSubmit = async () => {

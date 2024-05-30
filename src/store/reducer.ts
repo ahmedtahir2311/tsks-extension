@@ -1,6 +1,4 @@
 import {
-  // ADD_TAB,
-  // CLEAR_TABS,
   RECORD_NEW_EVENT,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
@@ -14,7 +12,6 @@ import {
   UPDATE_EXTENSION_STATE,
   CAPTURE_SCREENSHOT,
   UPDATE_IMAGE,
-  DISCARD_CAPTURE,
   Add_COMMENT_FILE,
   ADD_COMMENT_TEXT,
   SET_DELAY_TYPE,
@@ -23,7 +20,6 @@ import {
 } from "./actions";
 
 const initialState = {
-  // tabs: [], // TODO Needs to be removed
   instantReplays: {},
 
   devTools: {},
@@ -35,7 +31,6 @@ const initialState = {
     mode: null,
     isPaused: false,
     isMuted: true,
-    videoUrl: "", // TODO Needs to be removed
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
@@ -112,7 +107,6 @@ function appReducer(state = initialState, action) {
           isRecording: true,
           mode: action.payload,
           isMuted: true,
-          videoUrl: "",
           pauseTimes: [],
           resumeTimes: [],
           isPaused: false,
@@ -147,7 +141,6 @@ function appReducer(state = initialState, action) {
         extensionState: "captured",
         recording: {
           ...state.recording,
-          videoUrl: action.payload,
         },
         captured: {
           source: action.payload.video,
@@ -196,38 +189,6 @@ function appReducer(state = initialState, action) {
         },
       };
 
-    case DISCARD_CAPTURE:
-      // TODO common initial state.
-      return {
-        ...state,
-        extensionState: "/",
-        recording: {
-          isRecording: false,
-          mode: null,
-          isPaused: false,
-          isMuted: true,
-          videoUrl: "",
-          startTime: null,
-          pauseTimes: [],
-          resumeTimes: [],
-        },
-        captured: {
-          source: "",
-          type: "",
-          deviceInfo: {
-            url: "",
-            device: "",
-            browser: "",
-            viewPortSize: "",
-            networkSpeed: "",
-          },
-          comment: {
-            text: "",
-            files: [],
-          },
-        },
-      };
-
     case ADD_COMMENT_TEXT:
       return {
         ...state,
@@ -251,17 +212,6 @@ function appReducer(state = initialState, action) {
           },
         },
       };
-
-    // case ADD_TAB:
-    //   return {
-    //     ...state,
-    //     tabs: [...state.tabs, action.payload],
-    //   };
-    // case CLEAR_TABS:
-    //   return {
-    //     ...state,
-    //     tabs: [],
-    //   };
 
     case CLEAR_DEVTOOLS:
       return {

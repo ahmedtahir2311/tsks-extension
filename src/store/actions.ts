@@ -14,7 +14,6 @@ export const FINISH_RECORDING = "FINISH_RECORDING";
 export const UPDATE_EXTENSION_STATE = "UPDATE_EXTENSION_STATE";
 export const CAPTURE_SCREENSHOT = "CAPTURE_SCREENSHOT";
 export const UPDATE_IMAGE = "UPDATE_IMAGE";
-export const DISCARD_CAPTURE = "DISCARD_CAPTURE";
 export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
 export const ADD_COMMENT_TEXT = "ADD_COMMENT_TEXT";
 export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
@@ -87,12 +86,6 @@ export const updateImage = (source) => {
   };
 };
 
-export const discardCaptureData = () => {
-  return {
-    type: DISCARD_CAPTURE,
-  };
-};
-
 export const addCommentText = (text) => {
   return {
     type: ADD_COMMENT_TEXT,
@@ -106,15 +99,6 @@ export const addCommentFile = (files) => {
     payload: files,
   };
 };
-
-// export const addTab = (request) => ({
-//   type: ADD_TAB,
-//   payload: request,
-// });
-
-// export const clearTabs = () => ({
-//   type: CLEAR_TABS,
-// });
 
 export const recordNewEvent = (event, tabId) => {
   return {
@@ -140,7 +124,7 @@ export const clearDevtools = () => {
 };
 
 export const actionsForReact = {
-  discardCaptureData,
+  discardRecording,
   addCommentFile,
   addCommentText,
 };
