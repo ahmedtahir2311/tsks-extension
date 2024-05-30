@@ -12,6 +12,7 @@ const selectIsPaused = (state) => state.recording.isPaused;
 
 // Observe store and broadcast updates to the popup and content script
 observeStore(store, selectExtensionState, (extensionState) => {
+  console.log("observe extension state");
   const initiatorTabId = store?.getState()?.initiatorTabId;
   if (initiatorTabId)
     handleChange({

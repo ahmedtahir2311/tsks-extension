@@ -193,3 +193,38 @@ export const getGeneralInfo = async (tabId) => {
   const { url, device, browser, viewPortSize, networkSpeed } = result.result;
   return { url, device, browser, viewPortSize, networkSpeed };
 };
+
+export const getInitialExtensionState = async () => {
+  try {
+    const queryInfo = { active: true, currentWindow: true };
+
+    const res = await chrome.tabs.query(queryInfo);
+    const currentTab = res[0].id;
+
+    const states = store.getState();
+    const { recording, extensionState, initiatorTabId } = states;
+
+    switch (extensionState) {
+      case "currentTab":
+        if (recording.isRecording && initiatorTabId === currentTab) {
+          //todo : should be checked for tabID must be initiator ID
+
+          return extensionState;
+        } else {
+          return "";
+        }
+      case "fullScreen":
+        if (recording.isRecording) {
+          //todo : should not be checked for tabID must be initiator ID
+
+          return extensionState;
+        } else {
+          return "";
+        }
+      default:
+        return "";
+    }
+  } catch (error) {
+    console.error("Unable to return Default UI State ", error);
+  }
+};

@@ -59,13 +59,13 @@ export const saveVideo = async (request, sender) => {
       const deviceInfo = await getGeneralInfo(tabs[0].id);
 
       store.dispatch(finishRecording(request?.data, deviceInfo));
-      closeOffscreenDocument();
 
       chrome.tabs.sendMessage(tabs[0].id, {
         action: request.action,
         data: request?.data,
         ...videoTimes,
       });
+      closeOffscreenDocument();
     }
   );
 };

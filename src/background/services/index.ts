@@ -27,6 +27,7 @@ import { dispatchStore, getStore } from "./store-state";
 import { showInstantReplay } from "./instant-replay";
 import { getCountDownValue, getCountDownType } from "./delay";
 import { setInitiatorTab, getDeviceInfo } from "./meta/meta.services";
+import { getInitialExtensionState } from "../helper-functions";
 
 export default {
   captureFullPageScreenshot,
@@ -54,4 +55,5 @@ export default {
   setInitiatorTab,
   getDeviceInfo,
   getInitialSeconds,
+  getInitialExtensionState,
 };
