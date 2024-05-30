@@ -58,15 +58,23 @@ const useCaptured = () => {
     }
     setIsSubmitting(false);
   };
-  console.log(
+
+  const onTrimUpdate = async (start, end) => {
+    console.log("try to update trim Value", start, end);
+    await reduxStore.dispatch({
+      type: "setTrimValues",
+      payload: { start, end },
+    });
+  };
+
+  return {
     captured,
     captureType,
     discardCapture,
     handleSubmit,
-    isSubmitting
-  );
-
-  return { captured, captureType, discardCapture, handleSubmit, isSubmitting };
+    isSubmitting,
+    onTrimUpdate,
+  };
 };
 
 export default useCaptured;

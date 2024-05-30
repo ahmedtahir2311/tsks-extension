@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Trimmer } from '../../components';
+import { Trimmer } from "../../components";
 
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
+import debounce from "../../utils/debounce-util";
 
-function CapturedVideo({ videoUrl }) {
+function CapturedVideo({ videoUrl, onTrimUpdate = (start, end) => {} }) {
   const videoRef = useRef(null);
 
   const [trimValues, setTrimValues] = useState({
@@ -57,12 +58,21 @@ function CapturedVideo({ videoUrl }) {
     }
   };
 
+  const debouncedOnTrimUpdate = useCallback(
+    debounce((start, end) => {
+      onTrimUpdate(start, end);
+    }, 1000),
+    [onTrimUpdate]
+  );
+
   useEffect(() => {
     const trimPercent = (trimValues.end - trimValues.start) / 100;
 
     const newSeconds = trimPercent * initialDuration;
 
     setDuration(newSeconds);
+
+    debouncedOnTrimUpdate(trimValues.start, trimValues.end);
   }, [trimValues]);
 
   const durationTime = useMemo(
@@ -72,7 +82,7 @@ function CapturedVideo({ videoUrl }) {
 
   return (
     <>
-      <div className={'videoContainer'}>
+      <div className={"videoContainer"}>
         <video
           ref={videoRef}
           onLoadedMetadata={handleMetadataLoaded}
@@ -86,9 +96,9 @@ function CapturedVideo({ videoUrl }) {
         </video>
       </div>
       <div>
-        <p className={'duration'}>{durationTime}</p>
-        <div className={'flexClass'}>
-          <button onClick={togglePlayPause} className={'btnClass'}>
+        <p className={"duration"}>{durationTime}</p>
+        <div className={"flexClass"}>
+          <button onClick={togglePlayPause} className={"btnClass"}>
             {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
           </button>
           <Trimmer

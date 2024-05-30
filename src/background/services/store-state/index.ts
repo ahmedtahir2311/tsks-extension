@@ -1,15 +1,17 @@
-import { actionsForReact } from '../../../store/actions';
-import store from '../../../store/store';
+import services from "..";
+import { actionsForReact } from "../../../store/actions";
+import store from "../../../store/store";
 
 export const dispatchStore = async (request) => {
   try {
+    console.log(" i am in services worker debounce");
     const res = store.dispatch(
       actionsForReact[request.data.type](request.data.payload)
     );
     return res;
   } catch (error) {
     console.error(error);
-    return 'Action Failed';
+    return "Action Failed";
   }
 };
 

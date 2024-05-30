@@ -19,6 +19,7 @@ export const ADD_COMMENT_TEXT = "ADD_COMMENT_TEXT";
 export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
 export const INITIAL_STATE = "INITIAL_STATE";
 export const DISCARD_RECORDING = "DISCARD_RECORDING";
+export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -58,6 +59,16 @@ export const finishRecording = (video, deviceInfo) => {
 export const discardRecording = () => {
   return {
     type: DISCARD_RECORDING,
+  };
+};
+export const setTrimValues = ({ start, end }) => {
+  console.log({ start, end });
+  return {
+    type: SET_TRIM_VALUES,
+    payload: {
+      start,
+      end,
+    },
   };
 };
 
@@ -127,4 +138,5 @@ export const actionsForReact = {
   discardRecording,
   addCommentFile,
   addCommentText,
+  setTrimValues,
 };

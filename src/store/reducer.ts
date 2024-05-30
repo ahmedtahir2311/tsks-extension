@@ -17,6 +17,7 @@ import {
   SET_DELAY_TYPE,
   INITIAL_STATE,
   DISCARD_RECORDING,
+  SET_TRIM_VALUES,
 } from "./actions";
 
 const initialState = {
@@ -35,6 +36,8 @@ const initialState = {
     pauseTimes: [],
     resumeTimes: [],
     endTime: null,
+    trimStart: 0,
+    trimEnd: 100,
     // TODO endTime, trimStart & trimEnd
   },
 
@@ -113,6 +116,8 @@ function appReducer(state = initialState, action) {
           isPaused: false,
           startTime: Date.now(),
           endTime: null,
+          trimStart: null,
+          trimEnd: null,
         },
       };
 
@@ -155,6 +160,17 @@ function appReducer(state = initialState, action) {
           },
         },
       };
+
+    case SET_TRIM_VALUES:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          trimStart: action.payload.start,
+          trimEnd: action.payload.end,
+        },
+      };
+
     case DISCARD_RECORDING:
       return {
         ...state,
