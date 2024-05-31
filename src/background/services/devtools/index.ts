@@ -44,7 +44,6 @@ const userActions = async (request, sender) => {
   store.dispatch(
     setDevtoolsActions({
       tabId: sender.tab.id,
-
       action: {
         createdAt: timestamp,
         ...request.details,

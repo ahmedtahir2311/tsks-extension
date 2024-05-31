@@ -52,7 +52,7 @@ const debouncedTypedDebounce = debounce((e, typed) => {
   e.textTyped = typed;
   actionHandler(e);
   typed = "";
-}, 2000);
+}, 1000);
 
 const typedDebounce = (e) => {
   typed += e.key;
