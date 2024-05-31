@@ -207,16 +207,12 @@ export const getInitialExtensionState = async () => {
     switch (extensionState) {
       case "currentTab":
         if (recording.isRecording && initiatorTabId === currentTab) {
-          //todo : should be checked for tabID must be initiator ID
-
           return extensionState;
         } else {
           return "";
         }
       case "fullScreen":
         if (recording.isRecording) {
-          //todo : should not be checked for tabID must be initiator ID
-
           return extensionState;
         } else {
           return "";

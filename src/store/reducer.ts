@@ -18,6 +18,7 @@ import {
   INITIAL_STATE,
   DISCARD_RECORDING,
   SET_TRIM_VALUES,
+  AUDIO_ENABLE,
 } from "./actions";
 
 const initialState = {
@@ -102,14 +103,23 @@ function appReducer(state = initialState, action) {
         delay: { ...state.delay, ...action.payload },
       };
 
+    case AUDIO_ENABLE:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          isMuted: action.payload,
+        },
+      };
+
     case START_RECORDING:
       return {
         ...state,
         extensionState: action.payload,
         recording: {
+          ...state.recording,
           isRecording: true,
           mode: action.payload,
-          isMuted: true,
           pauseTimes: [],
           resumeTimes: [],
           isPaused: false,

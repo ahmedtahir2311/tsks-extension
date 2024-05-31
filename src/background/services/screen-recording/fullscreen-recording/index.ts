@@ -1,4 +1,7 @@
-import { setDelayAndType } from "../../../../store/actions";
+import {
+  setAudioForRecording,
+  setDelayAndType,
+} from "../../../../store/actions";
 import store from "../../../../store/store";
 import localStorage from "../../../../utils/localstorage";
 import { ensureOffscreenDocument } from "../../../helpers/off-screen";
@@ -15,9 +18,7 @@ export const startFullScreenRecording = async (request, sender) => {
       })
     );
 
-    // const enableAudio = await localStorage.get("audio");
-
-    //TODO , NOTE :   DO we need to store the Audio info , so when the Dev-toolbar is open it should always be equal to the value,like if i gave permission to the
+    store.dispatch(setAudioForRecording(!request.data.enableAudio));
 
     await ensureOffscreenDocument(
       async () => {
@@ -40,18 +41,4 @@ export const startFullScreenRecording = async (request, sender) => {
   } catch (error) {
     console.error("Error in starting full screen recording: ", error);
   }
-
-  // //@ts-ignore
-  // const existingContexts = await chrome.runtime.getContexts({});
-  // const offscreenDocument = existingContexts.find(
-  //   (c) => c.contextType === "OFFSCREEN_DOCUMENT"
-  // );
-  // if (!offscreenDocument) {
-  //   await chrome.offscreen.createDocument({
-  //     url: "offscreen.html",
-  //     //@ts-ignore
-  //     reasons: ["USER_MEDIA"],
-  //     justification: "Recording from chrome.tabCapture API",
-  //   });
-  // }
 };

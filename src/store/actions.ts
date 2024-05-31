@@ -20,6 +20,7 @@ export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
 export const INITIAL_STATE = "INITIAL_STATE";
 export const DISCARD_RECORDING = "DISCARD_RECORDING";
 export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
+export const AUDIO_ENABLE = "AUDIO_ENABLE";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -33,6 +34,12 @@ export const setInitialState = () => ({
   type: INITIAL_STATE,
 });
 
+export const setAudioForRecording = (audio) => {
+  return {
+    type: AUDIO_ENABLE,
+    payload: audio,
+  };
+};
 export const startTabRecording = (mode) => {
   return {
     type: START_RECORDING,
