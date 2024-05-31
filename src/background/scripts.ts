@@ -18,14 +18,8 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   if (isInitialRecording || !store.getState().recording.isRecording) {
     store.dispatch(clearDevtools()); //TODO:  will override by function that will check for the if recording should be stopped or not
 
-    console.log("here");
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
-
-  console.log("Im in script ", {
-    recordDevTools,
-    recording: store.getState().recording.isRecording,
-  });
 
   chrome.tabs.sendMessage(tabId, {
     action: "startDevtoolsCapture",
@@ -56,7 +50,7 @@ export const captureNetworkRequests = () => {
   listeners.onBeforeRequestListener = (requestDetails) => {
     if (
       store.getState().recording.isRecording &&
-      store.getState().initiatorTabId === requestDetails.tabId
+      store.getState().initiatorTabId === requestDetails.tabId //todo:  it should not check this in case of full case
     ) {
       const { tabId } = requestDetails;
       requestDetails.startTime = new Date().getTime();
@@ -74,7 +68,7 @@ export const captureNetworkRequests = () => {
   listeners.onBeforeSendHeadersListener = (requestDetails) => {
     if (
       store.getState().recording.isRecording &&
-      store.getState().initiatorTabId === requestDetails.tabId
+      store.getState().initiatorTabId === requestDetails.tabId //todo:  it should not check this in case of full case
     ) {
       const { tabId } = requestDetails;
 
