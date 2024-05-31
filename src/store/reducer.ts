@@ -1,8 +1,5 @@
 import {
-  ADD_TAB,
-  CLEAR_TABS,
   RECORD_NEW_EVENT,
-  TABS_INFO,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
@@ -15,56 +12,52 @@ import {
   UPDATE_EXTENSION_STATE,
   CAPTURE_SCREENSHOT,
   UPDATE_IMAGE,
-  DISCARD_CAPTURE,
   Add_COMMENT_FILE,
   ADD_COMMENT_TEXT,
   SET_DELAY_TYPE,
   INITIAL_STATE,
   DISCARD_RECORDING,
-} from './actions';
+  SET_TRIM_VALUES,
+} from "./actions";
 
 const initialState = {
-  tabs: [], // TODO Needs to be removed
   instantReplays: {},
-
-  lastActiveTabId: 0, // TODO Needs to be removed
-  lastActiveWindowId: 0, // TODO Needs to be removed
-  currentActiveTabId: 0, // TODO  Needs to be removed
 
   devTools: {},
 
   initiatorTabId: null,
-  extensionState: '/', //capturing ,selecting ,  captured, , tabRecording, desktopRecording, fullPageScreenshot, selectedAreaScreenshot, loading, delay
+  extensionState: "/", //capturing ,selecting ,  captured, , currentTab, fullScreen, fullPageScreenshot, selectedAreaScreenshot, loading, delay
   recording: {
     isRecording: false,
     mode: null,
     isPaused: false,
     isMuted: true,
-    videoUrl: '', // TODO Needs to be removed
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
-    // TODO endTime, trimStart & trimEnd
+    endTime: null,
+    trimStart: 0,
+    trimEnd: 100,
   },
 
-  //ahmed added to store Delay and Type
+  // added to store Delay and Type
   delay: {
     value: 0,
-    type: 'screenshot', //video
+    type: "screenshot", //video
   },
 
   captured: {
-    source: '',
-    type: '',
+    source: "",
+    type: "",
     deviceInfo: {
-      url: '',
-      device: '',
-      browser: '',
-      viewPortSize: '',
-      networkSpeed: '',
+      url: "",
+      device: "",
+      browser: "",
+      viewPortSize: "",
+      networkSpeed: "",
     },
     comment: {
-      text: '',
+      text: "",
       files: [],
     },
   },
@@ -117,11 +110,13 @@ function appReducer(state = initialState, action) {
           isRecording: true,
           mode: action.payload,
           isMuted: true,
-          videoUrl: '',
           pauseTimes: [],
           resumeTimes: [],
           isPaused: false,
           startTime: Date.now(),
+          endTime: null,
+          trimStart: null,
+          trimEnd: null,
         },
       };
 
@@ -149,25 +144,37 @@ function appReducer(state = initialState, action) {
     case FINISH_RECORDING:
       return {
         ...state,
-        extensionState: 'captured',
+        extensionState: "captured",
         recording: {
           ...state.recording,
-          videoUrl: action.payload,
+          endTime: Date.now(),
         },
         captured: {
           source: action.payload.video,
           type: state.recording.mode,
           deviceInfo: action.payload.deviceInfo,
           comment: {
-            text: '',
+            text: "",
             files: [],
           },
         },
       };
+
+    case SET_TRIM_VALUES:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          trimStart: action.payload.start,
+          trimEnd: action.payload.end,
+          duration: action.payload.duration,
+        },
+      };
+
     case DISCARD_RECORDING:
       return {
         ...state,
-        extensionState: '/',
+        extensionState: "/",
         recording: {
           ...initialState.recording,
         },
@@ -179,14 +186,14 @@ function appReducer(state = initialState, action) {
     case CAPTURE_SCREENSHOT:
       return {
         ...state,
-        extensionState: 'captured',
+        extensionState: "captured",
 
         captured: {
           source: action.payload.source,
           type: action.payload.type,
           deviceInfo: action.payload.deviceInfo,
           comment: {
-            text: '',
+            text: "",
             files: [],
           },
         },
@@ -198,38 +205,6 @@ function appReducer(state = initialState, action) {
         captured: {
           ...state.captured,
           source: action.payload,
-        },
-      };
-
-    case DISCARD_CAPTURE:
-      // TODO common initial state.
-      return {
-        ...state,
-        extensionState: '/',
-        recording: {
-          isRecording: false,
-          mode: null,
-          isPaused: false,
-          isMuted: true,
-          videoUrl: '',
-          startTime: null,
-          pauseTimes: [],
-          resumeTimes: [],
-        },
-        captured: {
-          source: '',
-          type: '',
-          deviceInfo: {
-            url: '',
-            device: '',
-            browser: '',
-            viewPortSize: '',
-            networkSpeed: '',
-          },
-          comment: {
-            text: '',
-            files: [],
-          },
         },
       };
 
@@ -257,23 +232,6 @@ function appReducer(state = initialState, action) {
         },
       };
 
-    case ADD_TAB:
-      return {
-        ...state,
-        tabs: [...state.tabs, action.payload],
-      };
-    case CLEAR_TABS:
-      return {
-        ...state,
-        tabs: [],
-      };
-    case TABS_INFO:
-      return {
-        ...state,
-        currentActiveTabId: action.payload.currentActiveTabId,
-        lastActiveTabId: action.payload.lastActiveTabId,
-        lastActiveWindowId: action.payload.lastActiveWindowId,
-      };
     case CLEAR_DEVTOOLS:
       return {
         ...state,

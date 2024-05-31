@@ -158,7 +158,7 @@ async function startDesktopRecording(streamId, enableAudio) {
   };
   chrome.runtime.sendMessage({
     action: "recordingStarted",
-    mode: "desktopRecording",
+    mode: "fullScreen",
     enableAudio: enableAudio,
   });
   recorder.start();

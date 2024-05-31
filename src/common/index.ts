@@ -129,6 +129,10 @@ const stopScreenshotExecutionFullPage = async () => {
   const resp = await query.get("stopScreenshotExecutionFullPage");
   return resp;
 };
+const getInitialExtensionState = async () => {
+  const resp = await query.get("getInitialExtensionState");
+  return (resp as any).data;
+};
 
 export {
   createCheck,
@@ -153,4 +157,5 @@ export {
   setInitiator,
   getDeviceInfo,
   getInitialSeconds,
+  getInitialExtensionState,
 };

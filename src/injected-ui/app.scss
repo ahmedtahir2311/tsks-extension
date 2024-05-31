@@ -1,7 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
 .crosscheck-ui {
-  font-family: 'Public Sans', sans-serif, monospace;
+  font-family: "Public Sans", sans-serif, monospace;
   color: #11103d !important;
   ::-webkit-scrollbar {
     width: 5px;
@@ -57,7 +57,7 @@
   }
 
   textarea {
-    font-family: 'Public Sans', sans-serif, monospace;
+    font-family: "Public Sans", sans-serif, monospace;
     text-rendering: auto;
     color: fieldtext;
     letter-spacing: normal;
@@ -98,12 +98,12 @@
     position: fixed;
     bottom: 50;
     right: 20;
-    background-color: '#fefefe';
-    color: 'white';
-    padding: '10px 20px';
+    background-color: "#fefefe";
+    color: "white";
+    padding: "10px 20px";
     border-radius: 5;
     z-index: 9999;
-    display: 'flex';
+    display: "flex";
     justify-content: center;
     align-items: center;
   }
@@ -434,6 +434,19 @@
   }
 
   //countDown Component
+
+  .text-container {
+    position: absolute;
+    z-index: 9999999;
+    top: 40%;
+
+    span {
+      font-size: 24px;
+      font-weight: 600;
+      color: #fff;
+    }
+  }
+
   .timer-container {
     position: relative;
     display: flex;
@@ -569,7 +582,7 @@
       z-index: 1;
       pointer-events: none; /* So that the tooltip doesn't block mouse events on underlying elements */
       &::before {
-        content: '';
+        content: "";
         position: absolute;
         top: 100%;
         left: 50%;
@@ -744,7 +757,7 @@
       font-size: 13px;
 
       p {
-        font-family: 'Public Sans';
+        font-family: "Public Sans";
         font-size: 18px;
         font-style: normal;
         font-weight: 300;
@@ -771,7 +784,7 @@
 
     h6 {
       color: var(--Font-A, #2d2d32);
-      font-feature-settings: 'clig' off, 'liga' off;
+      font-feature-settings: "clig" off, "liga" off;
       font-family: Public Sans;
       font-size: 15px;
       font-style: normal;
@@ -1055,7 +1068,7 @@
     .trimHandle::after {
       border: 1px dashed #2a2c33;
       height: 28px;
-      content: '';
+      content: "";
     }
 
     .trimmedArea {

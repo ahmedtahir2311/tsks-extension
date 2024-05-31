@@ -39,6 +39,7 @@ const Index = ({ isSelecting }) => {
 
   const handleFullScreenRecording = () => {
     startFullScreenRecording({ enableAudio });
+    window.close();
   };
 
   return (

@@ -5,8 +5,14 @@ import CapturedScreenshot from "./screenshot.captured";
 import useCaptured from "../../hooks/use-captured";
 
 function CapturedModal(props) {
-  const { captureType, captured, discardCapture, handleSubmit, isSubmitting } =
-    useCaptured();
+  const {
+    captureType,
+    captured,
+    discardCapture,
+    handleSubmit,
+    isSubmitting,
+    onTrimUpdate,
+  } = useCaptured();
 
   const handleDownload = () => {
     const link = document.createElement("a");
@@ -65,7 +71,10 @@ function CapturedModal(props) {
         allowComments
       >
         {captureType === "Recording" && captured?.source && (
-          <CapturedVideo videoUrl={captured?.source} />
+          <CapturedVideo
+            videoUrl={captured?.source}
+            onTrimUpdate={onTrimUpdate}
+          />
         )}
 
         {captureType === "Screenshot" && captured?.source && (

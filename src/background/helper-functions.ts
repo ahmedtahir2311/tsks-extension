@@ -1,5 +1,3 @@
-import { setTabsData } from "../store/actions";
-
 import store from "../store/store";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services/devtools";
@@ -46,27 +44,6 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
 
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
-};
-
-export const getAndStoreBasicData = async (change?: boolean) => {
-  let queryOptions = { active: true, lastFocusedWindow: true };
-  chrome.tabs.query(queryOptions, async ([tab]) => {
-    if (
-      tab &&
-      !tab?.url?.startsWith("chrome://") &&
-      !tab?.url?.startsWith("https://chrome.google.com/webstore")
-    ) {
-      const currentActiveTabId = store.getState().currentActiveTabId;
-      const lastActiveTabId = store.getState().lastActiveTabId;
-      store.dispatch(
-        setTabsData({
-          lastActiveTabId: !change ? currentActiveTabId : lastActiveTabId,
-          currentActiveTabId: tab?.id,
-          ...(tab?.windowId ? { lastActiveWindowId: tab?.windowId } : {}),
-        })
-      );
-    }
-  });
 };
 
 export async function injectContentScript(tabId: number) {
@@ -215,4 +192,39 @@ export const getGeneralInfo = async (tabId) => {
 
   const { url, device, browser, viewPortSize, networkSpeed } = result.result;
   return { url, device, browser, viewPortSize, networkSpeed };
+};
+
+export const getInitialExtensionState = async () => {
+  try {
+    const queryInfo = { active: true, currentWindow: true };
+
+    const res = await chrome.tabs.query(queryInfo);
+    const currentTab = res[0].id;
+
+    const states = store.getState();
+    const { recording, extensionState, initiatorTabId } = states;
+
+    switch (extensionState) {
+      case "currentTab":
+        if (recording.isRecording && initiatorTabId === currentTab) {
+          //todo : should be checked for tabID must be initiator ID
+
+          return extensionState;
+        } else {
+          return "";
+        }
+      case "fullScreen":
+        if (recording.isRecording) {
+          //todo : should not be checked for tabID must be initiator ID
+
+          return extensionState;
+        } else {
+          return "";
+        }
+      default:
+        return "";
+    }
+  } catch (error) {
+    console.error("Unable to return Default UI State ", error);
+  }
 };

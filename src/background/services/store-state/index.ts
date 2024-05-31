@@ -1,5 +1,6 @@
-import { actionsForReact } from '../../../store/actions';
-import store from '../../../store/store';
+import services from "..";
+import { actionsForReact } from "../../../store/actions";
+import store from "../../../store/store";
 
 export const dispatchStore = async (request) => {
   try {
@@ -9,7 +10,7 @@ export const dispatchStore = async (request) => {
     return res;
   } catch (error) {
     console.error(error);
-    return 'Action Failed';
+    return "Action Failed";
   }
 };
 

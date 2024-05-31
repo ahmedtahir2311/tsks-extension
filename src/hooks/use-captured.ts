@@ -34,7 +34,7 @@ const useCaptured = () => {
   );
 
   const discardCapture = async () => {
-    await reduxStore.dispatch({ type: "discardCaptureData" });
+    await reduxStore.dispatch({ type: "discardRecording" });
   };
 
   const handleSubmit = async () => {
@@ -58,15 +58,22 @@ const useCaptured = () => {
     }
     setIsSubmitting(false);
   };
-  console.log(
+
+  const onTrimUpdate = async (start, end, duration) => {
+    await reduxStore.dispatch({
+      type: "setTrimValues",
+      payload: { start, end, duration },
+    });
+  };
+
+  return {
     captured,
     captureType,
     discardCapture,
     handleSubmit,
-    isSubmitting
-  );
-
-  return { captured, captureType, discardCapture, handleSubmit, isSubmitting };
+    isSubmitting,
+    onTrimUpdate,
+  };
 };
 
 export default useCaptured;

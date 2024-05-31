@@ -1,11 +1,11 @@
 import {
-  addTab,
+  // addTab,
   setDevtoolsActions,
   setDevtoolConsoles,
   setDevtoolsNetworks,
-} from '../../../store/actions';
+} from "../../../store/actions";
 
-import store from '../../../store/store';
+import store from "../../../store/store";
 
 export const receivingRequest = async (request) => {
   store.dispatch(
@@ -15,13 +15,13 @@ export const receivingRequest = async (request) => {
 
 const scriptInjection = async (request, sender) => {
   const timeStamp = new Date().getTime();
-  store.dispatch(
-    addTab({
-      tabId: sender.tab.id,
-      timeStamp,
-      ...sender,
-    })
-  );
+  // store.dispatch(
+  //   addTab({
+  //     tabId: sender.tab.id,
+  //     timeStamp,
+  //     ...sender,
+  //   })
+  // );
 };
 
 const consolingLogs = async (request, sender) => {

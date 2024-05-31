@@ -1,7 +1,6 @@
-export const ADD_TAB = "ADD_TAB";
+// export const ADD_TAB = "ADD_TAB";
 export const CLEAR_TABS = "CLEAR_TABS";
 export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
-export const TABS_INFO = "TABS_INFO";
 
 export const DEVTOOL_CONSOLES = "DEVTOOL_CONSOLES";
 export const DEVTOOL_ACTIONS = "DEVTOOL_ACTIONS";
@@ -15,12 +14,12 @@ export const FINISH_RECORDING = "FINISH_RECORDING";
 export const UPDATE_EXTENSION_STATE = "UPDATE_EXTENSION_STATE";
 export const CAPTURE_SCREENSHOT = "CAPTURE_SCREENSHOT";
 export const UPDATE_IMAGE = "UPDATE_IMAGE";
-export const DISCARD_CAPTURE = "DISCARD_CAPTURE";
 export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
 export const ADD_COMMENT_TEXT = "ADD_COMMENT_TEXT";
 export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
 export const INITIAL_STATE = "INITIAL_STATE";
 export const DISCARD_RECORDING = "DISCARD_RECORDING";
+export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -62,6 +61,16 @@ export const discardRecording = () => {
     type: DISCARD_RECORDING,
   };
 };
+export const setTrimValues = ({ start, end, duration }) => {
+  return {
+    type: SET_TRIM_VALUES,
+    payload: {
+      start,
+      end,
+      duration,
+    },
+  };
+};
 
 export const updateExtensionState = (state) => {
   return {
@@ -88,12 +97,6 @@ export const updateImage = (source) => {
   };
 };
 
-export const discardCaptureData = () => {
-  return {
-    type: DISCARD_CAPTURE,
-  };
-};
-
 export const addCommentText = (text) => {
   return {
     type: ADD_COMMENT_TEXT,
@@ -108,15 +111,6 @@ export const addCommentFile = (files) => {
   };
 };
 
-export const addTab = (request) => ({
-  type: ADD_TAB,
-  payload: request,
-});
-
-export const clearTabs = () => ({
-  type: CLEAR_TABS,
-});
-
 export const recordNewEvent = (event, tabId) => {
   return {
     type: RECORD_NEW_EVENT,
@@ -127,9 +121,6 @@ export const recordNewEvent = (event, tabId) => {
   };
 };
 
-export const setTabsData = (payload) => {
-  return { type: TABS_INFO, payload: payload };
-};
 export const setDevtoolConsoles = (payload) => {
   return { type: DEVTOOL_CONSOLES, payload: payload };
 };
@@ -144,7 +135,8 @@ export const clearDevtools = () => {
 };
 
 export const actionsForReact = {
-  discardCaptureData,
+  discardRecording,
   addCommentFile,
   addCommentText,
+  setTrimValues,
 };

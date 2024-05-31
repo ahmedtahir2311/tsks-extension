@@ -31,6 +31,8 @@ export const startScreenRecording = async (request, sender) => {
     //   });
     // }
 
+    //TODO , NOTE :   DO we need to store the Audio info , so when the Dev-toolbar is open it should always be equal to the value,like if i gave permission to the
+
     await ensureOffscreenDocument(
       async () => {
         try {

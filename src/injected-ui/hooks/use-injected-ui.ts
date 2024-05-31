@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
+import { getInitialExtensionState as _getInitialExtensionState } from "../../common/index";
 
 const useInjectedUI = () => {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
 
   useEffect(() => {
+    getInitialExtensionState(); // this will be Automati
+
     function handleMessages(request) {
       switch (request?.action) {
         case "startSelection":
@@ -32,10 +35,14 @@ const useInjectedUI = () => {
           reset();
           break;
 
+        case "onActivateTab":
+          getInitialExtensionState();
+          break;
+
         case "extensionState":
           if (
             request.state === "currentTab" ||
-            request.state === "desktopRecording"
+            request.state === "fullScreen"
           ) {
             setUiState({
               ui: "recordingStarted",
@@ -75,6 +82,19 @@ const useInjectedUI = () => {
       ui: "default",
       state: {},
     });
+  };
+
+  const getInitialExtensionState = async () => {
+    const initialExtensionState: any = await _getInitialExtensionState();
+    if (
+      initialExtensionState === "currentTab" ||
+      initialExtensionState === "fullScreen"
+    ) {
+      setUiState({
+        ui: "recordingStarted",
+        state: {},
+      });
+    }
   };
 
   return { uiState, reset };
