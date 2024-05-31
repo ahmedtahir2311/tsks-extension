@@ -1,4 +1,7 @@
-import { setDelayAndType } from "../../../../store/actions";
+import {
+  setAudioForRecording,
+  setDelayAndType,
+} from "../../../../store/actions";
 import store from "../../../../store/store";
 import { ensureOffscreenDocument } from "../../../helpers/off-screen";
 import { startCountdown } from "../../delay";
@@ -14,6 +17,7 @@ export const startScreenRecording = async (request, sender) => {
         type: "video",
       })
     );
+    store.dispatch(setAudioForRecording(!request.data.enableAudio));
 
     await startCountdown(initiatorTabId, 3);
 
