@@ -103,13 +103,13 @@ export const discardVideo = async (request, sender) => {
 
 export const recordingStarted = async (request) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+    startDevtoolsCapture(
+      request.mode === "currentTab" ? request.activeTabId : tabs[0].id,
+      true
+    );
     store.dispatch(startTabRecording(request.mode));
 
     screenRecordingTime();
-
-    startDevtoolsCapture(
-      request.mode === "currentTab" ? request.activeTabId : tabs[0].id
-    );
   });
 };
 

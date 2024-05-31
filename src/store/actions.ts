@@ -129,12 +129,18 @@ export const recordNewEvent = (event, tabId) => {
 };
 
 export const setDevtoolConsoles = (payload) => {
+  console.log("receive console", payload);
+
   return { type: DEVTOOL_CONSOLES, payload: payload };
 };
 export const setDevtoolsActions = (payload) => {
+  console.log("receive action", payload);
+
   return { type: DEVTOOL_ACTIONS, payload: payload };
 };
 export const setDevtoolsNetworks = (payload) => {
+  console.log("receive network", payload);
+
   return { type: DEVTOOL_NETWORKS, payload: payload };
 };
 export const clearDevtools = () => {

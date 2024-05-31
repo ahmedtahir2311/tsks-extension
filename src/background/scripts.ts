@@ -10,16 +10,22 @@ import {
 
 let networkListeners = {};
 
-export async function startDevtoolsCapture(tabId) {
+export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   const settings: any = await localStorage.get("settings");
 
   const recordDevTools = settings?.devtoolsRecording;
 
-  if (!store.getState().recording.isRecording) {
+  if (isInitialRecording || !store.getState().recording.isRecording) {
     store.dispatch(clearDevtools()); //TODO:  will override by function that will check for the if recording should be stopped or not
 
+    console.log("here");
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
+
+  console.log("Im in script ", {
+    recordDevTools,
+    recording: store.getState().recording.isRecording,
+  });
 
   chrome.tabs.sendMessage(tabId, {
     action: "startDevtoolsCapture",
@@ -108,11 +114,13 @@ export const captureNetworkRequests = () => {
     { urls: ["<all_urls>"] },
     ["responseHeaders"]
   );
-
+  console.log("Network Network capturing Stopped", { listeners });
   return listeners;
 };
 
 export const removeNetworkRequestListeners = (listeners) => {
+  console.log("capturing Started", { listeners });
+
   if (listeners.onBeforeRequestListener) {
     chrome.webRequest.onBeforeRequest.removeListener(
       listeners.onBeforeRequestListener
