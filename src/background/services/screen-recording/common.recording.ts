@@ -43,12 +43,6 @@ export const saveVideo = async (request, sender) => {
     clearInterval(intervalId);
     intervalId = null;
   }
-  const videoTimes = {
-    recStartTime: store.getState().recording.startTime,
-    recEndTime: new Date().getTime(),
-    pauseTimes: store.getState().recording.pauseTimes,
-    resumeTimes: store.getState().recording.resumeTimes,
-  };
 
   await removeRecordingFromTabs();
 
@@ -60,11 +54,6 @@ export const saveVideo = async (request, sender) => {
 
       store.dispatch(finishRecording(request?.data, deviceInfo));
 
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: request.action,
-        data: request?.data,
-        ...videoTimes,
-      });
       closeOffscreenDocument();
     }
   );
@@ -185,18 +174,34 @@ export const getInitialSeconds = () => {
 export const screenRecordingTime = (status = "playing") => {
   const startTime = store.getState().recording.startTime;
   const initiatorTabId = store.getState().initiatorTabId;
+  const recordingMode = store.getState().recording.mode;
   const pauseTimes = store.getState().recording.pauseTimes;
   const resumeTimes = store.getState().recording.resumeTimes;
 
   const broadcastRecordingTime = (tabId, seconds) => {
-    chrome.tabs.sendMessage(tabId, {
-      action: "recordingTime",
-      seconds,
-    });
-    chrome.runtime.sendMessage({
-      action: "recordingTime",
-      seconds,
-    });
+    if (recordingMode === "fullScreen") {
+      //Note: in case of Full screen it must send seconds to the current active tab
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        const currentTab = tabs[0].id;
+        chrome.tabs.sendMessage(currentTab, {
+          action: "recordingTime",
+          seconds,
+        });
+      });
+      chrome.runtime.sendMessage({
+        action: "recordingTime",
+        seconds,
+      });
+    } else {
+      chrome.tabs.sendMessage(tabId, {
+        action: "recordingTime",
+        seconds,
+      });
+      chrome.runtime.sendMessage({
+        action: "recordingTime",
+        seconds,
+      });
+    }
   };
 
   const calculateAndBroadcast = () => {

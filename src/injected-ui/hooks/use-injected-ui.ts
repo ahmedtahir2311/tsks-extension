@@ -5,9 +5,7 @@ const useInjectedUI = () => {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
 
   useEffect(() => {
-    //todo : we need to get a Initial State if a recording is started
-
-    getInitialExtensionState();
+    getInitialExtensionState(); // this will be Automati
 
     function handleMessages(request) {
       switch (request?.action) {
@@ -35,6 +33,10 @@ const useInjectedUI = () => {
           break;
         case "reset":
           reset();
+          break;
+
+        case "onActivateTab":
+          getInitialExtensionState();
           break;
 
         case "extensionState":
