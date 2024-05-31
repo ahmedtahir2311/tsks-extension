@@ -51,7 +51,6 @@ export const saveVideo = async (request, sender) => {
     async function (tabs) {
       stopDevtoolsCapture(tabs[0].id);
       const deviceInfo = await getGeneralInfo(tabs[0].id);
-      console.log({ videoURL: request?.data });
 
       store.dispatch(finishRecording(request?.data, deviceInfo));
 
@@ -74,8 +73,6 @@ export const saveVideoForTab = async (request, sender) => {
     stopDevtoolsCapture(initiatorTabId);
 
     const deviceInfo = await getGeneralInfo(initiatorTabId);
-
-    console.log({ videoURL: request?.data });
 
     store.dispatch(finishRecording(request?.data, deviceInfo));
     closeOffscreenDocument();

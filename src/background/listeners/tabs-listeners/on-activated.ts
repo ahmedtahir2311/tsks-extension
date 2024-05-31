@@ -19,11 +19,6 @@ export default async function (tab) {
   }
 
   if (store.getState().recording.isRecording) {
-    console.log("onActivate called", {
-      tabId: activeTab.id,
-      isRecording: store.getState().recording.isRecording,
-      mode: store.getState().recording.mode,
-    });
     if (
       store.getState().recording.mode === "fullScreen" &&
       // todo: check would be made to see if instant replay is on and user has added the website in URL
@@ -32,7 +27,6 @@ export default async function (tab) {
       chrome.tabs.sendMessage(tab.tabId, {
         action: "onActivateTab",
       });
-      console.log("sending Message");
 
       startDevtoolsCapture(activeTab.id);
     }
