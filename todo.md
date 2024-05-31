@@ -1,0 +1,5 @@
+1. on single Tab , actions are being captured of multiple tab.
+
+2. check if the network is being captured of multiple tab if single tab Recording is active/
+
+3. console is not being captured in both cases , check for validity in both
