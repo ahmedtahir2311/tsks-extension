@@ -15,6 +15,7 @@ const useCaptured = () => {
   useEffect(() => {
     const getCapturedData = async () => {
       const state = await reduxStore.getStates("captured");
+      console.log({ state });
       setCaptured({ ...state });
     };
 

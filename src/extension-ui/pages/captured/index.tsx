@@ -1,11 +1,11 @@
-import { CustomButton } from '../../../components';
-import CapturedImage from './image.captured';
-import CapturedVideo from './video.captured';
-import useCaptured from '../../../hooks/use-captured';
+import { CustomButton } from "../../../components";
+import CapturedImage from "./image.captured";
+import CapturedVideo from "./video.captured";
+import useCaptured from "../../../hooks/use-captured";
 
-import DelIcon from '../../../assets/icons/del';
+import DelIcon from "../../../assets/icons/del";
 
-import style from './captured.module.scss';
+import style from "./captured.module.scss";
 
 const CapturedUI = () => {
   const { captureType, captured, discardCapture, handleSubmit, isSubmitting } =
@@ -25,14 +25,14 @@ const CapturedUI = () => {
 
   return (
     <div className={style.main}>
-      {captureType === 'Screenshot' ? (
+      {captureType === "Screenshot" ? (
         <CapturedImage imageURL={captured.source} />
       ) : (
         <CapturedVideo videoURL={captured.source} />
       )}
       <div className={style.btnWrapper}>
         <CustomButton
-          text={'Delete Check'}
+          text={"Delete Check"}
           btnClass={style.btn}
           handleClick={onDeleteCheck}
           disabled={isSubmitting}
@@ -40,7 +40,7 @@ const CapturedUI = () => {
         />
 
         <CustomButton
-          text={'Create Check'}
+          text={"Create Check"}
           btnClass={style.generalBtn}
           handleClick={onSubmit}
           disabled={isSubmitting}

@@ -16,6 +16,7 @@ function CapturedVideo({
     start: 0,
     end: 100,
   });
+
   const [duration, setDuration] = useState(0);
   const [initialDuration, setInitialDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
