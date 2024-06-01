@@ -42,7 +42,14 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["src/content-scripts/content-script.tsx"]
+      "js": ["src/content-scripts/content-script.ts"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/injected-ui/injected.content-script.tsx"],
+      "run_at": "document_end"
     }
   ],
   "externally_connectable": {
