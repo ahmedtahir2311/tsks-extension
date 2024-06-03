@@ -224,3 +224,19 @@ export const getInitialExtensionState = async () => {
     console.error("Unable to return Default UI State ", error);
   }
 };
+
+export const shouldRecordDevTools = (tabId) => {
+  if (
+    store.getState().recording.isRecording &&
+    store.getState().recording.mode === "currentTab"
+  ) {
+    if (store.getState().initiatorTabId === tabId) return true;
+  } else if (
+    store.getState().recording.isRecording &&
+    store.getState().recording.mode === "fullScreen"
+  ) {
+    return true;
+  } else {
+    return false;
+  }
+};

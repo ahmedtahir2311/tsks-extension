@@ -5,6 +5,7 @@ import localStorage from "../utils/localstorage";
 import {
   processRequestDetails,
   processResponseDetails,
+  shouldRecordDevTools,
   updateRequestHeaders,
 } from "./helper-functions";
 
@@ -49,8 +50,7 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeRequestListener = (requestDetails) => {
     if (
-      store.getState().recording.isRecording &&
-      store.getState().initiatorTabId === requestDetails.tabId //todo:  it should not check this in case of full case
+      shouldRecordDevTools(requestDetails.tabId) // it should check for initiator ID in case of
     ) {
       const { tabId } = requestDetails;
       requestDetails.startTime = new Date().getTime();
@@ -67,8 +67,7 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeSendHeadersListener = (requestDetails) => {
     if (
-      store.getState().recording.isRecording &&
-      store.getState().initiatorTabId === requestDetails.tabId //todo:  it should not check this in case of full case
+      shouldRecordDevTools(requestDetails.tabId) // it should check for initiator ID in case of
     ) {
       const { tabId } = requestDetails;
 
@@ -80,8 +79,7 @@ export const captureNetworkRequests = () => {
 
   listeners.onCompletedListener = async (responseDetails) => {
     if (
-      store.getState().recording.isRecording &&
-      store.getState().initiatorTabId === responseDetails.tabId
+      shouldRecordDevTools(responseDetails.tabId) // it should check for initiator ID in case of
     ) {
       const { tabId } = responseDetails;
 
@@ -113,8 +111,6 @@ export const captureNetworkRequests = () => {
 };
 
 export const removeNetworkRequestListeners = (listeners) => {
-  console.log("capturing Started", { listeners });
-
   if (listeners.onBeforeRequestListener) {
     chrome.webRequest.onBeforeRequest.removeListener(
       listeners.onBeforeRequestListener

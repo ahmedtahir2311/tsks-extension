@@ -25,6 +25,8 @@ export const stopScreenRecording = (request, sender) => {
     type: "stop-recording",
     target: "offscreen",
   });
+
+  console.log(store.getState().devTools);
 };
 
 export const discardScreenRecording = (request, sender) => {
