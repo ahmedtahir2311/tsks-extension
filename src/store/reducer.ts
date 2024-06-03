@@ -157,6 +157,8 @@ function appReducer(state = initialState, action) {
         extensionState: "captured",
         recording: {
           ...state.recording,
+          isRecording: false,
+          mode: "",
           endTime: Date.now(),
         },
         captured: {

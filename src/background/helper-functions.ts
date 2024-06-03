@@ -1,3 +1,4 @@
+import { NO_GO_SITES } from "../constants/secrets";
 import store from "../store/store";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services/devtools";
