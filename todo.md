@@ -1,7 +1,9 @@
-1. on single Tab , actions are being captured of multiple tab.
+1. on single Tab , actions are being captured of multiple tab. // Resolved
 
-2. check if the network is being captured of multiple tab if single tab Recording is active/
+2. check if the network is being captured of multiple tab if single tab Recording is active // Resolved
 
-3. console is not being captured in both cases , check for validity in both
+3. console is not being captured in both cases , check for validity in both // Resolved
 
-4. console is being received on both ends
+//instant Reply
+
+4.
