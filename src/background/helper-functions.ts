@@ -1,3 +1,4 @@
+import { NO_GO_SITES } from "../constants/secrets";
 import store from "../store/store";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services/devtools";
@@ -222,5 +223,21 @@ export const getInitialExtensionState = async () => {
     }
   } catch (error) {
     console.error("Unable to return Default UI State ", error);
+  }
+};
+
+export const shouldRecordDevTools = (tabId) => {
+  if (
+    store.getState().recording.isRecording &&
+    store.getState().recording.mode === "currentTab"
+  ) {
+    if (store.getState().initiatorTabId === tabId) return true;
+  } else if (
+    store.getState().recording.isRecording &&
+    store.getState().recording.mode === "fullScreen"
+  ) {
+    return true;
+  } else {
+    return false;
   }
 };

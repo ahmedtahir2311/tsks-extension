@@ -25,6 +25,8 @@ export const stopScreenRecording = (request, sender) => {
     type: "stop-recording",
     target: "offscreen",
   });
+
+  console.log(store.getState().devTools);
 };
 
 export const discardScreenRecording = (request, sender) => {
@@ -53,7 +55,6 @@ export const saveVideo = async (request, sender) => {
       const deviceInfo = await getGeneralInfo(tabs[0].id);
 
       store.dispatch(finishRecording(request?.data, deviceInfo));
-
       closeOffscreenDocument();
     }
   );
