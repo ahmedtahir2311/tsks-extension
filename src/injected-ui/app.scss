@@ -664,11 +664,24 @@
         height: 35px;
       }
     }
-
-    .comment-textSm {
+    .comment-textWrapper {
       background-color: #e5e5e5 !important;
       padding: 5px;
-      border-radius: 3px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .comment-fileRemove {
+      cursor: pointer;
+      svg {
+        path {
+          stroke: black;
+        }
+      }
+    }
+
+    .comment-textSm {
       font-family: Public Sans;
       font-size: 13px;
       font-weight: 400;

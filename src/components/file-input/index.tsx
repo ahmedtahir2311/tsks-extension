@@ -55,7 +55,11 @@ const FileInput = ({
       const base64 = await convertBase64Image(file);
       const type = fileCaseHandler(file.type.split("/")[1]);
 
+      //gererate a Random
+      const id = `${Date.now()}_${Math.floor(Math.random() * 10000000000)}`;
+
       filteredAcceptedFiles.push({
+        id,
         fileName: file.name.split(".")[0],
         fileType: type
           ? type
