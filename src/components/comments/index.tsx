@@ -87,8 +87,8 @@ const Comments = ({
             "video/quicktime": [".mov"],
             "video/x-ms-wmv": [".wmv"],
             "video/x-matroska": [".mkv"],
-            "application/zip": [".zip"],
-            "application/x-rar-compressed": [".rar"],
+
+            "application/*": [".rar", ".zip"],
           }}
         >
           <div className={"attachment"}>
