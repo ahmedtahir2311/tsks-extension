@@ -54,8 +54,10 @@ function CapturedModal(props) {
   };
 
   const onSubmit = async () => {
-    await handleSubmit();
-    props.reset();
+    const res: any = await handleSubmit();
+    if (res) {
+      props.reset();
+    }
   };
 
   return (

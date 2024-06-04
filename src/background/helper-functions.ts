@@ -1,5 +1,6 @@
 import { NO_GO_SITES } from "../constants/secrets";
 import store from "../store/store";
+import localStorage from "../utils/localstorage";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services/devtools";
 
@@ -193,6 +194,47 @@ export const getGeneralInfo = async (tabId) => {
 
   const { url, device, browser, viewPortSize, networkSpeed } = result.result;
   return { url, device, browser, viewPortSize, networkSpeed };
+};
+
+export const getLocation = async () => {
+  return new Promise((resolve, reject) => {
+    console.log("i am in Promise");
+    try {
+      localStorage.get("location").then((location) => {
+        console.log("i am in try", location);
+        if (typeof location !== "string") {
+          console.log("i am in Not Found", location);
+
+          fetch("http://ip-api.com/json")
+            .then((response) => {
+              if (!response.ok) {
+                reject("Error fetching location details");
+              }
+              return response.json();
+            })
+            .then((data) => {
+              const { country, city } = data;
+              let location = `${country}`;
+              if (city && country) {
+                location = `${city}, ${country}`;
+              }
+              localStorage.set("location", location).then(() => {
+                resolve(location);
+                return;
+              });
+            });
+        } else {
+          console.log("i am in Found", location);
+
+          resolve(location);
+          return;
+        }
+      });
+    } catch (error) {
+      reject(error);
+      return;
+    }
+  });
 };
 
 export const getInitialExtensionState = async () => {
