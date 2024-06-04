@@ -60,9 +60,7 @@ const ImageEditor: any = ({ base64Image, onEditImage }) => {
       imageEditorInst.current.on("objectModified", () => setIsModified(true));
       imageEditorInst.current.on("objectMoved", () => setIsModified(true));
       imageEditorInst.current.on("textChanged", () => setIsModified(true));
-      imageEditorInst.current.on("createdPath", () =>
-        console.log("Drawing Added")
-      );
+      imageEditorInst.current.on("createdPath", () => setIsModified(true));
     }
 
     return () => {
@@ -215,7 +213,6 @@ const ImageEditor: any = ({ base64Image, onEditImage }) => {
         imageEditorInst.current
           .undo()
           .then((img) => {
-            console.log(img);
             setIsModified(true);
             setSelectedTool("Draw");
           })

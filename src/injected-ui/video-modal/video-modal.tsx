@@ -108,7 +108,7 @@ function VideoUI(props) {
       }
     } catch (error) {
       console.error("Submit error:", error);
-      toast.error(error.message);
+      toast.error(error?.message);
     }
     setIsSubmitting(false);
   };

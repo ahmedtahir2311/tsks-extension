@@ -49,14 +49,14 @@ const useCaptured = () => {
         setIsSubmitting(false);
         return true;
       } else if (res.data.error) {
-        console.error(res.data.error);
-        toast.error(res.data.error.msg || res.data.error);
+        console.error(res?.data?.error);
+        toast.error(res?.data?.error?.msg || res?.data?.error);
         setIsSubmitting(false);
         return false;
       }
     } catch (error) {
       console.error("Submit error:", error);
-      toast.error(error.message);
+      toast.error(error?.message);
       return false;
     }
     setIsSubmitting(false);

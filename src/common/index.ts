@@ -110,7 +110,6 @@ const toggleAudioMic = async () => {
 
 const createCheck = async () => {
   const resp = await query.get("createCheck");
-  console.log(resp);
   return resp;
 };
 const dispatchStore = async (body) => {
