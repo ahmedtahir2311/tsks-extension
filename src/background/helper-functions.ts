@@ -198,13 +198,9 @@ export const getGeneralInfo = async (tabId) => {
 
 export const getLocation = async () => {
   return new Promise((resolve, reject) => {
-    console.log("i am in Promise");
     try {
       localStorage.get("location").then((location) => {
-        console.log("i am in try", location);
         if (typeof location !== "string") {
-          console.log("i am in Not Found", location);
-
           fetch("http://ip-api.com/json")
             .then((response) => {
               if (!response.ok) {
@@ -224,8 +220,6 @@ export const getLocation = async () => {
               });
             });
         } else {
-          console.log("i am in Found", location);
-
           resolve(location);
           return;
         }

@@ -106,7 +106,6 @@ export const captureNetworkRequests = () => {
     { urls: ["<all_urls>"] },
     ["responseHeaders"]
   );
-  console.log("Network Network capturing Stopped", { listeners });
   return listeners;
 };
 

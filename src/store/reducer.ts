@@ -212,7 +212,6 @@ function appReducer(state = initialState, action) {
       };
 
     case UPDATE_IMAGE:
-      console.log("i'm image Update Redux", { ...action });
       return {
         ...state,
         captured: {
