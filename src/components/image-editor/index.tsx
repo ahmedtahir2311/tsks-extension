@@ -55,7 +55,14 @@ const ImageEditor: any = ({ base64Image, onEditImage }) => {
       });
       imageEditorInst.current.on("change", () => setIsModified(true));
       imageEditorInst.current.on("objectAdded", () => setIsModified(true));
-      console.log(imageEditorInst.current);
+      imageEditorInst.current.on("objectRotated", () => setIsModified(true));
+      imageEditorInst.current.on("objectScaled", () => setIsModified(true));
+      imageEditorInst.current.on("objectModified", () => setIsModified(true));
+      imageEditorInst.current.on("objectMoved", () => setIsModified(true));
+      imageEditorInst.current.on("textChanged", () => setIsModified(true));
+      imageEditorInst.current.on("createdPath", () =>
+        console.log("Drawing Added")
+      );
     }
 
     return () => {
@@ -63,7 +70,7 @@ const ImageEditor: any = ({ base64Image, onEditImage }) => {
         imageEditorInst.current.destroy();
       }
     };
-  }, [base64Image]);
+  }, []);
 
   useEffect(() => {
     if (isModified) {
@@ -191,6 +198,7 @@ const ImageEditor: any = ({ base64Image, onEditImage }) => {
           },
           strokeWidth: 0,
         });
+        setSelectedTool("Blur");
       },
     },
     {
@@ -206,11 +214,15 @@ const ImageEditor: any = ({ base64Image, onEditImage }) => {
         if (imageEditorInst?.current?.isEmptyUndoStack()) return;
         imageEditorInst.current
           .undo()
-          .then()
+          .then((img) => {
+            console.log(img);
+            setIsModified(true);
+            setSelectedTool("Draw");
+          })
           .catch((error) => {
             console.error("Undo failed:", error);
           });
-        setIsModified(true);
+        setSelectedTool("Undo");
       },
     },
     {
@@ -220,11 +232,14 @@ const ImageEditor: any = ({ base64Image, onEditImage }) => {
       onClick: () => {
         imageEditorInst.current
           .redo()
-          .then()
+          .then((img) => {
+            setIsModified(true);
+            setSelectedTool("Draw");
+          })
           .catch((error) => {
             console.error("Redo failed:", error);
           });
-        setIsModified(true);
+        setSelectedTool("Redo");
       },
     },
   ];
