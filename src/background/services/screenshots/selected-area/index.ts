@@ -80,7 +80,7 @@ export const captureSelectedArea = async (request, sender) => {
             },
           });
         });
-    }, (delay + 0.5) * 1000 || 300);
+    }, 0.5 * 1000 || 300); // delay should not be added here because it is causing double delay
   } catch (err) {
     console.warn("Tab not found , so recording will not start");
     return;
