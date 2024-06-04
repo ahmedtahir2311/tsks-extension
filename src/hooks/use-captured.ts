@@ -69,7 +69,53 @@ const useCaptured = () => {
     });
   };
 
+  const handleCopy = async () => {
+    if (captureType === "Screenshot") {
+      if (!navigator.clipboard || !window.ClipboardItem) {
+        return;
+      }
+
+      try {
+        const response = await fetch(captured.source);
+        const blob = await response.blob();
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob,
+          }),
+        ]);
+      } catch (error) {
+        console.error("Failed to copy image:", error);
+      }
+    }
+  };
+
+  const handleDownload = () => {
+    const link = document.createElement("a");
+    link.href = captured?.source;
+    if (captureType === "Recording") {
+      link.download = "downloaded_video.mp4";
+    } else if (captureType === "Screenshot") {
+      link.download = "downloaded_screenshot.png";
+    }
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const onEditImage = (newSource: string) => {
+    reduxStore.dispatch({
+      type: "updateImage",
+      payload: newSource,
+    });
+
+    setCaptured((pre) => ({ ...pre, source: newSource }));
+  };
+
   return {
+    handleCopy,
+    handleDownload,
+    onEditImage,
     captured,
     captureType,
     discardCapture,
