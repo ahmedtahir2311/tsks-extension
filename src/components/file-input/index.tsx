@@ -40,11 +40,11 @@ const FileInput = ({
           error: file?.errors?.[0]?.message,
         });
         return toast.error(
-          file?.errors[0].code === "file-too-large"
+          file?.errors[0]?.code === "file-too-large"
             ? '"File size exceeds the 5 MB limit. Please upload a smaller file'
-            : file.errors[0].code === "file-invalid-type"
+            : file?.errors[0]?.code === "file-invalid-type"
             ? "Invalid File Type."
-            : file.errors[0].Message
+            : file?.errors[0]?.Message || "Network Error"
         );
       }
     }
