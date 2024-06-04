@@ -7,6 +7,7 @@ import FileInput from "../file-input";
 import AttachFile from "../../assets/icons/attach-file";
 import { getGeneralInfo } from "../../utils/device-info";
 import { reduxStore } from "../../utils/redux-store.util";
+import NewCrossIcon from "../../assets/icons/new-cross-icon";
 
 const Comments = ({
   handleDownload,
@@ -25,6 +26,15 @@ const Comments = ({
   const onFileChangeHandler = async (e) => {
     try {
       setFiles((pre) => [...pre, ...e.acceptedFiles]);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const onFileRemove = (id) => {
+    try {
+      const newFiles = files.filter((x) => x.id !== id);
+      setFiles(newFiles);
     } catch (error) {
       console.error(error);
     }
@@ -57,7 +67,19 @@ const Comments = ({
       <div>
         <div className={"comment-files"}>
           {files?.map((x) => {
-            return <p className={"comment-textSm"}>{x.fileName}</p>;
+            return (
+              <div key={x.id} className="comment-textWrapper">
+                <p className={"comment-textSm"}>{x.fileName}</p>
+                <div
+                  className="comment-fileRemove"
+                  onClick={() => {
+                    onFileRemove(x.id);
+                  }}
+                >
+                  <NewCrossIcon />
+                </div>
+              </div>
+            );
           })}
         </div>
 
@@ -87,8 +109,8 @@ const Comments = ({
             "video/quicktime": [".mov"],
             "video/x-ms-wmv": [".wmv"],
             "video/x-matroska": [".mkv"],
-            "application/zip": [".zip"],
-            "application/x-rar-compressed": [".rar"],
+
+            "application/*": [".rar", ".zip"],
           }}
         >
           <div className={"attachment"}>

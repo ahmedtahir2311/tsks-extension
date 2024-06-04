@@ -148,6 +148,7 @@ export const clearDevtools = () => {
 };
 
 export const actionsForReact = {
+  updateImage,
   discardRecording,
   addCommentFile,
   addCommentText,

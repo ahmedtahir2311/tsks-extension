@@ -19,7 +19,7 @@ const FileInput = ({
   children,
   multiple = false,
   accept,
-  maxSize = 10 * 1024 * 1024,
+  maxSize = 5 * 1024 * 1024,
 }: {
   label?: any;
   wrapperClass?: any;
@@ -39,7 +39,13 @@ const FileInput = ({
           file: file.file,
           error: file?.errors?.[0]?.message,
         });
-        return toast.error(file?.errors?.[0]?.message);
+        return toast.error(
+          file?.errors[0].code === "file-too-large"
+            ? '"File size exceeds the 5 MB limit. Please upload a smaller file'
+            : file.errors[0].code === "file-invalid-type"
+            ? "Invalid File Type."
+            : file.errors[0].Message
+        );
       }
     }
 
@@ -49,7 +55,11 @@ const FileInput = ({
       const base64 = await convertBase64Image(file);
       const type = fileCaseHandler(file.type.split("/")[1]);
 
+      //gererate a Random
+      const id = `${Date.now()}_${Math.floor(Math.random() * 10000000000)}`;
+
       filteredAcceptedFiles.push({
+        id,
         fileName: file.name.split(".")[0],
         fileType: type
           ? type
