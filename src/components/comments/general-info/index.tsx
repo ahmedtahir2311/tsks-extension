@@ -72,6 +72,10 @@ const GeneralInfo = () => {
             <p className={"innerP"}>View-port Size</p>
             <p className={"textSm"}>{deviceInfo?.viewPortSize}</p>
           </div>
+          <div className={"infoFlex"}>
+            <p className={"innerP"}>Country</p>
+            <p className={"textSm"}>{deviceInfo?.location}</p>
+          </div>
         </div>
       </div>
       <div className={"separator"} />

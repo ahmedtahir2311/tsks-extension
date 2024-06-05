@@ -30,15 +30,12 @@ window.addEventListener("message", (event) => {
 });
 
 function startDevtoolsCapture() {
-  console.log("received Message for starting");
-
   startCapturingEvents();
   startCapturingLogs();
   startCapturingNetworkRequests();
 }
 
 function stopDevtoolsCapture() {
-  console.log("received Message for Stopping");
   stopCapturingEvents();
   restoreConsole();
   restoreXHROpen();

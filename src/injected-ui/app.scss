@@ -164,27 +164,28 @@
     right: 20px;
     background-color: #1f1f1f;
     color: white;
-    padding: 10px 20px;
-    padding-top: 15px;
-    padding-bottom: 15px;
+    padding: 10px;
     z-index: 2147483647;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    gap: 10px;
     border: 1px solid grey;
     border-radius: 10px;
     box-shadow: 0px 4px 4px 0px #00000040;
 
     .recording_icons {
       cursor: pointer;
-      margin-left: 10px;
+      // margin-left: 10px;
       font-size: 20px;
+      display: flex;
     }
 
     .straightLine {
       height: 20px;
       border-right: 1px solid white;
-      margin-left: 10px;
+      // margin-left: 10px;
+      display: flex;
     }
   }
 
@@ -567,6 +568,7 @@
   .tooltip-container {
     position: relative;
     display: inline-block;
+    display: flex;
     .tooltip {
       position: absolute;
       bottom: 100%;
@@ -664,11 +666,24 @@
         height: 35px;
       }
     }
-
-    .comment-textSm {
+    .comment-textWrapper {
       background-color: #e5e5e5 !important;
       padding: 5px;
-      border-radius: 3px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .comment-fileRemove {
+      cursor: pointer;
+      svg {
+        path {
+          stroke: black;
+        }
+      }
+    }
+
+    .comment-textSm {
       font-family: Public Sans;
       font-size: 13px;
       font-weight: 400;

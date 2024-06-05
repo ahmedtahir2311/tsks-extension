@@ -9,6 +9,7 @@ const useDeviceInfo = () => {
     browser: "",
     viewPortSize: "",
     networkSpeed: "",
+    location: "",
   });
 
   useEffect(() => {
@@ -30,4 +31,5 @@ type deviceProps = {
   browser: string;
   viewPortSize: string;
   networkSpeed: string;
+  location: string;
 };
