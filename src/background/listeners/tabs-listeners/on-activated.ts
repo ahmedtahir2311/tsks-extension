@@ -24,10 +24,9 @@ export default async function (tab) {
       // todo: check would be made to see if instant replay is on and user has added the website in URL
       !(isNoGo || activeTab.url === "")
     ) {
-      chrome.tabs.sendMessage(tab.tabId, {
+      chrome.tabs.sendMessage(activeTab.id, {
         action: "onActivateTab",
       });
-
       startDevtoolsCapture(activeTab.id);
     }
   }

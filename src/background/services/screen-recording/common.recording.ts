@@ -14,6 +14,7 @@ import {
 } from "../../helper-functions";
 import { closeOffscreenDocument } from "../../helpers/off-screen";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "../../scripts";
+import { setInitiatorTab } from "../meta/meta.services";
 
 let seconds = 0;
 let intervalId;
@@ -49,6 +50,7 @@ export const saveVideo = async (request, sender) => {
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
+      await setInitiatorTab();
       stopDevtoolsCapture(tabs[0].id);
       const deviceInfo = await getGeneralInfo(tabs[0].id);
 
