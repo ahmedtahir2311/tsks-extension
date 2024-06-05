@@ -17,7 +17,7 @@ export default async function (tabId, changeInfo, tab) {
   const isNoGo = NO_GO_SITES.find((site) => tab.url.startsWith(site));
   // todo: check would be made to see if instant replay is on and user has added the website in URL
   if (shouldRecordDevTools(tabId)) {
-    startDevtoolsCapture(tabId);
+    !store.getState().recording.isPaused && startDevtoolsCapture(tabId);
   }
   if (
     changeInfo.status === "complete" &&

@@ -50,8 +50,11 @@ injectScript(
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "startDevtoolsCapture") {
+    console.log("start");
+
     captureDevtools(message);
   } else if (message.action === "stopDevtoolsCapture") {
+    console.log("stop");
     unCaptureDevtools(message);
   }
   //  else if (message.action === "startInstantRecording") {

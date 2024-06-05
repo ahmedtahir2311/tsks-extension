@@ -27,7 +27,8 @@ export default async function (tab) {
       chrome.tabs.sendMessage(activeTab.id, {
         action: "onActivateTab",
       });
-      startDevtoolsCapture(activeTab.id);
+      !store.getState().recording.isPaused &&
+        startDevtoolsCapture(activeTab.id);
     }
   }
 }

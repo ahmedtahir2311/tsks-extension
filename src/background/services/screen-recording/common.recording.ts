@@ -124,8 +124,25 @@ export const toggleRecording = async (request, sender) => {
       if (res?.status === "paused") {
         store.dispatch(togglePause(true));
         screenRecordingTime("paused");
+
+        chrome.tabs.query({}, async function (tabs) {
+          tabs.forEach((tab) => {
+            stopDevtoolsCapture(tab.id);
+          });
+        });
       } else {
         store.dispatch(togglePause(false));
+
+        chrome.tabs.query({}, async function (tabs) {
+          tabs.forEach((tab) => {
+            startDevtoolsCapture(
+              store.getState().recording.mode === "currentTab"
+                ? store.getState().initiatorTabId
+                : tab.id,
+              true
+            );
+          });
+        });
         screenRecordingTime();
       }
     }
