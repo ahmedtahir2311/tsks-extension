@@ -11,7 +11,6 @@ function CapturedModal(props) {
     discardCapture,
     handleSubmit,
     isSubmitting,
-    onTrimUpdate,
     handleCopy,
     handleDownload,
     onEditImage,
@@ -42,10 +41,7 @@ function CapturedModal(props) {
         allowComments
       >
         {captureType === "Recording" && captured?.source && (
-          <CapturedVideo
-            videoUrl={captured?.source}
-            onTrimUpdate={onTrimUpdate}
-          />
+          <CapturedVideo videoUrl={captured?.source} />
         )}
 
         {captureType === "Screenshot" && captured?.source && (

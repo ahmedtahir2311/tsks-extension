@@ -27,6 +27,8 @@ const injectScript = (file, node, cb) => {
 
   th.appendChild(s);
 
+  console.log("Devtools Script Injected ");
+
   window.addEventListener("message", async (event) => {
     if (
       event.source === window &&

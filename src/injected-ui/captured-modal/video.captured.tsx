@@ -6,16 +6,8 @@ import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";
 import debounce from "../../utils/debounce-util";
 
-function CapturedVideo({
-  videoUrl,
-  onTrimUpdate = (start, end, duration) => {},
-}) {
+function CapturedVideo({ videoUrl }) {
   const videoRef = useRef(null);
-
-  const [trimValues, setTrimValues] = useState({
-    start: 0,
-    end: 100,
-  });
 
   const [duration, setDuration] = useState(0);
   const [initialDuration, setInitialDuration] = useState(0);
@@ -62,22 +54,9 @@ function CapturedVideo({
     }
   };
 
-  const debouncedOnTrimUpdate = useCallback(
-    debounce((start, end, duration) => {
-      onTrimUpdate(start, end, duration);
-    }, 1000),
-    [onTrimUpdate]
-  );
-
-  useEffect(() => {
-    const trimPercent = (trimValues.end - trimValues.start) / 100;
-
-    const newSeconds = trimPercent * initialDuration;
-
-    setDuration(newSeconds);
-
-    debouncedOnTrimUpdate(trimValues.start, trimValues.end, newSeconds);
-  }, [trimValues]);
+  const onTrimming = (newValue) => {
+    setDuration(newValue);
+  };
 
   const durationTime = useMemo(
     () => formatTime(duration.toFixed(2)),
@@ -95,6 +74,7 @@ function CapturedVideo({
           onEnded={() => {
             setIsPlaying(false);
           }}
+          controls={true}
         >
           <source src={videoUrl} type="video/mp4" />
         </video>
@@ -106,9 +86,9 @@ function CapturedVideo({
             {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
           </button>
           <Trimmer
-            duration={duration}
+            duration={initialDuration}
             videoRef={videoRef}
-            onTrimUpdate={setTrimValues}
+            onTrimUpdate={onTrimming}
             currentTime={videoRef?.current?.currentTime || 0}
             updateCurrentTime={(time) => {
               videoRef.current.currentTime = time;
