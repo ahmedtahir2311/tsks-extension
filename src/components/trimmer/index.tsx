@@ -18,7 +18,6 @@ const Trimmer = ({
 
   const debounceTrim = useCallback(
     debounce((value, trim) => {
-      console.log(value, trim);
       onTrimUpdate(value);
       _onTrimBackgroundUpdate(trim.start, trim.end, value);
     }, 1000),
@@ -26,7 +25,6 @@ const Trimmer = ({
   );
 
   const onTrimUpdateHandler = (trim) => {
-    console.log("trimming", { trim });
     const position = trim.start;
     playheadRef.current.style.left = `${position}%`;
     type === "video"

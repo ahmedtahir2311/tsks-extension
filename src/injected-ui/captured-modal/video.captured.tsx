@@ -74,7 +74,6 @@ function CapturedVideo({ videoUrl }) {
           onEnded={() => {
             setIsPlaying(false);
           }}
-          controls={true}
         >
           <source src={videoUrl} type="video/mp4" />
         </video>
