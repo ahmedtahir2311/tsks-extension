@@ -68,7 +68,10 @@ export async function injectContentScript(tabId: number) {
           // If not loaded, inject the content script
           chrome.scripting.executeScript({
             target: { tabId: tabId },
-            files: ["assets/content-script.tsx-loader.js"],
+            files: [
+              "assets/injected.content-script.tsx-loader.js",
+              "assets/content-script.ts-loader.js",
+            ],
           });
         }
       })

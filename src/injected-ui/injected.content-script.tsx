@@ -1,19 +1,19 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import React from "react";
+import { createRoot } from "react-dom/client";
 
-import '../assets/injection-main.css';
-import InjectedApp from './index';
+import "../assets/injection-main.css";
+import InjectedApp from "./index";
 
-const shadowHost = document.createElement('crosscheck-ext');
+const shadowHost = document.createElement("crosscheck-ext");
 document.body.appendChild(shadowHost);
 
 if (!shadowHost.shadowRoot) {
-  shadowHost.attachShadow({ mode: 'open' });
+  shadowHost.attachShadow({ mode: "open" });
 }
 
 const rootElement = shadowHost.shadowRoot;
 
-const style = document.createElement('style');
+const style = document.createElement("style");
 style.textContent = `
       @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
   
