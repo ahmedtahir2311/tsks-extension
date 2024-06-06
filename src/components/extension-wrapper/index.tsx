@@ -36,17 +36,19 @@ const ExtensionWrapper = ({ children }) => {
     });
 
     const listener = (tabId, changeInfo, tab) => {
-      console.log("i am listener");
-      if (changeInfo.status === "complete") {
-        setIsTabLoading(false);
-      } else {
-        setIsTabLoading(true);
-      }
+      console.log("i am listener", { tabId, changeInfo, tab });
+      if (changeInfo.status) {
+        if (changeInfo.status === "complete") {
+          setIsTabLoading(false);
+        } else {
+          setIsTabLoading(true);
+        }
 
-      if (tab.url === "" || tab.url.includes("chrome://")) {
-        setIsTabEmpty(true);
-      } else {
-        setIsTabEmpty(false);
+        if (tab.url === "" || tab.url.includes("chrome://")) {
+          setIsTabEmpty(true);
+        } else {
+          setIsTabEmpty(false);
+        }
       }
     };
 
