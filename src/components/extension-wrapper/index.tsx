@@ -18,6 +18,8 @@ const ExtensionWrapper = ({ children }) => {
 
     chrome.tabs.query(queryInfo, function (tabs) {
       const currentTab = tabs[0];
+      console.log("i am query");
+
       if (
         currentTab &&
         !currentTab.url.includes("chrome://") &&
@@ -34,6 +36,7 @@ const ExtensionWrapper = ({ children }) => {
     });
 
     const listener = (tabId, changeInfo, tab) => {
+      console.log("i am listener");
       if (changeInfo.status === "complete") {
         setIsTabLoading(false);
       } else {
