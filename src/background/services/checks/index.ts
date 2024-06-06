@@ -72,7 +72,10 @@ export const createCheck = async (request, sender) => {
       body.pauseTimes = states.recording.pauseTimes;
       body.resumeTimes = states.recording.resumeTimes;
       body.startTime = states.recording.trimStart || 0;
-      body.endTime = states.recording.trimEnd || 100;
+      body.endTime =
+        states.recording.trimEnd ||
+        (states.recording.endTime - states.recording.startTime) * 1000 ||
+        100;
     }
 
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {

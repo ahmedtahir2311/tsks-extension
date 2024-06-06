@@ -17,9 +17,11 @@ const Trimmer = ({
   const { onTrimUpdate: _onTrimBackgroundUpdate } = useCaptured();
 
   const debounceTrim = useCallback(
-    debounce((value, trim) => {
+    debounce((value, trim, totalDuration) => {
       onTrimUpdate(value);
-      _onTrimBackgroundUpdate(trim.start, trim.end, value);
+      const startTime = (trim.start / 100) * totalDuration;
+      const endTime = (trim.end / 100) * totalDuration;
+      _onTrimBackgroundUpdate(startTime, endTime, value);
     }, 1000),
     [duration]
   );
@@ -33,7 +35,8 @@ const Trimmer = ({
     duration &&
       debounceTrim(
         (((trim.end || 100) - (position || 0)) * duration) / 100,
-        trim
+        trim,
+        duration
       );
   };
 
