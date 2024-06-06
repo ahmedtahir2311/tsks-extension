@@ -132,17 +132,17 @@ export const toggleRecording = async (request, sender) => {
         });
       } else {
         store.dispatch(togglePause(false));
-
-        chrome.tabs.query({}, async function (tabs) {
-          tabs.forEach((tab) => {
-            startDevtoolsCapture(
-              store.getState().recording.mode === "currentTab"
-                ? store.getState().initiatorTabId
-                : tab.id,
-              true
-            );
+        const isCurrentTab = store.getState().recording.mode === "currentTab";
+        if (isCurrentTab) {
+          startDevtoolsCapture(store.getState().initiatorTabId, true);
+        } else {
+          chrome.tabs.query({}, async function (tabs) {
+            tabs.forEach((tab) => {
+              startDevtoolsCapture(tab.id);
+            });
           });
-        });
+        }
+
         screenRecordingTime();
       }
     }
