@@ -5,9 +5,11 @@
  */
 
 import "../assets/injection-main.css";
+import { record } from "rrweb";
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
+let stopFunction = null;
 
 const contentScriptPort = chrome.runtime.connect({ name: "devtools" });
 
@@ -79,4 +81,24 @@ const unCaptureDevtools = (message) => {
     },
     "*"
   );
+};
+
+const handleReplayRecording = () => {
+  stopFunction = record({
+    emit: (event) => {
+      contentScriptPort.postMessage({
+        action: "recordInstantReplayEvent",
+        event,
+      });
+    },
+    blockClass: "rr-block",
+    maskInputOptions: {
+      password: true,
+    },
+  });
+};
+
+const handleStopReplayRecording = () => {
+  stopFunction && stopFunction();
+  stopFunction = null;
 };
