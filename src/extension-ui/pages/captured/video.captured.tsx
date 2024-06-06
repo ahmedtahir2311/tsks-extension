@@ -53,8 +53,6 @@ const CapturedVideo = ({ videoURL }) => {
     }
   };
 
-  console.log({ videoRef });
-
   return (
     <div className={style.main}>
       <p className={style.text}>Video Recorded</p>

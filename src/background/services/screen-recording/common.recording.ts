@@ -14,6 +14,7 @@ import {
 } from "../../helper-functions";
 import { closeOffscreenDocument } from "../../helpers/off-screen";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "../../scripts";
+import { setInitiatorTab } from "../meta/meta.services";
 
 let seconds = 0;
 let intervalId;
@@ -49,6 +50,7 @@ export const saveVideo = async (request, sender) => {
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
+      await setInitiatorTab();
       stopDevtoolsCapture(tabs[0].id);
       const deviceInfo = await getGeneralInfo(tabs[0].id);
 
@@ -122,8 +124,25 @@ export const toggleRecording = async (request, sender) => {
       if (res?.status === "paused") {
         store.dispatch(togglePause(true));
         screenRecordingTime("paused");
+
+        chrome.tabs.query({}, async function (tabs) {
+          tabs.forEach((tab) => {
+            stopDevtoolsCapture(tab.id);
+          });
+        });
       } else {
         store.dispatch(togglePause(false));
+        const isCurrentTab = store.getState().recording.mode === "currentTab";
+        if (isCurrentTab) {
+          startDevtoolsCapture(store.getState().initiatorTabId, true);
+        } else {
+          chrome.tabs.query({}, async function (tabs) {
+            tabs.forEach((tab) => {
+              startDevtoolsCapture(tab.id);
+            });
+          });
+        }
+
         screenRecordingTime();
       }
     }

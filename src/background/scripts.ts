@@ -17,8 +17,7 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   const recordDevTools = settings?.devtoolsRecording;
 
   if (isInitialRecording || !store.getState().recording.isRecording) {
-    store.dispatch(clearDevtools()); //TODO:  will override by function that will check for the if recording should be stopped or not
-
+    //TODO:  will override by function that will check for the if recording should be stopped or not
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
 
