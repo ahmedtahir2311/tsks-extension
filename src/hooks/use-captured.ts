@@ -62,13 +62,6 @@ const useCaptured = () => {
     setIsSubmitting(false);
   };
 
-  const onTrimUpdate = async (start, end, duration) => {
-    await reduxStore.dispatch({
-      type: "setTrimValues",
-      payload: { start, end, duration },
-    });
-  };
-
   const handleCopy = async () => {
     if (captureType === "Screenshot") {
       if (!navigator.clipboard || !window.ClipboardItem) {
@@ -121,7 +114,6 @@ const useCaptured = () => {
     discardCapture,
     handleSubmit,
     isSubmitting,
-    onTrimUpdate,
   };
 };
 

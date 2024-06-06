@@ -1,8 +1,15 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { reduxStore } from "../../utils/redux-store.util";
+import debounce from "../../utils/debounce-util";
 
 // Custom hook for managing trim handles
-export default function useTrimHandles(progressBarRef, onTrimUpdate) {
+export default function useTrimHandles(progressBarRef) {
   const [trim, setTrim] = useState({ start: 0, end: 100 });
+  const trimRef = useRef(trim); // useRef to store the latest trim value
+
+  useEffect(() => {
+    trimRef.current = trim;
+  }, [trim]);
 
   const updateTrim = (trimType, position) => {
     setTrim((prevTrim) => {
@@ -19,9 +26,23 @@ export default function useTrimHandles(progressBarRef, onTrimUpdate) {
     });
   };
 
-  useEffect(() => {
-    onTrimUpdate(trim);
-  }, [trim]);
+  const onTrimUpdate = async (duration) => {
+    const start = (trimRef.current.start / 100) * duration;
+    const end = (trimRef.current.end / 100) * duration;
+
+    const newVideoDuration = end - start;
+    await reduxStore.dispatch({
+      type: "setTrimValues",
+      payload: { start, end, duration: newVideoDuration },
+    });
+  };
+
+  const onDebouncedTrim = useCallback(
+    debounce((duration) => {
+      onTrimUpdate(duration);
+    }, 1000),
+    []
+  );
 
   const handleMouseDown = (trimType) => () => {
     const onMouseMove = (e) => {
@@ -42,5 +63,5 @@ export default function useTrimHandles(progressBarRef, onTrimUpdate) {
     document.addEventListener("mouseup", onMouseUp);
   };
 
-  return { trim, handleMouseDown };
+  return { trim, handleMouseDown, onTrimUpdate: onDebouncedTrim };
 }
