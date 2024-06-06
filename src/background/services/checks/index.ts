@@ -74,7 +74,7 @@ export const createCheck = async (request, sender) => {
       body.startTime = states.recording.trimStart || 0;
       body.endTime =
         states.recording.trimEnd ||
-        (states.recording.endTime - states.recording.startTime) * 1000 ||
+        (states.recording.endTime - states.recording.startTime) / 1000 ||
         100;
     }
 
