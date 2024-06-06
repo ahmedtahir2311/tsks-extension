@@ -1,3 +1,5 @@
+console.log("i am devtool iam injected in Main World");
+
 import {
   startCapturingEvents,
   stopCapturingEvents,
