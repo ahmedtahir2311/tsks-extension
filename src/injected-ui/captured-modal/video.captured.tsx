@@ -54,8 +54,8 @@ function CapturedVideo({ videoUrl }) {
     }
   };
 
-  const onTrimming = (newValue) => {
-    setDuration(newValue);
+  const onTrimming = (newDuration) => {
+    setDuration(newDuration);
   };
 
   const durationTime = useMemo(

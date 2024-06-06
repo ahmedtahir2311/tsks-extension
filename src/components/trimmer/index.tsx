@@ -7,43 +7,24 @@ import useCaptured from "../../hooks/use-captured";
 const Trimmer = ({
   duration,
   videoRef,
-  onTrimUpdate,
+  onTrimUpdate: secondsUpdateInUIHandler,
   currentTime,
   updateCurrentTime,
   type,
 }) => {
   const playheadRef = useRef(null);
   const progressBarRef = useRef(null);
-  const { onTrimUpdate: _onTrimBackgroundUpdate } = useCaptured();
 
-  const debounceTrim = useCallback(
-    debounce((value, trim, totalDuration) => {
-      onTrimUpdate(value);
-      const startTime = (trim.start / 100) * totalDuration;
-      const endTime = (trim.end / 100) * totalDuration;
-      _onTrimBackgroundUpdate(startTime, endTime, value);
-    }, 1000),
-    [duration]
-  );
+  const { trim, handleMouseDown, onTrimUpdate } =
+    useTrimHandles(progressBarRef);
 
-  const onTrimUpdateHandler = (trim) => {
-    const position = trim.start;
-    playheadRef.current.style.left = `${position}%`;
-    type === "video"
-      ? (videoRef.current.currentTime = (position / 100) * duration)
-      : updateCurrentTime((position / 100) * duration);
-    duration &&
-      debounceTrim(
-        (((trim.end || 100) - (position || 0)) * duration) / 100,
-        trim,
-        duration
-      );
-  };
+  useEffect(() => {
+    duration && onTrimUpdateHandler();
+  }, [trim]);
 
-  const { trim, handleMouseDown } = useTrimHandles(
-    progressBarRef,
-    onTrimUpdateHandler
-  );
+  useEffect(() => {
+    duration && onTrimUpdate(duration);
+  }, [duration]);
 
   // Update playhead position based on video currentTime
   useEffect(() => {
@@ -71,6 +52,18 @@ const Trimmer = ({
       }
     };
   }, [videoRef, duration, currentTime]);
+
+  const onTrimUpdateHandler = () => {
+    const position = trim.start;
+    playheadRef.current.style.left = `${position}%`;
+    type === "video"
+      ? (videoRef.current.currentTime = (position / 100) * duration)
+      : updateCurrentTime((position / 100) * duration);
+    secondsUpdateInUIHandler(
+      (((trim.end || 100) - (position || 0)) * duration) / 100
+    );
+    onTrimUpdate(duration);
+  };
 
   const onMouseDownPlayhead = () => {
     const onMouseMove = (e) => {
