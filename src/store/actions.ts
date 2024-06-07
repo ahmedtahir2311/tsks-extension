@@ -119,7 +119,6 @@ export const addCommentFile = (files) => {
 };
 
 export const recordNewEvent = (event, tabId, duration: 5) => {
-  console.log("got instant event");
   return {
     type: RECORD_NEW_EVENT,
     payload: {
@@ -131,18 +130,12 @@ export const recordNewEvent = (event, tabId, duration: 5) => {
 };
 
 export const setDevtoolConsoles = (payload) => {
-  console.log("got consoles");
-
   return { type: DEVTOOL_CONSOLES, payload: payload };
 };
 export const setDevtoolsActions = (payload) => {
-  console.log("got actions");
-
   return { type: DEVTOOL_ACTIONS, payload: payload };
 };
 export const setDevtoolsNetworks = (payload) => {
-  console.log("got networks");
-
   return { type: DEVTOOL_NETWORKS, payload: payload };
 };
 export const clearDevtools = () => {

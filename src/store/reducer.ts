@@ -1,3 +1,4 @@
+import { filteredDevtools } from "../background/helper-functions";
 import { filterOldEvents } from "../background/helpers/instant-reply";
 import {
   RECORD_NEW_EVENT,
@@ -252,43 +253,50 @@ function appReducer(state = initialState, action) {
       };
 
     case DEVTOOL_ACTIONS:
+      const updatedActions = filteredDevtools(
+        state.devTools?.[action.payload.tabId]?.actions,
+        action.payload.duration || 5
+      );
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            actions: [
-              ...(state.devTools?.[action.payload.tabId]?.actions || []),
-              action.payload.action,
-            ],
+            actions: [...(updatedActions || []), action.payload.action],
           },
         },
       };
 
     case DEVTOOL_CONSOLES:
+      const updatedConsoles = filteredDevtools(
+        state.devTools?.[action.payload.tabId]?.consoles,
+        action.payload.duration || 5
+      );
+
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            consoles: [
-              ...(state.devTools?.[action.payload.tabId]?.consoles || []),
-              action.payload.console,
-            ],
+            consoles: [...(updatedConsoles || []), action.payload.console],
           },
         },
       };
 
     case DEVTOOL_NETWORKS:
+      const updatedNetworks = filteredDevtools(
+        action.payload.network,
+        action.payload.duration || 5
+      );
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            networks: action.payload.network,
+            networks: updatedNetworks,
           },
         },
       };

@@ -342,6 +342,28 @@ export const shouldRecordDevTools = async (tabId) => {
   }
 };
 
+export const filteredDevtools = (data, duration) => {
+  try {
+    const state = store.getState();
+
+    if (state.recording.isRecording) {
+      return data;
+    } else {
+      const now = Date.now();
+      const maxRecordingTime = duration * 60 * 1000;
+
+      const updatedEvents =
+        data?.filter((event) => {
+          return event?.createdAt && now - event.createdAt <= maxRecordingTime; // Hard coded 5 minutes limit
+        }) || [];
+      return updatedEvents;
+    }
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+};
+
 //wrapper function for stopping devtools
 // export const shouldStopCaptureDevtools = async (tabId, callback = () => {}) => {
 //   const currentTab = await chrome.tabs.get(tabId);

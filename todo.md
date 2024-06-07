@@ -24,9 +24,11 @@
 
 12. instant replay on one Tab and start recording on full screen check for the Other Tabs. dev tools, // Resolved
 
-13. make a function for taking the devtools of limit duration if the recoding is not active.
+13. make a function for taking the devtools of limit duration if the recoding is not active. // Resolved
 
-//remaining 14. how to get the dev tools for each scenerio
+<!-- //remaining -->
+
+14. how to get the dev tools for each scenerio
 
 15. how to remove the Devtool in each scenerio
 

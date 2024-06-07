@@ -9,8 +9,15 @@ import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
 
 export const receivingRequest = async (request) => {
+  const settings: any = await localStorage.get("setting");
+  const duration = settings.replayDuration || 5;
+
   store.dispatch(
-    setDevtoolsNetworks({ network: request.data, tabId: request.tabId })
+    setDevtoolsNetworks({
+      network: request.data,
+      tabId: request.tabId,
+      duration,
+    })
   );
 };
 
@@ -45,9 +52,12 @@ const consolingLogs = async (request, sender) => {
 
 const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
+  const settings: any = await localStorage.get("setting");
+  const duration = settings.replayDuration || 5;
   store.dispatch(
     setDevtoolsActions({
       tabId: sender.tab.id,
+      duration,
       action: {
         createdAt: timestamp,
         ...request.details,
