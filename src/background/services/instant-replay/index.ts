@@ -2,13 +2,27 @@ import { recordNewEvent } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
 
-const startInstantReplay = () => {
-  //TODO add a scenerio for having the current tab
-  const currentActiveTabId = store.getState()?.delay.value;
-
-  chrome.tabs.sendMessage(currentActiveTabId, {
-    action: "instantRecording",
-  });
+export const startInstantReplay = async (tabId) => {
+  try {
+    await chrome.tabs.sendMessage(tabId, {
+      action: "startInstantRecording",
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+export const stopInstantRecording = async (tabId) => {
+  try {
+    await chrome.tabs.sendMessage(tabId, {
+      action: "stopInstantRecording",
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
 };
 
 const recordInstantReplayEvent = (request, sender) => {

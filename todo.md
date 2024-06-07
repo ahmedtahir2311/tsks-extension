@@ -6,4 +6,6 @@
 
 //instant Reply
 
-4.
+4. check on page refresh or page active for Instant Replay.
+
+5. if the Setting is Changed, then it must check for the Desired tab-url

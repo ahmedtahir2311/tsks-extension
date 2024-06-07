@@ -30,12 +30,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     captureDevtools(message);
   } else if (message.action === "stopDevtoolsCapture") {
     unCaptureDevtools(message);
+  } else if (message.action === "startInstantRecording") {
+    console.log("i am Getting message to start Instant Record");
+    // handleReplayRecording();
+  } else if (message.action === "stopInstantRecording") {
+    console.log("i am Getting message to stop Instant Record");
+    // handleStopReplayRecording();
   }
-  //  else if (message.action === "startInstantRecording") {
-  //   handleReplayRecording();
-  // } else if (message.action === "stopInstantRecording") {
-  //   handleStopReplayRecording();
-  // }
 });
 
 const captureDevtools = (message) => {
@@ -60,22 +61,22 @@ const unCaptureDevtools = (message) => {
   );
 };
 
-// const handleReplayRecording = () => {
-//   stopFunction = record({
-//     emit: (event) => {
-//       contentScriptPort.postMessage({
-//         action: "recordInstantReplayEvent",
-//         event,
-//       });
-//     },
-//     blockClass: "rr-block",
-//     maskInputOptions: {
-//       password: true,
-//     },
-//   });
-// };
+const handleReplayRecording = () => {
+  stopFunction = record({
+    emit: (event) => {
+      contentScriptPort.postMessage({
+        action: "recordInstantReplayEvent",
+        event,
+      });
+    },
+    blockClass: "rr-block",
+    maskInputOptions: {
+      password: true,
+    },
+  });
+};
 
-// const handleStopReplayRecording = () => {
-//   stopFunction && stopFunction();
-//   stopFunction = null;
-// };
+const handleStopReplayRecording = () => {
+  stopFunction && stopFunction();
+  stopFunction = null;
+};

@@ -1,6 +1,7 @@
 import { NO_GO_SITES } from "../constants/secrets";
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
+import { shouldStartInstantReplay } from "./helpers/instant-reply";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services/devtools";
 
@@ -87,8 +88,9 @@ async function registerOrUpdateContentScript() {
 export async function injectContentScript(tabId: number) {
   try {
     // Attempt to execute a small script to check if your content script is loaded
-
     await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
+    shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
+
     await chrome.scripting
       .executeScript({
         target: { tabId: tabId },
@@ -110,17 +112,6 @@ export async function injectContentScript(tabId: number) {
               "assets/content-script.ts-loader.js",
             ],
           });
-
-          // chrome.scripting.executeScript(
-          //   {
-          //     target: { tabId: tabId },
-          //     files: ["assets/crosscheck-devtools.js"],
-          //     world: "MAIN", // MAIN to access the window object
-          //   },
-          //   () => {
-          //     console.log("injection in MAIN world");
-          //   }
-          // );
         }
       })
       .catch((error) => {
