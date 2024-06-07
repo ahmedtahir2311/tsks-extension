@@ -3,6 +3,7 @@ import { clearDevtools, discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
 import { getLocation } from "../../helper-functions";
+import { getSelectiveDevtools } from "../devtools";
 
 export const createCheck = async (request, sender) => {
   try {
@@ -12,12 +13,10 @@ export const createCheck = async (request, sender) => {
     const settings: any = (await localStorage.get("settings")) || {};
     const {
       // tabs = [],
-
-      devTools = {},
     } = states;
     // const recordDevTools = settings.devtoolsRecording;
 
-    let devtools = devTools;
+    const devtools = getSelectiveDevtools();
 
     // if (recordDevTools) {
     //   for (const tab of tabs) {

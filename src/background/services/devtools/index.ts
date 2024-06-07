@@ -6,6 +6,7 @@ import {
 } from "../../../store/actions";
 
 import store from "../../../store/store";
+import localstorage from "../../../utils/localstorage";
 import localStorage from "../../../utils/localstorage";
 
 export const receivingRequest = async (request) => {
@@ -83,6 +84,27 @@ const receivingResponseBody = async (request, sender) => {
     // @ts-ignore
     store.getState().devTools[tabId]?.networks?.[recordToUpdate]?.response =
       request?.responseText;
+  }
+};
+
+export const getSelectiveDevtools = async () => {
+  const settings: any = await localstorage.get("settings");
+  const states = store.getState();
+
+  const { devTools, recording, initiatorTabId } = states;
+  const { instantReplay } = settings;
+
+  if (recording.mode === "currentTab") {
+    return {
+      [initiatorTabId]: devTools[initiatorTabId],
+    };
+  } else if (recording.mode === "fullScreen") {
+    return devTools;
+  } else if (instantReplay) {
+    // these Devtools need to be filtered
+    return devTools;
+  } else {
+    return {};
   }
 };
 

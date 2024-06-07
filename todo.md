@@ -26,11 +26,11 @@
 
 13. make a function for taking the devtools of limit duration if the recoding is not active. // Resolved
 
+14. Giving Selective devTools for tab recording , FullScreen , instant replay
+
 <!-- //remaining -->
 
-14. how to get the dev tools for each scenerio
-
-15. how to remove the Devtool in each scenerio
+15. Should we Delete devtools
 
 <!-- /\*\*
 
