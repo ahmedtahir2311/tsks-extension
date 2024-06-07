@@ -11,3 +11,7 @@
 5. if the Setting is Changed, then it must check for the Desired tab-url. // Resolved
 
 6. start instant-Recording and receiving Instant Events From Content-script. // Resolved
+
+7. events Should Be Stored if the time is not Passed,
+
+//free
