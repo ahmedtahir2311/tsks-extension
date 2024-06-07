@@ -88,6 +88,7 @@ export async function injectContentScript(tabId: number) {
   try {
     // Attempt to execute a small script to check if your content script is loaded
 
+    await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
     await chrome.scripting
       .executeScript({
         target: { tabId: tabId },
@@ -109,7 +110,6 @@ export async function injectContentScript(tabId: number) {
               "assets/content-script.ts-loader.js",
             ],
           });
-          registerOrUpdateContentScript();
 
           // chrome.scripting.executeScript(
           //   {
