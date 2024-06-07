@@ -19,4 +19,22 @@ export default defineManifest(async (env) => ({
   version: `${major}.${minor}.${patch}.${label}`,
   // semver is OK in "version_name"
   version_name: version,
+  content_scripts: [
+    {
+      matches: ["<all_urls>"],
+      js: ["src/content-scripts/crosscheck-devtools.ts"],
+      world: "MAIN",
+      run_at: "document_start",
+    },
+    {
+      matches: ["<all_urls>"],
+      js: ["src/content-scripts/content-script.ts"],
+      run_at: "document_end",
+    },
+    {
+      matches: ["<all_urls>"],
+      js: ["src/injected-ui/injected.content-script.tsx"],
+      run_at: "document_end",
+    },
+  ],
 }));

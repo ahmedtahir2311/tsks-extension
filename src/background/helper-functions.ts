@@ -48,10 +48,47 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   }
 };
 
+async function registerOrUpdateContentScript() {
+  try {
+    // Get the current list of registered content scripts
+    const scripts = await chrome.scripting.getRegisteredContentScripts();
+
+    const scriptId = "crosscheck-devtools-script";
+
+    // Check if our content script is already registered
+    const isScriptRegistered = scripts.some((script) => script.id === scriptId);
+
+    // Define the content script details
+    const contentScriptDetails = {
+      id: scriptId,
+      js: ["assets/crosscheck-devtools.js"],
+      persistAcrossSessions: false,
+      matches: ["<all_urls>"],
+      world: "MAIN",
+      runAt: "document_start",
+    };
+
+    if (isScriptRegistered) {
+      // Update the existing content script
+      // @ts-ignore
+      await chrome.scripting.updateContentScripts([contentScriptDetails]);
+      console.log("Content script updated successfully");
+    } else {
+      // Register the content script
+      // @ts-ignore
+      await chrome.scripting.registerContentScripts([contentScriptDetails]);
+      console.log("Content script registered successfully");
+    }
+  } catch (err) {
+    console.warn("Unexpected error", err);
+  }
+}
+
 export async function injectContentScript(tabId: number) {
   try {
     // Attempt to execute a small script to check if your content script is loaded
 
+    await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
     await chrome.scripting
       .executeScript({
         target: { tabId: tabId },
@@ -73,6 +110,17 @@ export async function injectContentScript(tabId: number) {
               "assets/content-script.ts-loader.js",
             ],
           });
+
+          // chrome.scripting.executeScript(
+          //   {
+          //     target: { tabId: tabId },
+          //     files: ["assets/crosscheck-devtools.js"],
+          //     world: "MAIN", // MAIN to access the window object
+          //   },
+          //   () => {
+          //     console.log("injection in MAIN world");
+          //   }
+          // );
         }
       })
       .catch((error) => {
