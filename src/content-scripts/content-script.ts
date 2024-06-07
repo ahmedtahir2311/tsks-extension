@@ -31,11 +31,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   } else if (message.action === "stopDevtoolsCapture") {
     unCaptureDevtools(message);
   } else if (message.action === "startInstantRecording") {
-    console.log("i am Getting message to start Instant Record");
-    // handleReplayRecording();
+    handleReplayRecording();
   } else if (message.action === "stopInstantRecording") {
-    console.log("i am Getting message to stop Instant Record");
-    // handleStopReplayRecording();
+    handleStopReplayRecording();
   }
 });
 
@@ -62,6 +60,7 @@ const unCaptureDevtools = (message) => {
 };
 
 const handleReplayRecording = () => {
+  if (stopFunction) return;
   stopFunction = record({
     emit: (event) => {
       contentScriptPort.postMessage({
@@ -77,6 +76,8 @@ const handleReplayRecording = () => {
 };
 
 const handleStopReplayRecording = () => {
+  if (!stopFunction) return;
+
   stopFunction && stopFunction();
   stopFunction = null;
 };

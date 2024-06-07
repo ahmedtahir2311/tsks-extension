@@ -6,6 +6,8 @@
 
 //instant Reply
 
-4. check on page refresh or page active for Instant Replay.
+4. check on page refresh or page active for Instant Replay. // Resolved
 
-5. if the Setting is Changed, then it must check for the Desired tab-url
+5. if the Setting is Changed, then it must check for the Desired tab-url. // Resolved
+
+6. start instant-Recording and receiving Instant Events From Content-script. // Resolved
