@@ -1,11 +1,12 @@
 //check if the tab is allowed for instantReplay
 
 import localStorage from "../../utils/localstorage";
-import {
+import instantReplay, {
   startInstantReplay,
   stopInstantRecording,
 } from "../services/instant-replay";
 
+//boolean if the instant Replay is Allow for a url
 const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
   try {
     const settings: any = await localStorage.get("settings");
@@ -42,9 +43,7 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
       currentTab.url
     );
     if (!isInstantReplay) {
-      console.log("i should Not Start Instant Replay as setting is OFF");
       await stopInstantRecording(tabId);
-
       return false;
     } else {
       return await startInstantReplay(tabId);
@@ -55,4 +54,19 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
   }
 };
 
-export { shouldStartInstantReplay };
+//on changing the Extension Settings
+const checkInstantRecordOnSettingUpdate = async () => {
+  try {
+    const query = { active: true, currentWindow: true };
+    chrome.tabs.query(query, (tabs) => {
+      const activeTabId = tabs[0].id;
+      shouldStartInstantReplay(activeTabId);
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+
+export { shouldStartInstantReplay, checkInstantRecordOnSettingUpdate };

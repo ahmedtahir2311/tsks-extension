@@ -60,8 +60,8 @@ const showInstantReplay = async () => {
   return resp;
 };
 const handleStartInstantReplay = async () => {
-  // const resp = await query.get("startInstantReplay");
-  // return resp;
+  const resp = await query.get("checkForInstantRecord");
+  return resp;
 };
 
 const screenshotCropped = async (data) => {
