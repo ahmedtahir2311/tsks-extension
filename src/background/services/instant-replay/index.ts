@@ -25,8 +25,12 @@ export const stopInstantRecording = async (tabId) => {
   }
 };
 
-const recordInstantReplayEvent = (request, sender) => {
-  store.dispatch(recordNewEvent(request.event, sender.tab.id));
+const recordInstantReplayEvent = async (request, sender) => {
+  const settings: any = await localStorage.get("settings");
+
+  const { replayDuration } = settings;
+
+  store.dispatch(recordNewEvent(request.event, sender.tab.id, replayDuration));
 };
 
 export const showInstantReplay = async () => {

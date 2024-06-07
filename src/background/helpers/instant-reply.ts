@@ -69,4 +69,23 @@ const checkInstantRecordOnSettingUpdate = async () => {
   }
 };
 
-export { shouldStartInstantReplay, checkInstantRecordOnSettingUpdate };
+const filterOldEvents = (data, duration = 5) => {
+  try {
+    const now = Date.now();
+    const maxRecordingTime = duration * 60 * 1000;
+    const updatedEvents =
+      data?.filter((event) => {
+        return event?.timestamp && now - event.timestamp <= maxRecordingTime; // Hard coded 5 minutes limit
+      }) || [];
+    return updatedEvents;
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+};
+
+export {
+  shouldStartInstantReplay,
+  checkInstantRecordOnSettingUpdate,
+  filterOldEvents,
+};

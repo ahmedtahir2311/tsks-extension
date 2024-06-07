@@ -1,3 +1,4 @@
+import { filterOldEvents } from "../background/helpers/instant-reply";
 import {
   RECORD_NEW_EVENT,
   DEVTOOL_ACTIONS,
@@ -72,11 +73,10 @@ function appReducer(state = initialState, action) {
       };
 
     case RECORD_NEW_EVENT:
-      const now = Date.now();
-      const updatedEvents =
-        state.instantReplays?.[action.payload.tabId]?.filter((event) => {
-          return event?.timestamp && now - event.timestamp <= 300000; // Hard coded 5 minutes limit
-        }) || [];
+      const updatedEvents = filterOldEvents(
+        state.instantReplays?.[action.payload.tabId],
+        action.payload.duration
+      );
 
       return {
         ...state,
@@ -97,6 +97,7 @@ function appReducer(state = initialState, action) {
         ...state,
         initiatorTabId: action.payload,
       };
+
     case SET_DELAY_TYPE:
       return {
         ...state,
@@ -249,6 +250,7 @@ function appReducer(state = initialState, action) {
         ...state,
         devTools: {},
       };
+
     case DEVTOOL_ACTIONS:
       return {
         ...state,
@@ -263,6 +265,7 @@ function appReducer(state = initialState, action) {
           },
         },
       };
+
     case DEVTOOL_CONSOLES:
       return {
         ...state,
@@ -277,6 +280,7 @@ function appReducer(state = initialState, action) {
           },
         },
       };
+
     case DEVTOOL_NETWORKS:
       return {
         ...state,

@@ -118,13 +118,13 @@ export const addCommentFile = (files) => {
   };
 };
 
-export const recordNewEvent = (event, tabId) => {
-  console.log("receive-instant-event");
+export const recordNewEvent = (event, tabId, duration: 5) => {
   return {
     type: RECORD_NEW_EVENT,
     payload: {
       event,
       tabId,
+      duration,
     },
   };
 };
