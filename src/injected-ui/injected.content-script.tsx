@@ -84,7 +84,6 @@ style.textContent = `
      
     `;
 rootElement.appendChild(style);
-console.log("Injected UI Script Injected ");
 
 createRoot(rootElement).render(
   <React.StrictMode>

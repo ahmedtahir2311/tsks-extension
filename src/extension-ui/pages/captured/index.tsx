@@ -23,10 +23,18 @@ const CapturedUI = () => {
 
   if (!captureType) return null;
 
+  console.log({
+    captureType,
+    captured,
+    discardCapture,
+    handleSubmit,
+    isSubmitting,
+  });
+
   return (
     <div className={style.main}>
       {captureType === "Screenshot" ? (
-        <CapturedImage imageURL={captured.source} />
+        <CapturedImage imageURL={captured.source} type={captured.type} />
       ) : (
         <CapturedVideo videoURL={captured.source} />
       )}
