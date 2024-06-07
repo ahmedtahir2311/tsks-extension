@@ -1,6 +1,8 @@
 //check if the tab is allowed for instantReplay
 
+import store from "../../store/store";
 import localStorage from "../../utils/localstorage";
+import { startDevtoolsCapture, stopDevtoolsCapture } from "../scripts";
 import instantReplay, {
   startInstantReplay,
   stopInstantRecording,
@@ -38,14 +40,20 @@ const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
 const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
   try {
     const currentTab = await chrome.tabs.get(tabId);
+    const state = store.getState();
+
+    const { recording } = state;
 
     const isInstantReplay: boolean = await shouldInstantReplayRecord(
       currentTab.url
     );
+
     if (!isInstantReplay) {
       await stopInstantRecording(tabId);
+      if (!recording.isRecording) stopDevtoolsCapture(tabId); // if recording is happening then not to do it
       return false;
     } else {
+      startDevtoolsCapture(tabId, true);
       return await startInstantReplay(tabId);
     }
   } catch (error) {
@@ -85,6 +93,7 @@ const filterOldEvents = (data, duration = 5) => {
 };
 
 export {
+  shouldInstantReplayRecord,
   shouldStartInstantReplay,
   checkInstantRecordOnSettingUpdate,
   filterOldEvents,

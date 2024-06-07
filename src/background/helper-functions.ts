@@ -1,7 +1,10 @@
 import { NO_GO_SITES } from "../constants/secrets";
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
-import { shouldStartInstantReplay } from "./helpers/instant-reply";
+import {
+  shouldInstantReplayRecord,
+  shouldStartInstantReplay,
+} from "./helpers/instant-reply";
 import { stopDevtoolsCapture } from "./scripts";
 import { receivingRequest } from "./services/devtools";
 
@@ -304,18 +307,66 @@ export const getInitialExtensionState = async () => {
   }
 };
 
-export const shouldRecordDevTools = (tabId) => {
-  if (
-    store.getState().recording.isRecording &&
-    store.getState().recording.mode === "currentTab"
-  ) {
-    if (store.getState().initiatorTabId === tabId) return true;
-  } else if (
-    store.getState().recording.isRecording &&
-    store.getState().recording.mode === "fullScreen"
-  ) {
+export const shouldRecordDevTools = async (tabId) => {
+  const currentTab = await chrome.tabs.get(tabId);
+
+  const settings: any = await localStorage.get("settings");
+  const state = store.getState();
+
+  const { devtoolsRecording } = settings;
+
+  const { recording, initiatorTabId } = state;
+
+  const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+
+  //case 1 if Devtools Recording is not on
+  if (!devtoolsRecording) {
+    return false;
+  }
+  // case 2 if Devtools recording is on && recording is on
+  else if (recording.isRecording) {
+    if (recording.mode === "currentTab" && initiatorTabId === currentTab.id) {
+      return true;
+    } else if (recording.mode === "fullScreen") {
+      return true;
+    }
+  }
+
+  //case 3 if Devtools recording is On && instant Replay is On
+  else if (isInstantReplay) {
     return true;
-  } else {
+  }
+  //case 4 all other Scenarios is false
+  else {
     return false;
   }
 };
+
+//wrapper function for stopping devtools
+// export const shouldStopCaptureDevtools = async (tabId, callback = () => {}) => {
+//   const currentTab = await chrome.tabs.get(tabId);
+
+//   const settings: any = await localStorage.get("settings");
+//   const state = store.getState();
+
+//   const { instantReplay, devtoolsRecording } = settings;
+
+//   const { recording, initiatorTabId } = state;
+
+//   const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+
+//  if(!devtoolsRecording){
+//   callback && callback()
+//   return true
+//  }else if(!recording.isRecording && !instantReplay ){
+
+//   callback && callback()
+//   return true
+
+//  }else if(recording.isRecording && !instantReplay ){
+//   callback && callback()
+//   return true
+//  }
+//  else if ( recording.isRecording )
+
+// };

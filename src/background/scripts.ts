@@ -8,6 +8,8 @@ import {
   shouldRecordDevTools,
   updateRequestHeaders,
 } from "./helper-functions";
+import { shouldInstantReplayRecord } from "./helpers/instant-reply";
+import instantReplay from "./services/instant-replay";
 
 let networkListeners = {};
 
@@ -16,7 +18,8 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
 
   const recordDevTools = settings?.devtoolsRecording;
 
-  if (isInitialRecording || !store.getState().recording.isRecording) {
+  // @ts-ignore
+  if (!networkListeners?.onBeforeRequestListener) {
     //TODO:  will override by function that will check for the if recording should be stopped or not
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
@@ -27,15 +30,19 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   });
 }
 
-export async function stopDevtoolsCapture(tabId) {
-  const settings: any = await localStorage.get("settings");
-  const recordDevTools = settings.devtoolsRecording;
-  recordDevTools && removeNetworkRequestListeners(networkListeners);
+export async function stopDevtoolsCapture(tabId, confirmed = false) {
+  const currentTab = await chrome.tabs.get(tabId);
+  const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+  if (confirmed || !isInstantReplay) {
+    const settings: any = await localStorage.get("settings");
+    const recordDevTools = settings.devtoolsRecording;
+    recordDevTools && removeNetworkRequestListeners(networkListeners);
 
-  chrome.tabs.sendMessage(tabId, {
-    action: "stopDevtoolsCapture",
-    recordDevTools,
-  });
+    chrome.tabs.sendMessage(tabId, {
+      action: "stopDevtoolsCapture",
+      recordDevTools,
+    });
+  }
 }
 
 export const captureNetworkRequests = () => {
@@ -47,10 +54,10 @@ export const captureNetworkRequests = () => {
     onCompletedListener: null,
   };
 
-  listeners.onBeforeRequestListener = (requestDetails) => {
-    if (
-      shouldRecordDevTools(requestDetails.tabId) // it should check for initiator ID in case of
-    ) {
+  listeners.onBeforeRequestListener = async (requestDetails) => {
+    const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+
+    if (shouldRecord) {
       const { tabId } = requestDetails;
       requestDetails.startTime = new Date().getTime();
 
@@ -64,10 +71,10 @@ export const captureNetworkRequests = () => {
     }
   };
 
-  listeners.onBeforeSendHeadersListener = (requestDetails) => {
-    if (
-      shouldRecordDevTools(requestDetails.tabId) // it should check for initiator ID in case of
-    ) {
+  listeners.onBeforeSendHeadersListener = async (requestDetails) => {
+    const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+
+    if (shouldRecord) {
       const { tabId } = requestDetails;
 
       if (tabId !== -1) {
@@ -77,8 +84,10 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onCompletedListener = async (responseDetails) => {
+    const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
+
     if (
-      shouldRecordDevTools(responseDetails.tabId) // it should check for initiator ID in case of
+      shouldRecord // it should check for initiator ID in case of
     ) {
       const { tabId } = responseDetails;
 
