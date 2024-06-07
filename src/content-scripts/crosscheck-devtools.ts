@@ -1,5 +1,3 @@
-console.log("i am devtool iam injected in Main World");
-
 import {
   startCapturingEvents,
   stopCapturingEvents,
@@ -32,12 +30,15 @@ window.addEventListener("message", (event) => {
 });
 
 function startDevtoolsCapture() {
+  console.log("Devtools Capturing Started");
+
   startCapturingEvents();
   startCapturingLogs();
   startCapturingNetworkRequests();
 }
 
 function stopDevtoolsCapture() {
+  console.log("Devtools Capturing Stopped");
   stopCapturingEvents();
   restoreConsole();
   restoreXHROpen();

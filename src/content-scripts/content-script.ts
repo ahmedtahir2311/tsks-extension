@@ -6,8 +6,6 @@
 
 import "../assets/injection-main.css";
 
-console.log("i am isolated ENV. i'm Content-script ");
-
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
 
