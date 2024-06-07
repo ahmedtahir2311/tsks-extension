@@ -6,6 +6,7 @@ import {
 } from "../../../store/actions";
 
 import store from "../../../store/store";
+import localStorage from "../../../utils/localstorage";
 
 export const receivingRequest = async (request) => {
   store.dispatch(
@@ -25,10 +26,13 @@ const scriptInjection = async (request, sender) => {
 };
 
 const consolingLogs = async (request, sender) => {
+  const settings: any = await localStorage.get("setting");
+  const duration = settings.replayDuration || 5;
   const timestamp = new Date().getTime();
   store.dispatch(
     setDevtoolConsoles({
       tabId: sender.tab.id,
+      duration,
       console: {
         createdAt: timestamp,
         data: request.args,
