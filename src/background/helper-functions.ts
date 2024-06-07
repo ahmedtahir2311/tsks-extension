@@ -53,14 +53,14 @@ async function registerOrUpdateContentScript() {
     // Get the current list of registered content scripts
     const scripts = await chrome.scripting.getRegisteredContentScripts();
 
+    const scriptId = "crosscheck-devtools-script";
+
     // Check if our content script is already registered
-    const isScriptRegistered = scripts.some(
-      (script) => script.id === "session-script"
-    );
+    const isScriptRegistered = scripts.some((script) => script.id === scriptId);
 
     // Define the content script details
     const contentScriptDetails = {
-      id: "session-script",
+      id: scriptId,
       js: ["assets/crosscheck-devtools.js"],
       persistAcrossSessions: false,
       matches: ["<all_urls>"],
