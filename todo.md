@@ -30,11 +30,11 @@
 
 15. Opening Related Model for instant Replay <!-- Resolved -->
 
+16. Submit the Data Accordingly <!-- Resolved -->
+
+17. Should we Delete devtools <!-- Resolved -->
+
 <!-- //remaining -->
-
-16. Submit the Data Accordingly
-
-17. Should we Delete devtools
 
 <!-- /\*\*
 

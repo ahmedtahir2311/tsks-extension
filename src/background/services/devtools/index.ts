@@ -103,32 +103,21 @@ export const getSelectiveDevtools = () => {
   } = states;
 
   if (extensionState === "captured") {
-    console.log("i am inside Capture", recording, initiatorTabId);
     if (captured.type === "currentTab") {
-      console.log("i am inside current Tab");
-
       return {
         [initiatorTabId]: devTools?.[initiatorTabId] || {},
       };
     } else if (captured.type === "fullScreen") {
-      console.log("i am inside Full Screen");
-
       return devTools;
     } else {
-      console.log("i am inside recording else");
-
       return {};
     }
   } else if (captured.type === "instantReplay") {
-    console.log("i am inside inside instant ");
-
     // these Devtools need to be filtered
     return {
       [instantInitiatorTabId]: devTools?.[instantInitiatorTabId] || {},
     };
   } else {
-    console.log("i am inside inside else ");
-
     return {};
   }
 };

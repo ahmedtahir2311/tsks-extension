@@ -24,6 +24,7 @@ import {
   SET_INSTANT_INITIATOR_TAB_ID,
   FINISH_INSTANT_REPLAY,
   SET_INSTANT_TIMES,
+  UPDATE_DEVTOOLS,
 } from "./actions";
 
 const initialState = {
@@ -336,6 +337,12 @@ function appReducer(state = initialState, action) {
             networks: updatedNetworks,
           },
         },
+      };
+
+    case UPDATE_DEVTOOLS:
+      return {
+        ...state,
+        devTools: action.payload,
       };
 
     default:

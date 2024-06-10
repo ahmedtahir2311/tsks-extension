@@ -73,7 +73,6 @@ export const createCheck = async (request, sender) => {
       //todo: what should i do if  after Creating Check
       await clearSelectionDevtools();
       store.dispatch(discardRecording());
-      //
 
       chrome.scripting.executeScript({
         target: { tabId: sender.tab?.id || states.initiatorTabId },
@@ -88,7 +87,6 @@ export const createCheck = async (request, sender) => {
         args: [responseData?.link],
       });
 
-      console.log(store.getState());
       //   //todo: with off-screen
       //   // await ensureOffscreenDocument(
       //   //   () => {
@@ -108,14 +106,14 @@ export const createCheck = async (request, sender) => {
       //   //   }
       //   // );
 
-      //   if (settings?.openInNewTab)
-      //     chrome.tabs.create({ url: responseData?.link, active: false });
-      //   return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
-      // } else {
-      //   const errorMessage: any =
-      //     Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      //   console.error("Error:", errorMessage);
-      //   return { error: errorMessage };
+      if (settings?.openInNewTab)
+        chrome.tabs.create({ url: responseData?.link, active: false });
+      return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
+    } else {
+      const errorMessage: any =
+        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+      console.error("Error:", errorMessage);
+      return { error: errorMessage };
     }
   } catch (error) {
     console.error(error);
