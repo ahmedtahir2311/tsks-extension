@@ -55,7 +55,6 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
       return false;
     } else {
       if (tabId && tabId !== -1) {
-        console.log(tabId);
         //should Set instant-replay-initiator tabId
         setInstantInitiatorTab(tabId);
         startDevtoolsCapture(tabId, true);

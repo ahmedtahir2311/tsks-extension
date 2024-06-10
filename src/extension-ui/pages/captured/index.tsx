@@ -23,14 +23,6 @@ const CapturedUI = () => {
 
   if (!captureType) return null;
 
-  console.log({
-    captureType,
-    captured,
-    discardCapture,
-    handleSubmit,
-    isSubmitting,
-  });
-
   return (
     <div className={style.main}>
       {captureType === "Screenshot" ? (

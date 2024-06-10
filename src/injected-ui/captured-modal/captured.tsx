@@ -29,8 +29,6 @@ function CapturedModal(props) {
     }
   };
 
-  console.log({ captureType, captured });
-
   return (
     <div className='crosscheck-modal' style={{ position: "relative" }}>
       <Modal

@@ -17,7 +17,6 @@ export default async function (tabId, changeInfo, tab) {
   // todo: check would be made to see if instant replay is on and user has added the website in URL
   const shouldRecord = await shouldRecordDevTools(tabId);
   if (shouldRecord) {
-    console.log("onUpdate", shouldRecord);
     !store.getState().recording.isPaused && startDevtoolsCapture(tabId);
   }
   if (
