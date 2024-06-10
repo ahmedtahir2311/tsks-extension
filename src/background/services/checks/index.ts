@@ -11,24 +11,8 @@ export const createCheck = async (request, sender) => {
     const generalInfo: any = states.captured.deviceInfo;
 
     const settings: any = (await localStorage.get("settings")) || {};
-    const {
-      // tabs = [],
-    } = states;
-    // const recordDevTools = settings.devtoolsRecording;
 
-    const devtools = getSelectiveDevtools();
-
-    // if (recordDevTools) {
-    //   for (const tab of tabs) {
-    //     if (tab && devtools[tab?.tabId]) {
-    //       if (!devtools?.[tab?.tabId]?.tabInfo) {
-    //         devtools[tab.tabId].tabInfo = [];
-    //       }
-
-    //       devtools?.[tab?.tabId] && devtools?.[tab?.tabId]?.tabInfo?.push(tab);
-    //     }
-    //   }
-    // }
+    const devtools = await getSelectiveDevtools();
 
     const location = await getLocation();
     const token = await localStorage.get("accessToken");
@@ -77,57 +61,59 @@ export const createCheck = async (request, sender) => {
         100;
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-      method: "POST",
-      body: JSON.stringify(body),
-      headers: headers,
-    });
-    const responseData = await res.json();
+    console.log(body);
 
-    if (res.ok) {
-      store.dispatch(discardRecording());
-      store.dispatch(clearDevtools());
+    // const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+    //   method: "POST",
+    //   body: JSON.stringify(body),
+    //   headers: headers,
+    // });
+    // const responseData = await res.json();
 
-      chrome.scripting.executeScript({
-        target: { tabId: sender.tab?.id || states.initiatorTabId },
-        func: (link) => {
-          navigator.clipboard
-            .writeText(link)
-            .then(function () {})
-            .catch(function (error) {
-              console.error("Error copying text to clipboard: ", error);
-            });
-        },
-        args: [responseData?.link],
-      });
+    // if (res.ok) {
+    //   store.dispatch(discardRecording());
+    //   store.dispatch(clearDevtools());
 
-      //todo: with off-screen
-      // await ensureOffscreenDocument(
-      //   () => {
-      //     chrome.runtime
-      //       .sendMessage({
-      //         type: "copy-to-clipboard",
-      //         target: "offscreen",
-      //         data: responseData?.link,
-      //       })
-      //       .then((res) => {
+    //   chrome.scripting.executeScript({
+    //     target: { tabId: sender.tab?.id || states.initiatorTabId },
+    //     func: (link) => {
+    //       navigator.clipboard
+    //         .writeText(link)
+    //         .then(function () {})
+    //         .catch(function (error) {
+    //           console.error("Error copying text to clipboard: ", error);
+    //         });
+    //     },
+    //     args: [responseData?.link],
+    //   });
 
-      //       });
-      //   },
-      //   {
-      //     reasons: [chrome.offscreen.Reason.CLIPBOARD],
-      //     justification: "Clipboard access to Copy to Clipboard",
-      //   }
-      // );
-      if (settings?.openInNewTab)
-        chrome.tabs.create({ url: responseData?.link, active: false });
-      return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
-    } else {
-      const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      console.error("Error:", errorMessage);
-      return { error: errorMessage };
-    }
+    //   //todo: with off-screen
+    //   // await ensureOffscreenDocument(
+    //   //   () => {
+    //   //     chrome.runtime
+    //   //       .sendMessage({
+    //   //         type: "copy-to-clipboard",
+    //   //         target: "offscreen",
+    //   //         data: responseData?.link,
+    //   //       })
+    //   //       .then((res) => {
+
+    //   //       });
+    //   //   },
+    //   //   {
+    //   //     reasons: [chrome.offscreen.Reason.CLIPBOARD],
+    //   //     justification: "Clipboard access to Copy to Clipboard",
+    //   //   }
+    //   // );
+    //   if (settings?.openInNewTab)
+    //     chrome.tabs.create({ url: responseData?.link, active: false });
+    //   return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
+    // } else {
+    //   const errorMessage: any =
+    //     Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+    //   console.error("Error:", errorMessage);
+    //   return { error: errorMessage };
+    // }
   } catch (error) {
     console.error(error);
     return { error: error.message };

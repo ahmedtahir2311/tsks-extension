@@ -91,15 +91,19 @@ export const getSelectiveDevtools = async () => {
   const settings: any = await localstorage.get("settings");
   const states = store.getState();
 
-  const { devTools, recording, initiatorTabId } = states;
+  const { devTools, recording, initiatorTabId, extensionState } = states;
   const { instantReplay } = settings;
 
-  if (recording.mode === "currentTab") {
-    return {
-      [initiatorTabId]: devTools[initiatorTabId],
-    };
-  } else if (recording.mode === "fullScreen") {
-    return devTools;
+  if (extensionState === "captured") {
+    if (recording.mode === "currentTab") {
+      return {
+        [initiatorTabId]: devTools[initiatorTabId],
+      };
+    } else if (recording.mode === "fullScreen") {
+      return devTools;
+    } else {
+      return {};
+    }
   } else if (instantReplay) {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     const currentTab = tabs[0];

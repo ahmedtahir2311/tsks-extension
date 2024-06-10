@@ -355,6 +355,7 @@
         position: absolute;
         right: -16px;
         top: -16px;
+        display: flex;
         svg {
           transition: transform 0.3s ease;
         }
