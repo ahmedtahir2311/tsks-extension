@@ -3,7 +3,7 @@ import { clearDevtools, discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
 import { getLocation } from "../../helper-functions";
-import { getSelectiveDevtools } from "../devtools";
+import { clearSelectionDevtools, getSelectiveDevtools } from "../devtools";
 
 export const createCheck = async (request, sender) => {
   try {
@@ -12,7 +12,7 @@ export const createCheck = async (request, sender) => {
 
     const settings: any = (await localStorage.get("settings")) || {};
 
-    const devtools = await getSelectiveDevtools();
+    const devtools = getSelectiveDevtools();
 
     const location = await getLocation();
     const token = await localStorage.get("accessToken");
@@ -47,7 +47,8 @@ export const createCheck = async (request, sender) => {
 
     if (
       states.captured.type === "currentTab" ||
-      states.captured.type === "fullScreen"
+      states.captured.type === "fullScreen" ||
+      states.captured.type === "instantReplay"
     ) {
       body.duration = states.recording.duration; // Note: it can not be calculated in background.js as we do not have initial seconds
       body.recStartTime = states.recording.startTime;
@@ -61,59 +62,61 @@ export const createCheck = async (request, sender) => {
         100;
     }
 
-    console.log(body);
+    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: headers,
+    });
+    const responseData = await res.json();
 
-    // const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-    //   method: "POST",
-    //   body: JSON.stringify(body),
-    //   headers: headers,
-    // });
-    // const responseData = await res.json();
+    if (res.ok) {
+      //todo: what should i do if  after Creating Check
+      await clearSelectionDevtools();
+      store.dispatch(discardRecording());
+      //
 
-    // if (res.ok) {
-    //   store.dispatch(discardRecording());
-    //   store.dispatch(clearDevtools());
+      chrome.scripting.executeScript({
+        target: { tabId: sender.tab?.id || states.initiatorTabId },
+        func: (link) => {
+          navigator.clipboard
+            .writeText(link)
+            .then(function () {})
+            .catch(function (error) {
+              console.error("Error copying text to clipboard: ", error);
+            });
+        },
+        args: [responseData?.link],
+      });
 
-    //   chrome.scripting.executeScript({
-    //     target: { tabId: sender.tab?.id || states.initiatorTabId },
-    //     func: (link) => {
-    //       navigator.clipboard
-    //         .writeText(link)
-    //         .then(function () {})
-    //         .catch(function (error) {
-    //           console.error("Error copying text to clipboard: ", error);
-    //         });
-    //     },
-    //     args: [responseData?.link],
-    //   });
+      console.log(store.getState());
+      //   //todo: with off-screen
+      //   // await ensureOffscreenDocument(
+      //   //   () => {
+      //   //     chrome.runtime
+      //   //       .sendMessage({
+      //   //         type: "copy-to-clipboard",
+      //   //         target: "offscreen",
+      //   //         data: responseData?.link,
+      //   //       })
+      //   //       .then((res) => {
 
-    //   //todo: with off-screen
-    //   // await ensureOffscreenDocument(
-    //   //   () => {
-    //   //     chrome.runtime
-    //   //       .sendMessage({
-    //   //         type: "copy-to-clipboard",
-    //   //         target: "offscreen",
-    //   //         data: responseData?.link,
-    //   //       })
-    //   //       .then((res) => {
+      //   //       });
+      //   //   },
+      //   //   {
+      //   //     reasons: [chrome.offscreen.Reason.CLIPBOARD],
+      //   //     justification: "Clipboard access to Copy to Clipboard",
+      //   //   }
+      //   // );
 
-    //   //       });
-    //   //   },
-    //   //   {
-    //   //     reasons: [chrome.offscreen.Reason.CLIPBOARD],
-    //   //     justification: "Clipboard access to Copy to Clipboard",
-    //   //   }
-    //   // );
-    //   if (settings?.openInNewTab)
-    //     chrome.tabs.create({ url: responseData?.link, active: false });
-    //   return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
-    // } else {
-    //   const errorMessage: any =
-    //     Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-    //   console.error("Error:", errorMessage);
-    //   return { error: errorMessage };
-    // }
+      //   if (settings?.openInNewTab)
+      //     chrome.tabs.create({ url: responseData?.link, active: false });
+      //   return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
+      // } else {
+      //   const errorMessage: any =
+      //     Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+      //   console.error("Error:", errorMessage);
+      //   return { error: errorMessage };
+    }
   } catch (error) {
     console.error(error);
     return { error: error.message };

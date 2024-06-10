@@ -23,6 +23,8 @@ export const DISCARD_RECORDING = "DISCARD_RECORDING";
 export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
 export const AUDIO_ENABLE = "AUDIO_ENABLE";
 export const FINISH_INSTANT_REPLAY = "FINISH_INSTANT_REPLAY";
+export const SET_INSTANT_TIMES = "SET_INSTANT_TIMES";
+export const UPDATE_DEVTOOLS = "UPDATE_DEVTOOLS";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -155,6 +157,13 @@ export const setDevtoolsNetworks = (payload) => {
 export const clearDevtools = () => {
   return { type: CLEAR_DEVTOOLS };
 };
+export const instantStartEndTime = ({ startTime, endTime }) => {
+  return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
+};
+export const updateDevtools = (payload) => {
+  console.log(payload);
+  return { type: UPDATE_DEVTOOLS, payload };
+};
 
 export const actionsForReact = {
   updateImage,
@@ -162,4 +171,5 @@ export const actionsForReact = {
   addCommentFile,
   addCommentText,
   setTrimValues,
+  instantStartEndTime,
 };

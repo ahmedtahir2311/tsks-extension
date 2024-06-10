@@ -44,6 +44,7 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
     tabRequests[indexToUpdate] = {
       ...tabRequests[indexToUpdate],
       ...responseDetails,
+      tabURL: tabRequests[indexToUpdate].initiator,
       createdAt: timestamp,
       endTime: new Date().getTime(),
     };

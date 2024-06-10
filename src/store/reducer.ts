@@ -23,6 +23,7 @@ import {
   AUDIO_ENABLE,
   SET_INSTANT_INITIATOR_TAB_ID,
   FINISH_INSTANT_REPLAY,
+  SET_INSTANT_TIMES,
 } from "./actions";
 
 const initialState = {
@@ -182,6 +183,7 @@ function appReducer(state = initialState, action) {
           },
         },
       };
+
     case FINISH_INSTANT_REPLAY:
       return {
         ...state,
@@ -193,6 +195,16 @@ function appReducer(state = initialState, action) {
             text: "",
             files: [],
           },
+        },
+      };
+
+    case SET_INSTANT_TIMES:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          startTime: action.payload.startTime,
+          endTime: action.payload.endTime,
         },
       };
 

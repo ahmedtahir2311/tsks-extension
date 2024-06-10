@@ -10,6 +10,7 @@ import PauseIcon from "../../assets/icons/pause-icon";
 import Trimmer from "../../components/trimmer";
 import { getGeneralInfo } from "../../utils/device-info";
 import { toast } from "react-toastify";
+import { reduxStore } from "../../utils/redux-store.util";
 
 function VideoUI({ events }) {
   const playerRef = useRef(null);
@@ -50,6 +51,10 @@ function VideoUI({ events }) {
       const metaData = rrwebPlayerInstance.current.getMetaData();
       setDuration(metaData.totalTime / 1000);
       setInitialDuration(metaData.totalTime / 1000);
+      reduxStore.dispatch({
+        type: "instantStartEndTime",
+        payload: { startTime: metaData.startTime, endTime: metaData.endTime },
+      });
     }
     return () => {
       if (rrwebPlayerInstance.current) {

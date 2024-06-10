@@ -15,12 +15,14 @@ function sendLog(type, args) {
       return `Error serializing argument: ${error.message}`;
     }
   });
+  const tabURL = window.location.href;
 
   postMessage(
     {
       type,
       action: "consolingLogs",
       args: clonedArgs,
+      tabURL,
     },
     "*"
   );

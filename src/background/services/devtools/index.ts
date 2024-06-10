@@ -3,6 +3,8 @@ import {
   setDevtoolsActions,
   setDevtoolConsoles,
   setDevtoolsNetworks,
+  clearDevtools,
+  updateDevtools,
 } from "../../../store/actions";
 
 import store from "../../../store/store";
@@ -42,6 +44,7 @@ const consolingLogs = async (request, sender) => {
       tabId: sender.tab.id,
       duration,
       console: {
+        tabURL: request.tabURL,
         createdAt: timestamp,
         data: request.args,
         type: request.type,
@@ -87,32 +90,107 @@ const receivingResponseBody = async (request, sender) => {
   }
 };
 
-export const getSelectiveDevtools = async () => {
-  const settings: any = await localstorage.get("settings");
+export const getSelectiveDevtools = () => {
   const states = store.getState();
 
-  const { devTools, recording, initiatorTabId, extensionState } = states;
-  const { instantReplay } = settings;
+  const {
+    devTools,
+    recording,
+    initiatorTabId,
+    extensionState,
+    captured,
+    instantInitiatorTabId,
+  } = states;
 
   if (extensionState === "captured") {
-    if (recording.mode === "currentTab") {
+    console.log("i am inside Capture", recording, initiatorTabId);
+    if (captured.type === "currentTab") {
+      console.log("i am inside current Tab");
+
       return {
-        [initiatorTabId]: devTools[initiatorTabId],
+        [initiatorTabId]: devTools?.[initiatorTabId] || {},
       };
-    } else if (recording.mode === "fullScreen") {
+    } else if (captured.type === "fullScreen") {
+      console.log("i am inside Full Screen");
+
       return devTools;
     } else {
+      console.log("i am inside recording else");
+
       return {};
     }
-  } else if (instantReplay) {
-    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-    const currentTab = tabs[0];
+  } else if (captured.type === "instantReplay") {
+    console.log("i am inside inside instant ");
+
     // these Devtools need to be filtered
     return {
-      [currentTab.id]: devTools?.[currentTab.id] || {},
+      [instantInitiatorTabId]: devTools?.[instantInitiatorTabId] || {},
     };
   } else {
+    console.log("i am inside inside else ");
+
     return {};
+  }
+};
+
+export const clearSelectionDevtools = async () => {
+  const settings: any = await localStorage.get("settings");
+
+  const states = store.getState();
+
+  const {
+    devTools,
+    recording,
+    initiatorTabId,
+    extensionState,
+    captured,
+    instantInitiatorTabId,
+  } = states;
+
+  const { instantReplay, alwaysEnableUrls, replayDuration } = settings;
+
+  if (!instantReplay) {
+    store.dispatch(clearDevtools());
+  } else {
+    const whitelistedDomains = alwaysEnableUrls;
+    const instantReplayTime = replayDuration * 60 * 1000; // in minutes
+    const now = Date.now();
+    const filteredDevTools = Object.keys(devTools).reduce((acc, id) => {
+      const { actions, consoles, network } = devTools[id];
+
+      const filterItems = (items) => {
+        return items.filter((item) => {
+          const domain = item.tabURL;
+
+          if (!whitelistedDomains.some((url) => domain.startsWith(url))) {
+            return false;
+          }
+
+          const timeDifference = now - item.createdAt;
+          return timeDifference <= instantReplayTime;
+        });
+      };
+
+      const filteredActions = filterItems(actions);
+      const filteredConsoles = filterItems(consoles);
+      const filteredNetwork = filterItems(network);
+
+      if (
+        filteredActions.length ||
+        filteredConsoles.length ||
+        filteredNetwork.length
+      ) {
+        acc[id] = {
+          actions: filteredActions,
+          consoles: filteredConsoles,
+          network: filteredNetwork,
+        };
+      }
+
+      return acc;
+    }, {});
+
+    store.dispatch(updateDevtools(filteredDevTools));
   }
 };
 
