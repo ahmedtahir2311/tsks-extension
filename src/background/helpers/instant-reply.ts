@@ -7,6 +7,7 @@ import instantReplay, {
   startInstantReplay,
   stopInstantRecording,
 } from "../services/instant-replay";
+import { setInstantInitiatorTab } from "../services/meta/meta.services";
 
 //boolean if the instant Replay is Allow for a url
 const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
@@ -53,8 +54,16 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
       if (!recording.isRecording) stopDevtoolsCapture(tabId); // if recording is happening then not to do it
       return false;
     } else {
-      startDevtoolsCapture(tabId, true);
-      return await startInstantReplay(tabId);
+      if (tabId && tabId !== -1) {
+        console.log(tabId);
+        //should Set instant-replay-initiator tabId
+        setInstantInitiatorTab(tabId);
+        startDevtoolsCapture(tabId, true);
+        return await startInstantReplay(tabId);
+      } else {
+        console.warn("should Have a tabId  to Start Instant Replay ");
+        return false;
+      }
     }
   } catch (error) {
     console.error(error);

@@ -1,6 +1,11 @@
-import { recordNewEvent } from "../../../store/actions";
+import {
+  finishInstantReplay,
+  finishRecording,
+  recordNewEvent,
+} from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
+import { getGeneralInfo } from "../../helper-functions";
 
 export const startInstantReplay = async (tabId) => {
   try {
@@ -13,6 +18,7 @@ export const startInstantReplay = async (tabId) => {
     return false;
   }
 };
+
 export const stopInstantRecording = async (tabId) => {
   try {
     await chrome.tabs.sendMessage(tabId, {
@@ -34,26 +40,30 @@ const recordInstantReplayEvent = async (request, sender) => {
 };
 
 export const showInstantReplay = async () => {
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      const allEvents = store.getState().instantReplays[tabs[0].id];
-      const settings: any = (await localStorage.get("settings")) || {};
-      const now = Date.now();
-      const replayDuration = settings?.replayDuration;
-      const replayDurationEvents =
-        allEvents?.filter(
-          (event) =>
-            event?.timestamp &&
-            now - event.timestamp <= replayDuration * 60 * 1000
-        ) || [];
+  try {
+    const tabId = store.getState().instantInitiatorTabId;
+    const allEvents = store.getState().instantReplays?.[tabId] || [];
+    const devtools = store.getState().devTools;
 
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: "showInstantReplayPlayer",
-        data: replayDurationEvents,
-      });
-    }
-  );
+    const settings: any = (await localStorage.get("settings")) || {};
+    const now = Date.now();
+    const replayDuration = settings?.replayDuration;
+    const replayDurationEvents =
+      allEvents?.filter(
+        (event) =>
+          event?.timestamp &&
+          now - event.timestamp <= replayDuration * 60 * 1000
+      ) || [];
+
+    const deviceInfo = await getGeneralInfo(tabId);
+    //todo: should make a Scenerio to Display instant-repay Model
+    store.dispatch(finishInstantReplay(replayDurationEvents, deviceInfo));
+    chrome.tabs.sendMessage(tabId, {
+      action: "showInstantReplayPlayer",
+    });
+  } catch (error) {
+    console.error("No tab is Active ", error);
+  }
 };
 
 export default {

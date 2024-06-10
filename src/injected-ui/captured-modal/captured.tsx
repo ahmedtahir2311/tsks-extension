@@ -1,5 +1,6 @@
 import { Modal } from "../../components";
 import CapturedVideo from "./video.captured";
+import InstantReplay from "./instant-replay";
 
 import CapturedScreenshot from "./screenshot.captured";
 import useCaptured from "../../hooks/use-captured";
@@ -28,8 +29,10 @@ function CapturedModal(props) {
     }
   };
 
+  console.log({ captureType, captured });
+
   return (
-    <div className="crosscheck-modal" style={{ position: "relative" }}>
+    <div className='crosscheck-modal' style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -49,6 +52,10 @@ function CapturedModal(props) {
             source={captured?.source}
             onEditImage={onEditImage}
           />
+        )}
+
+        {captureType === "Instant Replay" && captured?.source && (
+          <InstantReplay events={JSON.parse(captured?.source)} />
         )}
       </Modal>
     </div>

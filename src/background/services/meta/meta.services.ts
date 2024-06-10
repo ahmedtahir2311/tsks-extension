@@ -1,4 +1,7 @@
-import { setInitiatorTabId } from "../../../store/actions";
+import {
+  setInitiatorInitiatorTabId,
+  setInitiatorTabId,
+} from "../../../store/actions";
 import store from "../../../store/store";
 import { getLocation } from "../../helper-functions";
 
@@ -12,6 +15,12 @@ export async function setInitiatorTab() {
 
   return activeTab?.id;
 }
+export async function setInstantInitiatorTab(tabId) {
+  store.dispatch(setInitiatorInitiatorTabId(tabId));
+
+  return tabId;
+}
+
 export async function getDeviceInfo() {
   try {
     const deviceInfo = store.getState().captured.deviceInfo;

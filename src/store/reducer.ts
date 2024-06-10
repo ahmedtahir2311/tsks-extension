@@ -21,6 +21,8 @@ import {
   DISCARD_RECORDING,
   SET_TRIM_VALUES,
   AUDIO_ENABLE,
+  SET_INSTANT_INITIATOR_TAB_ID,
+  FINISH_INSTANT_REPLAY,
 } from "./actions";
 
 const initialState = {
@@ -29,6 +31,7 @@ const initialState = {
   devTools: {},
 
   initiatorTabId: null,
+  instantInitiatorTabId: null,
   extensionState: "/", //capturing ,selecting ,  captured, , currentTab, fullScreen, fullPageScreenshot, selectedAreaScreenshot, loading, delay
   recording: {
     isRecording: false,
@@ -99,6 +102,12 @@ function appReducer(state = initialState, action) {
         initiatorTabId: action.payload,
       };
 
+    case SET_INSTANT_INITIATOR_TAB_ID:
+      return {
+        ...state,
+        instantInitiatorTabId: action.payload,
+      };
+
     case SET_DELAY_TYPE:
       return {
         ...state,
@@ -166,6 +175,19 @@ function appReducer(state = initialState, action) {
         captured: {
           source: action.payload.video,
           type: state.recording.mode,
+          deviceInfo: action.payload.deviceInfo,
+          comment: {
+            text: "",
+            files: [],
+          },
+        },
+      };
+    case FINISH_INSTANT_REPLAY:
+      return {
+        ...state,
+        captured: {
+          source: action.payload.source,
+          type: "instantReplay",
           deviceInfo: action.payload.deviceInfo,
           comment: {
             text: "",
@@ -254,6 +276,7 @@ function appReducer(state = initialState, action) {
 
     case DEVTOOL_ACTIONS:
       const updatedActions = filteredDevtools(
+        state,
         state.devTools?.[action.payload.tabId]?.actions,
         action.payload.duration || 5
       );
@@ -270,6 +293,7 @@ function appReducer(state = initialState, action) {
 
     case DEVTOOL_CONSOLES:
       const updatedConsoles = filteredDevtools(
+        state,
         state.devTools?.[action.payload.tabId]?.consoles,
         action.payload.duration || 5
       );
@@ -287,6 +311,7 @@ function appReducer(state = initialState, action) {
 
     case DEVTOOL_NETWORKS:
       const updatedNetworks = filteredDevtools(
+        state,
         action.payload.network,
         action.payload.duration || 5
       );

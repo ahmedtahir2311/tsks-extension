@@ -75,7 +75,7 @@ function CapturedVideo({ videoUrl }) {
             setIsPlaying(false);
           }}
         >
-          <source src={videoUrl} type="video/mp4" />
+          <source src={videoUrl} type='video/mp4' />
         </video>
       </div>
       <div style={{ marginTop: "10px" }}>
@@ -92,7 +92,7 @@ function CapturedVideo({ videoUrl }) {
             updateCurrentTime={(time) => {
               videoRef.current.currentTime = time;
             }}
-            type="video"
+            type='video'
           />
         </div>
       </div>

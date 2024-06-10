@@ -234,6 +234,14 @@
       cursor: pointer;
     }
   }
+
+  .instantVideoContainer {
+    @media (max-width: 980px) {
+      max-height: 500px;
+      min-height: 500px;
+    }
+  }
+
   .duration {
     color: #2a2c33;
     text-align: center;
@@ -915,22 +923,38 @@
   .rrwebPlayer {
     height: 100% !important;
     width: 100% !important;
+    overflow: hidden;
+    @media (max-width: 980px) {
+      height: 500px !important;
+    }
     div {
       width: 100% !important;
       height: 100% !important;
+      @media (max-width: 980px) {
+        height: 500px !important;
+      }
       div {
         width: 100% !important;
         height: 100% !important;
+        @media (max-width: 980px) {
+          height: 500px !important;
+        }
         div {
           width: 100% !important;
           height: 100% !important;
           transform: none !important;
+          @media (max-width: 980px) {
+            height: 500px !important;
+          }
           div {
             display: none !important;
           }
           iframe {
             width: 100% !important;
             height: 100% !important;
+            @media (max-width: 980px) {
+              height: 500px !important;
+            }
           }
         }
       }

@@ -8,29 +8,33 @@
 
 4. check on page refresh or page active for Instant Replay. // Resolved
 
-5. if the Setting is Changed, then it must check for the Desired tab-url. // Resolved
+5. if the Setting is Changed, then it must check for the Desired tab-url. <!-- //Resolved -->
 
-6. start instant-Recording and receiving Instant Events From Content-script. // Resolved
+6. start instant-Recording and receiving Instant Events From Content-script. <!-- //Resolved -->
 
-7. events Should Be Stored if the time is not Passed,// Resolved
+7. events Should Be Stored if the time is not Passed, <!-- //Resolved -->
 
-8. update the Record Devtools Function. // Resolved
+8. update the Record Devtools Function. <!-- //Resolved -->
 
-9. make a check for should stop recording. // Resolved
+9. make a check for should stop recording. <!-- //Resolved -->
 
-10. start capturing Devtools Along with video Recording. // Resolved
+10. start capturing Devtools Along with video Recording. <!-- //Resolved -->
 
-11. instant replay on one Tab and start recording ong same tab.// Resolved
+11. instant replay on one Tab and start recording ong same tab. <!-- //Resolved -->
 
-12. instant replay on one Tab and start recording on full screen check for the Other Tabs. dev tools, // Resolved
+12. instant replay on one Tab and start recording on full screen check for the Other Tabs. dev tools, <!-- //Resolved -->
 
-13. make a function for taking the devtools of limit duration if the recoding is not active. // Resolved
+13. make a function for storing the devtools of limit duration if the recoding is not active. <!-- //Resolved -->
 
-14. Giving Selective devTools for tab recording , FullScreen , instant replay
+14. Giving Selective devTools for tab recording , FullScreen , instant replay <!-- //Resolved -->
+
+15. Opening Related Model for instant Replay <!-- Resolved -->
 
 <!-- //remaining -->
 
-15. Should we Delete devtools
+16. Submit the Data Accordingly
+
+17. Should we Delete devtools
 
 <!-- /\*\*
 

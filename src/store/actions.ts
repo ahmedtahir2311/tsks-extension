@@ -7,6 +7,7 @@ export const DEVTOOL_ACTIONS = "DEVTOOL_ACTIONS";
 export const DEVTOOL_NETWORKS = "DEVTOOL_NETWORKS";
 export const CLEAR_DEVTOOLS = "CLEAR_DEVTOOLS";
 export const SET_INITIATOR_TAB_ID = "SET_INITIATOR_TAB_ID";
+export const SET_INSTANT_INITIATOR_TAB_ID = "SET_INSTANT_INITIATOR_TAB_ID";
 export const START_RECORDING = "START_RECORDING";
 export const TOGGLE_RECORDING = "TOGGLE_RECORDING";
 export const TOGGLE_MIC = "TOGGLE_MIC";
@@ -21,11 +22,18 @@ export const INITIAL_STATE = "INITIAL_STATE";
 export const DISCARD_RECORDING = "DISCARD_RECORDING";
 export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
 export const AUDIO_ENABLE = "AUDIO_ENABLE";
+export const FINISH_INSTANT_REPLAY = "FINISH_INSTANT_REPLAY";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
   payload: id,
 });
+
+export const setInitiatorInitiatorTabId = (id) => ({
+  type: SET_INSTANT_INITIATOR_TAB_ID,
+  payload: id,
+});
+
 export const setDelayAndType = (payload) => ({
   type: SET_DELAY_TYPE,
   payload: payload,
@@ -61,6 +69,12 @@ export const finishRecording = (video, deviceInfo) => {
   return {
     type: FINISH_RECORDING,
     payload: { video, deviceInfo },
+  };
+};
+export const finishInstantReplay = (source, deviceInfo) => {
+  return {
+    type: FINISH_INSTANT_REPLAY,
+    payload: { source: JSON.stringify(source), deviceInfo },
   };
 };
 export const discardRecording = () => {

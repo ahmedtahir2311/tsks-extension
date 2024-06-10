@@ -10,7 +10,7 @@ import localstorage from "../../../utils/localstorage";
 import localStorage from "../../../utils/localstorage";
 
 export const receivingRequest = async (request) => {
-  const settings: any = await localStorage.get("setting");
+  const settings: any = await localStorage.get("settings");
   const duration = settings.replayDuration || 5;
 
   store.dispatch(
@@ -34,7 +34,7 @@ const scriptInjection = async (request, sender) => {
 };
 
 const consolingLogs = async (request, sender) => {
-  const settings: any = await localStorage.get("setting");
+  const settings: any = await localStorage.get("settings");
   const duration = settings.replayDuration || 5;
   const timestamp = new Date().getTime();
   store.dispatch(
@@ -53,7 +53,7 @@ const consolingLogs = async (request, sender) => {
 
 const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
-  const settings: any = await localStorage.get("setting");
+  const settings: any = await localStorage.get("settings");
   const duration = settings.replayDuration || 5;
   store.dispatch(
     setDevtoolsActions({
@@ -101,8 +101,12 @@ export const getSelectiveDevtools = async () => {
   } else if (recording.mode === "fullScreen") {
     return devTools;
   } else if (instantReplay) {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const currentTab = tabs[0];
     // these Devtools need to be filtered
-    return devTools;
+    return {
+      [currentTab.id]: devTools?.[currentTab.id] || {},
+    };
   } else {
     return {};
   }

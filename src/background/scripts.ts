@@ -19,7 +19,7 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   const recordDevTools = settings?.devtoolsRecording;
 
   // @ts-ignore
-  if (!networkListeners?.onBeforeRequestListener) {
+  if (!networkListeners?.onBeforeRequestListener && tabId) {
     //TODO:  will override by function that will check for the if recording should be stopped or not
     networkListeners = recordDevTools ? captureNetworkRequests() : {};
   }
@@ -55,45 +55,57 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onBeforeRequestListener = async (requestDetails) => {
-    const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+    try {
+      const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
-    if (shouldRecord) {
-      const { tabId } = requestDetails;
-      requestDetails.startTime = new Date().getTime();
+      if (shouldRecord) {
+        const { tabId } = requestDetails;
+        requestDetails.startTime = new Date().getTime();
 
-      if (tabId !== -1) {
-        if (!tabRequests[tabId]) {
-          tabRequests[tabId] = [];
+        if (tabId !== -1) {
+          if (!tabRequests[tabId]) {
+            tabRequests[tabId] = [];
+          }
+
+          processRequestDetails(tabRequests[tabId], requestDetails);
         }
-
-        processRequestDetails(tabRequests[tabId], requestDetails);
       }
+    } catch (error) {
+      console.error(error);
     }
   };
 
   listeners.onBeforeSendHeadersListener = async (requestDetails) => {
-    const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+    try {
+      const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
-    if (shouldRecord) {
-      const { tabId } = requestDetails;
+      if (shouldRecord) {
+        const { tabId } = requestDetails;
 
-      if (tabId !== -1) {
-        updateRequestHeaders(tabRequests[tabId], requestDetails);
+        if (tabId !== -1) {
+          updateRequestHeaders(tabRequests[tabId], requestDetails);
+        }
       }
+    } catch (error) {
+      console.error(error);
     }
   };
 
   listeners.onCompletedListener = async (responseDetails) => {
-    const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
+    try {
+      const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
 
-    if (
-      shouldRecord // it should check for initiator ID in case of
-    ) {
-      const { tabId } = responseDetails;
+      if (
+        shouldRecord // it should check for initiator ID in case of
+      ) {
+        const { tabId } = responseDetails;
 
-      if (tabId !== -1) {
-        await processResponseDetails(tabRequests[tabId], responseDetails);
+        if (tabId !== -1) {
+          await processResponseDetails(tabRequests[tabId], responseDetails);
+        }
       }
+    } catch (error) {
+      console.error(error);
     }
   };
 
