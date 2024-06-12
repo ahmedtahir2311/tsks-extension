@@ -148,16 +148,18 @@ export const clearSelectionDevtools = async () => {
       const { actions, consoles, network } = devTools[id];
 
       const filterItems = (items) => {
-        return items.filter((item) => {
-          const domain = item.tabURL;
+        return items
+          ? items.filter((item) => {
+              const domain = item.tabURL;
 
-          if (!whitelistedDomains.some((url) => domain.startsWith(url))) {
-            return false;
-          }
+              if (!whitelistedDomains.some((url) => domain.startsWith(url))) {
+                return false;
+              }
 
-          const timeDifference = now - item.createdAt;
-          return timeDifference <= instantReplayTime;
-        });
+              const timeDifference = now - item.createdAt;
+              return timeDifference <= instantReplayTime;
+            })
+          : [];
       };
 
       const filteredActions = filterItems(actions);
@@ -172,7 +174,7 @@ export const clearSelectionDevtools = async () => {
         acc[id] = {
           actions: filteredActions,
           consoles: filteredConsoles,
-          network: filteredNetwork,
+          networks: filteredNetwork,
         };
       }
 

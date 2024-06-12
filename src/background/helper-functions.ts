@@ -304,13 +304,13 @@ export const getInitialExtensionState = async () => {
         return "";
     }
   } catch (error) {
-    console.error("Unable to return Default UI State ", error);
+    console.warn("No active Tab", error);
+    return "";
   }
 };
 
 export const shouldRecordDevTools = async (tabId) => {
   if (!tabId || tabId === -1) {
-    console.error("no tab Found");
     return false;
   }
   try {
@@ -371,32 +371,3 @@ export const filteredDevtools = (state, data, duration) => {
     return [];
   }
 };
-
-//wrapper function for stopping devtools
-// export const shouldStopCaptureDevtools = async (tabId, callback = () => {}) => {
-//   const currentTab = await chrome.tabs.get(tabId);
-
-//   const settings: any = await localStorage.get("settings");
-//   const state = store.getState();
-
-//   const { instantReplay, devtoolsRecording } = settings;
-
-//   const { recording, initiatorTabId } = state;
-
-//   const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
-
-//  if(!devtoolsRecording){
-//   callback && callback()
-//   return true
-//  }else if(!recording.isRecording && !instantReplay ){
-
-//   callback && callback()
-//   return true
-
-//  }else if(recording.isRecording && !instantReplay ){
-//   callback && callback()
-//   return true
-//  }
-//  else if ( recording.isRecording )
-
-// };
