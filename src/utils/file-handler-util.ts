@@ -7,7 +7,13 @@ export const convertBase64Image = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result);
+    reader.onload = () => {
+      const base64Result = reader.result;
+      const base64Data = base64Result
+        .toString()
+        .replace(/^data:application\/octet-stream/, `data:video/x-matroska`);
+      resolve(base64Data);
+    };
     reader.onerror = (error) => reject(error);
   });
 };
