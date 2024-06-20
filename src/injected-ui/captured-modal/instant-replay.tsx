@@ -37,7 +37,6 @@ function VideoUI({ events }) {
       const handleTimeUpdate = (time) => {
         setCurrentTime(time.payload / 1000);
         const totalTime = rrwebPlayerInstance.current.getMetaData().totalTime;
-        console.log(time.payload, totalTime);
         if (time.payload >= totalTime) {
           rrwebPlayerInstance.current.toggle();
           setIsPlaying((pre) => !pre);
