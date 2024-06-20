@@ -39,7 +39,7 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === responseDetails.requestId
   );
-  if (indexToUpdate !== -1) {
+  if (indexToUpdate && indexToUpdate !== -1) {
     const timestamp = new Date().getTime();
     tabRequests[indexToUpdate] = {
       ...tabRequests[indexToUpdate],

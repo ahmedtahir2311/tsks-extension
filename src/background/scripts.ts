@@ -35,7 +35,7 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
   const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
   if (confirmed || !isInstantReplay) {
     const settings: any = await localStorage.get("settings");
-    const recordDevTools = settings.devtoolsRecording;
+    const recordDevTools = settings?.devtoolsRecording;
     recordDevTools && removeNetworkRequestListeners(networkListeners);
 
     chrome.tabs.sendMessage(tabId, {

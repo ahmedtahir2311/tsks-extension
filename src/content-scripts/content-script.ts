@@ -63,10 +63,14 @@ const handleReplayRecording = () => {
   if (stopFunction) return;
   stopFunction = record({
     emit: (event) => {
-      contentScriptPort.postMessage({
-        action: "recordInstantReplayEvent",
-        event,
-      });
+      try {
+        contentScriptPort.postMessage({
+          action: "recordInstantReplayEvent",
+          event,
+        });
+      } catch (error) {
+        console.error("Error in Emitting Event. Refresh the Page: ", error);
+      }
     },
     blockClass: "rr-block",
     maskInputOptions: {
