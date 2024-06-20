@@ -24,8 +24,6 @@ const CapturedUI = () => {
 
   if (!captureType) return null;
 
-  console.log(captured);
-
   return (
     <div className={style.main}>
       {captureType === "Screenshot" ? (

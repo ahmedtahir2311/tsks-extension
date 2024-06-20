@@ -102,7 +102,6 @@ export const processTabsInfo = async (tabId: number) => {
       const timeStamp = Date.now();
 
       if (recording.isRecording && devtoolsRecording) {
-        console.log("called");
         store.dispatch(setTabInfo(tabId, currentTab, timeStamp));
       }
     }
@@ -130,14 +129,14 @@ export const getSelectiveDevtools = () => {
       };
     } else if (captured.type === "fullScreen") {
       return devTools;
+    } else if (captured.type === "instantReplay") {
+      // these Devtools need to be filtered
+      return {
+        [instantInitiatorTabId]: devTools?.[instantInitiatorTabId] || {},
+      };
     } else {
       return {};
     }
-  } else if (captured.type === "instantReplay") {
-    // these Devtools need to be filtered
-    return {
-      [instantInitiatorTabId]: devTools?.[instantInitiatorTabId] || {},
-    };
   } else {
     return {};
   }

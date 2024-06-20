@@ -81,7 +81,6 @@ export const finishRecording = (video, deviceInfo) => {
   };
 };
 export const finishInstantReplay = (source, deviceInfo, instantPreview) => {
-  console.log(instantPreview);
   return {
     type: FINISH_INSTANT_REPLAY,
     payload: { source: JSON.stringify(source), deviceInfo, instantPreview },
@@ -169,7 +168,6 @@ export const instantStartEndTime = ({ startTime, endTime }) => {
   return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
 };
 export const updateDevtools = (payload) => {
-  console.log(payload);
   return { type: UPDATE_DEVTOOLS, payload };
 };
 
