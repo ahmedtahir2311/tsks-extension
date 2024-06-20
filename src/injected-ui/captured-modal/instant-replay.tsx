@@ -38,8 +38,8 @@ function VideoUI({ events }) {
         setCurrentTime(time.payload / 1000);
         const totalTime = rrwebPlayerInstance.current.getMetaData().totalTime;
         if (time.payload >= totalTime) {
-          rrwebPlayerInstance.current.toggle();
-          setIsPlaying((pre) => !pre);
+          rrwebPlayerInstance.current.pause();
+          setIsPlaying(false);
         }
       };
 
