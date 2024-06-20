@@ -24,6 +24,7 @@ export const createCheck = async (request, sender) => {
     if (token) {
       headers["Authorization"] = AuthorizationToken;
     }
+    console.log(states);
 
     let body: any = {
       url: generalInfo?.url,

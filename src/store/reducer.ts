@@ -25,6 +25,7 @@ import {
   FINISH_INSTANT_REPLAY,
   SET_INSTANT_TIMES,
   UPDATE_DEVTOOLS,
+  SET_TAB_INFO,
 } from "./actions";
 
 const initialState = {
@@ -287,6 +288,21 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         devTools: {},
+      };
+
+    case SET_TAB_INFO:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            tabsInfo: [
+              ...(state.devTools?.[action.payload.tabId]?.tabsInfo || []),
+              action.payload.tabInfo,
+            ],
+          },
+        },
       };
 
     case DEVTOOL_ACTIONS:

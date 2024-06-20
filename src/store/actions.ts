@@ -25,6 +25,7 @@ export const AUDIO_ENABLE = "AUDIO_ENABLE";
 export const FINISH_INSTANT_REPLAY = "FINISH_INSTANT_REPLAY";
 export const SET_INSTANT_TIMES = "SET_INSTANT_TIMES";
 export const UPDATE_DEVTOOLS = "UPDATE_DEVTOOLS";
+export const SET_TAB_INFO = "SET_TAB_INFO";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -35,6 +36,12 @@ export const setInitiatorInitiatorTabId = (id) => ({
   type: SET_INSTANT_INITIATOR_TAB_ID,
   payload: id,
 });
+export const setTabInfo = (tabId, tabInfo, timeStamp) => {
+  return {
+    type: SET_TAB_INFO,
+    payload: { tabId, tabInfo: { ...tabInfo, createdAt: timeStamp } },
+  };
+};
 
 export const setDelayAndType = (payload) => ({
   type: SET_DELAY_TYPE,

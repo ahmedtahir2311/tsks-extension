@@ -40,7 +40,6 @@ const useInjectedUI = () => {
           break;
 
         case "extensionState":
-          console.log(request);
           if (
             request.state === "currentTab" ||
             request.state === "fullScreen"

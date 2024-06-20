@@ -5,6 +5,7 @@ import {
   setDevtoolsNetworks,
   clearDevtools,
   updateDevtools,
+  setTabInfo,
 } from "../../../store/actions";
 
 import store from "../../../store/store";
@@ -101,7 +102,8 @@ export const processTabsInfo = async (tabId: number) => {
       const timeStamp = Date.now();
 
       if (recording.isRecording && devtoolsRecording) {
-        console.log("i will capture Tab Info", currentTab);
+        console.log("called");
+        store.dispatch(setTabInfo(tabId, currentTab, timeStamp));
       }
     }
   } catch (error) {
@@ -164,7 +166,7 @@ export const clearSelectionDevtools = async () => {
     const instantReplayTime = replayDuration * 60 * 1000; // in minutes
     const now = Date.now();
     const filteredDevTools = Object.keys(devTools).reduce((acc, id) => {
-      const { actions, consoles, network } = devTools[id];
+      const { actions, consoles, network, tabsInfo } = devTools[id];
 
       const filterItems = (items) => {
         return items
