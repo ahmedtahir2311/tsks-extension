@@ -73,10 +73,11 @@ export const finishRecording = (video, deviceInfo) => {
     payload: { video, deviceInfo },
   };
 };
-export const finishInstantReplay = (source, deviceInfo) => {
+export const finishInstantReplay = (source, deviceInfo, instantPreview) => {
+  console.log(instantPreview);
   return {
     type: FINISH_INSTANT_REPLAY,
-    payload: { source: JSON.stringify(source), deviceInfo },
+    payload: { source: JSON.stringify(source), deviceInfo, instantPreview },
   };
 };
 export const discardRecording = () => {

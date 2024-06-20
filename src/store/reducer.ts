@@ -188,8 +188,10 @@ function appReducer(state = initialState, action) {
     case FINISH_INSTANT_REPLAY:
       return {
         ...state,
+        extensionState: "captured",
         captured: {
           source: action.payload.source,
+          preview: action.payload.instantPreview,
           type: "instantReplay",
           deviceInfo: action.payload.deviceInfo,
           comment: {

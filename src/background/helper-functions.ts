@@ -6,7 +6,7 @@ import {
   shouldStartInstantReplay,
 } from "./helpers/instant-reply";
 import { stopDevtoolsCapture } from "./scripts";
-import { receivingRequest } from "./services/devtools";
+import { processTabsInfo, receivingRequest } from "./services/devtools";
 
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
@@ -93,6 +93,9 @@ export async function injectContentScript(tabId: number) {
   try {
     // Attempt to execute a small script to check if your content script is loaded
     await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
+
+    await processTabsInfo(tabId);
+
     shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
 
     await chrome.scripting
@@ -282,8 +285,10 @@ export const getInitialExtensionState = async () => {
     const queryInfo = { active: true, currentWindow: true };
 
     const res = await chrome.tabs.query(queryInfo);
-    const currentTab = res[0].id;
-
+    const currentTab = res[0]?.id;
+    if (!currentTab) {
+      return "";
+    }
     const states = store.getState();
     const { recording, extensionState, initiatorTabId } = states;
 

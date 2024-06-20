@@ -90,6 +90,25 @@ const receivingResponseBody = async (request, sender) => {
   }
 };
 
+export const processTabsInfo = async (tabId: number) => {
+  try {
+    if (tabId && tabId !== -1) {
+      const currentTab = await chrome.tabs.get(tabId);
+      const settings: any = await localStorage.get("settings");
+      const state = store.getState();
+      const { recording } = state;
+      const { devtoolsRecording } = settings;
+      const timeStamp = Date.now();
+
+      if (recording.isRecording && devtoolsRecording) {
+        console.log("i will capture Tab Info", currentTab);
+      }
+    }
+  } catch (error) {
+    console.error(`unable to record TabInfo for ${tabId}`);
+  }
+};
+
 export const getSelectiveDevtools = () => {
   const states = store.getState();
 

@@ -200,7 +200,8 @@ export const screenRecordingTime = (status = "playing") => {
     if (recordingMode === "fullScreen") {
       //Note: in case of Full screen it must send seconds to the current active tab
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        const currentTab = tabs[0].id;
+        const currentTab = tabs[0]?.id;
+        if (!currentTab) return;
         chrome.tabs.sendMessage(currentTab, {
           action: "recordingTime",
           seconds,

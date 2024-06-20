@@ -55,9 +55,15 @@ export const showInstantReplay = async () => {
           now - event.timestamp <= replayDuration * 60 * 1000
       ) || [];
 
+    const instantPreview = await chrome.tabs.captureVisibleTab({
+      format: "png",
+    });
+
     const deviceInfo = await getGeneralInfo(tabId);
     //todo: should make a Scenerio to Display instant-repay Model
-    store.dispatch(finishInstantReplay(replayDurationEvents, deviceInfo));
+    store.dispatch(
+      finishInstantReplay(replayDurationEvents, deviceInfo, instantPreview)
+    );
     chrome.tabs.sendMessage(tabId, {
       action: "showInstantReplayPlayer",
     });

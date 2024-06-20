@@ -75,7 +75,8 @@ const checkInstantRecordOnSettingUpdate = async () => {
   try {
     const query = { active: true, currentWindow: true };
     chrome.tabs.query(query, (tabs) => {
-      const activeTabId = tabs[0].id;
+      const activeTabId = tabs[0]?.id;
+      if (!activeTabId) return;
       shouldStartInstantReplay(activeTabId);
     });
     return true;
