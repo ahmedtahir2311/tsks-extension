@@ -172,7 +172,10 @@ export const clearSelectionDevtools = async () => {
           ? items.filter((item) => {
               const domain = item.tabURL;
 
-              if (!whitelistedDomains.some((url) => domain.startsWith(url))) {
+              if (
+                !domain ||
+                !whitelistedDomains.some((url) => domain?.startsWith(url))
+              ) {
                 return false;
               }
 

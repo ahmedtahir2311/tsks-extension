@@ -11,10 +11,15 @@ import { processTabsInfo, receivingRequest } from "./services/devtools";
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
     const rawBytes = requestDetails.requestBody.raw[0].bytes;
-    const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
-
+    if (!rawBytes) {
+      return;
+    }
+    const requestBody = new TextDecoder().decode(rawBytes);
+    if (!requestBody) {
+      return;
+    }
     const indexToUpdate = tabRequests?.findIndex(
-      (x) => x.requestId === requestDetails.requestId
+      (x) => x.requestId === requestDetails.requestI
     );
     if (indexToUpdate && indexToUpdate !== -1) {
       tabRequests[indexToUpdate] = { ...requestDetails, requestBody };

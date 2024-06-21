@@ -41,8 +41,8 @@ const actionHandler = (event) => {
         ...elementDetails,
         tabURL,
         classNames:
-          typeof elementDetails.classNames === "string"
-            ? elementDetails.classNames
+          typeof elementDetails?.classNames === "string"
+            ? elementDetails?.classNames
             : "",
       },
     },
