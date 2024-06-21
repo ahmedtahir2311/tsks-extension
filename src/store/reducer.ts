@@ -297,8 +297,8 @@ function appReducer(state = initialState, action) {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            tabsInfo: [
-              ...(state.devTools?.[action.payload.tabId]?.tabsInfo || []),
+            tabInfo: [
+              ...(state.devTools?.[action.payload.tabId]?.tabInfo || []),
               action.payload.tabInfo,
             ],
           },

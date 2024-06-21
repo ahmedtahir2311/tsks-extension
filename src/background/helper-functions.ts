@@ -16,7 +16,7 @@ export const processRequestDetails = (tabRequests, requestDetails) => {
     const indexToUpdate = tabRequests?.findIndex(
       (x) => x.requestId === requestDetails.requestId
     );
-    if (indexToUpdate !== -1) {
+    if (indexToUpdate && indexToUpdate !== -1) {
       tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
     } else {
       tabRequests.push({ ...requestDetails, requestBody });
@@ -30,7 +30,7 @@ export const updateRequestHeaders = (tabRequests, requestDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === requestDetails.requestId
   );
-  if (indexToUpdate !== -1) {
+  if (indexToUpdate && indexToUpdate !== -1 && tabRequests[indexToUpdate]) {
     tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
   }
 };

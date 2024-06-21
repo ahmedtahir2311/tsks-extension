@@ -104,10 +104,10 @@ function VideoUI(props) {
         toast.success(resp.data.msg);
         closeHandler();
       } else if (resp.data.error) {
-        console.error(resp.data.error);
+        // console.error(resp.data.error);
       }
     } catch (error) {
-      console.error("Submit error:", error);
+      // console.error("Submit error:", error);
       toast.error(error?.message);
     }
     setIsSubmitting(false);
@@ -155,7 +155,7 @@ function VideoUI(props) {
   );
 
   return (
-    <div className="crosscheck-modal" style={{ position: "relative" }}>
+    <div className='crosscheck-modal' style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -176,7 +176,7 @@ function VideoUI(props) {
               setIsPlaying(false);
             }}
           >
-            <source src={(recording as any).videoUrl} type="video/mp4" />
+            <source src={(recording as any).videoUrl} type='video/mp4' />
           </video>
         </div>
         <div>
@@ -193,7 +193,7 @@ function VideoUI(props) {
               updateCurrentTime={(time) => {
                 videoRef.current.currentTime = time;
               }}
-              type="video"
+              type='video'
             />
           </div>
         </div>
