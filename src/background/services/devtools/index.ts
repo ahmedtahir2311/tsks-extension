@@ -124,11 +124,6 @@ export const getSelectiveDevtools = () => {
 
   if (extensionState === "captured") {
     if (captured.type === "currentTab") {
-      console.log({
-        currentTab: {
-          [initiatorTabId]: devTools?.[initiatorTabId] || {},
-        },
-      });
       return filterDevToolsByTime({
         [initiatorTabId]: devTools?.[initiatorTabId] || {},
       });
@@ -225,7 +220,6 @@ function filterDevToolsByTime(devTools) {
   // Iterate over each ID in devtools
   Object.keys(devTools).forEach((id) => {
     const data = devTools[id];
-    console.log(data);
 
     // Filter each category (consoles, network, actions, tabsInfo)
     filteredDevTools[id] = {
