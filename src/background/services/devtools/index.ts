@@ -124,16 +124,21 @@ export const getSelectiveDevtools = () => {
 
   if (extensionState === "captured") {
     if (captured.type === "currentTab") {
-      return {
+      console.log({
+        currentTab: {
+          [initiatorTabId]: devTools?.[initiatorTabId] || {},
+        },
+      });
+      return filterDevToolsByTime({
         [initiatorTabId]: devTools?.[initiatorTabId] || {},
-      };
+      });
     } else if (captured.type === "fullScreen") {
-      return devTools;
+      return filterDevToolsByTime(devTools);
     } else if (captured.type === "instantReplay") {
       // these Devtools need to be filtered
-      return {
+      return filterDevToolsByTime({
         [instantInitiatorTabId]: devTools?.[instantInitiatorTabId] || {},
-      };
+      });
     } else {
       return {};
     }
@@ -147,14 +152,7 @@ export const clearSelectionDevtools = async () => {
 
   const states = store.getState();
 
-  const {
-    devTools,
-    recording,
-    initiatorTabId,
-    extensionState,
-    captured,
-    instantInitiatorTabId,
-  } = states;
+  const { devTools } = states;
 
   const { instantReplay, alwaysEnableUrls, replayDuration } = settings;
 
@@ -207,6 +205,55 @@ export const clearSelectionDevtools = async () => {
     store.dispatch(updateDevtools(filteredDevTools));
   }
 };
+
+function filterDevToolsByTime(devTools) {
+  const states = store.getState();
+
+  const { recording } = states;
+
+  const { startTime, endTime } = recording;
+
+  // Define a function to check if createdAt is within the specified range
+  const isWithinTimeRange = (createdAt, startTime, endTime) => {
+    const createdAtTime = createdAt;
+    return createdAtTime >= startTime && createdAtTime <= endTime;
+  };
+
+  // Object to store filtered data
+  const filteredDevTools = {};
+
+  // Iterate over each ID in devtools
+  Object.keys(devTools).forEach((id) => {
+    const data = devTools[id];
+    console.log(data);
+
+    // Filter each category (consoles, network, actions, tabsInfo)
+    filteredDevTools[id] = {
+      consoles: data?.consoles?.length
+        ? data.consoles.filter((obj) =>
+            isWithinTimeRange(obj.createdAt, startTime, endTime)
+          )
+        : [],
+      networks: data?.networks?.length
+        ? data.networks.filter((obj) =>
+            isWithinTimeRange(obj.createdAt, startTime, endTime)
+          )
+        : [],
+      actions: data?.actions?.length
+        ? data.actions.filter((obj) =>
+            isWithinTimeRange(obj.createdAt, startTime, endTime)
+          )
+        : [],
+      tabInfo: data?.tabInfo?.length
+        ? data.tabInfo.filter((obj) =>
+            isWithinTimeRange(obj.createdAt, startTime, endTime)
+          )
+        : [],
+    };
+  });
+
+  return filteredDevTools;
+}
 
 export default {
   consolingLogs,
