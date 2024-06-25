@@ -19,7 +19,7 @@ export const processRequestDetails = (tabRequests, requestDetails) => {
       return;
     }
     const indexToUpdate = tabRequests?.findIndex(
-      (x) => x.requestId === requestDetails.requestI
+      (x) => x.requestId === requestDetails.requestId
     );
     if (indexToUpdate && indexToUpdate !== -1) {
       tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
@@ -324,36 +324,43 @@ export const shouldRecordDevTools = async (tabId) => {
     return false;
   }
   try {
-    const currentTab = await chrome.tabs.get(tabId);
+    if (tabId && tabId !== -1) {
+      const currentTab = await chrome.tabs.get(tabId);
 
-    const settings: any = await localStorage.get("settings");
-    const state = store.getState();
+      const settings: any = await localStorage.get("settings");
+      const state = store.getState();
 
-    const { devtoolsRecording } = settings;
+      const { devtoolsRecording } = settings;
 
-    const { recording, initiatorTabId } = state;
+      const { recording, initiatorTabId } = state;
 
-    const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
 
-    //case 1 if Devtools Recording is not on
-    if (!devtoolsRecording) {
-      return false;
-    }
-    // case 2 if Devtools recording is on && recording is on
-    else if (recording.isRecording) {
-      if (recording.mode === "currentTab" && initiatorTabId === currentTab.id) {
-        return true;
-      } else if (recording.mode === "fullScreen") {
+      //case 1 if Devtools Recording is not on
+      if (!devtoolsRecording) {
+        return false;
+      }
+      // case 2 if Devtools recording is on && recording is on
+      else if (recording.isRecording) {
+        if (
+          recording.mode === "currentTab" &&
+          initiatorTabId === currentTab.id
+        ) {
+          return true;
+        } else if (recording.mode === "fullScreen") {
+          return true;
+        }
+      }
+
+      //case 3 if Devtools recording is On && instant Replay is On
+      else if (isInstantReplay) {
         return true;
       }
-    }
-
-    //case 3 if Devtools recording is On && instant Replay is On
-    else if (isInstantReplay) {
-      return true;
-    }
-    //case 4 all other Scenarios is false
-    else {
+      //case 4 all other Scenarios is false
+      else {
+        return false;
+      }
+    } else {
       return false;
     }
   } catch (error) {

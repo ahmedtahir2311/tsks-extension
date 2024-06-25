@@ -1,7 +1,7 @@
 import { CustomButton } from "../../../components";
 import CapturedImage from "./image.captured";
 import CapturedVideo from "./video.captured";
-import InstantPreview from "./instant-replay-captured";
+import InstantPreview from "./replay-captured";
 import useCaptured from "../../../hooks/use-captured";
 
 import DelIcon from "../../../assets/icons/del";

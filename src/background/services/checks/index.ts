@@ -11,10 +11,8 @@ export const createCheck = async (request, sender) => {
     const generalInfo: any = states.captured.deviceInfo;
 
     const settings: any = (await localStorage.get("settings")) || {};
-    console.log(states);
 
     const devtools = getSelectiveDevtools();
-    console.log(devtools);
 
     const location = await getLocation();
     const token = await localStorage.get("accessToken");
@@ -88,25 +86,6 @@ export const createCheck = async (request, sender) => {
         },
         args: [responseData?.link],
       });
-
-      //   //   //todo: with off-screen
-      //   //   // await ensureOffscreenDocument(
-      //   //   //   () => {
-      //   //   //     chrome.runtime
-      //   //   //       .sendMessage({
-      //   //   //         type: "copy-to-clipboard",
-      //   //   //         target: "offscreen",
-      //   //   //         data: responseData?.link,
-      //   //   //       })
-      //   //   //       .then((res) => {
-
-      //   //   //       });
-      //   //   //   },
-      //   //   //   {
-      //   //   //     reasons: [chrome.offscreen.Reason.CLIPBOARD],
-      //   //   //     justification: "Clipboard access to Copy to Clipboard",
-      //   //   //   }
-      //   //   // );
 
       if (settings?.openInNewTab)
         chrome.tabs.create({ url: responseData?.link, active: false });

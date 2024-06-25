@@ -14,34 +14,38 @@ import instantReplay from "./services/instant-replay";
 let networkListeners = {};
 
 export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
-  const settings: any = await localStorage.get("settings");
+  if (tabId && tabId !== -1) {
+    const settings: any = await localStorage.get("settings");
 
-  const recordDevTools = settings?.devtoolsRecording;
+    const recordDevTools = settings?.devtoolsRecording;
 
-  // @ts-ignore
-  if (tabId) {
-    //TODO: this checks only work if not Present if it is present already then what?
-    networkListeners = recordDevTools ? captureNetworkRequests() : {};
+    // @ts-ignore
+    if (tabId && tabId !== -1) {
+      //TODO: this checks only work if not Present if it is present already then what?
+      networkListeners = recordDevTools ? captureNetworkRequests() : {};
+    }
+
+    chrome.tabs.sendMessage(tabId, {
+      action: "startDevtoolsCapture",
+      recordDevTools,
+    });
   }
-
-  chrome.tabs.sendMessage(tabId, {
-    action: "startDevtoolsCapture",
-    recordDevTools,
-  });
 }
 
 export async function stopDevtoolsCapture(tabId, confirmed = false) {
-  const currentTab = await chrome.tabs.get(tabId);
-  const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
-  if (confirmed || !isInstantReplay) {
-    const settings: any = await localStorage.get("settings");
-    const recordDevTools = settings?.devtoolsRecording;
-    recordDevTools && removeNetworkRequestListeners(networkListeners);
+  if (tabId && tabId !== -1) {
+    const currentTab = await chrome.tabs.get(tabId);
+    const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+    if (confirmed || !isInstantReplay) {
+      const settings: any = await localStorage.get("settings");
+      const recordDevTools = settings?.devtoolsRecording;
+      recordDevTools && removeNetworkRequestListeners(networkListeners);
 
-    chrome.tabs.sendMessage(tabId, {
-      action: "stopDevtoolsCapture",
-      recordDevTools,
-    });
+      chrome.tabs.sendMessage(tabId, {
+        action: "stopDevtoolsCapture",
+        recordDevTools,
+      });
+    }
   }
 }
 

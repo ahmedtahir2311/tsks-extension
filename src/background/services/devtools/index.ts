@@ -9,7 +9,6 @@ import {
 } from "../../../store/actions";
 
 import store from "../../../store/store";
-import localstorage from "../../../utils/localstorage";
 import localStorage from "../../../utils/localstorage";
 
 export const receivingRequest = async (request) => {
@@ -26,14 +25,7 @@ export const receivingRequest = async (request) => {
 };
 
 const scriptInjection = async (request, sender) => {
-  const timeStamp = new Date().getTime();
-  // store.dispatch(
-  //   addTab({
-  //     tabId: sender.tab.id,
-  //     timeStamp,
-  //     ...sender,
-  //   })
-  // );
+  //Note: this function can be used to perform some actions on Script Injection
 };
 
 const consolingLogs = async (request, sender) => {
@@ -98,7 +90,7 @@ export const processTabsInfo = async (tabId: number) => {
       const settings: any = await localStorage.get("settings");
       const state = store.getState();
       const { recording } = state;
-      const { devtoolsRecording } = settings;
+      const { devtoolsRecording = false } = settings;
       const timeStamp = Date.now();
 
       if (recording.isRecording && devtoolsRecording) {
@@ -106,7 +98,17 @@ export const processTabsInfo = async (tabId: number) => {
       }
     }
   } catch (error) {
-    console.error(`unable to record TabInfo for ${tabId}`);
+    // More specific error handling
+    if (error.message.includes("No tab with id")) {
+      console.error(`Tab with id ${tabId} not found.`);
+      // Handle the case where the tab is not found, e.g., alert user, return false, etc.
+    } else {
+      console.error(
+        `An unexpected error occurred while recording TabInfo for ${tabId}: ${error.message}`
+      );
+    }
+    // Optionally rethrow the error or return a specific result
+    throw error; // Rethrow if you want calling context to know an error happened
   }
 };
 
@@ -209,7 +211,7 @@ function filterDevToolsByTime(devTools) {
   const { startTime, endTime } = recording;
 
   // Define a function to check if createdAt is within the specified range
-  const isWithinTimeRange = (createdAt, startTime, endTime) => {
+  const isWithinTimeRange = (createdAt) => {
     const createdAtTime = createdAt;
     return createdAtTime >= startTime && createdAtTime <= endTime;
   };
@@ -224,24 +226,16 @@ function filterDevToolsByTime(devTools) {
     // Filter each category (consoles, network, actions, tabsInfo)
     filteredDevTools[id] = {
       consoles: data?.consoles?.length
-        ? data.consoles.filter((obj) =>
-            isWithinTimeRange(obj.createdAt, startTime, endTime)
-          )
+        ? data.consoles.filter((obj) => isWithinTimeRange(obj.createdAt))
         : [],
       networks: data?.networks?.length
-        ? data.networks.filter((obj) =>
-            isWithinTimeRange(obj.createdAt, startTime, endTime)
-          )
+        ? data.networks.filter((obj) => isWithinTimeRange(obj.createdAt))
         : [],
       actions: data?.actions?.length
-        ? data.actions.filter((obj) =>
-            isWithinTimeRange(obj.createdAt, startTime, endTime)
-          )
+        ? data.actions.filter((obj) => isWithinTimeRange(obj.createdAt))
         : [],
       tabInfo: data?.tabInfo?.length
-        ? data.tabInfo.filter((obj) =>
-            isWithinTimeRange(obj.createdAt, startTime, endTime)
-          )
+        ? data.tabInfo.filter((obj) => isWithinTimeRange(obj.createdAt))
         : [],
     };
   });

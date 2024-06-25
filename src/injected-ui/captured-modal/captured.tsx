@@ -1,8 +1,8 @@
 import { Modal } from "../../components";
-import CapturedVideo from "./video.captured";
-import InstantReplay from "./instant-replay";
+import CapturedVideo from "./video.captured-ui";
+import InstantReplay from "./replay.captured-ui";
 
-import CapturedScreenshot from "./screenshot.captured";
+import CapturedScreenshot from "./screenshot.captured-ui";
 import useCaptured from "../../hooks/use-captured";
 
 function CapturedModal(props) {
@@ -53,7 +53,7 @@ function CapturedModal(props) {
         )}
 
         {captureType === "Instant Replay" && captured?.source && (
-          <InstantReplay events={JSON.parse(captured?.source)} />
+          <InstantReplay events={captured?.source} />
         )}
       </Modal>
     </div>

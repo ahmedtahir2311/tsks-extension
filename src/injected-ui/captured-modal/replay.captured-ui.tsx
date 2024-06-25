@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import rrwebPlayer from 'rrweb-player';
+import { useEffect, useMemo, useRef, useState } from "react";
+import rrwebPlayer from "rrweb-player";
 
-import '../../assets/extension-main.css';
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
+import "../../assets/extension-main.css";
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
 
-import Trimmer from '../../components/trimmer';
-import { reduxStore } from '../../utils/redux-store.util';
+import Trimmer from "../../components/trimmer";
+import { reduxStore } from "../../utils/redux-store.util";
 
 function VideoUI({ events }) {
   const playerRef = useRef(null);
@@ -23,7 +23,7 @@ function VideoUI({ events }) {
       rrwebPlayerInstance.current = new rrwebPlayer({
         target: playerRef.current, // customizable root element
         props: {
-          events: events,
+          events: JSON.parse(events),
           showController: false,
           mouseTail: false,
           autoPlay: false,
@@ -41,7 +41,7 @@ function VideoUI({ events }) {
       };
 
       rrwebPlayerInstance.current.addEventListener(
-        'ui-update-current-time',
+        "ui-update-current-time",
         handleTimeUpdate
       );
 
@@ -49,7 +49,7 @@ function VideoUI({ events }) {
       setDuration(metaData.totalTime / 1000);
       setInitialDuration(metaData.totalTime / 1000);
       reduxStore.dispatch({
-        type: 'instantStartEndTime',
+        type: "instantStartEndTime",
         payload: { startTime: metaData.startTime, endTime: metaData.endTime },
       });
     }
@@ -72,18 +72,18 @@ function VideoUI({ events }) {
 
   return (
     <>
-      <div className={'videoContainer instantVideoContainer'}>
-        <div ref={playerRef} className={'rrwebPlayer'} />
+      <div className={"videoContainer instantVideoContainer"}>
+        <div ref={playerRef} className={"rrwebPlayer"} />
       </div>
-      <div style={{ marginTop: '10px' }}>
-        <p className={'duration'}>{durationTime}</p>
-        <div className={'flexClass'}>
+      <div style={{ marginTop: "10px" }}>
+        <p className={"duration"}>{durationTime}</p>
+        <div className={"flexClass"}>
           <button
             onClick={() => {
               rrwebPlayerInstance.current.toggle();
               setIsPlaying(!isPlaying);
             }}
-            className={'btnClass'}
+            className={"btnClass"}
           >
             {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
           </button>
@@ -96,7 +96,7 @@ function VideoUI({ events }) {
               rrwebPlayerInstance.current?.goto(time * 1000, true);
               setIsPlaying(true);
             }}
-            type="instantReplay"
+            type='instantReplay'
           />
         </div>
       </div>
