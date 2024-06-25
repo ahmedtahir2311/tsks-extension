@@ -31,7 +31,7 @@ function ScreenshotUI(props) {
         }),
       ]);
     } catch (error) {
-      console.error("Failed to copy image:", error);
+      // console.error("Failed to copy image:", error);
     }
   };
 
@@ -60,7 +60,7 @@ function ScreenshotUI(props) {
         toast.success(resp.data.msg);
         closeHandler();
       } else if (resp.data.error) {
-        console.error(resp.data.error);
+        // console.error(resp.data.error);
       }
     } catch (error) {
       toast.error(error?.message);
@@ -115,7 +115,7 @@ function ScreenshotUI(props) {
         setEditedImage(mergedImageDataUrl);
       })
       .catch((error) => {
-        console.error("Failed to load images:", error);
+        // console.error("Failed to load images:", error);
       });
   };
 
@@ -154,7 +154,7 @@ function ScreenshotUI(props) {
   }, []);
 
   return (
-    <div className="crosscheck-modal" style={{ position: "relative" }}>
+    <div className='crosscheck-modal' style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}

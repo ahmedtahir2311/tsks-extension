@@ -28,6 +28,7 @@ import { showInstantReplay } from "./instant-replay";
 import { getCountDownValue, getCountDownType } from "./delay";
 import { setInitiatorTab, getDeviceInfo } from "./meta/meta.services";
 import { getInitialExtensionState } from "../helper-functions";
+import { checkInstantRecordOnSettingUpdate } from "../helpers/instant-reply";
 
 export default {
   captureFullPageScreenshot,
@@ -56,4 +57,7 @@ export default {
   getDeviceInfo,
   getInitialSeconds,
   getInitialExtensionState,
+
+  //instant Record
+  checkForInstantRecord: checkInstantRecordOnSettingUpdate,
 };

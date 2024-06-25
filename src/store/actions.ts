@@ -7,6 +7,7 @@ export const DEVTOOL_ACTIONS = "DEVTOOL_ACTIONS";
 export const DEVTOOL_NETWORKS = "DEVTOOL_NETWORKS";
 export const CLEAR_DEVTOOLS = "CLEAR_DEVTOOLS";
 export const SET_INITIATOR_TAB_ID = "SET_INITIATOR_TAB_ID";
+export const SET_INSTANT_INITIATOR_TAB_ID = "SET_INSTANT_INITIATOR_TAB_ID";
 export const START_RECORDING = "START_RECORDING";
 export const TOGGLE_RECORDING = "TOGGLE_RECORDING";
 export const TOGGLE_MIC = "TOGGLE_MIC";
@@ -21,11 +22,27 @@ export const INITIAL_STATE = "INITIAL_STATE";
 export const DISCARD_RECORDING = "DISCARD_RECORDING";
 export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
 export const AUDIO_ENABLE = "AUDIO_ENABLE";
+export const FINISH_INSTANT_REPLAY = "FINISH_INSTANT_REPLAY";
+export const SET_INSTANT_TIMES = "SET_INSTANT_TIMES";
+export const UPDATE_DEVTOOLS = "UPDATE_DEVTOOLS";
+export const SET_TAB_INFO = "SET_TAB_INFO";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
   payload: id,
 });
+
+export const setInitiatorInitiatorTabId = (id) => ({
+  type: SET_INSTANT_INITIATOR_TAB_ID,
+  payload: id,
+});
+export const setTabInfo = (tabId, tabInfo, timeStamp) => {
+  return {
+    type: SET_TAB_INFO,
+    payload: { tabId, tabInfo: { ...tabInfo, createdAt: timeStamp } },
+  };
+};
+
 export const setDelayAndType = (payload) => ({
   type: SET_DELAY_TYPE,
   payload: payload,
@@ -61,6 +78,12 @@ export const finishRecording = (video, deviceInfo) => {
   return {
     type: FINISH_RECORDING,
     payload: { video, deviceInfo },
+  };
+};
+export const finishInstantReplay = (source, deviceInfo, instantPreview) => {
+  return {
+    type: FINISH_INSTANT_REPLAY,
+    payload: { source: JSON.stringify(source), deviceInfo, instantPreview },
   };
 };
 export const discardRecording = () => {
@@ -118,12 +141,13 @@ export const addCommentFile = (files) => {
   };
 };
 
-export const recordNewEvent = (event, tabId) => {
+export const recordNewEvent = (event, tabId, duration: 5) => {
   return {
     type: RECORD_NEW_EVENT,
     payload: {
       event,
       tabId,
+      duration,
     },
   };
 };
@@ -140,6 +164,12 @@ export const setDevtoolsNetworks = (payload) => {
 export const clearDevtools = () => {
   return { type: CLEAR_DEVTOOLS };
 };
+export const instantStartEndTime = ({ startTime, endTime }) => {
+  return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
+};
+export const updateDevtools = (payload) => {
+  return { type: UPDATE_DEVTOOLS, payload };
+};
 
 export const actionsForReact = {
   updateImage,
@@ -147,4 +177,5 @@ export const actionsForReact = {
   addCommentFile,
   addCommentText,
   setTrimValues,
+  instantStartEndTime,
 };

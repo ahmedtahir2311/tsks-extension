@@ -90,6 +90,7 @@ const InstantReplay = ({
         onClick={() => {
           if (state === "available") {
             showInstantReplay();
+            window.close();
           }
         }}
       >

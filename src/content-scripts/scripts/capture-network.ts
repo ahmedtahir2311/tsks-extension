@@ -7,18 +7,18 @@ export function restoreXHROpen() {
 export function startCapturingNetworkRequests() {
   window.XMLHttpRequest.prototype.open = function (method, url, ...args) {
     this.timeStamp = new Date().getTime();
-    this.addEventListener('load', function () {
+    this.addEventListener("load", function () {
       try {
         postMessage(
           {
-            type: 'RESPONSE_TEXT',
-            action: 'receivingResponseBody',
+            type: "RESPONSE_TEXT",
+            action: "receivingResponseBody",
             url: url,
-            responseText: JSON.parse(this?.responseText),
+            responseText: this?.responseText || "",
             method,
             timeStamp: this.timeStamp,
           },
-          '*'
+          "*"
         );
       } catch (error) {
         // console.info(error);

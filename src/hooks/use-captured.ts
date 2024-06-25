@@ -29,6 +29,8 @@ const useCaptured = () => {
         "selectedAreaScreenshot",
       ].includes(captured.type)
         ? "Screenshot"
+        : captured.type === "instantReplay"
+        ? "Instant Replay"
         : "Recording",
     [captured.type]
   );

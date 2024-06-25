@@ -60,7 +60,7 @@ const showInstantReplay = async () => {
   return resp;
 };
 const handleStartInstantReplay = async () => {
-  const resp = await query.get("startInstantReplay");
+  const resp = await query.get("checkForInstantRecord");
   return resp;
 };
 

@@ -103,7 +103,37 @@
           color: white !important;
         }
       }
+
+      &:disabled {
+        background-color: white !important;
+
+        svg {
+          path {
+            stroke: #e25e3e70 !important;
+          }
+        }
+        span {
+          color: #e25e3e70 !important;
+        }
+      }
     }
+
+    .btn-class {
+      border: 2px solid #e25e3e !important;
+      box-sizing: border-box;
+      background: transparent;
+      border: 2px solid;
+      span {
+        color: #e25e3e !important;
+      }
+      &:hover {
+        background-color: #e25e3e;
+        span {
+          color: white !important;
+        }
+      }
+    }
+
     .generalBtn {
       width: 165px;
       height: 35px;

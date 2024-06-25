@@ -1,41 +1,88 @@
-import { recordNewEvent } from "../../../store/actions";
+import {
+  finishInstantReplay,
+  finishRecording,
+  recordNewEvent,
+} from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
+import { getGeneralInfo } from "../../helper-functions";
+import { setInstantInitiatorTab } from "../meta/meta.services";
 
-const startInstantReplay = () => {
-  //TODO add a scenerio for having the current tab
-  const currentActiveTabId = store.getState()?.delay.value;
-
-  chrome.tabs.sendMessage(currentActiveTabId, {
-    action: "instantRecording",
-  });
+export const startInstantReplay = async (tabId) => {
+  try {
+    await chrome.tabs.sendMessage(tabId, {
+      action: "startInstantRecording",
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
 };
 
-const recordInstantReplayEvent = (request, sender) => {
-  store.dispatch(recordNewEvent(request.event, sender.tab.id));
+export const stopInstantRecording = async (tabId) => {
+  try {
+    await chrome.tabs.sendMessage(tabId, {
+      action: "stopInstantRecording",
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+
+const recordInstantReplayEvent = async (request, sender) => {
+  const settings: any = await localStorage.get("settings");
+
+  const { replayDuration } = settings;
+
+  store.dispatch(recordNewEvent(request.event, sender.tab.id, replayDuration));
 };
 
 export const showInstantReplay = async () => {
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      const allEvents = store.getState().instantReplays[tabs[0].id];
-      const settings: any = (await localStorage.get("settings")) || {};
-      const now = Date.now();
-      const replayDuration = settings?.replayDuration;
-      const replayDurationEvents =
-        allEvents?.filter(
-          (event) =>
-            event?.timestamp &&
-            now - event.timestamp <= replayDuration * 60 * 1000
-        ) || [];
+  try {
+    const tab = await chrome.tabs.query({ active: true, currentWindow: true });
 
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: "showInstantReplayPlayer",
-        data: replayDurationEvents,
-      });
+    const tabId = tab[0]?.id;
+    //should Set instant-replay-initiator tabId
+    setInstantInitiatorTab(tabId);
+    if (!tabId) {
+      console.error("No tab is Active");
+      return;
     }
-  );
+    const allEvents = store.getState().instantReplays?.[tabId] || [];
+
+    const settings: any = (await localStorage.get("settings")) || {};
+    const now = Date.now();
+    const replayDuration = settings?.replayDuration;
+    const replayDurationEvents =
+      allEvents?.filter(
+        (event) =>
+          event?.timestamp &&
+          now - event.timestamp <= replayDuration * 60 * 1000
+      ) || [];
+
+    const instantPreview = await chrome.tabs.captureVisibleTab({
+      format: "png",
+    });
+
+    const deviceInfo = await getGeneralInfo(tabId);
+
+    //todo: should make a Scenerio to Display instant-repay Model
+    if (replayDurationEvents?.length) {
+      store.dispatch(
+        finishInstantReplay(replayDurationEvents, deviceInfo, instantPreview)
+      );
+      return chrome.tabs.sendMessage(tabId, {
+        action: "showInstantReplayPlayer",
+      });
+    } else {
+      console.error("Not Enough event to display");
+    }
+  } catch (error) {
+    console.error("No tab is Active ", error);
+  }
 };
 
 export default {

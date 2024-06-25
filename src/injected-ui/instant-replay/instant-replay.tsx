@@ -91,10 +91,10 @@ function VideoUI(props) {
         toast.success(resp.data.msg);
         closeHandler();
       } else if (resp.data.error) {
-        console.error(resp.data.error);
+        // console.error(resp.data.error);
       }
     } catch (error) {
-      console.error("Submit error:", error);
+      // console.error("Submit error:", error);
       toast.error(error?.message);
     }
     setIsSubmitting(false);
@@ -139,7 +139,7 @@ function VideoUI(props) {
   );
 
   return (
-    <div className="crosscheck-modal" style={{ position: "relative" }}>
+    <div className='crosscheck-modal' style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -173,7 +173,7 @@ function VideoUI(props) {
               updateCurrentTime={(time) => {
                 rrwebPlayerInstance.current?.goto(time * 1000, true);
               }}
-              type="instantReplay"
+              type='instantReplay'
             />
           </div>
         </div>

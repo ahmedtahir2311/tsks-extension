@@ -30,16 +30,19 @@ const actionHandler = (event) => {
     ...(event.type === "keypress" ? { keyPressed: event.textTyped } : {}),
     ...(event.type === "navigate" ? { navigateTo: event.url } : {}),
   };
+  const tabURL = window.location.href;
 
   postMessage(
     {
       type: "USER_ACTION",
       action: "userActions",
+
       details: {
         ...elementDetails,
+        tabURL,
         classNames:
-          typeof elementDetails.classNames === "string"
-            ? elementDetails.classNames
+          typeof elementDetails?.classNames === "string"
+            ? elementDetails?.classNames
             : "",
       },
     },

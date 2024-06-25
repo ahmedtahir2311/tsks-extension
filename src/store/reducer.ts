@@ -1,3 +1,5 @@
+import { filteredDevtools } from "../background/helper-functions";
+import { filterOldEvents } from "../background/helpers/instant-reply";
 import {
   RECORD_NEW_EVENT,
   DEVTOOL_ACTIONS,
@@ -19,6 +21,11 @@ import {
   DISCARD_RECORDING,
   SET_TRIM_VALUES,
   AUDIO_ENABLE,
+  SET_INSTANT_INITIATOR_TAB_ID,
+  FINISH_INSTANT_REPLAY,
+  SET_INSTANT_TIMES,
+  UPDATE_DEVTOOLS,
+  SET_TAB_INFO,
 } from "./actions";
 
 const initialState = {
@@ -27,6 +34,7 @@ const initialState = {
   devTools: {},
 
   initiatorTabId: null,
+  instantInitiatorTabId: null,
   extensionState: "/", //capturing ,selecting ,  captured, , currentTab, fullScreen, fullPageScreenshot, selectedAreaScreenshot, loading, delay
   recording: {
     isRecording: false,
@@ -72,11 +80,10 @@ function appReducer(state = initialState, action) {
       };
 
     case RECORD_NEW_EVENT:
-      const now = Date.now();
-      const updatedEvents =
-        state.instantReplays?.[action.payload.tabId]?.filter((event) => {
-          return event?.timestamp && now - event.timestamp <= 300000; // Hard coded 5 minutes limit
-        }) || [];
+      const updatedEvents = filterOldEvents(
+        state.instantReplays?.[action.payload.tabId],
+        action.payload.duration
+      );
 
       return {
         ...state,
@@ -97,6 +104,13 @@ function appReducer(state = initialState, action) {
         ...state,
         initiatorTabId: action.payload,
       };
+
+    case SET_INSTANT_INITIATOR_TAB_ID:
+      return {
+        ...state,
+        instantInitiatorTabId: action.payload,
+      };
+
     case SET_DELAY_TYPE:
       return {
         ...state,
@@ -169,6 +183,32 @@ function appReducer(state = initialState, action) {
             text: "",
             files: [],
           },
+        },
+      };
+
+    case FINISH_INSTANT_REPLAY:
+      return {
+        ...state,
+        extensionState: "captured",
+        captured: {
+          source: action.payload.source,
+          preview: action.payload.instantPreview,
+          type: "instantReplay",
+          deviceInfo: action.payload.deviceInfo,
+          comment: {
+            text: "",
+            files: [],
+          },
+        },
+      };
+
+    case SET_INSTANT_TIMES:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          startTime: action.payload.startTime,
+          endTime: action.payload.endTime,
         },
       };
 
@@ -249,44 +289,78 @@ function appReducer(state = initialState, action) {
         ...state,
         devTools: {},
       };
+
+    case SET_TAB_INFO:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            tabInfo: [
+              ...(state.devTools?.[action.payload.tabId]?.tabInfo || []),
+              action.payload.tabInfo,
+            ],
+          },
+        },
+      };
+
     case DEVTOOL_ACTIONS:
+      const updatedActions = filteredDevtools(
+        state,
+        state.devTools?.[action.payload.tabId]?.actions,
+        action.payload.duration || 5
+      );
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            actions: [
-              ...(state.devTools?.[action.payload.tabId]?.actions || []),
-              action.payload.action,
-            ],
+            actions: [...(updatedActions || []), action.payload.action],
           },
         },
       };
+
     case DEVTOOL_CONSOLES:
+      const updatedConsoles = filteredDevtools(
+        state,
+        state.devTools?.[action.payload.tabId]?.consoles,
+        action.payload.duration || 5
+      );
+
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            consoles: [
-              ...(state.devTools?.[action.payload.tabId]?.consoles || []),
-              action.payload.console,
-            ],
+            consoles: [...(updatedConsoles || []), action.payload.console],
           },
         },
       };
+
     case DEVTOOL_NETWORKS:
+      const updatedNetworks = filteredDevtools(
+        state,
+        action.payload.network,
+        action.payload.duration || 5
+      );
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            networks: action.payload.network,
+            networks: updatedNetworks,
           },
         },
+      };
+
+    case UPDATE_DEVTOOLS:
+      return {
+        ...state,
+        devTools: action.payload,
       };
 
     default:

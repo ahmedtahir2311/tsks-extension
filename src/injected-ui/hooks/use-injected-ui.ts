@@ -19,9 +19,9 @@ const useInjectedUI = () => {
           break;
         case "showInstantReplayPlayer":
           setUiState({
-            ui: "showInstantReplayPlayer",
+            ui: "saveVideo",
             state: {
-              events: request.data,
+              // events: request.data,
             },
           });
           break;

@@ -1,6 +1,7 @@
 import { CustomButton } from "../../../components";
 import CapturedImage from "./image.captured";
 import CapturedVideo from "./video.captured";
+import InstantPreview from "./replay-captured";
 import useCaptured from "../../../hooks/use-captured";
 
 import DelIcon from "../../../assets/icons/del";
@@ -23,18 +24,12 @@ const CapturedUI = () => {
 
   if (!captureType) return null;
 
-  console.log({
-    captureType,
-    captured,
-    discardCapture,
-    handleSubmit,
-    isSubmitting,
-  });
-
   return (
     <div className={style.main}>
       {captureType === "Screenshot" ? (
         <CapturedImage imageURL={captured.source} type={captured.type} />
+      ) : captureType === "Instant Replay" ? (
+        <InstantPreview imageURL={captured?.preview} />
       ) : (
         <CapturedVideo videoURL={captured.source} />
       )}

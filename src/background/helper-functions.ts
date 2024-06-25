@@ -1,18 +1,27 @@
 import { NO_GO_SITES } from "../constants/secrets";
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
+import {
+  shouldInstantReplayRecord,
+  shouldStartInstantReplay,
+} from "./helpers/instant-reply";
 import { stopDevtoolsCapture } from "./scripts";
-import { receivingRequest } from "./services/devtools";
+import { processTabsInfo, receivingRequest } from "./services/devtools";
 
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
     const rawBytes = requestDetails.requestBody.raw[0].bytes;
-    const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
-
+    if (!rawBytes) {
+      return;
+    }
+    const requestBody = new TextDecoder().decode(rawBytes);
+    if (!requestBody) {
+      return;
+    }
     const indexToUpdate = tabRequests?.findIndex(
       (x) => x.requestId === requestDetails.requestId
     );
-    if (indexToUpdate !== -1) {
+    if (indexToUpdate && indexToUpdate !== -1) {
       tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
     } else {
       tabRequests.push({ ...requestDetails, requestBody });
@@ -26,7 +35,7 @@ export const updateRequestHeaders = (tabRequests, requestDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === requestDetails.requestId
   );
-  if (indexToUpdate !== -1) {
+  if (indexToUpdate && indexToUpdate !== -1 && tabRequests[indexToUpdate]) {
     tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
   }
 };
@@ -35,11 +44,12 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === responseDetails.requestId
   );
-  if (indexToUpdate !== -1) {
+  if (indexToUpdate && indexToUpdate !== -1) {
     const timestamp = new Date().getTime();
     tabRequests[indexToUpdate] = {
       ...tabRequests[indexToUpdate],
       ...responseDetails,
+      tabURL: tabRequests[indexToUpdate].initiator,
       createdAt: timestamp,
       endTime: new Date().getTime(),
     };
@@ -87,8 +97,12 @@ async function registerOrUpdateContentScript() {
 export async function injectContentScript(tabId: number) {
   try {
     // Attempt to execute a small script to check if your content script is loaded
-
     await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
+
+    await processTabsInfo(tabId);
+
+    shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
+
     await chrome.scripting
       .executeScript({
         target: { tabId: tabId },
@@ -110,17 +124,6 @@ export async function injectContentScript(tabId: number) {
               "assets/content-script.ts-loader.js",
             ],
           });
-
-          // chrome.scripting.executeScript(
-          //   {
-          //     target: { tabId: tabId },
-          //     files: ["assets/crosscheck-devtools.js"],
-          //     world: "MAIN", // MAIN to access the window object
-          //   },
-          //   () => {
-          //     console.log("injection in MAIN world");
-          //   }
-          // );
         }
       })
       .catch((error) => {
@@ -287,8 +290,10 @@ export const getInitialExtensionState = async () => {
     const queryInfo = { active: true, currentWindow: true };
 
     const res = await chrome.tabs.query(queryInfo);
-    const currentTab = res[0].id;
-
+    const currentTab = res[0]?.id;
+    if (!currentTab) {
+      return "";
+    }
     const states = store.getState();
     const { recording, extensionState, initiatorTabId } = states;
 
@@ -309,22 +314,77 @@ export const getInitialExtensionState = async () => {
         return "";
     }
   } catch (error) {
-    console.error("Unable to return Default UI State ", error);
+    console.warn("No active Tab", error);
+    return "";
   }
 };
 
-export const shouldRecordDevTools = (tabId) => {
-  if (
-    store.getState().recording.isRecording &&
-    store.getState().recording.mode === "currentTab"
-  ) {
-    if (store.getState().initiatorTabId === tabId) return true;
-  } else if (
-    store.getState().recording.isRecording &&
-    store.getState().recording.mode === "fullScreen"
-  ) {
-    return true;
-  } else {
+export const shouldRecordDevTools = async (tabId) => {
+  if (!tabId || tabId === -1) {
     return false;
+  }
+  try {
+    if (tabId && tabId !== -1) {
+      const currentTab = await chrome.tabs.get(tabId);
+
+      const settings: any = await localStorage.get("settings");
+      const state = store.getState();
+
+      const { devtoolsRecording } = settings;
+
+      const { recording, initiatorTabId } = state;
+
+      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+
+      //case 1 if Devtools Recording is not on
+      if (!devtoolsRecording) {
+        return false;
+      }
+      // case 2 if Devtools recording is on && recording is on
+      else if (recording.isRecording) {
+        if (
+          recording.mode === "currentTab" &&
+          initiatorTabId === currentTab.id
+        ) {
+          return true;
+        } else if (recording.mode === "fullScreen") {
+          return true;
+        }
+      }
+
+      //case 3 if Devtools recording is On && instant Replay is On
+      else if (isInstantReplay) {
+        return true;
+      }
+      //case 4 all other Scenarios is false
+      else {
+        return false;
+      }
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+
+export const filteredDevtools = (state, data, duration) => {
+  try {
+    if (state.recording.isRecording) {
+      return data;
+    } else {
+      const now = Date.now();
+      const maxRecordingTime = duration * 60 * 1000;
+
+      const updatedEvents =
+        data?.filter((event) => {
+          return event?.createdAt && now - event.createdAt <= maxRecordingTime; // Hard coded 5 minutes limit
+        }) || [];
+      return updatedEvents;
+    }
+  } catch (error) {
+    console.error(error);
+    return [];
   }
 };
