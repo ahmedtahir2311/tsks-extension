@@ -94,13 +94,19 @@ const App = () => {
     }
   }, [accessToken]);
 
-  const fetchData = async () => {
+  const fetchData = async (addition = false) => {
     try {
-      const {
-        data: { extension },
-      } = await getExtensionData();
-      await localStorage.set("settings", extension);
-      setExtensionData(extension);
+      const settings: any = await localStorage.get("settings");
+      console.log(settings);
+      if (addition || !settings) {
+        const {
+          data: { extension },
+        } = await getExtensionData();
+        await localStorage.set("settings", extension);
+        setExtensionData(extension);
+      } else {
+        setExtensionData(settings);
+      }
     } catch (error) {
       console.error(error);
 
@@ -120,33 +126,35 @@ const App = () => {
       {accessToken ? (
         <>
           <Route
-            path="/"
+            path='/'
             element={
               <Home
-                onUrlAddition={fetchData}
+                onUrlAddition={async () => {
+                  await fetchData(true);
+                }}
                 extensionSetting={extensionData}
               />
             }
           />
           <Route
-            path="/settings"
+            path='/settings'
             element={
               <Setting
                 token={accessToken}
                 setExtensionData={setExtensionData}
                 extensionData={extensionData}
                 fetchData={async () => {
-                  await fetchData();
+                  await fetchData(true);
                 }}
               />
             }
           />
-          <Route path="/delay" element={<DelayUI />} />
-          <Route path="/captured" element={<CapturedUI />} />
-          <Route path="/toolbar" element={<ToolbarUI />} />
+          <Route path='/delay' element={<DelayUI />} />
+          <Route path='/captured' element={<CapturedUI />} />
+          <Route path='/toolbar' element={<ToolbarUI />} />
         </>
       ) : (
-        <Route path="/" element={<Login />} />
+        <Route path='/' element={<Login />} />
       )}
     </Routes>
   );

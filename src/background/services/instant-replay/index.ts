@@ -6,6 +6,7 @@ import {
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
 import { getGeneralInfo } from "../../helper-functions";
+import { setInstantInitiatorTab } from "../meta/meta.services";
 
 export const startInstantReplay = async (tabId) => {
   try {
@@ -41,9 +42,16 @@ const recordInstantReplayEvent = async (request, sender) => {
 
 export const showInstantReplay = async () => {
   try {
-    const tabId = store.getState().instantInitiatorTabId;
+    const tab = await chrome.tabs.query({ active: true, currentWindow: true });
+
+    const tabId = tab[0]?.id;
+    //should Set instant-replay-initiator tabId
+    setInstantInitiatorTab(tabId);
+    if (!tabId) {
+      console.error("No tab is Active");
+      return;
+    }
     const allEvents = store.getState().instantReplays?.[tabId] || [];
-    const devtools = store.getState().devTools;
 
     const settings: any = (await localStorage.get("settings")) || {};
     const now = Date.now();
@@ -60,13 +68,18 @@ export const showInstantReplay = async () => {
     });
 
     const deviceInfo = await getGeneralInfo(tabId);
+
     //todo: should make a Scenerio to Display instant-repay Model
-    store.dispatch(
-      finishInstantReplay(replayDurationEvents, deviceInfo, instantPreview)
-    );
-    chrome.tabs.sendMessage(tabId, {
-      action: "showInstantReplayPlayer",
-    });
+    if (replayDurationEvents?.length) {
+      store.dispatch(
+        finishInstantReplay(replayDurationEvents, deviceInfo, instantPreview)
+      );
+      return chrome.tabs.sendMessage(tabId, {
+        action: "showInstantReplayPlayer",
+      });
+    } else {
+      console.error("Not Enough event to display");
+    }
   } catch (error) {
     console.error("No tab is Active ", error);
   }
