@@ -78,8 +78,8 @@ const handleReplayRecording = () => {
     },
     recordCanvas: true,
     collectFonts: true,
-    checkoutEveryNth: 50,
-    checkoutEveryNms: 30 * 1000,
+    checkoutEveryNth: 500,
+    checkoutEveryNms: 60 * 1000,
   });
 };
 

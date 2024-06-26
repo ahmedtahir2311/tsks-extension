@@ -57,20 +57,22 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
 };
+let registeredScriptsCache = null;
+
+async function fetchAndCacheRegisteredScripts() {
+  registeredScriptsCache = await chrome.scripting.getRegisteredContentScripts();
+  return registeredScriptsCache;
+}
 
 async function registerOrUpdateContentScript(tabId) {
   try {
-    // Get the current list of registered content scripts
-    const scripts = await chrome.scripting.getRegisteredContentScripts();
-
-    console.log(scripts);
+    // Load from cache or fetch and update cache
+    const scripts =
+      registeredScriptsCache || (await fetchAndCacheRegisteredScripts());
 
     const scriptId = `crosscheck-devtools-script-${tabId}`;
-
-    // Check if our content script is already registered
     const isScriptRegistered = scripts.some((script) => script.id === scriptId);
 
-    // Define the content script details
     const contentScriptDetails = {
       id: scriptId,
       js: ["assets/crosscheck-devtools.js"],
@@ -81,51 +83,71 @@ async function registerOrUpdateContentScript(tabId) {
     };
 
     if (isScriptRegistered) {
-      // Update the existing content script
-      // @ts-ignore
-
-      await chrome.scripting.updateContentScripts([contentScriptDetails]);
-
-      console.log("Content script updated successfully");
+      // Condition to check the necessity of updates
+      const existingScript = scripts.find((script) => script.id === scriptId);
+      if (existingScript.js[0] !== contentScriptDetails.js[0]) {
+        //@ts-ignore
+        await chrome.scripting.updateContentScripts([contentScriptDetails]);
+        console.log("Content script updated successfully");
+      } else {
+        console.log("No update necessary for content script");
+      }
     } else {
-      // Register the content script
-      // @ts-ignore
-      chrome.scripting.registerContentScripts([contentScriptDetails]);
+      //@ts-ignore
+      await chrome.scripting.registerContentScripts([contentScriptDetails]);
       console.log("New Content script registered successfully");
+      // Update the cache if new scripts are registered
+      registeredScriptsCache.push(contentScriptDetails);
     }
   } catch (err) {
     console.warn("Unexpected error", err);
   }
 }
 
+async function checkForScriptInjection(tabId) {
+  try {
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId: tabId },
+      func: () => {
+        return {
+          contentScript: !!window.hasOwnProperty("crosscheckExtensionCSLoaded"),
+          injectedUi: !!window.hasOwnProperty("crosscheckUIInjectedCSLoaded"),
+        };
+      },
+    });
+
+    console.log([result]);
+
+    const { contentScript, injectedUi } = result.result;
+
+    if (contentScript && injectedUi) {
+      console.warn("Content script already injected.");
+      return;
+    }
+
+    const scriptsToInject = [];
+    if (!contentScript) {
+      scriptsToInject.push("assets/content-script.ts-loader.js");
+    }
+    if (!injectedUi) {
+      scriptsToInject.push("assets/injected.content-script.tsx-loader.js");
+    }
+
+    if (scriptsToInject.length > 0) {
+      await chrome.scripting.executeScript({
+        target: { tabId: tabId },
+        files: scriptsToInject,
+      });
+      console.log("Scripts injected: ", scriptsToInject);
+    }
+  } catch (error) {
+    console.error("Error injecting content script: ", error);
+  }
+}
+
 export async function injectContentScript(tabId: number) {
   try {
-    await chrome.scripting
-      .executeScript({
-        target: { tabId: tabId },
-        func: () => {
-          return window.hasOwnProperty("crosscheckExtensionCSLoaded");
-        },
-      })
-      .then((results) => {
-        // Check if the script is already loaded based on the results
-        if (results[0].result) {
-          console.warn("Content script already injected.");
-        } else {
-          console.log("Injecting content script.");
-          // If not loaded, inject the content script
-          chrome.scripting.executeScript({
-            target: { tabId: tabId },
-            files: [
-              "assets/injected.content-script.tsx-loader.js",
-              "assets/content-script.ts-loader.js",
-            ],
-          });
-        }
-      })
-      .catch((error) => {
-        console.error("Error injecting content script: ", error);
-      });
+    await checkForScriptInjection(tabId);
 
     // Attempt to execute a small script to check if your content script is loaded
     registerOrUpdateContentScript(tabId); // this will inject the Devtool content-script in the main world

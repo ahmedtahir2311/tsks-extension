@@ -23,6 +23,8 @@ export default async function () {
           func: () => {
             // @ts-ignore
             delete window.crosscheckExtensionCSLoaded;
+            // @ts-ignore
+            delete window.crosscheckUIInjectedCSLoaded;
           },
         });
       });
