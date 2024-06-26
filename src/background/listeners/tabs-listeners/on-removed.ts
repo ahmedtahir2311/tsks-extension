@@ -11,6 +11,7 @@ import { stopDevtoolsCapture } from "../../scripts";
 export default async function (tabId) {
   const initiatorTabId = store.getState().initiatorTabId;
   const mode = store.getState().recording.mode;
+  unregisterContentScript(tabId);
   if (initiatorTabId === tabId && mode === "currentTab") {
     stopDevtoolsCapture(tabId, true);
     store.dispatch(setInitiatorTabId(null));
@@ -22,5 +23,22 @@ export default async function (tabId) {
     });
   } else {
     stopDevtoolsCapture(tabId, true);
+  }
+}
+
+async function unregisterContentScript(tabId) {
+  try {
+    const scripts = await chrome.scripting.getRegisteredContentScripts();
+
+    const scriptId = `crosscheck-devtools-script-${tabId}`;
+
+    // Check if our content script is already registered
+    const isScriptRegistered = scripts.some((script) => script.id === scriptId);
+    if (isScriptRegistered) {
+      await chrome.scripting.unregisterContentScripts({ ids: [scriptId] });
+      console.log("Content script unregistered successfully");
+    }
+  } catch (err) {
+    console.warn("Failed to unregister content script", err);
   }
 }

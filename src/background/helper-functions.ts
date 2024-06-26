@@ -58,12 +58,14 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   }
 };
 
-async function registerOrUpdateContentScript() {
+async function registerOrUpdateContentScript(tabId) {
   try {
     // Get the current list of registered content scripts
     const scripts = await chrome.scripting.getRegisteredContentScripts();
 
-    const scriptId = "crosscheck-devtools-script";
+    console.log(scripts);
+
+    const scriptId = `crosscheck-devtools-script-${tabId}`;
 
     // Check if our content script is already registered
     const isScriptRegistered = scripts.some((script) => script.id === scriptId);
@@ -89,7 +91,7 @@ async function registerOrUpdateContentScript() {
       // Register the content script
       // @ts-ignore
       chrome.scripting.registerContentScripts([contentScriptDetails]);
-      console.timeEnd("register ");
+      console.log("New Content script registered successfully");
     }
   } catch (err) {
     console.warn("Unexpected error", err);
@@ -126,7 +128,7 @@ export async function injectContentScript(tabId: number) {
       });
 
     // Attempt to execute a small script to check if your content script is loaded
-    registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
+    registerOrUpdateContentScript(tabId); // this will inject the Devtool content-script in the main world
 
     processTabsInfo(tabId);
 
