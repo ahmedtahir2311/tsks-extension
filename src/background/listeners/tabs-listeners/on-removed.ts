@@ -13,15 +13,14 @@ export default async function (tabId) {
   const mode = store.getState().recording.mode;
   if (initiatorTabId === tabId && mode === "currentTab") {
     stopDevtoolsCapture(tabId, true);
+    store.dispatch(setInitiatorTabId(null));
+    //on removing, redux is Emptied
+    store.dispatch(setInitialState());
     chrome.runtime.sendMessage({
       type: "discard-recording",
       target: "offscreen",
     });
-  }
-
-  if (initiatorTabId === tabId) {
-    store.dispatch(setInitiatorTabId(null));
-    //on removing, redux is Emptied
-    store.dispatch(setInitialState());
+  } else {
+    stopDevtoolsCapture(tabId, true);
   }
 }

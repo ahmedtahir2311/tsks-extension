@@ -98,7 +98,7 @@ async function registerOrUpdateContentScript() {
 
 export async function injectContentScript(tabId: number) {
   try {
-    chrome.scripting
+    await chrome.scripting
       .executeScript({
         target: { tabId: tabId },
         func: () => {
@@ -126,7 +126,7 @@ export async function injectContentScript(tabId: number) {
       });
 
     // Attempt to execute a small script to check if your content script is loaded
-    await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
+    registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
 
     processTabsInfo(tabId);
 
