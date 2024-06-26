@@ -81,13 +81,15 @@ async function registerOrUpdateContentScript() {
     if (isScriptRegistered) {
       // Update the existing content script
       // @ts-ignore
+
       await chrome.scripting.updateContentScripts([contentScriptDetails]);
+
       console.log("Content script updated successfully");
     } else {
       // Register the content script
       // @ts-ignore
-      await chrome.scripting.registerContentScripts([contentScriptDetails]);
-      console.log("Content script registered successfully");
+      chrome.scripting.registerContentScripts([contentScriptDetails]);
+      console.timeEnd("register ");
     }
   } catch (err) {
     console.warn("Unexpected error", err);
@@ -96,14 +98,7 @@ async function registerOrUpdateContentScript() {
 
 export async function injectContentScript(tabId: number) {
   try {
-    // Attempt to execute a small script to check if your content script is loaded
-    await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
-
-    await processTabsInfo(tabId);
-
-    shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
-
-    await chrome.scripting
+    chrome.scripting
       .executeScript({
         target: { tabId: tabId },
         func: () => {
@@ -129,6 +124,13 @@ export async function injectContentScript(tabId: number) {
       .catch((error) => {
         console.error("Error injecting content script: ", error);
       });
+
+    // Attempt to execute a small script to check if your content script is loaded
+    await registerOrUpdateContentScript(); // this will inject the Devtool content-script in the main world
+
+    processTabsInfo(tabId);
+
+    shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
   } catch (error) {
     console.error("Error injecting content script: ", error);
   }
