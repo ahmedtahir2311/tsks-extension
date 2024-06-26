@@ -26,15 +26,15 @@ window.addEventListener("message", async (event) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  // if (message.action === 'startDevtoolsCapture') {
-  //   captureDevtools(message);
-  // } else if (message.action === 'stopDevtoolsCapture') {
-  //   unCaptureDevtools(message);
-  // } else if (message.action === 'startInstantRecording') {
-  //   handleReplayRecording();
-  // } else if (message.action === 'stopInstantRecording') {
-  //   handleStopReplayRecording();
-  // }
+  if (message.action === "startDevtoolsCapture") {
+    captureDevtools(message);
+  } else if (message.action === "stopDevtoolsCapture") {
+    unCaptureDevtools(message);
+  } else if (message.action === "startInstantRecording") {
+    handleReplayRecording();
+  } else if (message.action === "stopInstantRecording") {
+    handleStopReplayRecording();
+  }
 });
 
 const captureDevtools = (message) => {
