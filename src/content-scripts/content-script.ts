@@ -5,7 +5,7 @@
  */
 
 import "../assets/injection-main.css";
-import { record, pack } from "rrweb";
+import { record } from "rrweb";
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
@@ -76,7 +76,7 @@ const handleReplayRecording = () => {
     maskInputOptions: {
       password: true,
     },
-    recordCanvas: true,
+    // recordCanvas: true,
     collectFonts: true,
     checkoutEveryNth: 500,
     checkoutEveryNms: 60 * 1000,
