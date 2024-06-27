@@ -36,6 +36,8 @@
 
 <!-- //remaining -->
 
+18. filter events base on trim time
+
 <!-- /\*\*
 
 - isCapturingDevtools = false;
@@ -83,8 +85,3 @@
 - if instant replay is off. then clear devtools completely.
 - else if instant replay is on. Then remove all devtools where consoles, networks, actions, does not include a URL from our whitelisted domains list and also if URL does exists then delete these consoles, networks, actions if timestamp difference is more than instant replay time ( 2/3/5 minutes )
 - \*/ -->
-
-//new todo
-
-on remove error Removal ,
-on remove instant replay remove from redux

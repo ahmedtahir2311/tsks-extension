@@ -101,22 +101,6 @@ export const processTabsInfo = async (tabId: number) => {
 
       if (recording.isRecording && devtoolsRecording) {
         store.dispatch(setTabInfo(tabId, currentTab, timeStamp));
-        userActions(
-          {
-            details: {
-              // @ts-ignore
-              event: "tabSwitch",
-              tagName: "",
-              // @ts-ignore
-              id: "",
-              // @ts-ignore
-              classNames: "",
-              switchedTo: currentTab.url,
-              tabTitle: currentTab.title,
-            },
-          },
-          { tab: currentTab }
-        );
       }
     }
   } catch (error) {

@@ -1,3 +1,4 @@
+import { json } from "react-router-dom";
 import { API_BASE_URL } from "../../../constants/secrets";
 import { clearDevtools, discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
@@ -61,41 +62,42 @@ export const createCheck = async (request, sender) => {
         (states.recording.endTime - states.recording.startTime) / 1000 ||
         100;
     }
+    console.log(body);
 
-    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-      method: "POST",
-      body: JSON.stringify(body),
-      headers: headers,
-    });
-    const responseData = await res.json();
+    // const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+    //   method: "POST",
+    //   body: JSON.stringify(body),
+    //   headers: headers,
+    // });
+    // const responseData = await res.json();
 
-    if (res.ok) {
-      //todo: what should i do if  after Creating Check
-      await clearSelectionDevtools();
-      store.dispatch(discardRecording());
+    // if (res.ok) {
+    //   //todo: what should i do if  after Creating Check
+    //   await clearSelectionDevtools();
+    //   store.dispatch(discardRecording());
 
-      chrome.scripting.executeScript({
-        target: { tabId: sender.tab?.id || states.initiatorTabId },
-        func: (link) => {
-          navigator.clipboard
-            .writeText(link)
-            .then(function () {})
-            .catch(function (error) {
-              console.error("Error copying text to clipboard: ", error);
-            });
-        },
-        args: [responseData?.link],
-      });
+    //   chrome.scripting.executeScript({
+    //     target: { tabId: sender.tab?.id || states.initiatorTabId },
+    //     func: (link) => {
+    //       navigator.clipboard
+    //         .writeText(link)
+    //         .then(function () {})
+    //         .catch(function (error) {
+    //           console.error("Error copying text to clipboard: ", error);
+    //         });
+    //     },
+    //     args: [responseData?.link],
+    //   });
 
-      if (settings?.openInNewTab)
-        chrome.tabs.create({ url: responseData?.link, active: false });
-      return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
-    } else {
-      const errorMessage: any =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-      console.error("Error:", errorMessage);
-      return { error: errorMessage };
-    }
+    //   if (settings?.openInNewTab)
+    //     chrome.tabs.create({ url: responseData?.link, active: false });
+    //   return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
+    // } else {
+    //   const errorMessage: any =
+    //     Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+    //   console.error("Error:", errorMessage);
+    //   return { error: errorMessage };
+    // }
   } catch (error) {
     console.error(error);
     return { error: error.message };
