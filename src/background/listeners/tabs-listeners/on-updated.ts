@@ -21,13 +21,9 @@ export default async function (tabId, changeInfo, tab) {
     !(isNoGo || tab.url === "")
   ) {
     await injectContentScript(tabId);
-    chrome.tabs
-      .sendMessage(tabId, {
-        action: "onActivateTab",
-      })
-      .then(() => {
-        console.log("sent message to check for extension State");
-      });
+    chrome.tabs.sendMessage(tabId, {
+      action: "onActivateTab",
+    });
   }
 
   // todo: check would be made to see if instant replay is on and user has added the website in URL

@@ -116,8 +116,6 @@ async function checkForScriptInjection(tabId) {
       },
     });
 
-    console.log([result]);
-
     const { contentScript, injectedUi } = result.result;
 
     if (contentScript && injectedUi) {
