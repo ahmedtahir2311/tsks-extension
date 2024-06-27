@@ -35,7 +35,7 @@ export const createCheck = async (request, sender) => {
       country: location,
       shouldCreatePublicLink: settings.linkType === "Public",
       type: states.captured.type,
-      source: states.captured.source,
+      source: states.captured.type,
       ...(states?.captured?.comment?.text
         ? { comment: states?.captured?.comment?.text }
         : {}),
@@ -62,44 +62,110 @@ export const createCheck = async (request, sender) => {
         (states.recording.endTime - states.recording.startTime) / 1000 ||
         100;
     }
-    console.log(body);
 
-    // const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
-    //   method: "POST",
-    //   body: JSON.stringify(body),
-    //   headers: headers,
-    // });
-    // const responseData = await res.json();
+    if (states.captured.type === "instantReplay") {
+      delete body.recStartTime;
+      delete body.recEndTime;
 
-    // if (res.ok) {
-    //   //todo: what should i do if  after Creating Check
-    //   await clearSelectionDevtools();
-    //   store.dispatch(discardRecording());
+      const trimStart = body.startTime * 1000 || 0;
+      const trimEnd =
+        body.endTime * 1000 === body.duration ? 0 : body.endTime * 1000;
 
-    //   chrome.scripting.executeScript({
-    //     target: { tabId: sender.tab?.id || states.initiatorTabId },
-    //     func: (link) => {
-    //       navigator.clipboard
-    //         .writeText(link)
-    //         .then(function () {})
-    //         .catch(function (error) {
-    //           console.error("Error copying text to clipboard: ", error);
-    //         });
-    //     },
-    //     args: [responseData?.link],
-    //   });
+      body.recStartTime = states.recording.startTime + trimStart;
+      body.recEndTime = states.recording.endTime + trimEnd;
+    }
 
-    //   if (settings?.openInNewTab)
-    //     chrome.tabs.create({ url: responseData?.link, active: false });
-    //   return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
-    // } else {
-    //   const errorMessage: any =
-    //     Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
-    //   console.error("Error:", errorMessage);
-    //   return { error: errorMessage };
-    // }
+    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: headers,
+    });
+    const responseData = await res.json();
+
+    if (res.ok) {
+      //todo: what should i do if  after Creating Check
+      await clearSelectionDevtools();
+      store.dispatch(discardRecording());
+
+      chrome.scripting.executeScript({
+        target: { tabId: sender.tab?.id || states.initiatorTabId },
+        func: (link) => {
+          navigator.clipboard
+            .writeText(link)
+            .then(function () {})
+            .catch(function (error) {
+              console.error("Error copying text to clipboard: ", error);
+            });
+        },
+        args: [responseData?.link],
+      });
+
+      if (settings?.openInNewTab)
+        chrome.tabs.create({ url: responseData?.link, active: false });
+      return { msg: `${responseData.msg} and link copy to Clipboard` }; // Return the response if the request was successful
+    } else {
+      const errorMessage: any =
+        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+      console.error("Error:", errorMessage);
+      return { error: errorMessage };
+    }
   } catch (error) {
     console.error(error);
     return { error: error.message };
+  }
+};
+
+const getSource = async () => {
+  try {
+    console.log("here");
+    const states = store.getState();
+
+    const { recording, captured } = states;
+
+    const type = captured.type;
+
+    if (type !== "instantReplay") return captured.source;
+
+    const recStart = recording.startTime;
+    const recEnd = recording.endTime;
+
+    const trimStart = recording.trimStart * 1000 || 0;
+    const trimEnd =
+      recording.trimEnd * 1000 === recEnd - recStart
+        ? 0
+        : recording.trimEnd * 1000;
+
+    const startTrimTimestamp = recStart + Math.round(trimStart);
+    const EndTrimTimestamp = recEnd - Math.round(trimEnd);
+    console.log({
+      recStart,
+      recEnd,
+      trimStart,
+      trimEnd,
+      startTrimTimestamp,
+      EndTrimTimestamp,
+    });
+
+    if (recStart === startTrimTimestamp && recEnd === EndTrimTimestamp) {
+      console.log("i am equal");
+      return captured.source;
+    }
+    const events = JSON.parse(captured.source);
+    console.log({ events });
+    const updatedEvents = events.filter((event) => {
+      console.log(
+        event,
+        event.timestamp >= startTrimTimestamp,
+        event.timestamp <= EndTrimTimestamp
+      );
+      return (
+        event.timestamp >= startTrimTimestamp &&
+        event.timestamp <= EndTrimTimestamp
+      );
+    });
+    console.log({ updatedEvents });
+    return updatedEvents;
+  } catch (error) {
+    console.log(error);
   }
 };
