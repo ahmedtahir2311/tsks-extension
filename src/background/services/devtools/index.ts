@@ -6,6 +6,7 @@ import {
   clearDevtools,
   updateDevtools,
   setTabInfo,
+  removeSpecificDevtools,
 } from "../../../store/actions";
 
 import store from "../../../store/store";
@@ -244,6 +245,25 @@ function filterDevToolsByTime(devTools) {
 
   return filteredDevTools;
 }
+
+export const removeSpecificTabDevtools = (tabId) => {
+  try {
+    if (!tabId || tabId === -1) return;
+
+    const states = store.getState();
+
+    const { devTools, recording } = states;
+
+    if (recording.isRecording && recording.mode === "fullScreen") return;
+
+    if (!devTools[tabId]) return;
+
+    store.dispatch(removeSpecificDevtools(tabId));
+  } catch (error) {
+    console.error(error);
+    return;
+  }
+};
 
 export default {
   consolingLogs,

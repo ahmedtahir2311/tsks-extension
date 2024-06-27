@@ -7,13 +7,13 @@
 import { setInitialState, setInitiatorTabId } from "../../../store/actions";
 import store from "../../../store/store";
 import { stopDevtoolsCapture } from "../../scripts";
+import { removeSpecificTabDevtools } from "../../services/devtools";
 import { removeReplayEventsForTab } from "../../services/instant-replay";
 
 export default async function (tabId) {
   const initiatorTabId = store.getState().initiatorTabId;
   const mode = store.getState().recording.mode;
   unregisterContentScript(tabId);
-
   removeReplayEventsForTab(tabId);
   if (initiatorTabId === tabId && mode === "currentTab") {
     stopDevtoolsCapture(tabId, true);
@@ -25,7 +25,8 @@ export default async function (tabId) {
       target: "offscreen",
     });
   } else {
-    stopDevtoolsCapture(tabId, true);
+    await stopDevtoolsCapture(tabId, true);
+    removeSpecificTabDevtools(tabId);
   }
 }
 
