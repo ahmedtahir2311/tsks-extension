@@ -12,6 +12,7 @@ import {
   injectContentScript,
 } from "../../helper-functions";
 import { startDevtoolsCapture } from "../../scripts";
+import { userActions } from "../../services/devtools";
 
 export default async function (tab) {
   try {
@@ -32,8 +33,25 @@ export default async function (tab) {
         chrome.tabs.sendMessage(activeTab.id, {
           action: "onActivateTab",
         });
+
         !store.getState().recording.isPaused &&
           startDevtoolsCapture(activeTab.id);
+        userActions(
+          {
+            details: {
+              // @ts-ignore
+              event: "tabSwitch",
+              tagName: "",
+              // @ts-ignore
+              id: "",
+              // @ts-ignore
+              classNames: "",
+              switchedTo: activeTab.url,
+              tabTitle: activeTab.title,
+            },
+          },
+          { tab: activeTab }
+        );
       }
     }
   } catch (error) {

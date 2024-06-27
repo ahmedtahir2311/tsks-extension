@@ -49,7 +49,7 @@ const consolingLogs = async (request, sender) => {
   );
 };
 
-const userActions = async (request, sender) => {
+export const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
   const settings: any = await localStorage.get("settings");
   const duration = settings.replayDuration || 5;
