@@ -26,6 +26,7 @@ import {
   SET_INSTANT_TIMES,
   UPDATE_DEVTOOLS,
   SET_TAB_INFO,
+  DELETE_TABS_EVENTS,
 } from "./actions";
 
 const initialState = {
@@ -200,6 +201,16 @@ function appReducer(state = initialState, action) {
             files: [],
           },
         },
+      };
+
+    case DELETE_TABS_EVENTS:
+      const instantReplayEvents = { ...state.instantReplays };
+
+      delete instantReplayEvents[action.payload];
+
+      return {
+        ...state,
+        instantReplays: instantReplayEvents,
       };
 
     case SET_INSTANT_TIMES:

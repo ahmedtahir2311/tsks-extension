@@ -351,7 +351,9 @@ export const shouldRecordDevTools = async (tabId) => {
   }
   try {
     if (tabId && tabId !== -1) {
-      const currentTab = await chrome.tabs.get(tabId);
+      const currentTab = await getCurrentTabDetails(tabId);
+
+      if (!currentTab) return false;
 
       const settings: any = await localStorage.get("settings");
       const state = store.getState();
@@ -412,5 +414,15 @@ export const filteredDevtools = (state, data, duration) => {
   } catch (error) {
     console.error(error);
     return [];
+  }
+};
+
+export const getCurrentTabDetails = async (tabId) => {
+  try {
+    const currentTab = await chrome.tabs.get(tabId);
+    return currentTab;
+  } catch (error) {
+    // console.error("Not able to find Tab", error);
+    return null;
   }
 };

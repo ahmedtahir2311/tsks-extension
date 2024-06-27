@@ -3,6 +3,7 @@ import store from "../store/store";
 import localStorage from "../utils/localstorage";
 
 import {
+  getCurrentTabDetails,
   processRequestDetails,
   processResponseDetails,
   shouldRecordDevTools,
@@ -14,38 +15,48 @@ import instantReplay from "./services/instant-replay";
 let networkListeners = {};
 
 export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
-  if (tabId && tabId !== -1) {
-    const settings: any = await localStorage.get("settings");
-
-    const recordDevTools = settings?.devtoolsRecording;
-
-    // @ts-ignore
+  try {
     if (tabId && tabId !== -1) {
-      //TODO: this checks only work if not Present if it is present already then what?
-      networkListeners = recordDevTools ? captureNetworkRequests() : {};
-    }
+      const settings: any = await localStorage.get("settings");
 
-    chrome.tabs.sendMessage(tabId, {
-      action: "startDevtoolsCapture",
-      recordDevTools,
-    });
+      const recordDevTools = settings?.devtoolsRecording;
+
+      // @ts-ignore
+      if (tabId && tabId !== -1) {
+        //TODO: this checks only work if not Present if it is present already then what?
+        networkListeners = recordDevTools ? captureNetworkRequests() : {};
+      }
+
+      chrome.tabs.sendMessage(tabId, {
+        action: "startDevtoolsCapture",
+        recordDevTools,
+      });
+    }
+  } catch (error) {
+    console.error("Not able to capture Devtools ", error);
   }
 }
 
 export async function stopDevtoolsCapture(tabId, confirmed = false) {
-  if (tabId && tabId !== -1) {
-    const currentTab = await chrome.tabs.get(tabId);
-    const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
-    if (confirmed || !isInstantReplay) {
-      const settings: any = await localStorage.get("settings");
-      const recordDevTools = settings?.devtoolsRecording;
-      recordDevTools && removeNetworkRequestListeners(networkListeners);
+  try {
+    if (tabId && tabId !== -1) {
+      const currentTab = await getCurrentTabDetails(tabId);
+      if (!currentTab) return;
 
-      chrome.tabs.sendMessage(tabId, {
-        action: "stopDevtoolsCapture",
-        recordDevTools,
-      });
+      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+      if (confirmed || !isInstantReplay) {
+        const settings: any = await localStorage.get("settings");
+        const recordDevTools = settings?.devtoolsRecording;
+        recordDevTools && removeNetworkRequestListeners(networkListeners);
+
+        chrome.tabs.sendMessage(tabId, {
+          action: "stopDevtoolsCapture",
+          recordDevTools,
+        });
+      }
     }
+  } catch (error) {
+    console.error("Can Not Stop Devtools", error);
   }
 }
 

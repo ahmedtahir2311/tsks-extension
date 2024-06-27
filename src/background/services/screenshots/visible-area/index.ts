@@ -7,12 +7,16 @@ import {
   updateExtensionState,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
-import { getGeneralInfo } from "../../../helper-functions";
+import {
+  getCurrentTabDetails,
+  getGeneralInfo,
+} from "../../../helper-functions";
 
 export const captureScreenShot = async (request, sender) => {
   try {
     const initiatorTabId = await setInitiatorTab();
-    const tab = await chrome.tabs.get(initiatorTabId);
+    const tab = await getCurrentTabDetails(initiatorTabId);
+    if (!tab) return;
     const windowId = tab.windowId;
     const delay = request.data.delay || 0;
 

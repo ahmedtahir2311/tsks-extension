@@ -10,6 +10,7 @@ import {
 
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
+import { getCurrentTabDetails } from "../../helper-functions";
 
 export const receivingRequest = async (request) => {
   const settings: any = await localStorage.get("settings");
@@ -86,7 +87,8 @@ const receivingResponseBody = async (request, sender) => {
 export const processTabsInfo = async (tabId: number) => {
   try {
     if (tabId && tabId !== -1) {
-      const currentTab = await chrome.tabs.get(tabId);
+      const currentTab = await getCurrentTabDetails(tabId);
+      if (!currentTab) return;
       const settings: any = await localStorage.get("settings");
       const state = store.getState();
       const { recording } = state;

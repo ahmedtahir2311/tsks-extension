@@ -1,7 +1,7 @@
 import {
   finishInstantReplay,
-  finishRecording,
   recordNewEvent,
+  deleteTabEvents,
 } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
@@ -82,6 +82,19 @@ export const showInstantReplay = async () => {
     }
   } catch (error) {
     console.error("No tab is Active ", error);
+  }
+};
+
+export const removeReplayEventsForTab = (tabId) => {
+  try {
+    if (!tabId || tabId === -1) return;
+
+    const instantReplays = store.getState().instantReplays;
+    if (!instantReplays[tabId]) return;
+
+    store.dispatch(deleteTabEvents({ tabId }));
+  } catch (error) {
+    console.error("Error Removing replay Events", error);
   }
 };
 
