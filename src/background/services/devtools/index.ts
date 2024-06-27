@@ -60,6 +60,9 @@ const userActions = async (request, sender) => {
       action: {
         createdAt: timestamp,
         ...request.details,
+        timestamp: request?.details?.timestamp
+          ? request.details.timestamp
+          : timestamp,
         tabId: sender.tab.id,
       },
     })
@@ -98,6 +101,22 @@ export const processTabsInfo = async (tabId: number) => {
 
       if (recording.isRecording && devtoolsRecording) {
         store.dispatch(setTabInfo(tabId, currentTab, timeStamp));
+        userActions(
+          {
+            details: {
+              // @ts-ignore
+              event: "tabSwitch",
+              tagName: "",
+              // @ts-ignore
+              id: "",
+              // @ts-ignore
+              classNames: "",
+              switchedTo: currentTab.url,
+              tabTitle: currentTab.title,
+            },
+          },
+          { tab: currentTab }
+        );
       }
     }
   } catch (error) {
