@@ -73,6 +73,7 @@ export const createCheck = async (request, sender) => {
 
       body.recStartTime = states.recording.startTime + trimStart;
       body.recEndTime = states.recording.endTime + trimEnd;
+      body.replayPreview = states.captured.preview;
     }
 
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
