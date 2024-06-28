@@ -35,7 +35,7 @@ export const createCheck = async (request, sender) => {
       country: location,
       shouldCreatePublicLink: settings.linkType === "Public",
       type: states.captured.type,
-      source: states.captured.type,
+      source: states.captured.source,
       ...(states?.captured?.comment?.text
         ? { comment: states?.captured?.comment?.text }
         : {}),
