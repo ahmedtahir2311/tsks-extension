@@ -2,6 +2,7 @@
 
 import store from "../../store/store";
 import localStorage from "../../utils/localstorage";
+import { getCurrentTabDetails } from "../helper-functions";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "../scripts";
 import instantReplay, {
   startInstantReplay,
@@ -40,7 +41,8 @@ const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
 //should i check for Instant Replay
 const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
   try {
-    const currentTab = await chrome.tabs.get(tabId);
+    const currentTab = await getCurrentTabDetails(tabId);
+    if (!currentTab) return false;
     const state = store.getState();
 
     const { recording } = state;

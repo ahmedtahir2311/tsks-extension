@@ -4,7 +4,10 @@ import {
   updateExtensionState,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
-import { getGeneralInfo } from "../../../helper-functions";
+import {
+  getCurrentTabDetails,
+  getGeneralInfo,
+} from "../../../helper-functions";
 import { startCountdown } from "../../delay";
 import { setInitiatorTab } from "../../meta/meta.services";
 
@@ -26,7 +29,8 @@ export const startSelection = async (request, sender) => {
 export const captureSelectedArea = async (request, sender) => {
   try {
     const initiatorTabId = store.getState().initiatorTabId;
-    const tab = await chrome.tabs.get(initiatorTabId);
+    const tab = await getCurrentTabDetails(initiatorTabId);
+    if (!tab) return;
     const windowId = tab.windowId;
 
     const delay = store.getState().delay.value || request.data.delay || 0;

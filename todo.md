@@ -36,6 +36,8 @@
 
 <!-- //remaining -->
 
+18. filter events base on trim time
+
 <!-- /\*\*
 
 - isCapturingDevtools = false;

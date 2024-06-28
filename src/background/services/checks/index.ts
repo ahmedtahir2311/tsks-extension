@@ -1,3 +1,4 @@
+import { json } from "react-router-dom";
 import { API_BASE_URL } from "../../../constants/secrets";
 import { clearDevtools, discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
@@ -62,6 +63,18 @@ export const createCheck = async (request, sender) => {
         100;
     }
 
+    if (states.captured.type === "instantReplay") {
+      delete body.recStartTime;
+      delete body.recEndTime;
+
+      const trimStart = body.startTime * 1000 || 0;
+      const trimEnd =
+        body.endTime * 1000 === body.duration ? 0 : body.endTime * 1000;
+
+      body.recStartTime = states.recording.startTime + trimStart;
+      body.recEndTime = states.recording.endTime + trimEnd;
+    }
+
     const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
       method: "POST",
       body: JSON.stringify(body),
@@ -99,5 +112,60 @@ export const createCheck = async (request, sender) => {
   } catch (error) {
     console.error(error);
     return { error: error.message };
+  }
+};
+
+const getSource = async () => {
+  try {
+    console.log("here");
+    const states = store.getState();
+
+    const { recording, captured } = states;
+
+    const type = captured.type;
+
+    if (type !== "instantReplay") return captured.source;
+
+    const recStart = recording.startTime;
+    const recEnd = recording.endTime;
+
+    const trimStart = recording.trimStart * 1000 || 0;
+    const trimEnd =
+      recording.trimEnd * 1000 === recEnd - recStart
+        ? 0
+        : recording.trimEnd * 1000;
+
+    const startTrimTimestamp = recStart + Math.round(trimStart);
+    const EndTrimTimestamp = recEnd - Math.round(trimEnd);
+    console.log({
+      recStart,
+      recEnd,
+      trimStart,
+      trimEnd,
+      startTrimTimestamp,
+      EndTrimTimestamp,
+    });
+
+    if (recStart === startTrimTimestamp && recEnd === EndTrimTimestamp) {
+      console.log("i am equal");
+      return captured.source;
+    }
+    const events = JSON.parse(captured.source);
+    console.log({ events });
+    const updatedEvents = events.filter((event) => {
+      console.log(
+        event,
+        event.timestamp >= startTrimTimestamp,
+        event.timestamp <= EndTrimTimestamp
+      );
+      return (
+        event.timestamp >= startTrimTimestamp &&
+        event.timestamp <= EndTrimTimestamp
+      );
+    });
+    console.log({ updatedEvents });
+    return updatedEvents;
+  } catch (error) {
+    console.log(error);
   }
 };

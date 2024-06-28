@@ -90,3 +90,6 @@ createRoot(rootElement).render(
     <InjectedApp />
   </React.StrictMode>
 );
+
+// @ts-ignore
+window.crosscheckUIInjectedCSLoaded = true;

@@ -27,7 +27,7 @@ function VideoUI({ events }) {
           showController: false,
           mouseTail: false,
           autoPlay: false,
-          UNSAFE_replayCanvas: true,
+          // UNSAFE_replayCanvas: true,
         },
       });
 

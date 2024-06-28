@@ -28,7 +28,9 @@ const actionHandler = (event) => {
     classNames: targetElement.className,
     timeStamp: event.timeStamp,
     ...(event.type === "keypress" ? { keyPressed: event.textTyped } : {}),
-    ...(event.type === "navigate" ? { navigateTo: event.url } : {}),
+    ...(event.type === "navigate"
+      ? { navigateTo: event.url, tabTitle: event.tabTitle }
+      : {}),
   };
   const tabURL = window.location.href;
 
@@ -68,6 +70,7 @@ function listenURLChange(url: any) {
     // @ts-ignore
     type: "navigate",
     url,
+    tabTitle: window.document.title,
     target: {
       tagName: "",
       id: "",

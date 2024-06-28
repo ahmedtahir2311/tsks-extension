@@ -6,10 +6,12 @@ import {
   clearDevtools,
   updateDevtools,
   setTabInfo,
+  removeSpecificDevtools,
 } from "../../../store/actions";
 
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
+import { getCurrentTabDetails } from "../../helper-functions";
 
 export const receivingRequest = async (request) => {
   const settings: any = await localStorage.get("settings");
@@ -47,7 +49,7 @@ const consolingLogs = async (request, sender) => {
   );
 };
 
-const userActions = async (request, sender) => {
+export const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
   const settings: any = await localStorage.get("settings");
   const duration = settings.replayDuration || 5;
@@ -58,6 +60,9 @@ const userActions = async (request, sender) => {
       action: {
         createdAt: timestamp,
         ...request.details,
+        timestamp: request?.details?.timestamp
+          ? request.details.timestamp
+          : timestamp,
         tabId: sender.tab.id,
       },
     })
@@ -86,7 +91,8 @@ const receivingResponseBody = async (request, sender) => {
 export const processTabsInfo = async (tabId: number) => {
   try {
     if (tabId && tabId !== -1) {
-      const currentTab = await chrome.tabs.get(tabId);
+      const currentTab = await getCurrentTabDetails(tabId);
+      if (!currentTab) return;
       const settings: any = await localStorage.get("settings");
       const state = store.getState();
       const { recording } = state;
@@ -242,6 +248,25 @@ function filterDevToolsByTime(devTools) {
 
   return filteredDevTools;
 }
+
+export const removeSpecificTabDevtools = (tabId) => {
+  try {
+    if (!tabId || tabId === -1) return;
+
+    const states = store.getState();
+
+    const { devTools, recording } = states;
+
+    if (recording.isRecording && recording.mode === "fullScreen") return;
+
+    if (!devTools[tabId]) return;
+
+    store.dispatch(removeSpecificDevtools(tabId));
+  } catch (error) {
+    console.error(error);
+    return;
+  }
+};
 
 export default {
   consolingLogs,

@@ -26,6 +26,8 @@ export const FINISH_INSTANT_REPLAY = "FINISH_INSTANT_REPLAY";
 export const SET_INSTANT_TIMES = "SET_INSTANT_TIMES";
 export const UPDATE_DEVTOOLS = "UPDATE_DEVTOOLS";
 export const SET_TAB_INFO = "SET_TAB_INFO";
+export const DELETE_TABS_EVENTS = "DELETE_TABS_EVENTS";
+export const REMOVE_SPECIFIC_TAB_DEVTOOLS = "REMOVE_SPECIFIC_TAB_DEVTOOLS";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -167,8 +169,16 @@ export const clearDevtools = () => {
 export const instantStartEndTime = ({ startTime, endTime }) => {
   return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
 };
+
 export const updateDevtools = (payload) => {
   return { type: UPDATE_DEVTOOLS, payload };
+};
+
+export const deleteTabEvents = ({ tabId }) => {
+  return { type: DELETE_TABS_EVENTS, payload: tabId };
+};
+export const removeSpecificDevtools = ({ tabId }) => {
+  return { type: REMOVE_SPECIFIC_TAB_DEVTOOLS, payload: tabId };
 };
 
 export const actionsForReact = {
