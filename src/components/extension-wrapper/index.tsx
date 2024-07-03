@@ -60,7 +60,7 @@ const ExtensionWrapper = ({ children }) => {
   return (
     <>
       <div className={style.customFlexContainer}>
-        <img src={logo} alt="logo" className={style.logo} />
+        <img src={logo} alt='logo' className={style.logo} />
         {!isTabEmpty && !isTabLoading ? (
           children
         ) : (
