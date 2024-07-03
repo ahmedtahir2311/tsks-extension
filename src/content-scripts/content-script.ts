@@ -58,6 +58,7 @@ const unCaptureDevtools = (message) => {
     "*"
   );
 };
+let interval = null;
 
 const handleReplayRecording = () => {
   if (stopFunction) return;
@@ -76,20 +77,18 @@ const handleReplayRecording = () => {
     maskInputOptions: {
       password: true,
     },
-    // sampling: {
-    //   //@ts-ignore
-    //   fullSnapshot: 6000,
-    // },
+
     recordCanvas: true,
     collectFonts: true,
     // checkoutEveryNth: 500,
-    // checkoutEveryNms: 1000,
+    checkoutEveryNms: 30000,
   });
 };
 
 const handleStopReplayRecording = () => {
   if (!stopFunction) return;
 
+  // clearInterval(interval);
   stopFunction && stopFunction();
   stopFunction = null;
 };
