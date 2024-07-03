@@ -79,6 +79,11 @@ export const showInstantReplay = async () => {
       });
     } else {
       console.error("Not Enough event to display");
+      return chrome.tabs.sendMessage(tabId, {
+        action: "toaster",
+        type: "error",
+        message: "Not Enough event to display",
+      });
     }
   } catch (error) {
     console.error("No tab is Active ", error);

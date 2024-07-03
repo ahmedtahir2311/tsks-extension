@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getInitialExtensionState as _getInitialExtensionState } from "../../common/index";
+import { toast } from "react-toastify";
 
 const useInjectedUI = () => {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
@@ -24,6 +25,9 @@ const useInjectedUI = () => {
               // events: request.data,
             },
           });
+          break;
+        case "toaster":
+          toast[request.type](request.message);
           break;
         case "startScreenTimer":
           setUiState({

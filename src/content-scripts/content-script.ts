@@ -76,10 +76,14 @@ const handleReplayRecording = () => {
     maskInputOptions: {
       password: true,
     },
-    // recordCanvas: true,
+    // sampling: {
+    //   //@ts-ignore
+    //   fullSnapshot: 6000,
+    // },
+    recordCanvas: true,
     collectFonts: true,
     // checkoutEveryNth: 500,
-    // checkoutEveryNms: 60 * 1000,
+    // checkoutEveryNms: 1000,
   });
 };
 
