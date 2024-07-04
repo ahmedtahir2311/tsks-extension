@@ -72,7 +72,14 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeRequestListener = async (requestDetails) => {
     try {
-      if (requestDetails.tabId) {
+      const TabIds = store.getState().recording.recordingTabIds;
+      const recordingMood = store.getState().recording.mode;
+      if (
+        requestDetails.tabId &&
+        (recordingMood === "fullScreen "
+          ? TabIds.includes(requestDetails.tabId)
+          : true)
+      ) {
         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
         if (shouldRecord) {
@@ -95,7 +102,14 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeSendHeadersListener = async (requestDetails) => {
     try {
-      if (requestDetails.tabId) {
+      const TabIds = store.getState().recording.recordingTabIds;
+      const recordingMood = store.getState().recording.mode;
+      if (
+        requestDetails.tabId &&
+        (recordingMood === "fullScreen "
+          ? TabIds.includes(requestDetails.tabId)
+          : true)
+      ) {
         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
         if (shouldRecord) {
@@ -113,7 +127,14 @@ export const captureNetworkRequests = () => {
 
   listeners.onCompletedListener = async (responseDetails) => {
     try {
-      if (responseDetails.tabId) {
+      const TabIds = store.getState().recording.recordingTabIds;
+      const recordingMood = store.getState().recording.mode;
+      if (
+        responseDetails.tabId &&
+        (recordingMood === "fullScreen "
+          ? TabIds.includes(responseDetails.tabId)
+          : true)
+      ) {
         const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
 
         if (

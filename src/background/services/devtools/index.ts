@@ -136,7 +136,14 @@ export const getSelectiveDevtools = () => {
         [initiatorTabId]: devTools?.[initiatorTabId] || {},
       });
     } else if (captured.type === "fullScreen") {
-      return filterDevToolsByTime(devTools);
+      const devtoolsKeys = store.getState().recording.recordingTabIds;
+      const newDevTools = devtoolsKeys.reduce((result, key) => {
+        if (key in devTools) {
+          result[key] = devTools[key];
+        }
+        return result;
+      }, {});
+      return filterDevToolsByTime(newDevTools);
     } else if (captured.type === "instantReplay") {
       // these Devtools need to be filtered
       return filterDevToolsByTime({

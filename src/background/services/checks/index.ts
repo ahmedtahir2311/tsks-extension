@@ -15,6 +15,19 @@ export const createCheck = async (request, sender) => {
 
     const devtools = getSelectiveDevtools();
 
+    const devToolsKeys = Object.keys(devtools);
+
+    devToolsKeys.forEach((key) => {
+      if (
+        !devtools[key].consoles.length &&
+        !devtools[key].tabInfo.length &&
+        !devtools[key].networks.length &&
+        !devtools[key].actions.length
+      ) {
+        delete devtools[key];
+      }
+    });
+
     const location = await getLocation();
     const token = await localStorage.get("accessToken");
     const AuthorizationToken = token;
