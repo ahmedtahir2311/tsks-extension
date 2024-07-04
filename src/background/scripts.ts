@@ -1,6 +1,6 @@
-import { clearDevtools } from "../store/actions";
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
+import { clearDevtools, storeRecordingTab } from "../store/actions";
 
 import {
   getCurrentTabDetails,
@@ -21,6 +21,7 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
 
       const recordDevTools = settings?.devtoolsRecording;
 
+      if (recordDevTools) store.dispatch(storeRecordingTab({ tabId }));
       // @ts-ignore
       if (tabId && tabId !== -1) {
         //TODO: this checks only work if not Present if it is present already then what?
@@ -71,7 +72,14 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeRequestListener = async (requestDetails) => {
     try {
-      if (requestDetails.tabId) {
+      const TabIds = store.getState().recording.recordingTabIds;
+      const recordingMood = store.getState().recording.mode;
+      if (
+        requestDetails.tabId &&
+        (recordingMood === "fullScreen "
+          ? TabIds.includes(requestDetails.tabId)
+          : true)
+      ) {
         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
         if (shouldRecord) {
@@ -94,7 +102,14 @@ export const captureNetworkRequests = () => {
 
   listeners.onBeforeSendHeadersListener = async (requestDetails) => {
     try {
-      if (requestDetails.tabId) {
+      const TabIds = store.getState().recording.recordingTabIds;
+      const recordingMood = store.getState().recording.mode;
+      if (
+        requestDetails.tabId &&
+        (recordingMood === "fullScreen "
+          ? TabIds.includes(requestDetails.tabId)
+          : true)
+      ) {
         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
         if (shouldRecord) {
@@ -112,7 +127,14 @@ export const captureNetworkRequests = () => {
 
   listeners.onCompletedListener = async (responseDetails) => {
     try {
-      if (responseDetails.tabId) {
+      const TabIds = store.getState().recording.recordingTabIds;
+      const recordingMood = store.getState().recording.mode;
+      if (
+        responseDetails.tabId &&
+        (recordingMood === "fullScreen "
+          ? TabIds.includes(responseDetails.tabId)
+          : true)
+      ) {
         const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
 
         if (

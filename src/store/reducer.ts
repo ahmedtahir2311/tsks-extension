@@ -28,6 +28,7 @@ import {
   SET_TAB_INFO,
   DELETE_TABS_EVENTS,
   REMOVE_SPECIFIC_TAB_DEVTOOLS,
+  RECORDING_TABS_IDS,
 } from "./actions";
 
 const initialState = {
@@ -39,6 +40,7 @@ const initialState = {
   instantInitiatorTabId: null,
   extensionState: "/", //capturing ,selecting ,  captured, , currentTab, fullScreen, fullPageScreenshot, selectedAreaScreenshot, loading, delay
   recording: {
+    recordingTabIds: [],
     isRecording: false,
     mode: null,
     isPaused: false,
@@ -127,6 +129,25 @@ function appReducer(state = initialState, action) {
           isMuted: action.payload,
         },
       };
+
+    case RECORDING_TABS_IDS:
+      const idExist = state.recording.recordingTabIds.some(
+        (x) => x === action.payload
+      );
+      if (idExist) {
+        return { ...state };
+      } else {
+        return {
+          ...state,
+          recording: {
+            ...state.recording,
+            recordingTabIds: [
+              ...state.recording.recordingTabIds,
+              action.payload,
+            ],
+          },
+        };
+      }
 
     case START_RECORDING:
       return {
