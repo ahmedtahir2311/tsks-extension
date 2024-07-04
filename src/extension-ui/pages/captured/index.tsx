@@ -1,96 +1,51 @@
-import { useRef, useState } from 'react';
+import { CustomButton } from "../../../components";
+import CapturedImage from "./image.captured";
+import CapturedVideo from "./video.captured";
+import InstantPreview from "./replay-captured";
+import useCaptured from "../../../hooks/use-captured";
 
-import { CustomButton } from '../../../components';
+import DelIcon from "../../../assets/icons/del";
 
-import PauseIcon from '../../../assets/icons/pause-icon';
-import PlayIcon from '../../../assets/icons/play-icon';
-import DelIcon from '../../../assets/icons/del';
-
-import style from './captured.module.scss';
+import style from "./captured.module.scss";
 
 const CapturedUI = () => {
-  const videoRef = useRef(null);
-  const isRecorded = false;
-  const videoURL = '';
+  const { captureType, captured, discardCapture, handleSubmit, isSubmitting } =
+    useCaptured();
 
-  const isSubmitting = false;
-  const [duration, setDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
-
-  const handleMetadataLoaded = (event) => {
-    const videoDuration = event.target.duration;
-    if (videoDuration === Infinity) {
-      // Attempt to force the browser to seek to trigger a correct duration update
-      setTimeout(() => {
-        event.target.currentTime = Number.MAX_SAFE_INTEGER;
-      }, 100);
-    } else {
-      setDuration(videoDuration);
-    }
+  const onDeleteCheck = async () => {
+    await discardCapture();
+    window.close();
   };
 
-  const handleDurationChange = (event) => {
-    if (event.target.duration !== Infinity) {
-      setDuration(event.target.duration);
-    }
+  const onSubmit = async () => {
+    await handleSubmit();
+    window.close();
   };
 
-  const togglePlayPause = () => {
-    const videoEl = videoRef.current;
-    if (videoEl.paused) {
-      videoEl.play();
-      setIsPlaying(true);
-    } else {
-      videoEl.pause();
-      setIsPlaying(false);
-    }
-  };
+  if (!captureType) return null;
 
   return (
     <div className={style.main}>
-      <p className={style.text}>Video Recorded</p>
-      {isRecorded ? (
-        <div className={style.videoContainer}>
-          <video
-            ref={videoRef}
-            onLoadedMetadata={handleMetadataLoaded}
-            onDurationChange={handleDurationChange}
-            onClick={togglePlayPause}
-          >
-            <source src={videoURL} type="video/mp4" />
-          </video>
-          <p className={style.duration}>
-            <div className={style.play}>
-              {isPlaying ? <PauseIcon /> : <PlayIcon />}
-            </div>
-            {duration.toFixed(2)}{' '}
-          </p>
-        </div>
+      {captureType === "Screenshot" ? (
+        <CapturedImage imageURL={captured.source} type={captured.type} />
+      ) : captureType === "Instant Replay" ? (
+        <InstantPreview imageURL={captured?.preview} />
       ) : (
-        <div className={style.imgWrapper}>
-          <img src={''} alt="img" />
-        </div>
+        <CapturedVideo videoURL={captured.source} />
       )}
       <div className={style.btnWrapper}>
         <CustomButton
-          text={'Delete Check'}
+          text={"Delete Check"}
           btnClass={style.btn}
-          handleClick={() => {
-            console.log('onDeleteCheck');
-          }}
+          handleClick={onDeleteCheck}
           disabled={isSubmitting}
           startCompo={<DelIcon />}
         />
 
         <CustomButton
-          text={'Create Check'}
+          text={"Create Check"}
           btnClass={style.generalBtn}
-          handleClick={
-            () => {
-              console.log('onVideoSubmit');
-            }
-            // type === 'Screenshot' ? onScreenShotSubmit : onVideoSubmit
-          }
+          handleClick={onSubmit}
           disabled={isSubmitting}
           isLoading={isSubmitting}
         />

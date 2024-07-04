@@ -1,89 +1,160 @@
-export const SET_SCREEN_CAPTURE_ON = 'SET_SCREEN_CAPTURE_ON';
-export const SET_RECORDING_TAB_ID = 'SET_RECORDING_TAB_ID';
-export const ADD_TAB = 'ADD_TAB';
-export const CLEAR_TABS = 'CLEAR_TABS';
-export const SET_RECORDING_START_TIME = 'SET_RECORDING_START_TIME';
-export const SET_PAUSE_RECORDING = 'SET_PAUSE_RECORDING';
-export const SET_RESUME_RECORDING = 'SET_RESUME_RECORDING';
-export const CLEAR_PAUSE_RECORDING = 'CLEAR_PAUSE_RECORDING';
-export const CLEAR_RESUME_RECORDING = 'CLEAR_RESUME_RECORDING';
-export const STORE_CAPTURING_STATE = 'STORE_CAPTURING_STATE';
-export const SET_RECORDING_MODE = 'SET_RECORDING_MODE';
-export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
-export const TABS_INFO = 'TABS_INFO';
+// export const ADD_TAB = "ADD_TAB";
+export const CLEAR_TABS = "CLEAR_TABS";
+export const RECORD_NEW_EVENT = "RECORD_NEW_EVENT";
 
-export const DEVTOOL_CONSOLES = 'DEVTOOL_CONSOLES';
-export const DEVTOOL_ACTIONS = 'DEVTOOL_ACTIONS';
-export const DEVTOOL_NETWORKS = 'DEVTOOL_NETWORKS';
-export const CLEAR_DEVTOOLS = 'CLEAR_DEVTOOLS';
+export const DEVTOOL_CONSOLES = "DEVTOOL_CONSOLES";
+export const DEVTOOL_ACTIONS = "DEVTOOL_ACTIONS";
+export const DEVTOOL_NETWORKS = "DEVTOOL_NETWORKS";
+export const CLEAR_DEVTOOLS = "CLEAR_DEVTOOLS";
+export const SET_INITIATOR_TAB_ID = "SET_INITIATOR_TAB_ID";
+export const SET_INSTANT_INITIATOR_TAB_ID = "SET_INSTANT_INITIATOR_TAB_ID";
+export const START_RECORDING = "START_RECORDING";
+export const TOGGLE_RECORDING = "TOGGLE_RECORDING";
+export const TOGGLE_MIC = "TOGGLE_MIC";
+export const FINISH_RECORDING = "FINISH_RECORDING";
+export const UPDATE_EXTENSION_STATE = "UPDATE_EXTENSION_STATE";
+export const CAPTURE_SCREENSHOT = "CAPTURE_SCREENSHOT";
+export const UPDATE_IMAGE = "UPDATE_IMAGE";
+export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
+export const ADD_COMMENT_TEXT = "ADD_COMMENT_TEXT";
+export const SET_DELAY_TYPE = "SET_DELAY_TYPE";
+export const INITIAL_STATE = "INITIAL_STATE";
+export const DISCARD_RECORDING = "DISCARD_RECORDING";
+export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
+export const AUDIO_ENABLE = "AUDIO_ENABLE";
+export const FINISH_INSTANT_REPLAY = "FINISH_INSTANT_REPLAY";
+export const SET_INSTANT_TIMES = "SET_INSTANT_TIMES";
+export const UPDATE_DEVTOOLS = "UPDATE_DEVTOOLS";
+export const SET_TAB_INFO = "SET_TAB_INFO";
+export const DELETE_TABS_EVENTS = "DELETE_TABS_EVENTS";
+export const REMOVE_SPECIFIC_TAB_DEVTOOLS = "REMOVE_SPECIFIC_TAB_DEVTOOLS";
+export const RECORDING_TABS_IDS = "RECORDING_TABS_IDS";
 
-export const setScreenCaptureOn = (isOn) => ({
-  type: SET_SCREEN_CAPTURE_ON,
-  payload: isOn,
-});
-
-export const setRecordingTabId = (id) => ({
-  type: SET_RECORDING_TAB_ID,
+export const setInitiatorTabId = (id) => ({
+  type: SET_INITIATOR_TAB_ID,
   payload: id,
 });
 
-export const setRecordingStartTime = (payload) => ({
-  type: SET_RECORDING_START_TIME,
+export const setInitiatorInitiatorTabId = (id) => ({
+  type: SET_INSTANT_INITIATOR_TAB_ID,
+  payload: id,
+});
+export const setTabInfo = (tabId, tabInfo, timeStamp) => {
+  return {
+    type: SET_TAB_INFO,
+    payload: { tabId, tabInfo: { ...tabInfo, createdAt: timeStamp } },
+  };
+};
+
+export const setDelayAndType = (payload) => ({
+  type: SET_DELAY_TYPE,
   payload: payload,
 });
-
-export const setPauseRecording = () => ({
-  type: SET_PAUSE_RECORDING,
-  payload: { pauseTime: Date.now() },
+export const setInitialState = () => ({
+  type: INITIAL_STATE,
 });
 
-export const setResumeRecording = () => ({
-  type: SET_RESUME_RECORDING,
-  payload: { resumeTime: Date.now() },
-});
-
-export const clearPauseRecording = () => ({
-  type: CLEAR_PAUSE_RECORDING,
-});
-
-export const clearResumeRecording = () => ({
-  type: CLEAR_RESUME_RECORDING,
-});
-
-export const addTab = (request) => ({
-  type: ADD_TAB,
-  payload: request,
-});
-
-export const clearTabs = () => ({
-  type: CLEAR_TABS,
-});
-
-export const capturingState = (request) => ({
-  type: STORE_CAPTURING_STATE,
-  payload: request,
-});
-
-export const setRecordingMode = (mode) => {
+export const setAudioForRecording = (audio) => {
   return {
-    type: SET_RECORDING_MODE,
+    type: AUDIO_ENABLE,
+    payload: audio,
+  };
+};
+export const startTabRecording = (mode) => {
+  return {
+    type: START_RECORDING,
     payload: mode,
   };
 };
 
-export const recordNewEvent = (event, tabId) => {
+export const togglePause = (isPaused) => ({
+  type: TOGGLE_RECORDING,
+  payload: isPaused,
+});
+
+export const toggleMic = (isMuted) => ({
+  type: TOGGLE_MIC,
+  payload: isMuted,
+});
+
+export const finishRecording = (video, deviceInfo) => {
+  return {
+    type: FINISH_RECORDING,
+    payload: { video, deviceInfo },
+  };
+};
+export const finishInstantReplay = (source, deviceInfo, instantPreview) => {
+  return {
+    type: FINISH_INSTANT_REPLAY,
+    payload: { source: JSON.stringify(source), deviceInfo, instantPreview },
+  };
+};
+export const discardRecording = () => {
+  return {
+    type: DISCARD_RECORDING,
+  };
+};
+export const setTrimValues = ({ start, end, duration }) => {
+  return {
+    type: SET_TRIM_VALUES,
+    payload: {
+      start,
+      end,
+      duration,
+    },
+  };
+};
+
+export const updateExtensionState = (state) => {
+  return {
+    type: UPDATE_EXTENSION_STATE,
+    payload: state,
+  };
+};
+
+export const captureScreenshot = (source, type, deviceInfo) => {
+  return {
+    type: CAPTURE_SCREENSHOT,
+    payload: {
+      source,
+      type,
+      deviceInfo,
+    },
+  };
+};
+
+export const updateImage = (source) => {
+  return {
+    type: UPDATE_IMAGE,
+    payload: source,
+  };
+};
+
+export const addCommentText = (text) => {
+  return {
+    type: ADD_COMMENT_TEXT,
+    payload: text,
+  };
+};
+
+export const addCommentFile = (files) => {
+  return {
+    type: Add_COMMENT_FILE,
+    payload: files,
+  };
+};
+
+export const recordNewEvent = (event, tabId, duration: 5) => {
   return {
     type: RECORD_NEW_EVENT,
     payload: {
       event,
       tabId,
+      duration,
     },
   };
 };
 
-export const setTabsData = (payload) => {
-  return { type: TABS_INFO, payload: payload };
-};
 export const setDevtoolConsoles = (payload) => {
   return { type: DEVTOOL_CONSOLES, payload: payload };
 };
@@ -96,7 +167,29 @@ export const setDevtoolsNetworks = (payload) => {
 export const clearDevtools = () => {
   return { type: CLEAR_DEVTOOLS };
 };
+export const instantStartEndTime = ({ startTime, endTime }) => {
+  return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
+};
 
-export default {
-  STORE_CAPTURING_STATE: capturingState,
+export const updateDevtools = (payload) => {
+  return { type: UPDATE_DEVTOOLS, payload };
+};
+
+export const deleteTabEvents = ({ tabId }) => {
+  return { type: DELETE_TABS_EVENTS, payload: tabId };
+};
+export const removeSpecificDevtools = ({ tabId }) => {
+  return { type: REMOVE_SPECIFIC_TAB_DEVTOOLS, payload: tabId };
+};
+export const storeRecordingTab = ({ tabId }) => {
+  return { type: RECORDING_TABS_IDS, payload: tabId };
+};
+
+export const actionsForReact = {
+  updateImage,
+  discardRecording,
+  addCommentFile,
+  addCommentText,
+  setTrimValues,
+  instantStartEndTime,
 };

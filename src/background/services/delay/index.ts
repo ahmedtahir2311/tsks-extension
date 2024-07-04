@@ -1,27 +1,51 @@
+import { setDelayAndType, updateExtensionState } from "../../../store/actions";
+import store from "../../../store/store";
+
 let countdownValue = 3;
 let countdownInterval;
 
 export function getCountDownValue() {
-  return countdownValue;
+  const delay = store.getState().delay.value;
+  return delay || countdownValue;
+}
+export function getCountDownType() {
+  const delayType = store.getState().delay.type;
+  return delayType || "screenshot";
 }
 
-export function startCountdown(tabId, countDownValue = 3) {
-  countdownValue = countDownValue;
+export function startCountdown(
+  tabId,
+  countDownValue = 3,
+  selectionDimensions = {}
+) {
+  let countdownValue = countDownValue;
+  store.dispatch(updateExtensionState("delay"));
+  broadcastCountDown(countdownValue, tabId, selectionDimensions);
   clearInterval(countdownInterval);
-  countdownInterval = setInterval(() => {
-    if (countdownValue > 0) {
+
+  return new Promise((resolve) => {
+    countdownInterval = setInterval(() => {
       countdownValue--;
-    } else {
-      clearInterval(countdownInterval);
-    }
-    // Broadcast the updated countdown value to all open tabs and popup
-    chrome.tabs.sendMessage(tabId, {
-      action: 'countDownChange',
-      countdownValue,
-    });
-    chrome.runtime.sendMessage({
-      action: 'countDownChange',
-      countdownValue,
-    });
-  }, 1000);
+      if (countdownValue > 0) {
+        broadcastCountDown(countdownValue, tabId, selectionDimensions);
+      } else {
+        clearInterval(countdownInterval);
+        store.dispatch(setDelayAndType({ value: 0 }));
+        resolve(1); // Resolve the promise when countdown reaches zero
+      }
+    }, 1000);
+  });
 }
+
+const broadcastCountDown = (countdownValue, tabId, selectionDimensions) => {
+  chrome.tabs.sendMessage(tabId, {
+    action: "countDownChange",
+    countdownValue,
+    selectionDimensions,
+  });
+  chrome.runtime.sendMessage({
+    action: "countDownChange",
+    countdownValue,
+    selectionDimensions,
+  });
+};

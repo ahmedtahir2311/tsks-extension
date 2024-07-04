@@ -4,16 +4,17 @@
  *
  */
 
-import localStorage from '../../../utils/localstorage';
-import { getExtensionData } from '../../services/settings';
+import localStorage from "../../../utils/localstorage";
+import { getLocation } from "../../helper-functions";
+import { getExtensionData } from "../../services/settings";
 
 export default async function () {
   chrome.tabs.query({}, (tabs) => {
     tabs
       .filter(
         ({ url }) =>
-          !url.startsWith('chrome://') &&
-          !url?.startsWith('https://chrome.google.com/webstore')
+          !url.startsWith("chrome://") &&
+          !url?.startsWith("https://chrome.google.com/webstore")
       )
       .forEach((tab) => {
         chrome.scripting.executeScript({
@@ -22,12 +23,14 @@ export default async function () {
           func: () => {
             // @ts-ignore
             delete window.crosscheckExtensionCSLoaded;
+            // @ts-ignore
+            delete window.crosscheckUIInjectedCSLoaded;
           },
         });
       });
   });
   await getExtensionData();
-  localStorage.set('location', location);
+  localStorage.set("location", location);
 
-  console.log('Extension installed');
+  console.log("Extension installed");
 }

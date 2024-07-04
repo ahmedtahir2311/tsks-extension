@@ -4,24 +4,31 @@
  *
  */
 
-import store from '../../../store/store';
+import { NO_GO_SITES } from "../../../constants/secrets";
+import store from "../../../store/store";
 import {
-  getAndStoreBasicData,
   injectContentScript,
-} from '../../helper-functions';
-import { startDevtoolsCapture } from '../../scripts';
+  shouldRecordDevTools,
+} from "../../helper-functions";
+import { startDevtoolsCapture } from "../../scripts";
 
 export default async function (tabId, changeInfo, tab) {
-  if (changeInfo.status === 'complete') getAndStoreBasicData(true);
-  if (store.getState().isScreenCaptureOn) {
-    startDevtoolsCapture(tabId, null);
-  }
+  const isNoGo = NO_GO_SITES.find((site) => tab.url.startsWith(site));
+
   if (
-    changeInfo.status === 'complete' &&
+    changeInfo.status === "complete" &&
     tab.url &&
-    !tab.url.startsWith('chrome://') &&
-    !tab.url?.startsWith('https://chrome.google.com/webstore')
+    !(isNoGo || tab.url === "")
   ) {
-    injectContentScript(tabId);
+    await injectContentScript(tabId);
+    chrome.tabs.sendMessage(tabId, {
+      action: "onActivateTab",
+    });
+  }
+
+  // todo: check would be made to see if instant replay is on and user has added the website in URL
+  const shouldRecord = await shouldRecordDevTools(tabId);
+  if (shouldRecord) {
+    !store.getState().recording.isPaused && startDevtoolsCapture(tabId);
   }
 }

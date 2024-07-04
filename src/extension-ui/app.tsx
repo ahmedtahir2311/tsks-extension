@@ -1,31 +1,32 @@
-import { useEffect, useState } from 'react';
-import { Route, MemoryRouter as Router, Routes } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Route, Routes, useNavigate } from "react-router-dom";
 
-import Home from './pages/home/home';
-import Login from './pages/login';
-import Setting from './pages/setting';
+import Home from "./pages/home/home";
+import Login from "./pages/login";
+import Setting from "./pages/setting";
+import DelayUI from "./pages/delay";
+import CapturedUI from "./pages/captured";
+import ToolbarUI from "./pages/toolbar";
 
-import { setAuthHeader } from '../api/axios-config';
-import { getExtensionData } from '../api/v1/api-services';
+import { setAuthHeader } from "../api/axios-config";
+import { getExtensionData } from "../api/v1/api-services";
 
-import style from './extension-menu.module.scss';
-import { ModeEnum } from '../enums/ModeEnums.enum';
-
-import ExtensionCapturing from './pages/extension-capturing';
-import { checkForTokenExpire } from '../utils/api-fallback';
-import localStorage from '../utils/localstorage';
+import { checkForTokenExpire } from "../utils/api-fallback";
+import localStorage from "../utils/localstorage";
+import { reduxStore } from "../utils/redux-store.util";
 
 interface Change {
   newValue: string; // Replace 'any' with the actual type of newValue if known
 }
 
 const App = () => {
-  const [accessToken, setAccessToken] = useState<string>('');
+  const navigate = useNavigate();
+  const [accessToken, setAccessToken] = useState<string>("");
   const [extensionData, setExtensionData] = useState(null);
 
   useEffect(() => {
     const handleAuth = async () => {
-      const accessToken: any = await localStorage.get('accessToken');
+      const accessToken: any = await localStorage.get("accessToken");
       if (accessToken) {
         setAccessToken(accessToken);
         setAuthHeader(accessToken);
@@ -36,16 +37,54 @@ const App = () => {
 
     const listenForTokenChanges = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
-        if (key === 'accessToken') {
+        if (key === "accessToken") {
           setAccessToken(newValue);
           setAuthHeader(accessToken);
         }
       }
     };
 
+    (async () => {
+      const extensionState = await reduxStore.getStates("extensionState");
+
+      navigateToThePage(extensionState);
+    })();
+
+    const navigateToThePage = (state) => {
+      switch (state) {
+        case "delay":
+          navigate("/delay");
+          break;
+        case "currentTab":
+        case "fullScreen":
+          navigate("/toolbar");
+          break;
+        case "captured":
+          navigate("/captured");
+          break;
+        case "capturing":
+          navigate("/?capturing=true");
+          break;
+        case "selecting":
+          navigate("/?selecting=true");
+          break;
+        default:
+          navigate("/");
+          break;
+      }
+    };
+
+    const listener = (request) => {
+      if (request?.action === "extensionState") {
+        navigateToThePage(request.state);
+      }
+    };
+
     chrome.storage.onChanged.addListener(listenForTokenChanges);
+    chrome.runtime.onMessage.addListener(listener);
     () => {
       chrome.storage.onChanged.removeListener(listenForTokenChanges);
+      chrome.runtime.onMessage.removeListener(listener);
     };
   }, []);
 
@@ -55,13 +94,18 @@ const App = () => {
     }
   }, [accessToken]);
 
-  const fetchData = async () => {
+  const fetchData = async (addition = false) => {
     try {
-      const {
-        data: { extension },
-      } = await getExtensionData();
-      await localStorage.set('settings', extension);
-      setExtensionData(extension);
+      const settings: any = await localStorage.get("settings");
+      if (addition || !settings) {
+        const {
+          data: { extension },
+        } = await getExtensionData();
+        await localStorage.set("settings", extension);
+        setExtensionData(extension);
+      } else {
+        setExtensionData(settings);
+      }
     } catch (error) {
       console.error(error);
 
@@ -70,60 +114,48 @@ const App = () => {
         : false;
 
       if (isTokenExpired) {
-        localStorage.remove('accessToken');
-        setAccessToken('');
+        localStorage.remove("accessToken");
+        setAccessToken("");
       }
     }
   };
 
   return (
-    <div className={style.body}>
-      {import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT && (
-        <button
-          onClick={() => {
-            chrome.runtime.reload();
-          }}
-        >
-          reload extension
-        </button>
+    <Routes>
+      {accessToken ? (
+        <>
+          <Route
+            path='/'
+            element={
+              <Home
+                onUrlAddition={async () => {
+                  await fetchData(true);
+                }}
+                extensionSetting={extensionData}
+              />
+            }
+          />
+          <Route
+            path='/settings'
+            element={
+              <Setting
+                token={accessToken}
+                setExtensionData={setExtensionData}
+                extensionData={extensionData}
+                fetchData={async () => {
+                  await fetchData(true);
+                }}
+              />
+            }
+          />
+          <Route path='/delay' element={<DelayUI />} />
+          <Route path='/captured' element={<CapturedUI />} />
+          <Route path='/toolbar' element={<ToolbarUI />} />
+        </>
+      ) : (
+        <Route path='/' element={<Login />} />
       )}
-      <Router>
-        <Routes>
-          {accessToken ? (
-            <>
-              <Route
-                path="/"
-                element={
-                  <Home
-                    onUrlAddition={fetchData}
-                    extensionSetting={extensionData}
-                  />
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <Setting
-                    token={accessToken}
-                    setExtensionData={setExtensionData}
-                    extensionData={extensionData}
-                    fetchData={async () => {
-                      await fetchData();
-                    }}
-                  />
-                }
-              />
-              <Route
-                path="/extension-capturing"
-                element={<ExtensionCapturing />}
-              />
-            </>
-          ) : (
-            <Route path="/" element={<Login />} />
-          )}
-        </Routes>
-      </Router>
-    </div>
+    </Routes>
   );
 };
 

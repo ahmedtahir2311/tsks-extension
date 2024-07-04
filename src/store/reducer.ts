@@ -1,70 +1,93 @@
+import { filteredDevtools } from "../background/helper-functions";
+import { filterOldEvents } from "../background/helpers/instant-reply";
 import {
-  SET_SCREEN_CAPTURE_ON,
-  SET_RECORDING_TAB_ID,
-  ADD_TAB,
-  CLEAR_TABS,
-  SET_RECORDING_START_TIME,
-  SET_PAUSE_RECORDING,
-  SET_RESUME_RECORDING,
-  CLEAR_RESUME_RECORDING,
-  CLEAR_PAUSE_RECORDING,
-  STORE_CAPTURING_STATE,
-  SET_RECORDING_MODE,
   RECORD_NEW_EVENT,
-  TABS_INFO,
   DEVTOOL_ACTIONS,
   CLEAR_DEVTOOLS,
   DEVTOOL_CONSOLES,
   DEVTOOL_NETWORKS,
-} from './actions';
+  SET_INITIATOR_TAB_ID,
+  START_RECORDING,
+  TOGGLE_RECORDING,
+  TOGGLE_MIC,
+  FINISH_RECORDING,
+  UPDATE_EXTENSION_STATE,
+  CAPTURE_SCREENSHOT,
+  UPDATE_IMAGE,
+  Add_COMMENT_FILE,
+  ADD_COMMENT_TEXT,
+  SET_DELAY_TYPE,
+  INITIAL_STATE,
+  DISCARD_RECORDING,
+  SET_TRIM_VALUES,
+  AUDIO_ENABLE,
+  SET_INSTANT_INITIATOR_TAB_ID,
+  FINISH_INSTANT_REPLAY,
+  SET_INSTANT_TIMES,
+  UPDATE_DEVTOOLS,
+  SET_TAB_INFO,
+  DELETE_TABS_EVENTS,
+  REMOVE_SPECIFIC_TAB_DEVTOOLS,
+  RECORDING_TABS_IDS,
+} from "./actions";
 
 const initialState = {
-  recordingMode: null,
-  isScreenCaptureOn: false,
-  recordingTabId: null,
-  recordingStartTime: null,
-  isRecording: false,
-  pauseTimes: [],
-  resumeTimes: [],
-  tabs: [],
   instantReplays: {},
-
-  lastActiveTabId: 0,
-  lastActiveWindowId: 0,
-  currentActiveTabId: 0,
 
   devTools: {},
 
-  capturingState: {
-    // can be moved to localstorage
-    captureTabId: 0, // can be moved to localstorage
+  initiatorTabId: null,
+  instantInitiatorTabId: null,
+  extensionState: "/", //capturing ,selecting ,  captured, , currentTab, fullScreen, fullPageScreenshot, selectedAreaScreenshot, loading, delay
+  recording: {
+    recordingTabIds: [],
+    isRecording: false,
+    mode: null,
+    isPaused: false,
+    isMuted: true,
+    startTime: null,
+    pauseTimes: [],
+    resumeTimes: [],
+    endTime: null,
+    trimStart: 0,
+    trimEnd: 100,
+  },
 
-    //for Recording
-    isRecording: false, // can be moved to localstorage
-    isPaused: false, // can be moved to localstorage
-    isRecorded: false, // can be moved to localstorage
-    videoURL: '', // can be moved to localstorage
+  // added to store Delay and Type
+  delay: {
+    value: 0,
+    type: "screenshot", //video
+  },
 
-    //universal
-    isDelayed: false,
-    delay: 0,
-    type: '',
-
-    //screenshot
-    isSelecting: false,
-    isCaptured: false,
-    capturedUrl: '',
+  captured: {
+    source: "",
+    type: "",
+    deviceInfo: {
+      url: "",
+      device: "",
+      browser: "",
+      viewPortSize: "",
+      networkSpeed: "",
+    },
+    comment: {
+      text: "",
+      files: [],
+    },
   },
 };
 
 function appReducer(state = initialState, action) {
   switch (action.type) {
+    case INITIAL_STATE:
+      return {
+        ...initialState,
+      };
+
     case RECORD_NEW_EVENT:
-      const now = Date.now();
-      const updatedEvents =
-        state.instantReplays?.[action.payload.tabId]?.filter((event) => {
-          return event?.timestamp && now - event.timestamp <= 300000; // Hard coded 5 minutes limit
-        }) || [];
+      const updatedEvents = filterOldEvents(
+        state.instantReplays?.[action.payload.tabId],
+        action.payload.duration
+      );
 
       return {
         ...state,
@@ -74,116 +97,312 @@ function appReducer(state = initialState, action) {
         },
       };
 
-    case SET_SCREEN_CAPTURE_ON:
+    case UPDATE_EXTENSION_STATE:
       return {
         ...state,
-        isScreenCaptureOn: action.payload,
-        isRecording: action.payload,
+        extensionState: action.payload,
       };
 
-    case SET_RECORDING_MODE: {
+    case SET_INITIATOR_TAB_ID:
       return {
         ...state,
-        recordingMode: action.payload,
+        initiatorTabId: action.payload,
       };
-    }
-    case SET_RECORDING_TAB_ID:
+
+    case SET_INSTANT_INITIATOR_TAB_ID:
       return {
         ...state,
-        recordingTabId: action.payload,
+        instantInitiatorTabId: action.payload,
       };
-    case SET_RECORDING_START_TIME:
+
+    case SET_DELAY_TYPE:
       return {
         ...state,
-        recordingStartTime: action.payload,
+        delay: { ...state.delay, ...action.payload },
       };
-    case SET_PAUSE_RECORDING:
+
+    case AUDIO_ENABLE:
       return {
         ...state,
-        pauseTimes: [...state.pauseTimes, action.payload.pauseTime],
-        isRecording: false,
+        recording: {
+          ...state.recording,
+          isMuted: action.payload,
+        },
       };
-    case SET_RESUME_RECORDING:
+
+    case RECORDING_TABS_IDS:
+      const idExist = state.recording.recordingTabIds.some(
+        (x) => x === action.payload
+      );
+      if (idExist) {
+        return { ...state };
+      } else {
+        return {
+          ...state,
+          recording: {
+            ...state.recording,
+            recordingTabIds: [
+              ...state.recording.recordingTabIds,
+              action.payload,
+            ],
+          },
+        };
+      }
+
+    case START_RECORDING:
       return {
         ...state,
-        resumeTimes: [...state.resumeTimes, action.payload.resumeTime],
-        isRecording: true,
+        extensionState: action.payload,
+        recording: {
+          ...state.recording,
+          isRecording: true,
+          mode: action.payload,
+          pauseTimes: [],
+          resumeTimes: [],
+          isPaused: false,
+          startTime: Date.now(),
+          endTime: null,
+          trimStart: null,
+          trimEnd: null,
+        },
       };
-    case CLEAR_PAUSE_RECORDING:
+
+    case TOGGLE_RECORDING:
       return {
         ...state,
-        pauseTimes: [],
+        recording: {
+          ...state.recording,
+          isPaused: action.payload,
+          ...(action.payload
+            ? { pauseTimes: [...state.recording.pauseTimes, Date.now()] }
+            : { resumeTimes: [...state.recording.resumeTimes, Date.now()] }),
+        },
       };
-    case CLEAR_RESUME_RECORDING:
+
+    case TOGGLE_MIC:
       return {
         ...state,
-        resumeTimes: [],
+        recording: {
+          ...state.recording,
+          isMuted: action.payload,
+        },
       };
-    case ADD_TAB:
+
+    case FINISH_RECORDING:
       return {
         ...state,
-        tabs: [...state.tabs, action.payload],
+        extensionState: "captured",
+        recording: {
+          ...state.recording,
+          isRecording: false,
+          mode: "",
+          endTime: Date.now(),
+        },
+        captured: {
+          source: action.payload.video,
+          type: state.recording.mode,
+          deviceInfo: action.payload.deviceInfo,
+          comment: {
+            text: "",
+            files: [],
+          },
+        },
       };
-    case CLEAR_TABS:
+
+    case FINISH_INSTANT_REPLAY:
       return {
         ...state,
-        tabs: [],
+        extensionState: "captured",
+        captured: {
+          source: action.payload.source,
+          preview: action.payload.instantPreview,
+          type: "instantReplay",
+          deviceInfo: action.payload.deviceInfo,
+          comment: {
+            text: "",
+            files: [],
+          },
+        },
       };
-    case STORE_CAPTURING_STATE:
+
+    case DELETE_TABS_EVENTS:
+      const instantReplayEvents = { ...state.instantReplays };
+
+      delete instantReplayEvents[action.payload];
+
       return {
         ...state,
-        capturingState: { ...state.capturingState, ...action.payload },
+        instantReplays: instantReplayEvents,
       };
-    case TABS_INFO:
+
+    case SET_INSTANT_TIMES:
       return {
         ...state,
-        currentActiveTabId: action.payload.currentActiveTabId,
-        lastActiveTabId: action.payload.lastActiveTabId,
-        lastActiveWindowId: action.payload.lastActiveWindowId,
+        recording: {
+          ...state.recording,
+          startTime: action.payload.startTime,
+          endTime: action.payload.endTime,
+        },
       };
+
+    case SET_TRIM_VALUES:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          trimStart: action.payload.start,
+          trimEnd: action.payload.end,
+          duration: action.payload.duration,
+        },
+      };
+
+    case DISCARD_RECORDING:
+      return {
+        ...state,
+        extensionState: "/",
+        recording: {
+          ...initialState.recording,
+        },
+        captured: {
+          ...initialState.captured,
+        },
+      };
+
+    case CAPTURE_SCREENSHOT:
+      return {
+        ...state,
+        extensionState: "captured",
+
+        captured: {
+          source: action.payload.source,
+          type: action.payload.type,
+          deviceInfo: action.payload.deviceInfo,
+          comment: {
+            text: "",
+            files: [],
+          },
+        },
+      };
+
+    case UPDATE_IMAGE:
+      return {
+        ...state,
+        captured: {
+          ...state.captured,
+          source: action.payload,
+        },
+      };
+
+    case ADD_COMMENT_TEXT:
+      return {
+        ...state,
+        captured: {
+          ...state.captured,
+          comment: {
+            files: state.captured.comment.files,
+            text: action.payload,
+          },
+        },
+      };
+
+    case Add_COMMENT_FILE:
+      return {
+        ...state,
+        captured: {
+          ...state.captured,
+          comment: {
+            files: action.payload,
+            text: state.captured.comment.text,
+          },
+        },
+      };
+
     case CLEAR_DEVTOOLS:
       return {
         ...state,
         devTools: {},
       };
+
+    case REMOVE_SPECIFIC_TAB_DEVTOOLS:
+      const updatedDevtools = { ...state.devTools };
+      delete updatedDevtools[action.payload];
+
+      return {
+        ...state,
+        devTools: updatedDevtools,
+      };
+
+    case SET_TAB_INFO:
+      return {
+        ...state,
+        devTools: {
+          ...state.devTools,
+          [action.payload.tabId]: {
+            ...(state.devTools?.[action.payload.tabId] || {}),
+            tabInfo: [
+              ...(state.devTools?.[action.payload.tabId]?.tabInfo || []),
+              action.payload.tabInfo,
+            ],
+          },
+        },
+      };
+
     case DEVTOOL_ACTIONS:
+      const updatedActions = filteredDevtools(
+        state,
+        state.devTools?.[action.payload.tabId]?.actions,
+        action.payload.duration || 5
+      );
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            actions: [
-              ...(state.devTools?.[action.payload.tabId]?.actions || []),
-              action.payload.action,
-            ],
+            actions: [...(updatedActions || []), action.payload.action],
           },
         },
       };
+
     case DEVTOOL_CONSOLES:
+      const updatedConsoles = filteredDevtools(
+        state,
+        state.devTools?.[action.payload.tabId]?.consoles,
+        action.payload.duration || 5
+      );
+
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            consoles: [
-              ...(state.devTools?.[action.payload.tabId]?.consoles || []),
-              action.payload.console,
-            ],
+            consoles: [...(updatedConsoles || []), action.payload.console],
           },
         },
       };
+
     case DEVTOOL_NETWORKS:
+      const updatedNetworks = filteredDevtools(
+        state,
+        action.payload.network,
+        action.payload.duration || 5
+      );
       return {
         ...state,
         devTools: {
           ...state.devTools,
           [action.payload.tabId]: {
             ...(state.devTools?.[action.payload.tabId] || {}),
-            networks: action.payload.network,
+            networks: updatedNetworks,
           },
         },
+      };
+
+    case UPDATE_DEVTOOLS:
+      return {
+        ...state,
+        devTools: action.payload,
       };
 
     default:

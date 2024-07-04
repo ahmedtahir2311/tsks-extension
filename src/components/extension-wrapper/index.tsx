@@ -18,6 +18,7 @@ const ExtensionWrapper = ({ children }) => {
 
     chrome.tabs.query(queryInfo, function (tabs) {
       const currentTab = tabs[0];
+
       if (
         currentTab &&
         !currentTab.url.includes("chrome://") &&
@@ -34,16 +35,18 @@ const ExtensionWrapper = ({ children }) => {
     });
 
     const listener = (tabId, changeInfo, tab) => {
-      if (changeInfo.status === "complete") {
-        setIsTabLoading(false);
-      } else {
-        setIsTabLoading(true);
-      }
+      if (changeInfo.status) {
+        if (changeInfo.status === "complete") {
+          setIsTabLoading(false);
+        } else {
+          setIsTabLoading(true);
+        }
 
-      if (tab.url === "" || tab.url.includes("chrome://")) {
-        setIsTabEmpty(true);
-      } else {
-        setIsTabEmpty(false);
+        if (tab.url === "" || tab.url.includes("chrome://")) {
+          setIsTabEmpty(true);
+        } else {
+          setIsTabEmpty(false);
+        }
       }
     };
 
@@ -57,7 +60,7 @@ const ExtensionWrapper = ({ children }) => {
   return (
     <>
       <div className={style.customFlexContainer}>
-        <img src={logo} alt="logo" className={style.logo} />
+        <img src={logo} alt='logo' className={style.logo} />
         {!isTabEmpty && !isTabLoading ? (
           children
         ) : (

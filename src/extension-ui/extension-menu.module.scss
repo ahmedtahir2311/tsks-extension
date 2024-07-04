@@ -6,4 +6,26 @@
   gap: 15px;
   width: 355px;
   height: fit-content;
+  ::-webkit-scrollbar {
+    width: 0px !important;
+    /* Remove scrollbar space */
+    background: #e6e7e8;
+    /* Optional: just make scrollbar invisible */
+    height: 5px;
+    border-radius: 8px;
+  }
+
+  /* Optional: show position indicator in red */
+  ::-webkit-scrollbar-thumb {
+    background: #c7c8ca;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar:vertical {
+    width: 0px !important;
+    /* Remove scrollbar space */
+    background: #e6e7e8;
+    height: 5px;
+    border-radius: 8px;
+  }
 }

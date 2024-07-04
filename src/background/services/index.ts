@@ -1,33 +1,34 @@
-import { captureScreenShot } from './screenshots/visible-area';
+import { captureScreenShot } from "./screenshots/visible-area";
 import {
   screenshotCropped,
   captureSelectedArea,
-} from './screenshots/selected-area';
+  startSelection,
+} from "./screenshots/selected-area";
 
 import {
   captureFullPageScreenshot,
   stopScreenshotExecutionFullPage,
-} from './screenshots/full-page';
-import { startFullScreenRecording } from './screen-recording/fullscreen-recording';
-import { startScreenRecording } from './screen-recording/tab-recording';
+} from "./screenshots/full-page";
+import { startFullScreenRecording } from "./screen-recording/fullscreen-recording";
+import { startScreenRecording } from "./screen-recording/tab-recording";
 import {
   discardScreenRecording,
   discardVideo,
   recordingStarted,
   saveVideo,
   saveVideoForTab,
-  stopRecordingFromExtension,
   stopScreenRecording,
-  submitScreenShotFromExtension,
-  submitVideoFromExtension,
   toggleAudioMic,
   toggleRecording,
-  toggleRecordingFromExtension,
-} from './screen-recording/common.recording';
-import { createCheck } from './checks';
-import { dispatchStore, getStore } from './store-state';
-import { showInstantReplay } from './instant-replay';
-import { getCountDownValue } from './delay';
+  getInitialSeconds,
+} from "./screen-recording/common.recording";
+import { createCheck } from "./checks";
+import { dispatchStore, getStore } from "./store-state";
+import { showInstantReplay } from "./instant-replay";
+import { getCountDownValue, getCountDownType } from "./delay";
+import { setInitiatorTab, getDeviceInfo } from "./meta/meta.services";
+import { getInitialExtensionState } from "../helper-functions";
+import { checkInstantRecordOnSettingUpdate } from "../helpers/instant-reply";
 
 export default {
   captureFullPageScreenshot,
@@ -45,13 +46,18 @@ export default {
   toggleAudioMic,
   dispatchStore,
   getStore,
-  toggleRecordingFromExtension,
-  stopRecordingFromExtension,
-  submitVideoFromExtension,
-  submitScreenShotFromExtension,
   stopScreenshotExecutionFullPage,
   screenshotCropped,
+  startSelection,
   captureSelectedArea,
   captureScreenShot,
   getCountDownValue,
+  getCountDownType,
+  setInitiatorTab,
+  getDeviceInfo,
+  getInitialSeconds,
+  getInitialExtensionState,
+
+  //instant Record
+  checkForInstantRecord: checkInstantRecordOnSettingUpdate,
 };

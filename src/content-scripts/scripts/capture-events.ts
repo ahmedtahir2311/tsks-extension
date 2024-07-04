@@ -28,18 +28,23 @@ const actionHandler = (event) => {
     classNames: targetElement.className,
     timeStamp: event.timeStamp,
     ...(event.type === "keypress" ? { keyPressed: event.textTyped } : {}),
-    ...(event.type === "navigate" ? { navigateTo: event.url } : {}),
+    ...(event.type === "navigate"
+      ? { navigateTo: event.url, tabTitle: event.tabTitle }
+      : {}),
   };
+  const tabURL = window.location.href;
 
   postMessage(
     {
       type: "USER_ACTION",
       action: "userActions",
+
       details: {
         ...elementDetails,
+        tabURL,
         classNames:
-          typeof elementDetails.classNames === "string"
-            ? elementDetails.classNames
+          typeof elementDetails?.classNames === "string"
+            ? elementDetails?.classNames
             : "",
       },
     },
@@ -52,7 +57,7 @@ const debouncedTypedDebounce = debounce((e, typed) => {
   e.textTyped = typed;
   actionHandler(e);
   typed = "";
-}, 2000);
+}, 1000);
 
 const typedDebounce = (e) => {
   typed += e.key;
@@ -65,6 +70,7 @@ function listenURLChange(url: any) {
     // @ts-ignore
     type: "navigate",
     url,
+    tabTitle: window.document.title,
     target: {
       tagName: "",
       id: "",

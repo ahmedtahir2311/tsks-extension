@@ -1,77 +1,75 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
+import { getInitialExtensionState as _getInitialExtensionState } from "../../common/index";
+import { toast } from "react-toastify";
 
 const useInjectedUI = () => {
-  const [uiState, setUiState] = useState({ ui: 'default', state: {} });
+  const [uiState, setUiState] = useState({ ui: "default", state: {} });
 
   useEffect(() => {
+    getInitialExtensionState(); // this will be Automati
+
     function handleMessages(request) {
       switch (request?.action) {
-        case 'startSelection':
+        case "startSelection":
           setUiState({
-            ui: 'startSelection',
+            ui: "startSelection",
             state: {
               ...request.data,
             },
           });
           break;
-        case 'recordingStarted':
+        case "showInstantReplayPlayer":
           setUiState({
-            ui: 'recordingStarted',
+            ui: "saveVideo",
             state: {
-              ...request.data,
+              // events: request.data,
             },
           });
           break;
-        case 'captureScreenShot':
-          setUiState({
-            ui: 'captureScreenShot',
-            state: {
-              data: request.data.captureUrl,
-            },
-          });
+        case "toaster":
+          toast[request.type](request.message);
           break;
-        case 'captureFullPageScreenshot':
+        case "startScreenTimer":
           setUiState({
-            ui: 'captureScreenShot',
-            state: {
-              imageUrls: request.data.imageUrls,
-            },
-          });
-          break;
-        case 'showInstantReplayPlayer':
-          setUiState({
-            ui: 'showInstantReplayPlayer',
-            state: {
-              events: request.data,
-            },
-          });
-          break;
-        case 'saveVideo':
-          setUiState({
-            ui: 'saveVideo',
-            state: {
-              data: request?.data,
-              recStartTime: request?.recStartTime,
-              recEndTime: request?.recEndTime,
-              pauseTimes: request?.pauseTimes,
-              resumeTimes: request?.resumeTimes,
-            },
-          });
-          break;
-        case 'startScreenTimer':
-          setUiState({
-            ui: 'startScreenTimer',
+            ui: "startScreenTimer",
             state: { ...request?.data },
           });
           break;
-        case 'startRecordingTimer':
-          setUiState({
-            ui: 'startRecordingTimer',
-            state: {},
-          });
-          break;
-        case 'reset':
+        case "reset":
           reset();
+          break;
+
+        case "onActivateTab":
+          getInitialExtensionState();
+          break;
+
+        case "extensionState":
+          if (
+            request.state === "currentTab" ||
+            request.state === "fullScreen"
+          ) {
+            setUiState({
+              ui: "recordingStarted",
+              state: {},
+            });
+          } else if (request.state === "delay") {
+            setUiState({
+              ui: "startRecordingTimer",
+              state: {},
+            });
+          } else if (request.state === "captured") {
+            setUiState({
+              ui: "saveVideo",
+              state: {},
+            });
+          } else if (request.state === "selecting") {
+            setUiState({
+              ui: "startSelection",
+              state: {},
+            });
+          } else if (request.state === "/" || request.state === "capturing") {
+            reset();
+          }
           break;
         default:
           break;
@@ -85,9 +83,22 @@ const useInjectedUI = () => {
 
   const reset = () => {
     setUiState({
-      ui: 'default',
+      ui: "default",
       state: {},
     });
+  };
+
+  const getInitialExtensionState = async () => {
+    const initialExtensionState: any = await _getInitialExtensionState();
+    if (
+      initialExtensionState === "currentTab" ||
+      initialExtensionState === "fullScreen"
+    ) {
+      setUiState({
+        ui: "recordingStarted",
+        state: {},
+      });
+    }
   };
 
   return { uiState, reset };

@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
-import { ImageEditor, Modal } from '../../components';
-import { createCheck } from '../../common';
-import { reduxStore } from '../../utils/redux-store.util';
-import { STORE_CAPTURING_STATE } from '../../store/actions';
+import { ImageEditor, Modal } from "../../components";
+import { createCheck } from "../../common";
 
-import { getGeneralInfo } from '../../utils/device-info';
+import { getGeneralInfo } from "../../utils/device-info";
 
 function ScreenshotUI(props) {
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
@@ -33,7 +31,7 @@ function ScreenshotUI(props) {
         }),
       ]);
     } catch (error) {
-      console.error('Failed to copy image:', error);
+      // console.error("Failed to copy image:", error);
     }
   };
 
@@ -49,7 +47,7 @@ function ScreenshotUI(props) {
     try {
       setIsSubmitting(true);
       const body = {
-        type: 'selectedAreaScreenshot',
+        type: "selectedAreaScreenshot",
         source: editedImage,
         ...(comment ? { comment } : {}),
         ...(file?.length ? { file } : {}),
@@ -57,15 +55,15 @@ function ScreenshotUI(props) {
       };
 
       // Make API call to check checks
-      const { resp }: any = await createCheck(body);
+      const { resp }: any = await createCheck(); //body
       if (resp.data.msg) {
         toast.success(resp.data.msg);
         closeHandler();
       } else if (resp.data.error) {
-        console.error(resp.data.error);
+        // console.error(resp.data.error);
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error?.message);
     }
     setIsSubmitting(false);
   };
@@ -74,7 +72,7 @@ function ScreenshotUI(props) {
     const loadImage = (url) => {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = 'Anonymous'; // This might be necessary for loading images from different origins
+        img.crossOrigin = "Anonymous"; // This might be necessary for loading images from different origins
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = url;
@@ -87,8 +85,8 @@ function ScreenshotUI(props) {
     Promise.all(imageLoadPromises)
       .then((images) => {
         // Create a canvas
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
         // Calculate the total height and maximum width of all images
         let totalHeight = 0;
@@ -111,23 +109,23 @@ function ScreenshotUI(props) {
         });
 
         // Convert canvas to a data URL
-        const mergedImageDataUrl = canvas.toDataURL('image/png');
+        const mergedImageDataUrl = canvas.toDataURL("image/png");
         // Pass the merged image data URL to the ImageEditor component
         setImageForEditor(mergedImageDataUrl);
         setEditedImage(mergedImageDataUrl);
       })
       .catch((error) => {
-        console.error('Failed to load images:', error);
+        // console.error("Failed to load images:", error);
       });
   };
 
   const downloadImage = () => {
     // Create a link element
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     // Set the href to the base64 string
     link.href = editedImage;
     // Set the download attribute with a filename
-    link.download = 'downloaded_image.png';
+    link.download = "downloaded_image.png";
     // Append the link to the body
     document.body.appendChild(link);
     // Simulate a click on the link
@@ -138,37 +136,15 @@ function ScreenshotUI(props) {
 
   const closeHandler = async () => {
     try {
-      const initialState = {
-        captureTabId: 0,
-        //for Recording
-        isRecording: false,
-        isPaused: false,
-        isRecorded: false,
-        videoURL: '',
-
-        //universal
-        isDelayed: false,
-        delay: 0,
-        type: '',
-
-        //screenshot
-        isSelecting: false,
-        isCaptured: false,
-        capturedUrl: '',
-      };
-      await reduxStore.dispatch({
-        type: STORE_CAPTURING_STATE,
-        payload: initialState,
-      });
     } catch {}
 
     props.reset();
   };
 
   const handleMessage = async (message) => {
-    if (message.action === 'submitScreenShot') {
+    if (message.action === "submitScreenShot") {
       const deviceInfo = await getGeneralInfo();
-      onSubmit({ comment: '', file: [], deviceInfo });
+      onSubmit({ comment: "", file: [], deviceInfo });
     }
   };
 
@@ -178,7 +154,7 @@ function ScreenshotUI(props) {
   }, []);
 
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className='crosscheck-modal' style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -190,7 +166,10 @@ function ScreenshotUI(props) {
         allowComments
       >
         {imageForEditor && (
-          <ImageEditor base64Image={imageForEditor} onSave={setEditedImage} />
+          <ImageEditor
+            base64Image={imageForEditor}
+            //  onSave={setEditedImage}
+          />
         )}
       </Modal>
     </div>

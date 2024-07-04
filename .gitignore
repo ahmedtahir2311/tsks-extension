@@ -25,3 +25,9 @@ tsconfig.tsbuildinfo
 *.njsproj
 *.sln
 *.sw?
+*.zip
+
+
+whithout0whitescreen.json
+white-screen.json
+jam-events.json

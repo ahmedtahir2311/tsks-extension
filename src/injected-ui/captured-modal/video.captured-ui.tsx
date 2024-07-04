@@ -1,0 +1,110 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { Trimmer } from "../../components";
+
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
+import debounce from "../../utils/debounce-util";
+
+function CapturedVideo({ videoUrl }) {
+  const videoRef = useRef(null);
+
+  const [duration, setDuration] = useState(0);
+  const [initialDuration, setInitialDuration] = useState(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  useEffect(() => {
+    const playPromise = videoRef.current?.play();
+
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        /* Ignore potential error */
+      });
+    }
+  }, [videoUrl]);
+
+  const handleMetadataLoaded = (event) => {
+    const videoDuration = event.target.duration;
+    if (videoDuration === Infinity) {
+      // Attempt to force the browser to seek to trigger a correct duration update
+      setTimeout(() => {
+        event.target.currentTime = Number.MAX_SAFE_INTEGER;
+      }, 100);
+    } else {
+      setInitialDuration(videoDuration);
+      setDuration(videoDuration);
+    }
+  };
+
+  const handleDurationChange = (event) => {
+    if (event.target.duration !== Infinity) {
+      setInitialDuration(event.target.duration);
+      setDuration(event.target.duration);
+    }
+  };
+
+  const togglePlayPause = () => {
+    const videoEl = videoRef.current;
+    if (videoEl.paused) {
+      videoEl.play();
+      setIsPlaying(true);
+    } else {
+      videoEl.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const onTrimming = (newDuration) => {
+    setDuration(newDuration);
+  };
+
+  const durationTime = useMemo(
+    () => formatTime(duration.toFixed(2)),
+    [duration]
+  );
+
+  return (
+    <>
+      <div className={"videoContainer"}>
+        <video
+          ref={videoRef}
+          onLoadedMetadata={handleMetadataLoaded}
+          onDurationChange={handleDurationChange}
+          onClick={togglePlayPause}
+          onEnded={() => {
+            setIsPlaying(false);
+          }}
+        >
+          <source src={videoUrl} type='video/mp4' />
+        </video>
+      </div>
+      <div style={{ marginTop: "10px" }}>
+        <p className={"duration"}>{durationTime}</p>
+        <div className={"flexClass"}>
+          <button onClick={togglePlayPause} className={"btnClass"}>
+            {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
+          </button>
+          <Trimmer
+            duration={initialDuration}
+            videoRef={videoRef}
+            onTrimUpdate={onTrimming}
+            currentTime={videoRef?.current?.currentTime || 0}
+            updateCurrentTime={(time) => {
+              videoRef.current.currentTime = time;
+            }}
+            type='video'
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default CapturedVideo;
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  if (minutes === 0) return `${remainingSeconds.toFixed(1)} seconds`;
+  return `${minutes} minutes ${remainingSeconds.toFixed(1)} seconds`;
+}

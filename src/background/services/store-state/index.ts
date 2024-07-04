@@ -1,15 +1,16 @@
-import allActions from '../../../store/actions';
-import store from '../../../store/store';
+import services from "..";
+import { actionsForReact } from "../../../store/actions";
+import store from "../../../store/store";
 
 export const dispatchStore = async (request) => {
   try {
     const res = store.dispatch(
-      allActions[request.data.type](request.data.payload)
+      actionsForReact[request.data.type](request.data.payload)
     );
     return res;
   } catch (error) {
     console.error(error);
-    return 'Action Failed';
+    return "Action Failed";
   }
 };
 

@@ -1,0 +1,122 @@
+import { useEffect, useMemo, useState } from "react";
+
+import { reduxStore } from "../utils/redux-store.util";
+
+import { createCheck } from "../common";
+import { toast } from "react-toastify";
+
+const useCaptured = () => {
+  const [captured, setCaptured] = useState<any>({
+    type: "",
+    source: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    const getCapturedData = async () => {
+      const state = await reduxStore.getStates("captured");
+      setCaptured({ ...state });
+    };
+
+    getCapturedData();
+  }, []);
+
+  const captureType = useMemo(
+    () =>
+      [
+        "visibleScreenshot",
+        "fullPageScreenshot",
+        "selectedAreaScreenshot",
+      ].includes(captured.type)
+        ? "Screenshot"
+        : captured.type === "instantReplay"
+        ? "Instant Replay"
+        : "Recording",
+    [captured.type]
+  );
+
+  const discardCapture = async () => {
+    await reduxStore.dispatch({ type: "discardRecording" });
+  };
+
+  const handleSubmit = async () => {
+    try {
+      setIsSubmitting(true);
+
+      // Make API call to check checks
+      const res: any = await createCheck();
+
+      if (res.data.msg) {
+        toast.success(res.data.msg);
+        setIsSubmitting(false);
+        return true;
+      } else if (res.data.error) {
+        console.error(res?.data?.error);
+        toast.error(res?.data?.error?.msg || res?.data?.error);
+        setIsSubmitting(false);
+        return false;
+      }
+    } catch (error) {
+      console.error("Submit error:", error);
+      toast.error(error?.message);
+      return false;
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleCopy = async () => {
+    if (captureType === "Screenshot") {
+      if (!navigator.clipboard || !window.ClipboardItem) {
+        return;
+      }
+
+      try {
+        const response = await fetch(captured.source);
+        const blob = await response.blob();
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob,
+          }),
+        ]);
+      } catch (error) {
+        console.error("Failed to copy image:", error);
+      }
+    }
+  };
+
+  const handleDownload = () => {
+    const link = document.createElement("a");
+    link.href = captured?.source;
+    if (captureType === "Recording") {
+      link.download = "downloaded_video.mp4";
+    } else if (captureType === "Screenshot") {
+      link.download = "downloaded_screenshot.png";
+    }
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const onEditImage = (newSource: string) => {
+    reduxStore.dispatch({
+      type: "updateImage",
+      payload: newSource,
+    });
+
+    setCaptured((pre) => ({ ...pre, source: newSource }));
+  };
+
+  return {
+    handleCopy,
+    handleDownload,
+    onEditImage,
+    captured,
+    captureType,
+    discardCapture,
+    handleSubmit,
+    isSubmitting,
+  };
+};
+
+export default useCaptured;

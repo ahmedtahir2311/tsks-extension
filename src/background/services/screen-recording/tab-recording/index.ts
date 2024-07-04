@@ -1,68 +1,51 @@
-import { capturingState } from '../../../../store/actions';
+import {
+  setAudioForRecording,
+  setDelayAndType,
+} from "../../../../store/actions";
+import store from "../../../../store/store";
+import { ensureOffscreenDocument } from "../../../helpers/off-screen";
+import { startCountdown } from "../../delay";
+import { setInitiatorTab } from "../../meta/meta.services";
 
-import store from '../../../../store/store';
-import localStorage from '../../../../utils/localstorage';
+export const startScreenRecording = async (request, sender) => {
+  try {
+    const initiatorTabId: any = await setInitiatorTab();
 
-export const startScreenRecording = (request, sender) => {
-  let recordingTabId = 0;
-  chrome.tabs.query(
-    { active: true, currentWindow: true },
-    async function (tabs) {
-      store.dispatch(
-        capturingState({
-          captureTabId: tabs[0].id,
-          isDelayed: true,
-          delay: 3,
-          type: 'Recording',
-        })
-      );
-
-      recordingTabId = tabs[0].id;
-
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'startRecordingTimer',
-      });
-    }
-  );
-  setTimeout(async () => {
-    //@ts-ignore
-    const existingContexts = await chrome.runtime.getContexts({});
-    const offscreenDocument = existingContexts.find(
-      (c) => c.contextType === 'OFFSCREEN_DOCUMENT'
+    store.dispatch(
+      setDelayAndType({
+        value: 3,
+        type: "video",
+      })
     );
-    if (!offscreenDocument) {
-      await chrome.offscreen.createDocument({
-        url: 'offscreen.html',
-        //@ts-ignore
-        reasons: ['USER_MEDIA'],
-        justification: 'Recording from chrome.tabCapture API',
-      });
-    }
+    store.dispatch(setAudioForRecording(!request.data.enableAudio));
 
-    // Get the ID of the active tab dynamically
-    chrome.tabs.query(
-      {},
-      // { active: true, currentWindow: true },
-      async function (tabs) {
-        if (tabs.length > 0 && recordingTabId) {
-          const activeTabId = recordingTabId;
+    await startCountdown(initiatorTabId, 3);
 
+    await ensureOffscreenDocument(
+      async () => {
+        try {
           //@ts-ignore
           const streamId = await chrome.tabCapture.getMediaStreamId({
-            targetTabId: activeTabId,
+            targetTabId: initiatorTabId,
           });
-          const enableAudio = await localStorage.get('audio');
+
           chrome.runtime.sendMessage({
-            type: 'start-recording',
-            target: 'offscreen',
+            type: "start-recording",
+            target: "offscreen",
             data: streamId,
-            enableAudio,
-            activeTabId: activeTabId,
+            enableAudio: request.data.enableAudio,
+            activeTabId: initiatorTabId,
           });
-        } else {
-          console.log('No active tabs found.', recordingTabId);
+        } catch (error) {
+          console.error("Error in CallBack", error);
         }
+      },
+      {
+        reasons: ["USER_MEDIA"],
+        justification: "Recording from chrome.tabCapture API",
       }
     );
-  }, 3000);
+  } catch (error) {
+    console.error("Error in startScreenRecording", error);
+  }
 };

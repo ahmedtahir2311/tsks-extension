@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import TuiImageEditor from "tui-image-editor";
 
+import ColorPicker from "../color-picker";
+
+import { reduxStore } from "../../utils/redux-store.util";
+import { updateImage } from "../../store/actions";
+
 import ArrowIcon from "../../assets/icons/arrowIcon";
 import DrawIcon from "../../assets/icons/drawIcon";
 import LineIcon from "../../assets/icons/lineIcon";
@@ -12,9 +17,7 @@ import CircleIcon from "../../assets/icons/circleIcon";
 import BlurIcon from "../../assets/icons/blur-icon";
 import IconButton from "./icon-button";
 
-import ColorPicker from "../color-picker";
-
-const ImageEditor = ({ base64Image, onSave }) => {
+const ImageEditor: any = ({ base64Image, onEditImage }) => {
   const rootEl = useRef<any>(null);
   const imageEditorInst = useRef<any>(null);
   const [isModified, setIsModified] = useState(false);
@@ -52,6 +55,12 @@ const ImageEditor = ({ base64Image, onSave }) => {
       });
       imageEditorInst.current.on("change", () => setIsModified(true));
       imageEditorInst.current.on("objectAdded", () => setIsModified(true));
+      imageEditorInst.current.on("objectRotated", () => setIsModified(true));
+      imageEditorInst.current.on("objectScaled", () => setIsModified(true));
+      imageEditorInst.current.on("objectModified", () => setIsModified(true));
+      imageEditorInst.current.on("objectMoved", () => setIsModified(true));
+      imageEditorInst.current.on("textChanged", () => setIsModified(true));
+      imageEditorInst.current.on("createdPath", () => setIsModified(true));
     }
 
     return () => {
@@ -59,15 +68,15 @@ const ImageEditor = ({ base64Image, onSave }) => {
         imageEditorInst.current.destroy();
       }
     };
-  }, [base64Image]);
+  }, []);
 
   useEffect(() => {
     if (isModified) {
       const resultImage = imageEditorInst.current.toDataURL();
-      onSave(resultImage);
+      onEditImage(resultImage);
       setIsModified(false); // Reset isModified after saving
     }
-  }, [isModified, onSave]);
+  }, [isModified]);
 
   const getToolStyle = (tool) => {
     return selectedTool === tool ? { backgroundColor: "#F3F3F3" } : {};
@@ -78,6 +87,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
       name: "Draw",
       icon: DrawIcon,
       tooltipText: "Draw",
+
       onClick: () => {
         imageEditorInst.current?.discardSelection();
         imageEditorInst.current.startDrawingMode("FREE_DRAWING", {
@@ -186,6 +196,7 @@ const ImageEditor = ({ base64Image, onSave }) => {
           },
           strokeWidth: 0,
         });
+        setSelectedTool("Blur");
       },
     },
     {
@@ -201,11 +212,14 @@ const ImageEditor = ({ base64Image, onSave }) => {
         if (imageEditorInst?.current?.isEmptyUndoStack()) return;
         imageEditorInst.current
           .undo()
-          .then()
+          .then((img) => {
+            setIsModified(true);
+            setSelectedTool("Draw");
+          })
           .catch((error) => {
             console.error("Undo failed:", error);
           });
-        setIsModified(true);
+        setSelectedTool("Undo");
       },
     },
     {
@@ -215,11 +229,14 @@ const ImageEditor = ({ base64Image, onSave }) => {
       onClick: () => {
         imageEditorInst.current
           .redo()
-          .then()
+          .then((img) => {
+            setIsModified(true);
+            setSelectedTool("Draw");
+          })
           .catch((error) => {
             console.error("Redo failed:", error);
           });
-        setIsModified(true);
+        setSelectedTool("Redo");
       },
     },
   ];

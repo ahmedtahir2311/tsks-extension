@@ -1,234 +1,286 @@
 import {
-  capturingState,
-  setPauseRecording,
-  setRecordingStartTime,
-  setResumeRecording,
-} from '../../../store/actions';
+  discardRecording,
+  finishRecording,
+  startTabRecording,
+  toggleMic,
+  togglePause,
+  updateExtensionState,
+} from "../../../store/actions";
 
-import store from '../../../store/store';
-import { removeRecordingFromTabs } from '../../helper-functions';
-import { startDevtoolsCapture, stopDevtoolsCapture } from '../../scripts';
+import store from "../../../store/store";
+import {
+  getGeneralInfo,
+  removeRecordingFromTabs,
+} from "../../helper-functions";
+import { closeOffscreenDocument } from "../../helpers/off-screen";
+import { startDevtoolsCapture, stopDevtoolsCapture } from "../../scripts";
+import { processTabsInfo } from "../devtools";
+import { setInitiatorTab } from "../meta/meta.services";
 
+let seconds = 0;
+let intervalId;
 export const stopScreenRecording = (request, sender) => {
+  seconds = 0;
+  clearInterval(intervalId);
+  intervalId = null;
   chrome.runtime.sendMessage({
-    type: 'stop-recording',
-    target: 'offscreen',
+    type: "stop-recording",
+    target: "offscreen",
   });
 };
 
 export const discardScreenRecording = (request, sender) => {
+  seconds = 0;
+  clearInterval(intervalId);
+  intervalId = null;
   chrome.runtime.sendMessage({
-    type: 'discard-recording',
-    target: 'offscreen',
+    type: "discard-recording",
+    target: "offscreen",
   });
 };
 
 export const saveVideo = async (request, sender) => {
-  const videoTimes = {
-    recStartTime: store.getState().recordingStartTime,
-    recEndTime: new Date().getTime(),
-    pauseTimes: store.getState().pauseTimes,
-    resumeTimes: store.getState().resumeTimes,
-  };
+  if (intervalId) {
+    seconds = 0;
+    clearInterval(intervalId);
+    intervalId = null;
+  }
 
   await removeRecordingFromTabs();
 
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
+      await setInitiatorTab();
       stopDevtoolsCapture(tabs[0].id);
+      const deviceInfo = await getGeneralInfo(tabs[0].id);
 
-      store.dispatch(
-        capturingState({
-          isRecording: false,
-          isPaused: false,
-          isRecorded: true,
-          captureTabId: tabs[0].id,
-          videoURL: request?.data,
-          type: 'Recording',
-        })
-      );
-
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: request.action,
-        data: request?.data,
-        ...videoTimes,
-      });
+      store.dispatch(finishRecording(request?.data, deviceInfo));
+      closeOffscreenDocument();
     }
   );
 };
 
 export const saveVideoForTab = async (request, sender) => {
-  const states = store.getState();
+  try {
+    if (intervalId) {
+      seconds = 0;
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+    const states = store.getState();
 
-  const captureTabId = states.capturingState.captureTabId;
+    const initiatorTabId = states.initiatorTabId;
 
-  const videoTimes = {
-    recStartTime: store.getState().recordingStartTime,
-    recEndTime: new Date().getTime(),
-    pauseTimes: store.getState().pauseTimes,
-    resumeTimes: store.getState().resumeTimes,
-  };
-  stopDevtoolsCapture(captureTabId);
+    stopDevtoolsCapture(initiatorTabId);
 
-  store.dispatch(
-    capturingState({
-      isRecording: false,
-      isPaused: false,
-      isRecorded: true,
-      captureTabId: captureTabId,
-      videoURL: request?.data,
-      type: 'Recording',
-    })
-  );
+    const deviceInfo = await getGeneralInfo(initiatorTabId);
 
-  chrome.tabs.sendMessage(captureTabId, {
-    action: 'saveVideo',
-    data: request?.data,
-    ...videoTimes,
-  });
+    store.dispatch(finishRecording(request?.data, deviceInfo));
+    closeOffscreenDocument();
+  } catch (error) {
+    console.error("Error Saving Video for Tab ", error);
+  }
 };
 
 export const discardVideo = async (request, sender) => {
+  if (intervalId) {
+    seconds = 0;
+    clearInterval(intervalId);
+    intervalId = null;
+  }
+  store.dispatch(discardRecording());
+
   await removeRecordingFromTabs();
 
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
       stopDevtoolsCapture(tabs[0].id);
-
-      const initialState = {
-        //for Recording
-        isRecording: false,
-        isPaused: false,
-        isRecorded: false,
-        videoURL: '',
-        captureTabId: 0,
-
-        //universal
-        isDelayed: false,
-        delay: 0,
-        type: '',
-
-        //screenshot
-        isSelecting: false,
-        isCaptured: false,
-        capturedUrl: '',
-      };
-      store.dispatch(
-        capturingState({
-          initialState,
-        })
-      );
     }
   );
+
+  closeOffscreenDocument();
 };
 
-export const recordingStarted = async (request) => {
+export const recordingStarted = async (request, sender) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    store.dispatch(setRecordingStartTime(new Date().getTime()));
-
-    store.dispatch(
-      capturingState({
-        ...store.getState().capturingState,
-      })
-    );
-
     startDevtoolsCapture(
-      request.mode === 'tabRecording' ? request.activeTabId : tabs[0].id,
-      request.mode
+      request.mode === "currentTab" ? request.activeTabId : tabs[0].id,
+      true
     );
+
+    store.dispatch(startTabRecording(request.mode));
+
+    processTabsInfo(
+      request.mode === "currentTab" ? request.activeTabId : tabs[0].id
+    );
+
+    screenRecordingTime();
   });
 };
 
 export const toggleRecording = async (request, sender) => {
-  if (
-    store.getState().isScreenCaptureOn &&
-    sender.tab.id === store.getState().recordingTabId
-  ) {
-    chrome.runtime.sendMessage(
-      {
-        type: 'toggle-recording',
-        target: 'offscreen',
-      },
-      (res) => {
-        if (res?.status === 'paused') {
-          store.dispatch(setPauseRecording());
-          store.dispatch(
-            capturingState({
-              isRecording: false,
-              isPaused: true,
-            })
-          );
+  chrome.runtime.sendMessage(
+    {
+      type: "toggle-recording",
+      target: "offscreen",
+    },
+    (res) => {
+      if (res?.status === "paused") {
+        store.dispatch(togglePause(true));
+        screenRecordingTime("paused");
+
+        chrome.tabs.query({}, async function (tabs) {
+          tabs.forEach((tab) => {
+            stopDevtoolsCapture(tab.id);
+          });
+        });
+      } else {
+        store.dispatch(togglePause(false));
+        const isCurrentTab = store.getState().recording.mode === "currentTab";
+        if (isCurrentTab) {
+          startDevtoolsCapture(store.getState().initiatorTabId, true);
         } else {
-          store.dispatch(setResumeRecording());
-          store.dispatch(
-            capturingState({
-              isRecording: true,
-              isPaused: false,
-            })
-          );
+          chrome.tabs.query({}, async function (tabs) {
+            tabs.forEach((tab) => {
+              startDevtoolsCapture(tab.id);
+            });
+          });
         }
+
+        screenRecordingTime();
       }
-    );
-  }
-};
-
-export const toggleRecordingFromExtension = async (request, sender) => {
-  const recordingTabId = store.getState().recordingTabId;
-  return await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'toggleRecording',
-  });
-};
-
-export const submitVideoFromExtension = async (request, sender) => {
-  const recordingTabId = store.getState().recordingTabId;
-
-  return await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'submitVideo',
-  });
-};
-
-export const submitScreenShotFromExtension = async (request, sender) => {
-  const recordingTabId = store.getState().capturingState.captureTabId;
-
-  return await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'submitScreenShot',
-  });
-};
-
-export const stopRecordingFromExtension = async (request, sender) => {
-  const recordingTabId = store.getState().recordingTabId;
-  await chrome.tabs.sendMessage(recordingTabId, {
-    action: 'stopRecording',
-  });
+    }
+  );
 };
 
 export const toggleAudioMic = async () => {
   const micPerm = await checkMicrophonePermission();
   if (!micPerm) {
     chrome.tabs.create({
-      url: chrome.runtime.getURL('permissions.html'),
+      url: chrome.runtime.getURL("permissions.html"),
     });
   }
   chrome.runtime.sendMessage({
-    type: 'toggle-audio-mic',
-    target: 'offscreen',
+    type: "toggle-audio-mic",
+    target: "offscreen",
   });
+  store.dispatch(toggleMic(!store.getState().recording.isMuted));
 };
 
 async function checkMicrophonePermission() {
   try {
     // @ts-ignore
-    const result = await navigator.permissions.query({ name: 'microphone' });
+    const result = await navigator.permissions.query({ name: "microphone" });
 
-    if (result.state === 'granted') {
+    if (result.state === "granted") {
       return true;
     } else {
       return false;
     }
   } catch (error) {
-    console.error('Error checking microphone permission:', error);
+    console.error("Error checking microphone permission:", error);
     return false;
   }
+}
+
+export const getInitialSeconds = () => {
+  const startTime = store.getState().recording.startTime;
+  const pauseTimes = store.getState().recording.pauseTimes;
+  const resumeTimes = store.getState().recording.resumeTimes;
+
+  const seconds = calculateActiveSeconds(startTime, pauseTimes, resumeTimes);
+
+  return seconds;
+};
+
+export const screenRecordingTime = (status = "playing") => {
+  const startTime = store.getState().recording.startTime;
+  const initiatorTabId = store.getState().initiatorTabId;
+  const recordingMode = store.getState().recording.mode;
+  const pauseTimes = store.getState().recording.pauseTimes;
+  const resumeTimes = store.getState().recording.resumeTimes;
+
+  const broadcastRecordingTime = (tabId, seconds) => {
+    if (recordingMode === "fullScreen") {
+      //Note: in case of Full screen it must send seconds to all tabs
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        const currentTab = tabs[0]?.id;
+        if (!currentTab || currentTab === -1) return;
+        chrome.tabs.sendMessage(currentTab, {
+          action: "recordingTime",
+          seconds,
+        });
+
+        chrome.runtime.sendMessage({
+          action: "recordingTime",
+          seconds,
+        });
+      });
+    } else {
+      chrome.tabs.sendMessage(tabId, {
+        action: "recordingTime",
+        seconds,
+      });
+      chrome.runtime.sendMessage({
+        action: "recordingTime",
+        seconds,
+      });
+    }
+  };
+
+  const calculateAndBroadcast = () => {
+    seconds = calculateActiveSeconds(startTime, pauseTimes, resumeTimes);
+    broadcastRecordingTime(initiatorTabId, seconds);
+  };
+
+  if (status === "playing") {
+    if (!intervalId) {
+      intervalId = setInterval(calculateAndBroadcast, 1000);
+    }
+  } else if (status === "paused") {
+    clearInterval(intervalId);
+    intervalId = null;
+  }
+
+  // Initial calculation and broadcast
+  calculateAndBroadcast();
+};
+
+function calculateActiveSeconds(
+  startTimeStamp,
+  pauseTimestamps,
+  resumeTimestamps
+) {
+  if (!startTimeStamp) {
+    return 0;
+  }
+  // Convert start timestamp to a Date object if it's not already
+  const startTime = new Date(startTimeStamp).getTime();
+
+  // Return 0 if the start timestamp is invalid
+  if (isNaN(startTime)) {
+    return 0;
+  }
+
+  let totalPausedTime = 0; // Initialize total paused time
+  // Calculate total paused time
+  for (let i = 0; i < pauseTimestamps.length; i++) {
+    const pauseTime = new Date(pauseTimestamps[i]).getTime();
+    // Use the corresponding resume time or the current time if there's no corresponding resume time
+    const resumeTime = resumeTimestamps[i]
+      ? new Date(resumeTimestamps[i]).getTime()
+      : Date.now();
+
+    totalPausedTime += resumeTime - pauseTime; // Accumulate total paused time
+  }
+
+  // Calculate the total active time
+  const currentTime = Date.now(); // Or replace with an end timestamp if you have one
+  const totalActiveTimeInSeconds = Math.round(
+    (currentTime - startTime - totalPausedTime) / 1000
+  );
+
+  return totalActiveTimeInSeconds;
 }

@@ -1,35 +1,27 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from "react";
 
-import DownloadIcon from '../../assets/icons/download-icon';
-import GeneralInfo from './general-info';
-import { CustomButton } from '..';
-import FileInput from '../file-input';
-import AttachFile from '../../assets/icons/attach-file';
-import { getGeneralInfo } from '../../utils/device-info';
+import DownloadIcon from "../../assets/icons/download-icon";
+import GeneralInfo from "./general-info";
+import { CustomButton } from "..";
+import FileInput from "../file-input";
+import AttachFile from "../../assets/icons/attach-file";
+import { getGeneralInfo } from "../../utils/device-info";
+import { reduxStore } from "../../utils/redux-store.util";
+import NewCrossIcon from "../../assets/icons/new-cross-icon";
 
-const Index = ({
+const Comments = ({
   handleDownload,
   allowCopy,
   isSubmitting,
   handleCopy,
   handleCreate,
 }) => {
-  const [text, setText] = useState('');
+  const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
-  const [deviceInfo, setDeviceInfo] = useState<deviceProps>({
-    url: '',
-    device: '',
-    browser: '',
-    viewPortSize: '',
-    networkSpeed: '',
-  });
 
   useEffect(() => {
-    (async () => {
-      const deviceInfo = await getGeneralInfo();
-      setDeviceInfo(deviceInfo);
-    })();
-  }, []);
+    reduxStore.dispatch({ type: "addCommentFile", payload: files });
+  }, [files]);
 
   const onFileChangeHandler = async (e) => {
     try {
@@ -38,16 +30,19 @@ const Index = ({
       console.error(error);
     }
   };
-  const textChangeHandler = (e) => {
-    setText(e.target.value);
-  };
 
-  const handleSubmit = async () => {
+  const onFileRemove = (id) => {
     try {
-      await handleCreate({ comment: text, file: files, deviceInfo });
+      const newFiles = files.filter((x) => x.id !== id);
+      setFiles(newFiles);
     } catch (error) {
       console.error(error);
     }
+  };
+
+  const textChangeHandler = (e) => {
+    setText(e.target.value);
+    reduxStore.dispatch({ type: "addCommentText", payload: e.target.value });
   };
 
   const { isTab, isMobile } = useMemo(() => {
@@ -59,20 +54,32 @@ const Index = ({
   }, [screen.width]);
 
   return (
-    <div className={'comment-main'}>
-      <GeneralInfo deviceInfo={deviceInfo} />
+    <div className={"comment-main"}>
+      <GeneralInfo />
 
       <textarea
         rows={isMobile ? 1 : isTab ? 3 : 10}
         placeholder="Write your Comment here"
-        className={'area'}
+        className={"area"}
         onChange={textChangeHandler}
         value={text}
       />
       <div>
-        <div className={'comment-files'}>
+        <div className={"comment-files"}>
           {files?.map((x) => {
-            return <p className={'comment-textSm'}>{x.fileName}</p>;
+            return (
+              <div key={x.id} className="comment-textWrapper">
+                <p className={"comment-textSm"}>{x.fileName}</p>
+                <div
+                  className="comment-fileRemove"
+                  onClick={() => {
+                    onFileRemove(x.id);
+                  }}
+                >
+                  <NewCrossIcon />
+                </div>
+              </div>
+            );
           })}
         </div>
 
@@ -80,61 +87,61 @@ const Index = ({
           multiple
           onChangeHandler={onFileChangeHandler}
           accept={{
-            'application/pdf': ['.pdf'],
-            'application/msword': ['.doc'],
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-              ['.docx'],
-            'application/vnd.ms-excel': ['.xls'],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-              ['.xlsx'],
-            'application/vnd.ms-powerpoint': ['.ppt'],
-            'application/vnd.openxmlformats-officedocument.presentationml.presentation':
-              ['.pptx'],
-            'text/plain': ['.txt'],
-            'text/csv': ['.csv'],
-            'text/markdown': ['.md'],
-            'application/rtf': ['.rtf'],
-            'image/jpeg': ['.jpg', '.jpeg'],
-            'image/png': ['.png'],
-            'image/gif': ['.gif'],
-            'image/bmp': ['.bmp'],
-            'video/mp4': ['.mp4'],
-            'video/quicktime': ['.mov'],
-            'video/x-ms-wmv': ['.wmv'],
-            'video/x-matroska': ['.mkv'],
-            'application/zip': ['.zip'],
-            'application/x-rar-compressed': ['.rar'],
+            "application/pdf": [".pdf"],
+            "application/msword": [".doc"],
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+              [".docx"],
+            "application/vnd.ms-excel": [".xls"],
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+              [".xlsx"],
+            "application/vnd.ms-powerpoint": [".ppt"],
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+              [".pptx"],
+            "text/plain": [".txt"],
+            "text/csv": [".csv"],
+            "text/markdown": [".md"],
+            "application/rtf": [".rtf"],
+            "image/jpeg": [".jpg", ".jpeg"],
+            "image/png": [".png"],
+            "image/gif": [".gif"],
+            "image/bmp": [".bmp"],
+            "video/mp4": [".mp4"],
+            "video/quicktime": [".mov"],
+            "video/x-ms-wmv": [".wmv"],
+            "video/x-matroska": [".mkv"],
+
+            "application/*": [".rar", ".zip"],
           }}
         >
-          <div className={'attachment'}>
+          <div className={"attachment"}>
             <AttachFile />
             <input
               type="text"
-              className={'input-text'}
+              className={"input-text"}
               placeholder="Attach file here"
             />
           </div>
         </FileInput>
-        <div className={'separator'} />
+        <div className={"separator"} />
       </div>
 
-      <div className={'modalFooter'}>
-        <div className={'downloadButton'} onClick={handleDownload}>
+      <div className={"modalFooter"}>
+        <div className={"downloadButton"} onClick={handleDownload}>
           <DownloadIcon />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
           {allowCopy && (
             <CustomButton
               text="Copy"
               handleClick={handleCopy}
-              btnClass={'btnClass'}
+              btnClass={"btnClass"}
             />
           )}
 
           <CustomButton
-            text={'Create'}
-            handleClick={handleSubmit}
+            text={"Create"}
+            handleClick={handleCreate}
             disabled={isSubmitting}
             isLoading={isSubmitting}
           />
@@ -144,12 +151,4 @@ const Index = ({
   );
 };
 
-export default Index;
-
-type deviceProps = {
-  url: string;
-  device: string;
-  browser: string;
-  viewPortSize: string;
-  networkSpeed: string;
-};
+export default Comments;

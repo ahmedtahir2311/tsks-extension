@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'react-toastify';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 
-import { Modal, Trimmer } from '../../components';
-import { createCheck } from '../../common';
+import { Modal, Trimmer } from "../../components";
+import { createCheck } from "../../common";
 
-import PlayIcon from '../../assets/icons/play-icon';
-import PauseIcon from '../../assets/icons/pause-icon';
+import PlayIcon from "../../assets/icons/play-icon";
+import PauseIcon from "../../assets/icons/pause-icon";
 
-import { STORE_CAPTURING_STATE } from '../../store/actions';
-
-import { reduxStore } from '../../utils/redux-store.util';
-import { getGeneralInfo } from '../../utils/device-info';
+import { reduxStore } from "../../utils/redux-store.util";
+import { getGeneralInfo } from "../../utils/device-info";
 
 function VideoUI(props) {
   const videoRef = useRef(null);
@@ -24,7 +22,14 @@ function VideoUI(props) {
   const [initialDuration, setInitialDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
+  const [recording, setRecording] = useState({});
+
   useEffect(() => {
+    (async () => {
+      const recording = await reduxStore.getStates("recording");
+      setRecording(recording);
+    })();
+
     const playPromise = videoRef.current?.play();
 
     if (playPromise !== undefined) {
@@ -77,50 +82,50 @@ function VideoUI(props) {
     try {
       setIsSubmitting(true);
       const body = {
-        type: 'currentTab',
-        source: props.data,
+        type: "currentTab",
+        source: (recording as any).videoUrl,
         duration,
         ...(!(trimValues.start === 0 && trimValues.end === 100) && {
           startTime: (trimValues.start * duration) / 100,
           endTime: (trimValues.end * duration) / 100,
         }),
-        recStartTime: props.recStartTime,
-        recEndTime: props.recEndTime,
-        pauseTimes: props.pauseTimes,
-        resumeTimes: props.resumeTimes,
+        // recStartTime: props.recStartTime,
+        // recEndTime: props.recEndTime,
+        // pauseTimes: props.pauseTimes,
+        // resumeTimes: props.resumeTimes,
         ...(comment ? { comment } : {}),
         ...(file?.length ? { file } : {}),
         ...(deviceInfo ? { deviceInfo } : {}),
       };
 
       // Make API call to check checks
-      const { resp }: any = await createCheck(body);
+      const { resp }: any = await createCheck(); //body
       if (resp.data.msg) {
         toast.success(resp.data.msg);
         closeHandler();
       } else if (resp.data.error) {
-        console.error(resp.data.error);
+        // console.error(resp.data.error);
       }
     } catch (error) {
-      console.error('Submit error:', error);
-      toast.error(error.message);
+      // console.error("Submit error:", error);
+      toast.error(error?.message);
     }
     setIsSubmitting(false);
   };
 
   const downloadVideo = () => {
-    const link = document.createElement('a');
-    link.href = props.data;
-    link.download = 'downloaded_video.mp4';
+    const link = document.createElement("a");
+    link.href = (recording as any).videoUrl;
+    link.download = "downloaded_video.mp4";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   const handleMessage = async (message, sender, sendResponse) => {
-    if (message.action === 'submitVideo') {
+    if (message.action === "submitVideo") {
       const deviceInfo = await getGeneralInfo();
-      onSubmit({ comment: '', file: [], deviceInfo });
+      onSubmit({ comment: "", file: [], deviceInfo });
     }
   };
 
@@ -139,28 +144,6 @@ function VideoUI(props) {
 
   const closeHandler = async () => {
     try {
-      const initialState = {
-        //for Recording
-        isRecording: false,
-        isPaused: false,
-        isRecorded: false,
-        videoURL: '',
-        captureTabId: 0,
-
-        //universal
-        isDelayed: false,
-        delay: 0,
-        type: '',
-
-        //screenshot
-        isSelecting: false,
-        isCaptured: false,
-        capturedUrl: '',
-      };
-      await reduxStore.dispatch({
-        type: STORE_CAPTURING_STATE,
-        payload: initialState,
-      });
     } catch {}
 
     props.reset();
@@ -172,7 +155,7 @@ function VideoUI(props) {
   );
 
   return (
-    <div className="crosscheck-modal" style={{ position: 'relative' }}>
+    <div className='crosscheck-modal' style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -183,7 +166,7 @@ function VideoUI(props) {
         handleCopy={() => null}
         allowComments
       >
-        <div className={'videoContainer'}>
+        <div className={"videoContainer"}>
           <video
             ref={videoRef}
             onLoadedMetadata={handleMetadataLoaded}
@@ -193,13 +176,13 @@ function VideoUI(props) {
               setIsPlaying(false);
             }}
           >
-            <source src={props.data} type="video/mp4" />
+            <source src={(recording as any).videoUrl} type='video/mp4' />
           </video>
         </div>
         <div>
-          <p className={'duration'}>{durationTime}</p>
-          <div className={'flexClass'}>
-            <button onClick={togglePlayPause} className={'btnClass'}>
+          <p className={"duration"}>{durationTime}</p>
+          <div className={"flexClass"}>
+            <button onClick={togglePlayPause} className={"btnClass"}>
               {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
             </button>
             <Trimmer
@@ -210,7 +193,7 @@ function VideoUI(props) {
               updateCurrentTime={(time) => {
                 videoRef.current.currentTime = time;
               }}
-              type="video"
+              type='video'
             />
           </div>
         </div>

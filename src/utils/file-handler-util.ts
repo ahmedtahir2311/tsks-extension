@@ -7,7 +7,14 @@ export const convertBase64Image = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result);
+    reader.onload = () => {
+      const base64Result = reader.result;
+      const mimeType = file.type || "video/x-matroska"; // Default to 'video/x-matroska' for MKV files
+      const base64Data = base64Result
+        .toString()
+        .replace(/^data:application\/octet-stream/, `data:${mimeType}`);
+      resolve(base64Data);
+    };
     reader.onerror = (error) => reject(error);
   });
 };

@@ -1,18 +1,27 @@
-import { setTabsData } from '../store/actions';
-
-import store from '../store/store';
-import { stopDevtoolsCapture } from './scripts';
-import { receivingRequest } from './services/devtools';
+import { NO_GO_SITES } from "../constants/secrets";
+import store from "../store/store";
+import localStorage from "../utils/localstorage";
+import {
+  shouldInstantReplayRecord,
+  shouldStartInstantReplay,
+} from "./helpers/instant-reply";
+import { stopDevtoolsCapture } from "./scripts";
+import { processTabsInfo, receivingRequest } from "./services/devtools";
 
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
     const rawBytes = requestDetails.requestBody.raw[0].bytes;
-    const requestBody = JSON.parse(new TextDecoder().decode(rawBytes));
-
+    if (!rawBytes) {
+      return;
+    }
+    const requestBody = new TextDecoder().decode(rawBytes);
+    if (!requestBody) {
+      return;
+    }
     const indexToUpdate = tabRequests?.findIndex(
       (x) => x.requestId === requestDetails.requestId
     );
-    if (indexToUpdate !== -1) {
+    if (indexToUpdate && indexToUpdate !== -1) {
       tabRequests[indexToUpdate] = { ...requestDetails, requestBody };
     } else {
       tabRequests.push({ ...requestDetails, requestBody });
@@ -26,7 +35,7 @@ export const updateRequestHeaders = (tabRequests, requestDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === requestDetails.requestId
   );
-  if (indexToUpdate !== -1) {
+  if (indexToUpdate && indexToUpdate !== -1 && tabRequests[indexToUpdate]) {
     tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
   }
 };
@@ -35,11 +44,12 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === responseDetails.requestId
   );
-  if (indexToUpdate !== -1) {
+  if (indexToUpdate && indexToUpdate !== -1) {
     const timestamp = new Date().getTime();
     tabRequests[indexToUpdate] = {
       ...tabRequests[indexToUpdate],
       ...responseDetails,
+      tabURL: tabRequests[indexToUpdate].initiator,
       createdAt: timestamp,
       endTime: new Date().getTime(),
     };
@@ -47,57 +57,104 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
     receivingRequest({ data: tabRequests, tabId: responseDetails.tabId });
   }
 };
+let registeredScriptsCache = null;
 
-export const getAndStoreBasicData = async (change?: boolean) => {
-  let queryOptions = { active: true, lastFocusedWindow: true };
-  chrome.tabs.query(queryOptions, async ([tab]) => {
-    if (
-      tab &&
-      !tab?.url?.startsWith('chrome://') &&
-      !tab?.url?.startsWith('https://chrome.google.com/webstore')
-    ) {
-      const currentActiveTabId = store.getState().currentActiveTabId;
-      const lastActiveTabId = store.getState().lastActiveTabId;
-      store.dispatch(
-        setTabsData({
-          lastActiveTabId: !change ? currentActiveTabId : lastActiveTabId,
-          currentActiveTabId: tab?.id,
-          ...(tab?.windowId ? { lastActiveWindowId: tab?.windowId } : {}),
-        })
-      );
+async function fetchAndCacheRegisteredScripts() {
+  registeredScriptsCache = await chrome.scripting.getRegisteredContentScripts();
+  return registeredScriptsCache;
+}
+
+async function registerOrUpdateContentScript(tabId) {
+  try {
+    // Load from cache or fetch and update cache
+    const scripts =
+      registeredScriptsCache || (await fetchAndCacheRegisteredScripts());
+
+    const scriptId = `crosscheck-devtools-script-${tabId}`;
+    const isScriptRegistered = scripts.some((script) => script.id === scriptId);
+
+    const contentScriptDetails = {
+      id: scriptId,
+      js: ["assets/crosscheck-devtools.js"],
+      persistAcrossSessions: false,
+      matches: ["<all_urls>"],
+      world: "MAIN",
+      runAt: "document_start",
+    };
+
+    if (isScriptRegistered) {
+      // Condition to check the necessity of updates
+      const existingScript = scripts.find((script) => script.id === scriptId);
+      if (existingScript.js[0] !== contentScriptDetails.js[0]) {
+        //@ts-ignore
+        await chrome.scripting.updateContentScripts([contentScriptDetails]);
+        console.log("Content script updated successfully");
+      } else {
+        console.log("No update necessary for content script");
+      }
+    } else {
+      //@ts-ignore
+      await chrome.scripting.registerContentScripts([contentScriptDetails]);
+      console.log("New Content script registered successfully");
+      // Update the cache if new scripts are registered
+      registeredScriptsCache.push(contentScriptDetails);
     }
-  });
-};
+  } catch (err) {
+    console.warn("Unexpected error", err);
+  }
+}
+
+async function checkForScriptInjection(tabId) {
+  try {
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId: tabId },
+      func: () => {
+        return {
+          contentScript: !!window.hasOwnProperty("crosscheckExtensionCSLoaded"),
+          injectedUi: !!window.hasOwnProperty("crosscheckUIInjectedCSLoaded"),
+        };
+      },
+    });
+
+    const { contentScript, injectedUi } = result.result;
+
+    if (contentScript && injectedUi) {
+      console.warn("Content script already injected.");
+      return;
+    }
+
+    const scriptsToInject = [];
+    if (!contentScript) {
+      scriptsToInject.push("assets/content-script.ts-loader.js");
+    }
+    if (!injectedUi) {
+      scriptsToInject.push("assets/injected.content-script.tsx-loader.js");
+    }
+
+    if (scriptsToInject.length > 0) {
+      await chrome.scripting.executeScript({
+        target: { tabId: tabId },
+        files: scriptsToInject,
+      });
+      console.log("Scripts injected: ", scriptsToInject);
+    }
+  } catch (error) {
+    console.error("Error injecting content script: ", error);
+  }
+}
 
 export async function injectContentScript(tabId: number) {
   try {
-    // Attempt to execute a small script to check if your content script is loaded
+    await checkForScriptInjection(tabId);
 
-    await chrome.scripting
-      .executeScript({
-        target: { tabId: tabId },
-        func: () => {
-          return window.hasOwnProperty('crosscheckExtensionCSLoaded');
-        },
-      })
-      .then((results) => {
-        // Check if the script is already loaded based on the results
-        if (results[0].result) {
-          console.warn('Content script already injected.');
-        } else {
-          console.log('Injecting content script.');
-          // If not loaded, inject the content script
-          chrome.scripting.executeScript({
-            target: { tabId: tabId },
-            files: ['assets/content-script.tsx-loader.js'],
-          });
-        }
-      })
-      .catch((error) => {
-        console.error('Error injecting content script: ', error);
-      });
+    // Attempt to execute a small script to check if your content script is loaded
+    registerOrUpdateContentScript(tabId); // this will inject the Devtool content-script in the main world
+
+    processTabsInfo(tabId);
+
+    shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
   } catch (error) {
-    console.error('Error injecting content script: ', error);
+    console.error("Error injecting content script: ", error);
   }
 }
 
@@ -106,9 +163,264 @@ export const removeRecordingFromTabs = async () => {
     tabs.forEach(async (tab) => {
       stopDevtoolsCapture(tab.id);
       await chrome.tabs.sendMessage(tab.id, {
-        action: 'reset',
+        action: "reset",
         data: {},
       });
     });
   });
+};
+
+export const getGeneralInfo = async (tabId) => {
+  const [result] = await chrome.scripting.executeScript({
+    target: { tabId: tabId },
+    func: () => {
+      function getOSVersion() {
+        const userAgent = navigator.userAgent;
+        let osVersion = "";
+        if (userAgent.includes("Windows NT")) {
+          osVersion = "Windows OS";
+        } else if (userAgent.includes("Mac OS X")) {
+          osVersion = "Mac OS";
+        } else if (userAgent.includes("Linux")) {
+          osVersion = "Linux OS";
+        } else {
+          osVersion = "Unknown OS";
+        }
+        return osVersion.replace(/_/g, ".");
+      }
+
+      function getBrowserInfo() {
+        const userAgent = navigator.userAgent;
+        let browserName = navigator.appName;
+        let fullVersion = "";
+
+        if (userAgent.includes("OPR/")) {
+          browserName = "Opera";
+          fullVersion = userAgent.split("OPR/")[1].split(" ")[0];
+        } else if (userAgent.includes("Edg/")) {
+          browserName = "Microsoft Edge";
+          fullVersion = userAgent.split("Edg/")[1].split(" ")[0];
+        } else if (userAgent.includes("Chrome")) {
+          browserName = "Chrome";
+          fullVersion = userAgent.split("Chrome/")[1].split(" ")[0];
+        } else if (
+          userAgent.includes("Safari") &&
+          !userAgent.includes("Chrome")
+        ) {
+          browserName = "Safari";
+          fullVersion = userAgent.split("Version/")[1].split(" ")[0];
+        } else if (userAgent.includes("Firefox")) {
+          browserName = "Firefox";
+          fullVersion = userAgent.split("Firefox/")[1].split(" ")[0];
+        } else if (userAgent.includes("MSIE")) {
+          browserName = "Internet Explorer";
+          fullVersion = userAgent.split("MSIE ")[1].split(";")[0];
+        } else if (userAgent.includes("Trident")) {
+          browserName = "Internet Explorer";
+          fullVersion = userAgent.split("rv:")[1].split(")")[0];
+        } else {
+          fullVersion = "unknown";
+        }
+
+        if (fullVersion == "unknown" || fullVersion == "") {
+          fullVersion = navigator.appVersion;
+        }
+
+        return `${browserName} ${fullVersion}`;
+      }
+
+      function getInternetSpeedCategory() {
+        if (navigator && "connection" in navigator) {
+          const { downlink, effectiveType }: any = navigator.connection;
+          let connectionSpeed = "";
+          if (downlink <= 0 || !downlink) {
+            connectionSpeed = "No Internet";
+          } else if (downlink <= 10) {
+            connectionSpeed = "Slow";
+          } else if (downlink >= 10 && downlink <= 100) {
+            connectionSpeed = "Medium";
+          } else if (downlink >= 100) {
+            connectionSpeed = "Fast";
+          }
+          return `${connectionSpeed} (${effectiveType})`;
+        } else {
+          return `Connection API not supported `;
+        }
+      }
+
+      function getScreenDimensions() {
+        const screenWidth = window.innerWidth;
+        const screenHeight = window.innerHeight;
+
+        return `${screenWidth}x${screenHeight}`;
+      }
+
+      const viewPortSize = getScreenDimensions();
+      const networkSpeed = getInternetSpeedCategory();
+      const device = getOSVersion();
+      const browser = getBrowserInfo();
+      const url = window.location.href;
+      return {
+        url,
+        device,
+        browser,
+        viewPortSize,
+        networkSpeed,
+      };
+    },
+  });
+
+  const { url, device, browser, viewPortSize, networkSpeed } = result.result;
+  return { url, device, browser, viewPortSize, networkSpeed };
+};
+
+export const getLocation = async () => {
+  return new Promise((resolve, reject) => {
+    try {
+      localStorage.get("location").then((location) => {
+        if (typeof location !== "string") {
+          fetch("http://ip-api.com/json")
+            .then((response) => {
+              if (!response.ok) {
+                reject("Error fetching location details");
+              }
+              return response.json();
+            })
+            .then((data) => {
+              const { country, city } = data;
+              let location = `${country}`;
+              if (city && country) {
+                location = `${city}, ${country}`;
+              }
+              localStorage.set("location", location).then(() => {
+                resolve(location);
+                return;
+              });
+            });
+        } else {
+          resolve(location);
+          return;
+        }
+      });
+    } catch (error) {
+      reject(error);
+      return;
+    }
+  });
+};
+
+export const getInitialExtensionState = async () => {
+  try {
+    const queryInfo = { active: true, currentWindow: true };
+
+    const res = await chrome.tabs.query(queryInfo);
+    const currentTab = res[0]?.id;
+    if (!currentTab) {
+      return "";
+    }
+    const states = store.getState();
+    const { recording, extensionState, initiatorTabId } = states;
+
+    switch (extensionState) {
+      case "currentTab":
+        if (recording.isRecording && initiatorTabId === currentTab) {
+          return extensionState;
+        } else {
+          return "";
+        }
+      case "fullScreen":
+        if (recording.isRecording) {
+          return extensionState;
+        } else {
+          return "";
+        }
+      default:
+        return "";
+    }
+  } catch (error) {
+    console.warn("No active Tab", error);
+    return "";
+  }
+};
+
+export const shouldRecordDevTools = async (tabId) => {
+  if (!tabId || tabId === -1) {
+    return false;
+  }
+  try {
+    if (tabId && tabId !== -1) {
+      const currentTab = await getCurrentTabDetails(tabId);
+
+      if (!currentTab) return false;
+
+      const settings: any = await localStorage.get("settings");
+      const state = store.getState();
+
+      const { devtoolsRecording } = settings;
+
+      const { recording, initiatorTabId } = state;
+
+      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
+
+      //case 1 if Devtools Recording is not on
+      if (!devtoolsRecording) {
+        return false;
+      }
+      // case 2 if Devtools recording is on && recording is on
+      else if (recording.isRecording) {
+        if (
+          recording.mode === "currentTab" &&
+          initiatorTabId === currentTab.id
+        ) {
+          return true;
+        } else if (recording.mode === "fullScreen") {
+          return true;
+        }
+      }
+
+      //case 3 if Devtools recording is On && instant Replay is On
+      else if (isInstantReplay) {
+        return true;
+      }
+      //case 4 all other Scenarios is false
+      else {
+        return false;
+      }
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+
+export const filteredDevtools = (state, data, duration) => {
+  try {
+    if (state.recording.isRecording) {
+      return data;
+    } else {
+      const now = Date.now();
+      const maxRecordingTime = duration * 60 * 1000;
+
+      const updatedEvents =
+        data?.filter((event) => {
+          return event?.createdAt && now - event.createdAt <= maxRecordingTime; // Hard coded 5 minutes limit
+        }) || [];
+      return updatedEvents;
+    }
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+};
+
+export const getCurrentTabDetails = async (tabId) => {
+  try {
+    const currentTab = await chrome.tabs.get(tabId);
+    return currentTab;
+  } catch (error) {
+    // console.error("Not able to find Tab", error);
+    return null;
+  }
 };

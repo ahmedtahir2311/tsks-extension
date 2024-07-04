@@ -1,15 +1,19 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import Dropdown from '../../../components/drop-down';
+import Dropdown from "../../../components/drop-down";
 
-import { stopScreenshotExecutionFullPage } from '../../../common';
-import CaptureScreenshotIcon from '../../../assets/icons/capture-screenshot.svg';
-import style from './capture-screenshot.module.scss';
-import { ModalActionEnum } from '../../../enums/ModalActionEnum.enum';
-import { STORE_CAPTURING_STATE } from '../../../store/actions';
-import { reduxStore } from '../../../utils/redux-store.util';
+import {
+  captureFullPageScreenshot,
+  captureScreenShot,
+  startSelection,
+  stopScreenshotExecutionFullPage,
+} from "../../../common";
 
-const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
+import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
+import style from "./capture-screenshot.module.scss";
+import { useSearchParams } from "react-router-dom";
+
+const CaptureScreenshot = ({ isSelecting }) => {
   const [selectedDelay, setSelectedDelay] = useState<number>(0);
 
   const handleSelect = (value: number) => {
@@ -17,74 +21,24 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
   };
 
   const handleSelectedArea = () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        {
-          action: 'startSelection',
-          data: { delay: selectedDelay },
-        },
-        async () => {
-          await reduxStore.dispatch({
-            type: STORE_CAPTURING_STATE,
-            payload: {
-              isSelecting: true,
-            },
-          });
-          window.close();
-        }
-      );
-    });
-  };
-
-  const handleDelay = ({ fnProps }) => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        {
-          action: 'startScreenTimer',
-          data: { delay: selectedDelay, fnProps },
-        },
-        async () => {
-          //storing Capturing State
-          await reduxStore.dispatch({
-            type: STORE_CAPTURING_STATE,
-            payload: {
-              isDelayed: true,
-              delay: selectedDelay,
-              type: 'Screenshot',
-            },
-          });
-
-          window.close();
-        }
-      );
-    });
+    //do Initator
+    startSelection({ delay: selectedDelay });
+    window.close();
   };
 
   const onDelete = async () => {
     await stopScreenshotExecutionFullPage();
-    const initialState = {
-      isSelecting: false,
+    // setSelecting(false);
+  };
 
-      isDelayed: false,
-      isCaptured: false,
-      delay: 0,
-      type: '',
-      URL: '',
-    };
-    await reduxStore.dispatch({
-      type: STORE_CAPTURING_STATE,
-      payload: initialState,
-    });
+  const handleVisibleArea = () => {
+    captureScreenShot({ delay: selectedDelay });
+    window.close();
+  };
 
-    setSelecting(false);
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'reset',
-        data: {},
-      });
-    });
+  const handleFullPage = () => {
+    captureFullPageScreenshot({ delay: selectedDelay });
+    window.close();
   };
 
   return (
@@ -119,31 +73,14 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
           <button
             className={style.button}
             style={{
-              borderRight: '1px solid #2A2C33',
-              borderLeft: '1px solid #2A2C33',
+              borderRight: "1px solid #2A2C33",
+              borderLeft: "1px solid #2A2C33",
             }}
-            onClick={() => {
-              handleDelay({
-                fnProps: {
-                  delay: selectedDelay,
-                  type: ModalActionEnum.CAPTURE_SCREENSHOT,
-                },
-              });
-            }}
+            onClick={handleVisibleArea}
           >
             Visible Area
           </button>
-          <button
-            className={style.button}
-            onClick={() => {
-              handleDelay({
-                fnProps: {
-                  delay: selectedDelay,
-                  type: ModalActionEnum.CAPTURE_FULL_PAGE_SCREENSHOT,
-                },
-              });
-            }}
-          >
+          <button className={style.button} onClick={handleFullPage}>
             Full Page
           </button>
         </div>
@@ -155,7 +92,17 @@ const CaptureScreenshot = ({ isSelecting, setSelecting }) => {
 export default CaptureScreenshot;
 
 const options = [
-  { label: '0 seconds', value: 0 },
-  { label: '3 seconds', value: 3 },
-  { label: '5 seconds', value: 5 },
+  { label: "0 seconds", value: 0 },
+  { label: "3 seconds", value: 3 },
+  { label: "5 seconds", value: 5 },
 ];
+
+/**
+ *
+ *
+ * onclick
+ * setInitiator();
+ * performAction();
+ *
+ *
+ */

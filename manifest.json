@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Crosscheck",
-  "version": "1.0.3",
+  "version": "1.1.15",
   "description": "Report bugs in seconds on Crosscheck with consoles, networks, actions and instant replay.",
   "icons": {
     "16": "icon.png",
@@ -35,14 +35,20 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["assets/crosscheck-devtools.js", "permissions.js"],
+      "resources": ["permissions.js"],
       "matches": ["<all_urls>"]
     }
   ],
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["src/content-scripts/content-script.tsx"]
+      "js": ["src/content-scripts/content-script.ts"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/injected-ui/injected.content-script.tsx"],
+      "run_at": "document_end"
     }
   ],
   "externally_connectable": {
