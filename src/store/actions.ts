@@ -28,6 +28,7 @@ export const UPDATE_DEVTOOLS = "UPDATE_DEVTOOLS";
 export const SET_TAB_INFO = "SET_TAB_INFO";
 export const DELETE_TABS_EVENTS = "DELETE_TABS_EVENTS";
 export const REMOVE_SPECIFIC_TAB_DEVTOOLS = "REMOVE_SPECIFIC_TAB_DEVTOOLS";
+export const RECORDING_TABS_IDS = "RECORDING_TABS_IDS";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -179,6 +180,9 @@ export const deleteTabEvents = ({ tabId }) => {
 };
 export const removeSpecificDevtools = ({ tabId }) => {
   return { type: REMOVE_SPECIFIC_TAB_DEVTOOLS, payload: tabId };
+};
+export const storeRecordingTab = ({ tabId }) => {
+  return { type: RECORDING_TABS_IDS, payload: tabId };
 };
 
 export const actionsForReact = {

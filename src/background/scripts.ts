@@ -1,6 +1,6 @@
-import { clearDevtools } from "../store/actions";
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
+import { clearDevtools, storeRecordingTab } from "../store/actions";
 
 import {
   getCurrentTabDetails,
@@ -21,6 +21,7 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
 
       const recordDevTools = settings?.devtoolsRecording;
 
+      if (recordDevTools) store.dispatch(storeRecordingTab({ tabId }));
       // @ts-ignore
       if (tabId && tabId !== -1) {
         //TODO: this checks only work if not Present if it is present already then what?

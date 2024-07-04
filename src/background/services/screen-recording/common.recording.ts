@@ -14,6 +14,7 @@ import {
 } from "../../helper-functions";
 import { closeOffscreenDocument } from "../../helpers/off-screen";
 import { startDevtoolsCapture, stopDevtoolsCapture } from "../../scripts";
+import { processTabsInfo } from "../devtools";
 import { setInitiatorTab } from "../meta/meta.services";
 
 let seconds = 0;
@@ -102,13 +103,18 @@ export const discardVideo = async (request, sender) => {
   closeOffscreenDocument();
 };
 
-export const recordingStarted = async (request) => {
+export const recordingStarted = async (request, sender) => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     startDevtoolsCapture(
       request.mode === "currentTab" ? request.activeTabId : tabs[0].id,
       true
     );
+
     store.dispatch(startTabRecording(request.mode));
+
+    processTabsInfo(
+      request.mode === "currentTab" ? request.activeTabId : tabs[0].id
+    );
 
     screenRecordingTime();
   });
