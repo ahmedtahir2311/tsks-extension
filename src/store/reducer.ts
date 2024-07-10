@@ -152,11 +152,11 @@ function appReducer(state = initialState, action) {
     case START_RECORDING:
       return {
         ...state,
-        extensionState: action.payload,
+        extensionState: action.payload.mode,
         recording: {
           ...state.recording,
           isRecording: true,
-          mode: action.payload,
+          mode: action.payload.mode,
           pauseTimes: [],
           resumeTimes: [],
           isPaused: false,
@@ -164,6 +164,10 @@ function appReducer(state = initialState, action) {
           endTime: null,
           trimStart: null,
           trimEnd: null,
+        },
+        captured: {
+          ...state.captured,
+          preview: action.payload.recordingPreview,
         },
       };
 
@@ -199,6 +203,7 @@ function appReducer(state = initialState, action) {
           endTime: Date.now(),
         },
         captured: {
+          ...state.captured,
           source: action.payload.video,
           type: state.recording.mode,
           deviceInfo: action.payload.deviceInfo,
