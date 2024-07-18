@@ -78,7 +78,7 @@ async function registerOrUpdateContentScript(tabId) {
       js: ["assets/crosscheck-devtools.js"],
       persistAcrossSessions: false,
       matches: ["<all_urls>"],
-      world: "MAIN",
+      // world: "MAIN",
       runAt: "document_start",
     };
 
@@ -136,6 +136,7 @@ async function checkForScriptInjection(tabId) {
         target: { tabId: tabId },
         files: scriptsToInject,
       });
+
       console.log("Scripts injected: ", scriptsToInject);
     }
   } catch (error) {
@@ -146,12 +147,9 @@ async function checkForScriptInjection(tabId) {
 export async function injectContentScript(tabId: number) {
   try {
     await checkForScriptInjection(tabId);
-
-    // Attempt to execute a small script to check if your content script is loaded
+    // // Attempt to execute a small script to check if your content script is loaded
     registerOrUpdateContentScript(tabId); // this will inject the Devtool content-script in the main world
-
     processTabsInfo(tabId);
-
     shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
   } catch (error) {
     console.error("Error injecting content script: ", error);
