@@ -109,7 +109,9 @@ export const createCheck = async (request, sender) => {
 
     // visibleScreenshot
     const apiUrl =
-      states.captured.type === "visibleScreenshot"
+      states.captured.type === "visibleScreenshot" ||
+      states.captured.type === "selectedAreaScreenshot" ||
+      states.captured.type === "fullPageScreenshot"
         ? "create-screenshot-check"
         : states.captured.type === "instantReplay"
         ? "create-replay-check"
@@ -124,10 +126,11 @@ export const createCheck = async (request, sender) => {
 
     //if no trimming and default storage is S3
     if (
-      (states.captured.type === "currentTab" ||
+      ((states.captured.type === "currentTab" ||
         states.captured.type === "fullScreen") &&
-      defaultstorage === "S3" &&
-      totalDuration === durationCalculated
+        defaultstorage === "S3" &&
+        totalDuration === durationCalculated) ||
+      (defaultstorage === "S3" && states.captured.type === "instantReplay")
     ) {
       delete body.source;
       delete body.devtools;
@@ -201,19 +204,36 @@ export const createCheck = async (request, sender) => {
         type: "application/json",
       });
 
+      //converting SOURCE json string to a file  in case of instant reply
+      const blobIR = new Blob([states?.captured?.source], {
+        type: "application/json",
+      });
+      const jsonFileIR = new File([blobIR], "devtools.json", {
+        type: "application/json",
+      });
+
       const devResponse = await fetch(`${responseData?.devtoolsSignedUrl}`, {
         method: "PUT",
         body: jsonFile,
       });
 
-      const binaryData = decodeBase64Uri(states.captured.source);
+      let binaryData;
+
+      if (states.captured.type !== "instantReplay") {
+        binaryData = decodeBase64Uri(states.captured.source);
+      }
+      const sourceSignedUrlHeaders =
+        states.captured.type === "instantReplay"
+          ? {}
+          : {
+              "Content-Type": "video/mp4",
+            };
 
       const sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
-        headers: {
-          "Content-Type": "video/mp4",
-        },
+        headers: sourceSignedUrlHeaders,
         method: "PUT",
-        body: binaryData,
+        body:
+          states.captured.type === "instantReplay" ? jsonFileIR : binaryData,
       });
 
       const base64ImageData = decodeBase64Uri(states.captured.preview);
