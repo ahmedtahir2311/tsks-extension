@@ -64,29 +64,43 @@ const typedDebounce = (e) => {
   debouncedTypedDebounce(e, typed);
 };
 
-function listenURLChange(url: any) {
-  const event = {
-    stopImmediatePropagation: () => {},
-    // @ts-ignore
-    type: "navigate",
-    url,
-    tabTitle: window.document.title,
-    target: {
-      tagName: "",
-      id: "",
-      className: "",
-    },
-    timeStamp: new Date().getTime(),
-  };
+// function listenURLChange(url: any) {
+//   const event = {
+//     stopImmediatePropagation: () => {},
+//     // @ts-ignore
+//     type: "navigate",
+//     url,
+//     tabTitle: window.document.title,
+//     target: {
+//       tagName: "",
+//       id: "",
+//       className: "",
+//     },
+//     timeStamp: new Date().getTime(),
+//   };
 
-  actionHandler(event);
-}
+//   // actionHandler(event);
+// }
 
 function checkURL() {
   let currUrl = window.location.href;
-
   if (currUrl !== lastUrl) {
-    listenURLChange(currUrl);
+    const tabTitle = window.document.title;
+    postMessage(
+      {
+        type: "USER_ACTION",
+        action: "userActions",
+
+        details: {
+          event: "navigate",
+          tabURL: currUrl,
+          navigateTo: currUrl,
+          tabTitle: tabTitle,
+          classNames: "",
+        },
+      },
+      "*"
+    );
     lastUrl = currUrl;
   }
 }
