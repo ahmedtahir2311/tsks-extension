@@ -422,3 +422,58 @@ export const getCurrentTabDetails = async (tabId) => {
     return null;
   }
 };
+
+export async function getTimestampInSeconds(
+  createdAtOfConsole,
+  recStartTime,
+  recEndTime,
+  pauseTimes,
+  resumeTimes,
+  startTrimSeconds,
+  endTrimSeconds,
+  duration
+) {
+  let consoleAppearanceTime = -1;
+  try {
+    // Adjust recording start and end times for trims
+    const adjustedRecStartTime =
+      recStartTime + (startTrimSeconds ? startTrimSeconds * 1000 : 0);
+    const adjustedRecEndTime =
+      recEndTime - (endTrimSeconds !== duration ? endTrimSeconds * 1000 : 0);
+
+    // If the console was created before the adjusted recording start time or after the adjusted end time, it doesn't appear in the trimmed video
+    if (
+      createdAtOfConsole < adjustedRecStartTime ||
+      createdAtOfConsole > adjustedRecEndTime
+    ) {
+      return null; // Console doesn't appear in the trimmed video
+    }
+
+    // Calculate initial offset from the adjusted recording start to the console creation
+    consoleAppearanceTime = (createdAtOfConsole - adjustedRecStartTime) / 1000;
+
+    // Adjust the timestamp for any pauses
+    for (let i = 0; i < pauseTimes.length; i++) {
+      const pauseTime = pauseTimes[i];
+      const resumeTime = resumeTimes[i];
+
+      // Only adjust for pauses that happen after the adjusted start time and before the console creation
+      if (pauseTime >= adjustedRecStartTime && pauseTime < createdAtOfConsole) {
+        const effectiveResumeTime =
+          resumeTime < adjustedRecEndTime ? resumeTime : adjustedRecEndTime;
+        // If the resume time is after the console creation, adjust only the portion up to the console creation
+        if (effectiveResumeTime > createdAtOfConsole) {
+          consoleAppearanceTime -= (createdAtOfConsole - pauseTime) / 1000;
+        } else {
+          consoleAppearanceTime -= (effectiveResumeTime - pauseTime) / 1000;
+        }
+      }
+    }
+  } catch (err) {
+    console.log(err);
+  }
+
+  return isNaN(consoleAppearanceTime) || consoleAppearanceTime === null
+    ? -1
+    : consoleAppearanceTime;
+}

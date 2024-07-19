@@ -104,20 +104,27 @@ export const discardVideo = async (request, sender) => {
 };
 
 export const recordingStarted = async (request, sender) => {
-  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    startDevtoolsCapture(
-      request.mode === "currentTab" ? request.activeTabId : tabs[0].id,
-      true
-    );
+  chrome.tabs.query(
+    { active: true, currentWindow: true },
+    async function (tabs) {
+      startDevtoolsCapture(
+        request.mode === "currentTab" ? request.activeTabId : tabs[0].id,
+        true
+      );
 
-    store.dispatch(startTabRecording(request.mode));
+      const recordingPreview = await chrome.tabs.captureVisibleTab({
+        format: "png",
+      });
 
-    processTabsInfo(
-      request.mode === "currentTab" ? request.activeTabId : tabs[0].id
-    );
+      store.dispatch(startTabRecording(request.mode, recordingPreview));
 
-    screenRecordingTime();
-  });
+      processTabsInfo(
+        request.mode === "currentTab" ? request.activeTabId : tabs[0].id
+      );
+
+      screenRecordingTime();
+    }
+  );
 };
 
 export const toggleRecording = async (request, sender) => {

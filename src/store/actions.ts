@@ -60,10 +60,10 @@ export const setAudioForRecording = (audio) => {
     payload: audio,
   };
 };
-export const startTabRecording = (mode) => {
+export const startTabRecording = (mode, recordingPreview) => {
   return {
     type: START_RECORDING,
-    payload: mode,
+    payload: { mode, recordingPreview },
   };
 };
 

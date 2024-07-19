@@ -3,11 +3,12 @@ import { API_BASE_URL } from "../../../constants/secrets";
 import { clearDevtools, discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
-import { getLocation } from "../../helper-functions";
+import { getLocation, getTimestampInSeconds } from "../../helper-functions";
 import { clearSelectionDevtools, getSelectiveDevtools } from "../devtools";
 
 export const createCheck = async (request, sender) => {
   try {
+    const defaultstorage = await localStorage.get("defaultStorage");
     const states: any = store.getState();
     const generalInfo: any = states.captured.deviceInfo;
 
@@ -47,8 +48,8 @@ export const createCheck = async (request, sender) => {
       networkSpeed: generalInfo?.networkSpeed,
       country: location,
       shouldCreatePublicLink: settings.linkType === "Public",
-      type: states.captured.type,
-      source: states.captured.source,
+      type: states?.captured?.type,
+      source: states?.captured?.source,
       ...(states?.captured?.comment?.text
         ? { comment: states?.captured?.comment?.text }
         : {}),
@@ -64,7 +65,9 @@ export const createCheck = async (request, sender) => {
       states.captured.type === "fullScreen" ||
       states.captured.type === "instantReplay"
     ) {
-      body.duration = states.recording.duration; // Note: it can not be calculated in background.js as we do not have initial seconds
+      body.duration =
+        states.recording.duration ||
+        (states.recording.endTime - states.recording.startTime) / 1000; // Note: it can not be calculated in background.js as we do not have initial seconds
       body.recStartTime = states.recording.startTime;
       body.recEndTime = states.recording.endTime;
       body.pauseTimes = states.recording.pauseTimes;
@@ -75,6 +78,11 @@ export const createCheck = async (request, sender) => {
         (states.recording.endTime - states.recording.startTime) / 1000 ||
         100;
     }
+
+    const totalDuration = Math.floor(
+      (states?.recording?.endTime - states?.recording?.startTime) / 1000
+    );
+    const durationCalculated = Math.floor(states?.recording?.duration);
 
     if (states.captured.type === "instantReplay") {
       delete body.recStartTime;
@@ -89,12 +97,202 @@ export const createCheck = async (request, sender) => {
       body.replayPreview = states.captured.preview;
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/checks/create-check`, {
+    // if no trimming and default storage is Google
+    if (
+      (states.captured.type === "currentTab" ||
+        states.captured.type === "fullScreen") &&
+      defaultstorage === "Google Drive" &&
+      totalDuration === durationCalculated
+    ) {
+      body.recordingPreview = states.captured.preview;
+    }
+
+    // visibleScreenshot
+    const apiUrl =
+      states.captured.type === "visibleScreenshot" ||
+      states.captured.type === "selectedAreaScreenshot" ||
+      states.captured.type === "fullPageScreenshot"
+        ? "create-screenshot-check"
+        : states.captured.type === "instantReplay"
+        ? "create-replay-check"
+        : "create-recording-check";
+
+    const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
       method: "POST",
       body: JSON.stringify(body),
       headers: headers,
     });
     const responseData = await res.json();
+
+    //if no trimming and default storage is S3
+    if (
+      ((states.captured.type === "currentTab" ||
+        states.captured.type === "fullScreen") &&
+        defaultstorage === "S3" &&
+        totalDuration === durationCalculated) ||
+      (defaultstorage === "S3" && states.captured.type === "instantReplay")
+    ) {
+      delete body.source;
+      delete body.devtools;
+
+      //processing the devtools
+      const devtoolsData = Object.entries(devtools).reduce(
+        (acc, [tabId, data]: any) => {
+          acc[tabId] = {
+            networks: data?.networks?.map((network) => ({
+              ...network,
+              second: getTimestampInSeconds(
+                network.createdAt,
+                states.recording.startTimez,
+                states.recording.endTime,
+                states.recording.pauseTimes,
+                states.recording.resumeTimes,
+                states.recording.trimStart || 0,
+                states.recording.trimEnd ||
+                  (states.recording.endTime - states.recording.startTime) /
+                    1000 ||
+                  100, ////trim end time
+                states.recording.duration
+              ),
+            })),
+            actions: data?.actions?.map((action) => ({
+              ...action,
+              second: getTimestampInSeconds(
+                action.createdAt,
+                states.recording.startTimez,
+                states.recording.endTime,
+                states.recording.pauseTimes,
+                states.recording.resumeTimes,
+                states.recording.trimStart || 0,
+                states.recording.trimEnd ||
+                  (states.recording.endTime - states.recording.startTime) /
+                    1000 ||
+                  100, ////trim end time
+                states.recording.duration
+              ),
+            })),
+            consoles: data?.consoles?.map((console) => ({
+              ...console,
+              second: getTimestampInSeconds(
+                console.createdAt,
+                states.recording.startTimez,
+                states.recording.endTime,
+                states.recording.pauseTimes,
+                states.recording.resumeTimes,
+                states.recording.trimStart || 0,
+                states.recording.trimEnd ||
+                  (states.recording.endTime - states.recording.startTime) /
+                    1000 ||
+                  100, ////trim end time
+                states.recording.duration
+              ),
+            })),
+            tabInfo: data?.tabInfo?.map((tab) => ({
+              ...tab,
+            })),
+          };
+
+          return acc;
+        },
+        {}
+      );
+
+      //converting json string to a file
+      const devtoolsJson = JSON.stringify(devtoolsData);
+      const blob = new Blob([devtoolsJson], { type: "application/json" });
+      const jsonFile = new File([blob], "devtools.json", {
+        type: "application/json",
+      });
+
+      //converting SOURCE json string to a file  in case of instant reply
+      const blobIR = new Blob([states?.captured?.source], {
+        type: "application/json",
+      });
+      const jsonFileIR = new File([blobIR], "devtools.json", {
+        type: "application/json",
+      });
+
+      const devResponse = await fetch(`${responseData?.devtoolsSignedUrl}`, {
+        method: "PUT",
+        body: jsonFile,
+      });
+
+      let binaryData;
+
+      if (states.captured.type !== "instantReplay") {
+        binaryData = decodeBase64Uri(states.captured.source);
+      }
+      const sourceSignedUrlHeaders =
+        states.captured.type === "instantReplay"
+          ? {}
+          : {
+              "Content-Type": "video/mp4",
+            };
+
+      const sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
+        headers: sourceSignedUrlHeaders,
+        method: "PUT",
+        body:
+          states.captured.type === "instantReplay" ? jsonFileIR : binaryData,
+      });
+
+      const base64ImageData = decodeBase64Uri(states.captured.preview);
+
+      const thumbnailResponse = await fetch(
+        `${responseData?.thumbnailSignedUrl}`,
+        {
+          method: "PUT",
+          body: base64ImageData,
+          headers: {
+            "Content-Type": "image/png",
+          },
+        }
+      );
+
+      let updateBody: any = {
+        source: responseData?.sourceSignedUrl?.split("?")[0],
+        thumbnail: responseData?.thumbnailSignedUrl?.split("?")[0],
+        devtools: responseData?.devtoolsSignedUrl?.split("?")[0],
+      };
+
+      if (
+        devResponse?.status === 200 &&
+        sourceResponse?.status === 200 &&
+        thumbnailResponse?.status === 200
+      ) {
+        const resUpdateLinks = await fetch(
+          `${API_BASE_URL}/api/checks/update-check-links/${responseData?.checkId}`,
+          {
+            method: "PUT",
+            body: JSON.stringify(updateBody),
+            headers: headers,
+          }
+        );
+      }
+    }
+
+    //if trimming
+    if (
+      (states.captured.type === "currentTab" ||
+        states.captured.type === "fullScreen") &&
+      defaultstorage === "S3" &&
+      totalDuration !== durationCalculated
+    ) {
+      const requestBody = JSON.stringify({
+        ...body,
+        jwtToken: AuthorizationToken,
+        checkId: responseData?.checkId,
+      });
+
+      const res = await fetch(
+        `https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/dev-trim`,
+        {
+          method: "POST",
+          headers: headers,
+          body: requestBody,
+        }
+      );
+    }
 
     if (res.ok) {
       //todo: what should i do if  after Creating Check
@@ -129,57 +327,13 @@ export const createCheck = async (request, sender) => {
   }
 };
 
-const getSource = async () => {
-  try {
-    console.log("here");
-    const states = store.getState();
-
-    const { recording, captured } = states;
-
-    const type = captured.type;
-
-    if (type !== "instantReplay") return captured.source;
-
-    const recStart = recording.startTime;
-    const recEnd = recording.endTime;
-
-    const trimStart = recording.trimStart * 1000 || 0;
-    const trimEnd =
-      recording.trimEnd * 1000 === recEnd - recStart
-        ? 0
-        : recording.trimEnd * 1000;
-
-    const startTrimTimestamp = recStart + Math.round(trimStart);
-    const EndTrimTimestamp = recEnd - Math.round(trimEnd);
-    console.log({
-      recStart,
-      recEnd,
-      trimStart,
-      trimEnd,
-      startTrimTimestamp,
-      EndTrimTimestamp,
-    });
-
-    if (recStart === startTrimTimestamp && recEnd === EndTrimTimestamp) {
-      console.log("i am equal");
-      return captured.source;
-    }
-    const events = JSON.parse(captured.source);
-    console.log({ events });
-    const updatedEvents = events.filter((event) => {
-      console.log(
-        event,
-        event.timestamp >= startTrimTimestamp,
-        event.timestamp <= EndTrimTimestamp
-      );
-      return (
-        event.timestamp >= startTrimTimestamp &&
-        event.timestamp <= EndTrimTimestamp
-      );
-    });
-    console.log({ updatedEvents });
-    return updatedEvents;
-  } catch (error) {
-    console.log(error);
+function decodeBase64Uri(base64Uri) {
+  const base64 = base64Uri.split(",")[1];
+  const binaryString = atob(base64);
+  const len = binaryString.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
   }
-};
+  return bytes;
+}
