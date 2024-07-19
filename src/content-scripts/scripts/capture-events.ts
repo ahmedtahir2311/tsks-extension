@@ -64,24 +64,6 @@ const typedDebounce = (e) => {
   debouncedTypedDebounce(e, typed);
 };
 
-// function listenURLChange(url: any) {
-//   const event = {
-//     stopImmediatePropagation: () => {},
-//     // @ts-ignore
-//     type: "navigate",
-//     url,
-//     tabTitle: window.document.title,
-//     target: {
-//       tagName: "",
-//       id: "",
-//       className: "",
-//     },
-//     timeStamp: new Date().getTime(),
-//   };
-
-//   // actionHandler(event);
-// }
-
 function checkURL() {
   let currUrl = window.location.href;
   if (currUrl !== lastUrl) {
