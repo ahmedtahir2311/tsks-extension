@@ -15,7 +15,7 @@ function debounce(func, delay) {
 }
 
 const actionHandler = (event) => {
-  event?.stopImmediatePropagation();
+  // event?.stopImmediatePropagation();
   const targetElement = event.target;
 
   let elementDetails = {
