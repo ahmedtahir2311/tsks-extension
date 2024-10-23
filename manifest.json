@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Crosscheck",
-  "version": "1.1.16",
+  "version": "1.0.7",
   "description": "Report bugs in seconds on Crosscheck with consoles, networks, actions and instant replay.",
   "icons": {
     "16": "icon.png",
@@ -14,12 +14,9 @@
     "default_title": "Crosscheck",
     "default_icon": "icon.png"
   },
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "host_permissions": ["<all_urls>"],
   "permissions": [
     "tabs",
-    "activeTab",
     "storage",
     "webRequest",
     "tabCapture",
@@ -35,31 +32,19 @@
   },
   "web_accessible_resources": [
     {
-      "resources": [
-        "permissions.js"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "resources": ["permissions.js"],
+      "matches": ["<all_urls>"]
     }
   ],
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "src/content-scripts/content-script.ts"
-      ],
+      "matches": ["<all_urls>"],
+      "js": ["src/content-scripts/content-script.ts"],
       "run_at": "document_start"
     },
     {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "src/injected-ui/injected.content-script.tsx"
-      ],
+      "matches": ["<all_urls>"],
+      "js": ["src/injected-ui/injected.content-script.tsx"],
       "run_at": "document_end"
     }
   ],
