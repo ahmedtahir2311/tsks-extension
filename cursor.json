@@ -1,0 +1,4 @@
+{
+  "include": ["src/**/*", "package.json", "README.md"],
+  "exclude": ["node_modules", "dist", "build"]
+}

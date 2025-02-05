@@ -1,0 +1,61 @@
+{
+    "manifest_version": 3,
+    "name": "Crosscheck",
+    "version": "1.0.7",
+    "description": "Report bugs in seconds on Crosscheck with consoles, networks, actions and instant replay.",
+    "icons": {
+      "16": "icon.png",
+      "32": "icon.png",
+      "64": "icon.png",
+      "128": "icon.png"
+    },
+    "action": {
+      "default_popup": "index.html",
+      "default_title": "Crosscheck",
+      "default_icon": "icon.png"
+    },
+    "host_permissions": ["<all_urls>"],
+    "permissions": [
+      "tabs",
+      "storage",
+      "webRequest",
+      "tabCapture",
+      "scripting",
+      "offscreen"
+    ],
+    "background": {
+      "service_worker": "src/background/index.ts",
+      "type": "module"
+    },
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'; media-src 'self'; img-src 'self';"
+    },
+    "web_accessible_resources": [
+      {
+        "resources": ["permissions.js"],
+        "matches": ["<all_urls>"]
+      }
+    ],
+    "content_scripts": [
+      {
+        "matches": ["<all_urls>"],
+        "js": ["src/content-scripts/content-script.ts"],
+        "run_at": "document_start"
+      },
+      {
+        "matches": ["<all_urls>"],
+        "js": ["src/injected-ui/injected.content-script.tsx"],
+        "run_at": "document_end"
+      }
+    ],
+    "externally_connectable": {
+      "matches": [
+        "http://localhost:3000/*",
+        "https://app-dev.crosscheck.cloud/*",
+        "https://app.crosscheck.cloud/*",
+        "https://www.app.crosscheck.cloud/*",
+        "https://www.app-dev.crosscheck.cloud/*"
+      ]
+    }
+  }
+  

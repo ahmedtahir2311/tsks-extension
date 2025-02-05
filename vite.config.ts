@@ -4,9 +4,7 @@ import { crx, ManifestV3Export } from "@crxjs/vite-plugin";
 import manifest from "./manifest.json";
 import svgr from "vite-plugin-svgr";
 import ts from "vite-plugin-ts";
-
 import { resolve } from "path";
-
 import hotReloadExtension from "hot-reload-extension-vite";
 
 export default defineConfig({

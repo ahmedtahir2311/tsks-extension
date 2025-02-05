@@ -9,8 +9,9 @@ import { setInitiatorTab } from "../../meta/meta.services";
 
 export const startScreenRecording = async (request, sender) => {
   try {
+    console.log("startScreenRecording", request);
     const initiatorTabId: any = await setInitiatorTab();
-
+    console.log("initiatorTabId", initiatorTabId);
     store.dispatch(
       setDelayAndType({
         value: 3,

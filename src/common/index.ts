@@ -12,11 +12,15 @@ const query = {
 
 function sendMessageToBackground(message) {
   return new Promise((resolve, reject) => {
+    console.log("message", message);
     if (chrome.runtime?.id)
       chrome.runtime.sendMessage(message, (response) => {
+        console.log("response", response);
         if (chrome.runtime.lastError) {
+          console.log("chrome.runtime.lastError", chrome.runtime.lastError);
           reject(chrome.runtime.lastError);
         } else {
+          console.log("resolve", response);
           resolve(response);
         }
       });
@@ -24,6 +28,7 @@ function sendMessageToBackground(message) {
 }
 
 const callBackgroundService = async (url, body?: {}) => {
+  console.log("callBackgroundService", url, body);
   return sendMessageToBackground({ action: url, data: body });
 };
 
