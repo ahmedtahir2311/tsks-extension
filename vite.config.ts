@@ -35,6 +35,6 @@ export default defineConfig({
     hotReloadExtension({
       log: true,
       backgroundPath: "assets/[name].js", // relative path to background script file
-    }),
+    })
   ],
 });

@@ -3,6 +3,7 @@ import { captureSelectedArea } from "../../common";
 import CountDown from "../../components/countdown";
 
 function ScreenshotSelection() {
+
   const overlayRef = useRef(null);
   const isSelectingRef = useRef(false); // Ref to track isSelecting state
   const [startPosition, setStartPosition] = useState({ x: 0, y: 0 });
@@ -12,7 +13,6 @@ function ScreenshotSelection() {
     x: 0,
     y: 0,
   });
-
   useEffect(() => {
     const startSelection = (e) => {
       const rect = overlayRef.current.getBoundingClientRect();

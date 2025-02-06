@@ -1,7 +1,7 @@
 export const CROSSCHECK_WEBSITE =
-  // "https://app-dev.crosscheck.cloud";
+  "https://app-dev.crosscheck.cloud";
   // "http://localhost:3000";
-  "https://app.crosscheck.cloud";
+  // "https://app.crosscheck.cloud";
 export const API_BASE_URL =
   // "http://localhost:8080";
   "https://api-dev.crosscheck.cloud";

@@ -13,8 +13,10 @@ import InjectedStyles from "./styles";
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
+  console.log("uiState", uiState);
 
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
+  console.log("PageUI", PageUI);
 
   return (
     <>
