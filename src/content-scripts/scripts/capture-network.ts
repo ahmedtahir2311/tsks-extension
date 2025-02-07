@@ -6,6 +6,7 @@ export function restoreXHROpen() {
 
 export function startCapturingNetworkRequests() {
   window.XMLHttpRequest.prototype.open = function (method, url, ...args) {
+    console.log("url", url);
     this.timeStamp = new Date().getTime();
     this.addEventListener("load", function () {
       try {

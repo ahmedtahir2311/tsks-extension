@@ -43,7 +43,9 @@ export function restoreConsole() {
 }
 
 export function startCapturingLogs() {
+  console.log("startCapturingLogs");
   window.console.log = function (...args) {
+    console.log("log", args);
     OriginalConsoleLog(...args);
     sendLog("logs", args);
   };

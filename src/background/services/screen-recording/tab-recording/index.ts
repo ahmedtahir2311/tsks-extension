@@ -8,6 +8,8 @@ import { startCountdown } from "../../delay";
 import { setInitiatorTab } from "../../meta/meta.services";
 
 export const startScreenRecording = async (request, sender) => {
+  console.log("startScreenRecording", request);
+  
   try {
     const initiatorTabId: any = await setInitiatorTab();
 

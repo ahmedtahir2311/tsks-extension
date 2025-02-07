@@ -9,4 +9,4 @@ export const API_BASE_URL =
 // 'https://api.crosscheck.cloud';
 // 'http://localhost:8080';
 
-export const NO_GO_SITES = ["chrome://", "https://chrome.google.com/webstore"];
+export const NO_GO_SITES = ["arc://", "chrome://", "https://chrome.google.com/webstore"];

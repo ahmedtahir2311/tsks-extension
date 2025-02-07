@@ -14,6 +14,7 @@ let stopFunction = null;
 const contentScriptPort = chrome.runtime.connect({ name: "devtools" });
 
 window.addEventListener("message", async (event) => {
+  console.log("event", event);
   if (
     event.source === window &&
     event.data.type &&
@@ -26,6 +27,7 @@ window.addEventListener("message", async (event) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  console.log("message", message);
   if (message.action === "startDevtoolsCapture") {
     captureDevtools(message);
   } else if (message.action === "stopDevtoolsCapture") {

@@ -15,6 +15,7 @@ export default function App() {
   const { uiState, reset } = useInjectedUI();
 
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
+  console.log("uiState", uiState);
 
   return (
     <>

@@ -20,7 +20,9 @@ const useCaptured = () => {
 
     getCapturedData();
   }, []);
-
+  useEffect(() => {
+    console.log("Captured state updated:", captured);
+  }, [captured]);
   const captureType = useMemo(
     () =>
       [

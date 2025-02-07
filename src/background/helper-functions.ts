@@ -116,7 +116,7 @@ async function checkForScriptInjection(tabId) {
       },
     });
 
-    const { contentScript, injectedUi } = result.result;
+    const { contentScript, injectedUi } = result?.result || {};
 
     if (contentScript && injectedUi) {
       console.warn("Content script already injected.");
@@ -145,6 +145,9 @@ async function checkForScriptInjection(tabId) {
 }
 
 export async function injectContentScript(tabId: number) {
+  if (!tabId) {
+    return;
+  }
   try {
     await checkForScriptInjection(tabId);
     // // Attempt to execute a small script to check if your content script is loaded
