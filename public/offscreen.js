@@ -39,11 +39,9 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 });
 
 async function startRecording(streamId, enableAudio, activeTabId) {
-  console.log("startRecording", streamId, enableAudio, activeTabId);
   if (recorder?.state === "recording") {
     console.log("Called startRecording while recording is in progress.");
   }
-  debugger
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
       mandatory: {
@@ -80,7 +78,6 @@ async function startRecording(streamId, enableAudio, activeTabId) {
 
   recorder = new MediaRecorder(media, { mimeType: "video/webm" });
 
-  console.log("recorder", recorder);
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   recorder.ondataavailable = (event) => data.push(event.data);

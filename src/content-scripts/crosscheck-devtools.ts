@@ -17,14 +17,14 @@ postMessage(
 );
 
 window.addEventListener("message", (event) => {
-  console.log("----------------------event---------------------", event);
+  // console.log("----------------------event---------------------", event);
   if (event.source !== window) return;
   
   if (event?.data?.type && event?.data?.type === "FROM_EXTENSION") {
-    console.log("recordDevTools", event.data.recordDevTools);
+    // console.log("recordDevTools", event.data.recordDevTools);
   
-    console.log("action", event.data.action);
-    console.log("startDevtoolsCapture", event.data.action === "startDevtoolsCapture");
+    // console.log("action", event.data.action);
+    // console.log("startDevtoolsCapture", event.data.action === "startDevtoolsCapture");
     if (event.data.recordDevTools) {
       if (event.data.action === "stopDevtoolsCapture") {
         stopDevtoolsCapture();
