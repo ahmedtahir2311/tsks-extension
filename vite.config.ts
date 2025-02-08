@@ -10,6 +10,23 @@ import { resolve } from "path";
 import hotReloadExtension from "hot-reload-extension-vite";
 
 export default defineConfig({
+  // build: {
+  //   chunkSizeWarningLimit: 1000,
+  //   rollupOptions: {
+  //     input: {
+  //       "crosscheck-devtools": resolve(
+  //         __dirname,
+  //         "src/content-scripts/crosscheck-devtools.ts"
+  //       ),
+  //     },
+  //     output: {
+  //       entryFileNames: "assets/[name].js",
+  //       chunkFileNames: "assets/[name].js",
+  //       assetFileNames: "assets/[name].[ext]",
+  //     },
+  //   },
+  // },
+
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
@@ -23,7 +40,9 @@ export default defineConfig({
         entryFileNames: "assets/[name].js",
         chunkFileNames: "assets/[name].js",
         assetFileNames: "assets/[name].[ext]",
+        manualChunks: undefined, // Ensure no unnecessary chunking
       },
+      preserveEntrySignatures: "strict",
     },
   },
 

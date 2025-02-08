@@ -15,7 +15,6 @@ function debounce(func, delay) {
 }
 
 const actionHandler = (event) => {
-  console.log("actionHandler", event);
   // event?.stopImmediatePropagation();
   const targetElement = event.target;
 
@@ -99,7 +98,6 @@ export function stopCapturingEvents() {
 }
 
 export function startCapturingEvents() {
-  console.log("startCapturingEvents");
   document.addEventListener("click", actionHandler, false);
   document.addEventListener("dblclick", actionHandler, false);
   document.addEventListener("keypress", typedDebounce, false);

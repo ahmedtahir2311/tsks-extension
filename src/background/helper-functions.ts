@@ -78,7 +78,7 @@ async function registerOrUpdateContentScript(tabId) {
       js: ["assets/crosscheck-devtools.js"],
       persistAcrossSessions: false,
       matches: ["<all_urls>"],
-      // world: "MAIN",
+      world: "MAIN",
       runAt: "document_start",
     };
 

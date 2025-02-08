@@ -18,6 +18,7 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   try {
     if (tabId && tabId !== -1) {
       const settings: any = await localStorage.get("settings");
+      console.log("settings", settings);
 
       const recordDevTools = settings?.devtoolsRecording;
 
@@ -28,6 +29,7 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
         networkListeners = recordDevTools ? captureNetworkRequests() : {};
       }
 
+      console.log("networkListeners", networkListeners);
       chrome.tabs.sendMessage(tabId, {
         action: "startDevtoolsCapture",
         recordDevTools,
