@@ -77,7 +77,6 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   source.connect(output.destination);
 
   recorder = new MediaRecorder(media, { mimeType: "video/webm" });
-
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   recorder.ondataavailable = (event) => data.push(event.data);

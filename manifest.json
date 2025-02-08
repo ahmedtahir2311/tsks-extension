@@ -39,12 +39,6 @@
   ],
   "content_scripts": [
     {
-      "js": ["src/content-scripts/crosscheck-devtools.ts"],
-      "world": "MAIN",
-      "matches": ["<all_urls>"],
-      "run_at": "document_start"
-    },
-    {
       "matches": ["<all_urls>"],
       "js": ["src/content-scripts/content-script.ts"],
       "run_at": "document_start"

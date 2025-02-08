@@ -20,7 +20,7 @@ const useCaptured = () => {
 
     getCapturedData();
   }, []);
-  
+
   const captureType = useMemo(
     () =>
       [
