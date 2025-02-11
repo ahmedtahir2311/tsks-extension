@@ -143,7 +143,7 @@ export const createCheck = async (request, sender) => {
               ...network,
               second: getTimestampInSeconds(
                 network.createdAt,
-                states.recording.startTimez,
+                states.recording.startTime,
                 states.recording.endTime,
                 states.recording.pauseTimes,
                 states.recording.resumeTimes,
@@ -159,7 +159,7 @@ export const createCheck = async (request, sender) => {
               ...action,
               second: getTimestampInSeconds(
                 action.createdAt,
-                states.recording.startTimez,
+                states.recording.startTime,
                 states.recording.endTime,
                 states.recording.pauseTimes,
                 states.recording.resumeTimes,
@@ -175,7 +175,7 @@ export const createCheck = async (request, sender) => {
               ...console,
               second: getTimestampInSeconds(
                 console.createdAt,
-                states.recording.startTimez,
+                states.recording.startTime,
                 states.recording.endTime,
                 states.recording.pauseTimes,
                 states.recording.resumeTimes,

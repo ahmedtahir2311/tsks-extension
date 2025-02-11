@@ -63,6 +63,8 @@ export const showInstantReplay = async () => {
           now - event.timestamp <= replayDuration * 60 * 1000
       ) || [];
 
+      await new Promise((resolve) => setTimeout(resolve, 1100)); 
+
     const instantPreview = await chrome.tabs.captureVisibleTab({
       format: "png",
     });

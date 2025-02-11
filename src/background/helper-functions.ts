@@ -426,7 +426,7 @@ export const getCurrentTabDetails = async (tabId) => {
   }
 };
 
-export async function getTimestampInSeconds(
+export function getTimestampInSeconds(
   createdAtOfConsole,
   recStartTime,
   recEndTime,
