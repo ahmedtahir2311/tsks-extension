@@ -12,28 +12,29 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
       case "stop-recording":
         stopRecording();
         sendResponse({ status: "stopped" });
-        return true;
+        // return true;
       case "discard-recording":
         discardRecording();
         sendResponse({ status: "discarded" });
-        return true;
+        // return true;
       case "toggle-recording":
         togglePauseRecording();
         sendResponse({ status: recorder.state });
-        return true;
+        // return true;
       case "start-desktop-recording":
         startDesktopRecording(message.data, message.enableAudio);
         break;
       case "toggle-audio-mic":
         toggleAudio();
         sendResponse({ status: recorder });
-        return true;
+        // return true;
       case "copy-to-clipboard":
         copyToClipboard(message.data);
         sendResponse({ msg: "link copied to Clipboard" });
-        return true;
+        // return true;
       default:
         console.log("Unrecognized message:", message.type);
+        // return true;
     }
   }
 });
