@@ -7,6 +7,7 @@
 import allServices from '../../services/index';
 
 export default async function (request, sender, sendResponse) {
+  console.log("on message ")
   try {
     let result;
     if (allServices[request.action]) {

@@ -18,7 +18,7 @@ const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
     const {
       instantReplay,
       alwaysEnableUrls,
-    }: { instantReplay: boolean; alwaysEnableUrls: string[] } = settings;
+    }: { instantReplay: boolean; alwaysEnableUrls: string[] } = settings || {};
 
     if (!instantReplay) {
       return false;

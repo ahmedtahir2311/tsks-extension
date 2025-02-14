@@ -162,9 +162,9 @@ export const clearSelectionDevtools = async () => {
 
   const states = store.getState();
 
-  const { devTools } = states;
+  const { devTools } = states || {};
 
-  const { instantReplay, alwaysEnableUrls, replayDuration } = settings;
+  const { instantReplay, alwaysEnableUrls, replayDuration } = settings || {};
 
   if (!instantReplay) {
     store.dispatch(clearDevtools());

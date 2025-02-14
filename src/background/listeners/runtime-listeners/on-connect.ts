@@ -8,6 +8,7 @@ import devtoolsServices from "../../services/devtools";
 import instantReplayServices from "../../services/instant-replay";
 
 export default async function (port) {
+  console.log("on connect")
   try {
     if (port.name === "devtools") {
       port.onMessage.addListener(function (request) {

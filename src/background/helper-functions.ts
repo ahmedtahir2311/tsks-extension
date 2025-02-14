@@ -357,7 +357,7 @@ export const shouldRecordDevTools = async (tabId) => {
       const settings: any = await localStorage.get("settings");
       const state = store.getState();
 
-      const { devtoolsRecording } = settings;
+      const { devtoolsRecording } = settings || {};
 
       const { recording, initiatorTabId } = state;
 
