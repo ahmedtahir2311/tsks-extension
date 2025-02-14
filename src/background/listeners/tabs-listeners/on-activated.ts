@@ -16,7 +16,6 @@ import { userActions } from "../../services/devtools";
 
 export default async function (tab) {
   try {
-    console.log("on activated")
     const activeTab = await getCurrentTabDetails(tab.tabId);
     if (!activeTab) return;
     const isNoGo = NO_GO_SITES.find((site) => activeTab.url.startsWith(site));

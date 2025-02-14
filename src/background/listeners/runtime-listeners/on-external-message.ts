@@ -8,7 +8,6 @@ import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
 import localStorage from '../../../utils/localstorage';
 
 export default async function (request, sender, sendResponse) {
-  console.log("external message")
   if (![CROSSCHECK_WEBSITE].includes(sender.origin)) {
     return null;
   } else {

@@ -11,7 +11,6 @@ import { removeSpecificTabDevtools } from "../../services/devtools";
 import { removeReplayEventsForTab } from "../../services/instant-replay";
 
 export default async function (tabId) {
-  console.log("onremoved")
   const initiatorTabId = store.getState().initiatorTabId;
   const mode = store.getState().recording.mode;
   unregisterContentScript(tabId);

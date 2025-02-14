@@ -9,7 +9,6 @@ import { getLocation } from "../../helper-functions";
 import { getExtensionData } from "../../services/settings";
 
 export default async function () {
-  console.log("on installed")
   chrome.tabs.query({}, (tabs) => {
     tabs
       .filter(

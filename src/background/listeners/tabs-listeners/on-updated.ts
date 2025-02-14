@@ -15,7 +15,6 @@ import { startDevtoolsCapture } from "../../scripts";
 export default async function (tabId, changeInfo, tab) {
   const isNoGo = NO_GO_SITES.find((site) => tab.url.startsWith(site));
 
-  console.log("onUpdated")
   if (
     changeInfo.status === "complete" &&
     tab.url &&
