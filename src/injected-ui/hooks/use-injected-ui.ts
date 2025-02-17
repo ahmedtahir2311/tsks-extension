@@ -71,6 +71,9 @@ const useInjectedUI = () => {
             reset();
           }
           break;
+        case "SHOW_TOAST":
+          toast["error"]("You do not have permission for mic");
+          break;
         default:
           break;
       }

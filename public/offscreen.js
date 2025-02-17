@@ -33,7 +33,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         sendResponse({ msg: "link copied to Clipboard" });
         return true;
       default:
-        console.log("Unrecognized message:", message.type);
         return true;
     }
   }
@@ -107,6 +106,9 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     activeTabId: activeTabId,
   });
 
+  await new Promise((res) => {
+    setTimeout(res, 1000);
+  });
   recorder.start();
 
   window.location.hash = "recording";
@@ -122,7 +124,7 @@ async function startDesktopRecording(streamId, enableAudio) {
     video: true,
   });
 
-  try {
+  try { 
     // Attempt to get microphone audio
     micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (error) {
@@ -205,10 +207,10 @@ async function togglePauseRecording() {
   }
   if (recorder?.state === "recording") {
     recorder.pause();
-  } else if (recorder.state === "paused") {
+  } else if (recorder?.state === "paused") {
     recorder.resume();
   } else {
-    console.log("Recorder is not recording. Current state: " + recorder.state);
+    console.warning("Recorder is not recording. Current state: " + recorder?.state);
   }
 }
 

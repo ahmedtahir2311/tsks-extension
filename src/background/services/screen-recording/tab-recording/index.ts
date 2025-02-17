@@ -20,7 +20,6 @@ export const startScreenRecording = async (request, sender) => {
     store.dispatch(setAudioForRecording(!request.data.enableAudio));
 
     await startCountdown(initiatorTabId, 3);
-
     await ensureOffscreenDocument(
       async () => {
         try {

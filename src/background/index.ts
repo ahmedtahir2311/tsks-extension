@@ -3,7 +3,6 @@ import listeners from "./listeners/index";
 
 listeners();
 
-// store.subscribe(() => console.log(store.getState()));
 
 // Function to select parts of the state
 const selectExtensionState = (state) => state.extensionState;

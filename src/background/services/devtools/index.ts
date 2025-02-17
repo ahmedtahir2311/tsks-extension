@@ -96,7 +96,7 @@ export const processTabsInfo = async (tabId: number) => {
       const settings: any = await localStorage.get("settings");
       const state = store.getState();
       const { recording } = state;
-      const { devtoolsRecording = false } = settings;
+      const { devtoolsRecording = false } = settings || {};
       const timeStamp = Date.now();
 
       if (recording.isRecording && devtoolsRecording) {

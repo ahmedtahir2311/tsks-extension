@@ -15,7 +15,6 @@ export default async function (request, sender, sendResponse) {
 
       if (request && request.token) {
         const accessToken = await localStorage.get('accessToken');
-        console.log("accessToken", accessToken)
         if (typeof accessToken === 'string') {
           return sendResponse({
             success: true,

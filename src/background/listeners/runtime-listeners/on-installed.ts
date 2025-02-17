@@ -31,6 +31,4 @@ export default async function () {
   });
   await getExtensionData();
   localStorage.set("location", location);
-
-  console.log("Extension installed");
 }

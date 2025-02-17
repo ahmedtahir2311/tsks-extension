@@ -40,7 +40,6 @@ async function unregisterContentScript(tabId) {
     const isScriptRegistered = scripts.some((script) => script.id === scriptId);
     if (isScriptRegistered) {
       await chrome.scripting.unregisterContentScripts({ ids: [scriptId] });
-      console.log("Content script unregistered successfully");
     }
   } catch (err) {
     console.warn("Failed to unregister content script", err);

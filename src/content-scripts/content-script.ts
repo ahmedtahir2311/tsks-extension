@@ -34,9 +34,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleReplayRecording();
   } else if (message.action === "stopInstantRecording") {
     handleStopReplayRecording();
+  } else if (message.action === "SHOW_TOAST") {
+    handleSendNotification();
   }
 });
 
+const handleSendNotification = () => {
+  window.postMessage(
+    {
+      type: "FROM_EXTENSION",
+      action: "SHOW_TOAST"
+    },
+    "*"
+  );
+};
 const captureDevtools = (message) => {
   window.postMessage(
     {

@@ -71,7 +71,7 @@ const Index = ({ isSelecting }) => {
             }
           }}
         >
-          <Tooltip text={audioPermission && enableAudio ? "Unmute" : "Mute"}>
+          <Tooltip text={audioPermission && enableAudio ? "Mute" : "Unmute"}>
             {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
           </Tooltip>
         </div>

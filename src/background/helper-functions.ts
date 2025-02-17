@@ -88,14 +88,12 @@ async function registerOrUpdateContentScript(tabId) {
       if (existingScript.js[0] !== contentScriptDetails.js[0]) {
         //@ts-ignore
         await chrome.scripting.updateContentScripts([contentScriptDetails]);
-        console.log("Content script updated successfully");
       } else {
         console.log("No update necessary for content script");
       }
     } else {
       //@ts-ignore
       await chrome.scripting.registerContentScripts([contentScriptDetails]);
-      console.log("New Content script registered successfully");
       // Update the cache if new scripts are registered
       registeredScriptsCache.push(contentScriptDetails);
     }
@@ -136,8 +134,6 @@ async function checkForScriptInjection(tabId) {
         target: { tabId: tabId },
         files: scriptsToInject,
       });
-
-      console.log("Scripts injected: ", scriptsToInject);
     }
   } catch (error) {
     console.error("Error injecting content script: ", error);
