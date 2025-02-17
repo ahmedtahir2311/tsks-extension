@@ -152,7 +152,7 @@ export const captureNetworkRequests = () => {
     }
   };
 
-  chrome.webRequest.onBeforeRequest.addListener(
+  chrome.webRequest?.onBeforeRequest.addListener(
     listeners.onBeforeRequestListener,
     { urls: ["<all_urls>"] },
     ["requestBody", "extraHeaders"]
@@ -174,7 +174,7 @@ export const captureNetworkRequests = () => {
 
 export const removeNetworkRequestListeners = (listeners) => {
   if (listeners.onBeforeRequestListener) {
-    chrome.webRequest.onBeforeRequest.removeListener(
+    chrome.webRequest?.onBeforeRequest.removeListener(
       listeners.onBeforeRequestListener
     );
   }
