@@ -40,7 +40,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 
 async function startRecording(streamId, enableAudio, activeTabId) {
   if (recorder?.state === "recording") {
-    console.log("Called startRecording while recording is in progress.");
+    // No action will be perfomred in this case as recording is already in progress
   }
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
@@ -117,14 +117,14 @@ async function startRecording(streamId, enableAudio, activeTabId) {
 
 async function startDesktopRecording(streamId, enableAudio) {
   if (recorder?.state === "recording") {
-    console.log("Called startRecording while recording is in progress.");
+    // No action will be perfomred in this case as recording is already in progress
   }
   tabStream = await navigator.mediaDevices.getDisplayMedia({
     audio: true,
     video: true,
   });
 
-  try { 
+  try {
     // Attempt to get microphone audio
     micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (error) {
@@ -203,14 +203,17 @@ async function discardRecording() {
 
 async function togglePauseRecording() {
   if (!recorder) {
-    console.log("No recorder initialized");
+    // No action will be performed
+    return;
   }
   if (recorder?.state === "recording") {
     recorder.pause();
   } else if (recorder?.state === "paused") {
     recorder.resume();
   } else {
-    console.warning("Recorder is not recording. Current state: " + recorder?.state);
+    console.warning(
+      "Recorder is not recording. Current state: " + recorder?.state
+    );
   }
 }
 

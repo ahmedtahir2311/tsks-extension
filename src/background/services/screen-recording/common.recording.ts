@@ -166,7 +166,6 @@ export const toggleAudioMic = async () => {
   const micPerm = await checkMicrophonePermission();
   if (!micPerm) {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      console.log("here insdie", tabs);
       if (tabs[0]?.id) {
         chrome.tabs.sendMessage(tabs[0].id, {
           type: "SHOW_TOAST",

@@ -89,7 +89,7 @@ async function registerOrUpdateContentScript(tabId) {
         //@ts-ignore
         await chrome.scripting.updateContentScripts([contentScriptDetails]);
       } else {
-        console.log("No update necessary for content script");
+        // No actoin needed
       }
     } else {
       //@ts-ignore
@@ -469,7 +469,7 @@ export function getTimestampInSeconds(
       }
     }
   } catch (err) {
-    console.log(err);
+    console.error(err);
   }
 
   return isNaN(consoleAppearanceTime) || consoleAppearanceTime === null
