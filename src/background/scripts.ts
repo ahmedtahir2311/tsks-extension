@@ -12,12 +12,13 @@ import {
 import { shouldInstantReplayRecord } from "./helpers/instant-reply";
 import instantReplay from "./services/instant-replay";
 
-let networkListeners = {};
+let networkListeners: any = {};
 
 export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   try {
     if (tabId && tabId !== -1) {
       const settings: any = await localStorage.get("settings");
+      if (!settings) return;
 
       const recordDevTools = settings?.devtoolsRecording;
 
@@ -61,7 +62,11 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
   }
 }
 
+let listenersRegistered = false;
+
 export const captureNetworkRequests = () => {
+  if (listenersRegistered) return;
+  listenersRegistered = true;
   const tabRequests = {};
   // References to the listeners
   const listeners = {
@@ -76,7 +81,7 @@ export const captureNetworkRequests = () => {
       const recordingMood = store.getState().recording.mode;
       if (
         requestDetails.tabId &&
-        (recordingMood === "fullScreen "
+        (recordingMood === "fullScreen"
           ? TabIds.includes(requestDetails.tabId)
           : true)
       ) {
@@ -106,7 +111,7 @@ export const captureNetworkRequests = () => {
       const recordingMood = store.getState().recording.mode;
       if (
         requestDetails.tabId &&
-        (recordingMood === "fullScreen "
+        (recordingMood === "fullScreen"
           ? TabIds.includes(requestDetails.tabId)
           : true)
       ) {
@@ -131,7 +136,7 @@ export const captureNetworkRequests = () => {
       const recordingMood = store.getState().recording.mode;
       if (
         responseDetails.tabId &&
-        (recordingMood === "fullScreen "
+        (recordingMood === "fullScreen"
           ? TabIds.includes(responseDetails.tabId)
           : true)
       ) {
@@ -158,13 +163,13 @@ export const captureNetworkRequests = () => {
     ["requestBody", "extraHeaders"]
   );
 
-  chrome.webRequest.onBeforeSendHeaders.addListener(
+  chrome.webRequest?.onBeforeSendHeaders.addListener(
     listeners.onBeforeSendHeadersListener,
     { urls: ["<all_urls>"] },
     ["requestHeaders", "extraHeaders"]
   );
 
-  chrome.webRequest.onCompleted.addListener(
+  chrome.webRequest?.onCompleted.addListener(
     listeners.onCompletedListener,
     { urls: ["<all_urls>"] },
     ["responseHeaders"]

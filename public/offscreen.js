@@ -41,6 +41,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 async function startRecording(streamId, enableAudio, activeTabId) {
   if (recorder?.state === "recording") {
     // No action will be perfomred in this case as recording is already in progress
+    return;
   }
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
@@ -118,6 +119,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
 async function startDesktopRecording(streamId, enableAudio) {
   if (recorder?.state === "recording") {
     // No action will be perfomred in this case as recording is already in progress
+    return;
   }
   tabStream = await navigator.mediaDevices.getDisplayMedia({
     audio: true,

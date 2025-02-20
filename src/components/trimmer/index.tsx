@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import useTrimHandles from "./use-trim-handle";
-import debounce from "../../utils/debounce-util";
-import useCaptured from "../../hooks/use-captured";
 
 const Trimmer = ({
   duration,

@@ -357,14 +357,13 @@ export const shouldRecordDevTools = async (tabId) => {
 
       const { recording, initiatorTabId } = state;
 
-      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
 
       //case 1 if Devtools Recording is not on
       if (!devtoolsRecording) {
         return false;
       }
       // case 2 if Devtools recording is on && recording is on
-      else if (recording.isRecording) {
+      if (recording.isRecording) {
         if (
           recording.mode === "currentTab" &&
           initiatorTabId === currentTab.id
@@ -373,10 +372,12 @@ export const shouldRecordDevTools = async (tabId) => {
         } else if (recording.mode === "fullScreen") {
           return true;
         }
+        return false
       }
+      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
 
       //case 3 if Devtools recording is On && instant Replay is On
-      else if (isInstantReplay) {
+       if (isInstantReplay) {
         return true;
       }
       //case 4 all other Scenarios is false
