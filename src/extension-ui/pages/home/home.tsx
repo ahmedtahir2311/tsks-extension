@@ -24,11 +24,11 @@ const Home = ({ extensionSetting, onUrlAddition }: HomeProps) => {
     <ExtensionWrapper>
       <CaptureScreenshot isSelecting={!!isSelecting} />
       <ScreenRecording isSelecting={!!isSelecting} />
-      <InstantReplay
+      {/* <InstantReplay
         isSelecting={!!isSelecting}
         onUrlAddition={onUrlAddition}
         extensionSetting={extensionSetting}
-      />
+      /> */}
     </ExtensionWrapper>
   );
 };

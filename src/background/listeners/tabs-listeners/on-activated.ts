@@ -19,7 +19,6 @@ export default async function (tab) {
     const activeTab = await getCurrentTabDetails(tab.tabId);
     if (!activeTab) return;
     const isNoGo = NO_GO_SITES.find((site) => activeTab.url.startsWith(site));
-
     if (activeTab.url && !isNoGo) {
       injectContentScript(tab.tabId);
     }

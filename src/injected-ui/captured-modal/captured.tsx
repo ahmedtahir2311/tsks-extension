@@ -52,9 +52,9 @@ function CapturedModal(props) {
           />
         )}
 
-        {captureType === "Instant Replay" && captured?.source && (
+        {/* {captureType === "Instant Replay" && captured?.source && (
           <InstantReplay events={captured?.source} />
-        )}
+        )} */}
       </Modal>
     </div>
   );

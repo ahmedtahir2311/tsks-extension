@@ -175,7 +175,7 @@ const Setting = ({
               />
             </div>
           </div>
-          <div className={style.toggleRow}>
+          {/* <div className={style.toggleRow}>
             <span className={style.rowSpan}>Instant Replay</span>
             <div>
               {" "}
@@ -193,9 +193,9 @@ const Setting = ({
               options={options}
               onSelect={handleSelect}
             />
-          </div>
+          </div> */}
         </div>
-        <div className={style.fieldDiv}>
+        {/* <div className={style.fieldDiv}>
           <TextField
             label={"Always enable Instant Replay"}
             placeholder={"Enter URL to enable"}
@@ -212,8 +212,8 @@ const Setting = ({
             handleClick={() => addUrlFunc(newUrl)}
             type={"button"}
           />
-        </div>
-        <div className={style.urlsDiv}>
+        </div> */}
+        {/* <div className={style.urlsDiv}>
           {UrlArray?.map((page) => (
             <div className={style.urlRow}>
               <span title={page}>{page}</span>
@@ -225,7 +225,7 @@ const Setting = ({
               </div>
             </div>
           ))}
-        </div>
+        </div> */}
       </div>
       {openMenu && (
         <div
