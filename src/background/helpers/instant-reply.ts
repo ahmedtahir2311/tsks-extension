@@ -12,6 +12,8 @@ import { setInstantInitiatorTab } from "../services/meta/meta.services";
 
 //boolean if the instant Replay is Allow for a url
 const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
+  return false; //TODO: Revert change back when instant replay is enabled.
+
   try {
     const settings: any = await localStorage.get("settings");
 
@@ -40,6 +42,7 @@ const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
 
 //should i check for Instant Replay
 const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
+  return false; //TODO: Revert change back when instant replay is enabled.
   try {
     const currentTab = await getCurrentTabDetails(tabId);
     if (!currentTab) return false;

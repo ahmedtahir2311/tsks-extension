@@ -39,6 +39,32 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   }
 }
 
+// export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
+//   try {
+//     console.log("----store?.getState()", store?.getState())
+//     if (tabId && tabId !== -1) {
+//       const settings: any = await localStorage.get("settings");
+//       if (!settings) return;
+
+//       const recordDevTools = settings?.devtoolsRecording;
+
+//       // Dev Tools Recording is off so return from here.
+//       if(!recordDevTools) return;
+      
+//         store.dispatch(storeRecordingTab({ tabId }));
+//         //TODO: this checks only work if not Present if it is present already then what?
+//         networkListeners = captureNetworkRequests();
+
+//       chrome.tabs.sendMessage(tabId, {
+//         action: "startDevtoolsCapture",
+//         recordDevTools,
+//       });
+//     }
+//   } catch (error) {
+//     console.error("Not able to capture Devtools ", error);
+//   }
+// }
+
 export async function stopDevtoolsCapture(tabId, confirmed = false) {
   try {
     if (tabId && tabId !== -1) {
@@ -62,11 +88,8 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
   }
 }
 
-let listenersRegistered = false;
 
 export const captureNetworkRequests = () => {
-  if (listenersRegistered) return;
-  listenersRegistered = true;
   const tabRequests = {};
   // References to the listeners
   const listeners = {

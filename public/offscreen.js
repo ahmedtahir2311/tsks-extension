@@ -3,6 +3,7 @@ let micStream;
 let tabStream;
 let data = [];
 
+const mediaWorker = new Worker(chrome.runtime.getURL("mediaWorker.js"));
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
@@ -41,7 +42,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 async function startRecording(streamId, enableAudio, activeTabId) {
   if (recorder?.state === "recording") {
     // No action will be perfomred in this case as recording is already in progress
-    return;
   }
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
@@ -142,19 +142,31 @@ async function startDesktopRecording(streamId, enableAudio) {
   recorder = new MediaRecorder(media, { mimeType: "video/webm" });
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
-  recorder.ondataavailable = (event) => data.push(event.data);
-  recorder.onstop = () => {
-    const blob = new Blob(data, { type: "video/webm" });
+  // recorder.ondataavailable = (event) => data.push(event.data);
+  recorder.ondataavailable = (event) => {
+    if (event.data.size > 0) {
+      mediaWorker.postMessage({ type: "record-chunk", data: event.data });
+    }
+  };
 
-    // Convert blob to data URL
-    const reader = new FileReader();
-    reader.readAsDataURL(blob);
-    reader.onloadend = () => {
-      const base64data = reader.result;
-      chrome.runtime.sendMessage({
-        action: "saveVideo",
-        data: base64data,
-      });
+  recorder.onstop = () => {
+    mediaWorker.postMessage({ type: "get-recorded-chunks" });
+
+    mediaWorker.onmessage = (e) => {
+      // Convert blob to data URL
+      const { recordedChunks } = e.data;
+      const blob = new Blob(recordedChunks, { type: "video/webm" });
+
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        
+        const base64data = reader.result;
+        chrome.runtime.sendMessage({
+          action: "saveVideo",
+          data: base64data,
+        });
+      };
     };
 
     // Clear state ready for next recording
@@ -171,6 +183,62 @@ async function startDesktopRecording(streamId, enableAudio) {
   window.location.hash = "recording";
   return "";
 }
+
+// async function startDesktopRecording(streamId, enableAudio) {
+//   if (recorder?.state === "recording") {
+//     // No action will be perfomred in this case as recording is already in progress
+//     return;
+//   }
+//   tabStream = await navigator.mediaDevices.getDisplayMedia({
+//     audio: true,
+//     video: true,
+//   });
+
+//   try {
+//     // Attempt to get microphone audio
+//     micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+//   } catch (error) {
+//     console.warn("Microphone access was not granted.");
+//   }
+
+//   // Combine the streams if micStream was acquired
+//   const media = micStream
+//     ? combineAudioStreams(tabStream, micStream)
+//     : tabStream;
+
+//   // Start recording.
+//   recorder = new MediaRecorder(media, { mimeType: "video/webm" });
+//   if (!enableAudio)
+//     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
+//   recorder.ondataavailable = (event) => data.push(event.data);
+//   recorder.onstop = () => {
+//     const blob = new Blob(data, { type: "video/webm" });
+
+//     // Convert blob to data URL
+//     const reader = new FileReader();
+//     reader.readAsDataURL(blob);
+//     reader.onloadend = () => {
+//       const base64data = reader.result;
+//       chrome.runtime.sendMessage({
+//         action: "saveVideo",
+//         data: base64data,
+//       });
+//     };
+
+//     // Clear state ready for next recording
+//     recorder = undefined;
+//     data = [];
+//   };
+//   chrome.runtime.sendMessage({
+//     action: "recordingStarted",
+//     mode: "fullScreen",
+//     enableAudio: enableAudio,
+//   });
+//   recorder.start();
+
+//   window.location.hash = "recording";
+//   return "";
+// }
 
 async function stopRecording() {
   // Send a message to the content script
