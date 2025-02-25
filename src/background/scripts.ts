@@ -11,13 +11,17 @@ import {
 } from "./helper-functions";
 import { shouldInstantReplayRecord } from "./helpers/instant-reply";
 import instantReplay from "./services/instant-replay";
+import { reduxStore } from "../utils/redux-store.util";
 
 let networkListeners: any = {};
 
 export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
+  return;
   try {
     if (tabId && tabId !== -1) {
       const settings: any = await localStorage.get("settings");
+
+
       if (!settings) return;
 
       const recordDevTools = settings?.devtoolsRecording;
@@ -66,6 +70,7 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
 // }
 
 export async function stopDevtoolsCapture(tabId, confirmed = false) {
+  return false
   try {
     if (tabId && tabId !== -1) {
       const currentTab = await getCurrentTabDetails(tabId);
@@ -215,3 +220,97 @@ export const removeNetworkRequestListeners = (listeners) => {
     chrome.webRequest.onCompleted.removeListener(listeners.onCompletedListener);
   }
 };
+
+// import store from "../store/store";
+// import localStorage from "../utils/localstorage";
+// import { storeRecordingTab, clearDevtools } from "../store/actions";
+// import { getCurrentTabDetails, processRequestDetails, processResponseDetails, shouldRecordDevTools, updateRequestHeaders } from "./helper-functions";
+
+// let activeTabId = null;
+// let isRecording = false;
+
+// export async function startDevtoolsCapture(tabId) {
+//   try {
+//     if (!tabId || tabId === -1) return;
+
+//     const settings = await localStorage.get("settings");
+//     const { devtoolsRecording } = settings || {};
+
+//     if (!devtoolsRecording) return;
+
+//     activeTabId = tabId;
+//     isRecording = true;
+//     store.dispatch(storeRecordingTab({ tabId }));
+
+//     chrome.webRequest.onBeforeRequest.addListener(
+//       handleBeforeRequest,
+//       { urls: ["<all_urls>"] },
+//       ["requestBody", "extraHeaders"]
+//     );
+
+//     chrome.webRequest.onBeforeSendHeaders.addListener(
+//       handleBeforeSendHeaders,
+//       { urls: ["<all_urls>"] },
+//       ["requestHeaders", "extraHeaders"]
+//     );
+
+//     chrome.webRequest.onCompleted.addListener(
+//       handleCompleted,
+//       { urls: ["<all_urls>"] },
+//       ["responseHeaders"]
+//     );
+
+//     chrome.tabs.sendMessage(tabId, {
+//       action: "startDevtoolsCapture",
+//       recordDevTools: true,
+//     });
+//   } catch (error) {
+//     console.error("Failed to start Devtools capture", error);
+//   }
+// }
+
+// export function stopDevtoolsCapture() {
+//   try {
+//     if (!isRecording) return;
+
+//     chrome.webRequest.onBeforeRequest.removeListener(handleBeforeRequest);
+//     chrome.webRequest.onBeforeSendHeaders.removeListener(handleBeforeSendHeaders);
+//     chrome.webRequest.onCompleted.removeListener(handleCompleted);
+
+//     if (activeTabId) {
+//       chrome.tabs.sendMessage(activeTabId, {
+//         action: "stopDevtoolsCapture",
+//         recordDevTools: false,
+//       });
+//     }
+
+//     activeTabId = null;
+//     isRecording = false;
+//     store.dispatch(clearDevtools());
+//   } catch (error) {
+//     console.error("Failed to stop Devtools capture", error);
+//   }
+// }
+
+// function handleBeforeRequest(requestDetails) {
+//   if (!isRecording || requestDetails.tabId !== activeTabId) return;
+//   processRequestDetails([], requestDetails);
+// }
+
+// function handleBeforeSendHeaders(requestDetails) {
+//   if (!isRecording || requestDetails.tabId !== activeTabId) return;
+//   updateRequestHeaders([], requestDetails);
+// }
+
+// function handleCompleted(responseDetails) {
+//   if (!isRecording || responseDetails.tabId !== activeTabId) return;
+//   processResponseDetails([], responseDetails);
+// }
+
+// // Track active tab changes
+// chrome.tabs.onActivated.addListener((activeInfo) => {
+//   if (isRecording && activeInfo.tabId !== activeTabId) {
+//     stopDevtoolsCapture();
+//     startDevtoolsCapture(activeInfo.tabId);
+//   }
+// });

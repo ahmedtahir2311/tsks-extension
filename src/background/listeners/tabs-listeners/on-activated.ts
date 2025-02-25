@@ -35,6 +35,7 @@ export default async function (tab) {
 
         !store.getState().recording.isPaused &&
           startDevtoolsCapture(activeTab.id);
+        // startDevtoolsCapture(activeTab.id, store.getState().recording);
 
         userActions(
           {
