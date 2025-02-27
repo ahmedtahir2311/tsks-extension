@@ -62,11 +62,7 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
   }
 }
 
-let listenersRegistered = false;
-
 export const captureNetworkRequests = () => {
-  if (listenersRegistered) return;
-  listenersRegistered = true;
   const tabRequests = {};
   // References to the listeners
   const listeners = {
