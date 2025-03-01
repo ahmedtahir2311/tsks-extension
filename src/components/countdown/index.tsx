@@ -56,9 +56,7 @@ const CountDown = () => {
       }
     </div>
   ) : (
-    <div
-      className={type === "video" ? "overlay-recorder" : "overlay-screenTimer"}
-    >
+    <div className={"overlay-recorder"}>
       {type === "video" && (
         <div className={"text-container"}>
           <span>Recording will be started in </span>
@@ -69,7 +67,6 @@ const CountDown = () => {
           <div className={"pulse"}></div>
         </div>
         <div className={"timer"}>
-          abc
           <span className={"seconds"}>{countDown}</span>
         </div>
       </div>
