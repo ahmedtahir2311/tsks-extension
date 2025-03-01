@@ -1,11 +1,9 @@
-import { json } from "react-router-dom";
 import { API_BASE_URL } from "../../../constants/secrets";
-import { clearDevtools, discardRecording } from "../../../store/actions";
+import { discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
 import { getLocation, getTimestampInSeconds } from "../../helper-functions";
 import { clearSelectionDevtools, getSelectiveDevtools } from "../devtools";
-
 export const createCheck = async (request, sender) => {
   try {
     const defaultstorage = await localStorage.get("defaultStorage");

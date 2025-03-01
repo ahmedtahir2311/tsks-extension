@@ -29,6 +29,7 @@ import {
   DELETE_TABS_EVENTS,
   REMOVE_SPECIFIC_TAB_DEVTOOLS,
   RECORDING_TABS_IDS,
+  UPDATE_EXTENSION_DIMENSION,
 } from "./actions";
 
 const initialState = {
@@ -52,6 +53,7 @@ const initialState = {
     trimStart: 0,
     trimEnd: 100,
   },
+  dimensions: {},
 
   // added to store Delay and Type
   delay: {
@@ -101,6 +103,11 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         extensionState: action.payload,
+      };
+    case UPDATE_EXTENSION_DIMENSION:
+      return {
+        ...state,
+        dimensions: action.payload,
       };
 
     case SET_INITIATOR_TAB_ID:

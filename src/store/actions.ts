@@ -13,6 +13,7 @@ export const TOGGLE_RECORDING = "TOGGLE_RECORDING";
 export const TOGGLE_MIC = "TOGGLE_MIC";
 export const FINISH_RECORDING = "FINISH_RECORDING";
 export const UPDATE_EXTENSION_STATE = "UPDATE_EXTENSION_STATE";
+export const UPDATE_EXTENSION_DIMENSION = "UPDATE_EXTENSION_DIMENSION";
 export const CAPTURE_SCREENSHOT = "CAPTURE_SCREENSHOT";
 export const UPDATE_IMAGE = "UPDATE_IMAGE";
 export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
@@ -105,6 +106,12 @@ export const setTrimValues = ({ start, end, duration }) => {
   };
 };
 
+export const updateExtensionDimension = (state) => {
+  return {
+    type: UPDATE_EXTENSION_DIMENSION,
+    payload: state,
+  };
+};
 export const updateExtensionState = (state) => {
   return {
     type: UPDATE_EXTENSION_STATE,

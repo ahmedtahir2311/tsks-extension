@@ -69,6 +69,7 @@ const CountDown = () => {
           <div className={"pulse"}></div>
         </div>
         <div className={"timer"}>
+          abc
           <span className={"seconds"}>{countDown}</span>
         </div>
       </div>

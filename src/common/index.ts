@@ -45,6 +45,10 @@ const getCountDownType = async () => {
   const resp = await query.get("getCountDownType");
   return resp;
 };
+const getDimensions = async () => {
+  const resp = await query.get("getDimensions");
+  return resp;
+};
 const getInitialSeconds = async () => {
   const resp = await query.get("getInitialSeconds");
   return (resp as any)?.data;
@@ -158,4 +162,5 @@ export {
   getDeviceInfo,
   getInitialSeconds,
   getInitialExtensionState,
+  getDimensions,
 };
