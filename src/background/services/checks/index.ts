@@ -58,6 +58,14 @@ export const createCheck = async (request, sender) => {
       devtools,
     };
 
+    const endStartDiff =
+      (states?.recording?.endTime - states?.recording?.startTime) / 1000;
+    const trimmedVideoStartTime = states?.recording?.trimStart || 0;
+    const trimmedVideoEndTime =
+      states?.recording?.trimEnd || endStartDiff || 100;
+    const trimmedTimeDiff = trimmedVideoEndTime - trimmedVideoStartTime;
+    const duration = states?.recording?.duration || trimmedTimeDiff; // Both Duration and trimmedTimeDiff will always be equal
+
     if (
       states.captured.type === "currentTab" ||
       states.captured.type === "fullScreen" ||
@@ -77,11 +85,12 @@ export const createCheck = async (request, sender) => {
         100;
     }
 
-    const totalDuration = Math.floor(
-      (states?.recording?.endTime - states?.recording?.startTime) / 1000
-    );
-    const durationCalculated = Math.floor(states?.recording?.duration);
-
+    // const totalDuration = Math.floor(
+    //   (states?.recording?.endTime - states?.recording?.startTime) / 1000
+    // );
+    const durationCalculated = Math.floor(duration);
+    const fullDuration = Math.floor(states?.recording?.fullDuration)
+    const totalDuration = fullDuration
     if (states.captured.type === "instantReplay") {
       delete body.recStartTime;
       delete body.recEndTime;

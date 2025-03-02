@@ -30,6 +30,7 @@ import {
   REMOVE_SPECIFIC_TAB_DEVTOOLS,
   RECORDING_TABS_IDS,
   UPDATE_EXTENSION_DIMENSION,
+  SET_DURATION
 } from "./actions";
 
 const initialState = {
@@ -52,6 +53,7 @@ const initialState = {
     endTime: null,
     trimStart: 0,
     trimEnd: 100,
+    fullDuration: 100,
   },
   dimensions: {},
 
@@ -254,6 +256,14 @@ function appReducer(state = initialState, action) {
           ...state.recording,
           startTime: action.payload.startTime,
           endTime: action.payload.endTime,
+        },
+      };
+    case SET_DURATION:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          fullDuration: action.payload.duration
         },
       };
 

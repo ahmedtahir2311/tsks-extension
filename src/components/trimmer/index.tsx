@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import useTrimHandles from "./use-trim-handle";
+import { reduxStore } from "../../utils/redux-store.util";
 
 const Trimmer = ({
   duration,
@@ -21,7 +22,10 @@ const Trimmer = ({
   }, [trim]);
 
   useEffect(() => {
-    duration && onTrimUpdate(duration);
+    if (duration) {
+      onTrimUpdate(duration);
+      reduxStore.dispatch({ type: "setDuration", payload: { duration } });
+    }
   }, [duration]);
 
   // Update playhead position based on video currentTime
