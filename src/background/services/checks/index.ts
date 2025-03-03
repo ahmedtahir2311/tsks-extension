@@ -4,6 +4,19 @@ import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
 import { getLocation, getTimestampInSeconds } from "../../helper-functions";
 import { clearSelectionDevtools, getSelectiveDevtools } from "../devtools";
+
+const defaultStorages = {
+  GOOGLE_DRIVE: "Google Drive",
+  S3: "S3",
+};
+const captureTypes = {
+  CURRENT_TAB: "currentTab",
+  FULL_SCREEN: "fullScreen",
+  INSTANT_REPLAY: "instantReplay",
+  VISIBLE_SCREENSHOT: "visibleScreenshot",
+  SELECTED_AREA_SCREENSHOT: "selectedAreaScreenshot",
+  FULL_PAGE_SCREENSHOT: "fullPageScreenshot",
+}
 // export const createCheck = async (request, sender) => {
 //   try {
 //     const defaultstorage = await localStorage.get("defaultStorage");
@@ -461,15 +474,15 @@ export const createCheck = async (request, sender) => {
     // });
     // const responseData = await res.json();
 
-    let responseData = null;
+    let res = null;
 
     if (states.captured.type === "instantReplay") {
-      responseData = await createInstantReplay(states, body, headers);
+      res = await createInstantReplayBody(states, body, headers);
     } else if (
       states.captured.type === "currentTab" ||
       states.captured.type === "fullScreen"
     ) {
-      responseData = await createRecordingCheck(
+      res = await createRecordingCheckBody(
         states,
         body,
         headers,
@@ -481,8 +494,9 @@ export const createCheck = async (request, sender) => {
       states.captured.type === "selectedAreaScreenshot" ||
       states.captured.type === "fullPageScreenshot"
     ) {
-      responseData = await createScreenshotCheck(body, headers);
+      res = await createScreenshotCheckBody(body, headers);
     }
+    const responseData = await res.json();
 
     //if no trimming and default storage is S3
     if (
@@ -495,119 +509,114 @@ export const createCheck = async (request, sender) => {
       delete body.source;
       delete body.devtools;
 
+      // Covered
       //processing the devtools
-      const devtoolsData = Object.entries(devtools).reduce(
-        (acc, [tabId, data]: any) => {
-          acc[tabId] = {
-            networks: data?.networks?.map((network) => ({
-              ...network,
-              second: getTimestampInSeconds(
-                network.createdAt,
-                states.recording.startTime,
-                states.recording.endTime,
-                states.recording.pauseTimes,
-                states.recording.resumeTimes,
-                states.recording.trimStart || 0,
-                states.recording.trimEnd ||
-                  (states.recording.endTime - states.recording.startTime) /
-                    1000 ||
-                  100, ////trim end time
-                states.recording.duration
-              ),
-            })),
-            actions: data?.actions?.map((action) => ({
-              ...action,
-              second: getTimestampInSeconds(
-                action.createdAt,
-                states.recording.startTime,
-                states.recording.endTime,
-                states.recording.pauseTimes,
-                states.recording.resumeTimes,
-                states.recording.trimStart || 0,
-                states.recording.trimEnd ||
-                  (states.recording.endTime - states.recording.startTime) /
-                    1000 ||
-                  100, ////trim end time
-                states.recording.duration
-              ),
-            })),
-            consoles: data?.consoles?.map((console) => ({
-              ...console,
-              second: getTimestampInSeconds(
-                console.createdAt,
-                states.recording.startTime,
-                states.recording.endTime,
-                states.recording.pauseTimes,
-                states.recording.resumeTimes,
-                states.recording.trimStart || 0,
-                states.recording.trimEnd ||
-                  (states.recording.endTime - states.recording.startTime) /
-                    1000 ||
-                  100, ////trim end time
-                states.recording.duration
-              ),
-            })),
-            tabInfo: data?.tabInfo?.map((tab) => ({
-              ...tab,
-            })),
-          };
+      // const devtoolsData = Object.entries(devtools).reduce(
+      //   (acc, [tabId, data]: any) => {
+      //     acc[tabId] = {
+      //       networks: data?.networks?.map((network) => ({
+      //         ...network,
+      //         second: getTimestampInSeconds(
+      //           network.createdAt,
+      //           states.recording.startTime,
+      //           states.recording.endTime,
+      //           states.recording.pauseTimes,
+      //           states.recording.resumeTimes,
+      //           states.recording.trimStart || 0,
+      //           states.recording.trimEnd ||
+      //             (states.recording.endTime - states.recording.startTime) /
+      //               1000 ||
+      //             100, ////trim end time
+      //           states.recording.duration
+      //         ),
+      //       })),
+      //       actions: data?.actions?.map((action) => ({
+      //         ...action,
+      //         second: getTimestampInSeconds(
+      //           action.createdAt,
+      //           states.recording.startTime,
+      //           states.recording.endTime,
+      //           states.recording.pauseTimes,
+      //           states.recording.resumeTimes,
+      //           states.recording.trimStart || 0,
+      //           states.recording.trimEnd ||
+      //             (states.recording.endTime - states.recording.startTime) /
+      //               1000 ||
+      //             100, ////trim end time
+      //           states.recording.duration
+      //         ),
+      //       })),
+      //       consoles: data?.consoles?.map((console) => ({
+      //         ...console,
+      //         second: getTimestampInSeconds(
+      //           console.createdAt,
+      //           states.recording.startTime,
+      //           states.recording.endTime,
+      //           states.recording.pauseTimes,
+      //           states.recording.resumeTimes,
+      //           states.recording.trimStart || 0,
+      //           states.recording.trimEnd ||
+      //             (states.recording.endTime - states.recording.startTime) /
+      //               1000 ||
+      //             100, ////trim end time
+      //           states.recording.duration
+      //         ),
+      //       })),
+      //       tabInfo: data?.tabInfo?.map((tab) => ({
+      //         ...tab,
+      //       })),
+      //     };
 
-          return acc;
-        },
-        {}
-      );
+      //     return acc;
+      //   },
+      //   {}
+      // );
 
-      //converting json string to a file
-      const devtoolsJson = JSON.stringify(devtoolsData);
-      const blob = new Blob([devtoolsJson], { type: "application/json" });
-      const jsonFile = new File([blob], "devtools.json", {
-        type: "application/json",
+      // //converting json string to a file
+      // const devtoolsJson = JSON.stringify(devtoolsData);
+      // const blob = new Blob([devtoolsJson], { type: "application/json" });
+      // const jsonFile = new File([blob], "devtools.json", {
+      //   type: "application/json",
+      // });
+
+      // //converting SOURCE json string to a file  in case of instant reply
+      // const blobIR = new Blob([states?.captured?.source], {
+      //   type: "application/json",
+      // });
+      // const jsonFileIR = new File([blobIR], "devtools.json", {
+      //   type: "application/json",
+      // });
+
+      // const devResponse = await fetch(`${responseData?.devtoolsSignedUrl}`, {
+      //   method: "PUT",
+      //   body: jsonFile,
+      // });
+
+      const { devResponse, sourceResponse, thumbnailResponse } = await devtoolsToData({
+        states,
+        devtools,
+        responseData,
       });
 
-      //converting SOURCE json string to a file  in case of instant reply
-      const blobIR = new Blob([states?.captured?.source], {
-        type: "application/json",
-      });
-      const jsonFileIR = new File([blobIR], "devtools.json", {
-        type: "application/json",
-      });
+      // covered
+      // let binaryData;
 
-      const devResponse = await fetch(`${responseData?.devtoolsSignedUrl}`, {
-        method: "PUT",
-        body: jsonFile,
-      });
+      // if (states.captured.type !== "instantReplay") {
+      //   binaryData = decodeBase64Uri(states.captured.source);
+      // }
+      // const sourceSignedUrlHeaders =
+      //   states.captured.type === "instantReplay"
+      //     ? {}
+      //     : {
+      //         "Content-Type": "video/mp4",
+      //       };
 
-      let binaryData;
-
-      if (states.captured.type !== "instantReplay") {
-        binaryData = decodeBase64Uri(states.captured.source);
-      }
-      const sourceSignedUrlHeaders =
-        states.captured.type === "instantReplay"
-          ? {}
-          : {
-              "Content-Type": "video/mp4",
-            };
-
-      const sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
-        headers: sourceSignedUrlHeaders,
-        method: "PUT",
-        body:
-          states.captured.type === "instantReplay" ? jsonFileIR : binaryData,
-      });
-
-      const base64ImageData = decodeBase64Uri(states.captured.preview);
-
-      const thumbnailResponse = await fetch(
-        `${responseData?.thumbnailSignedUrl}`,
-        {
-          method: "PUT",
-          body: base64ImageData,
-          headers: {
-            "Content-Type": "image/png",
-          },
-        }
-      );
+      // const sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
+      //   headers: sourceSignedUrlHeaders,
+      //   method: "PUT",
+      //   body:
+      //     states.captured.type === "instantReplay" ? jsonFileIR : binaryData,
+      // });
 
       let updateBody: any = {
         source: responseData?.sourceSignedUrl?.split("?")[0],
@@ -687,14 +696,16 @@ export const createCheck = async (request, sender) => {
   }
 };
 
-const createRecordingCheck = async (
+const createRecordingCheckBody = async (
   states,
   sharedBody,
   headers,
   defaultstorage,
   allowTrimming
 ) => {
+  const { source, ...rest } = sharedBody;
   const body = {
+    // ...rest,
     ...sharedBody,
   };
 
@@ -711,7 +722,16 @@ const createRecordingCheck = async (
     (states.recording.endTime - states.recording.startTime) / 1000 ||
     100;
 
-  if (defaultstorage === "Google Drive" && !allowTrimming) {
+  if (allowTrimming) {
+    delete body.source;
+    delete body.devtools;
+  }
+  if (!allowTrimming && defaultstorage === defaultStorages.S3) {
+    delete body.source;
+    delete body.devtools;
+  }
+
+  if (!allowTrimming && defaultstorage === defaultStorages.GOOGLE_DRIVE) {
     body.recordingPreview = states.captured.preview;
   }
 
@@ -722,10 +742,10 @@ const createRecordingCheck = async (
     body: JSON.stringify(body),
     headers: headers,
   });
-  const responseData = await res.json();
+  return res;
 };
 
-const createInstantReplay = async (states, body, headers) => {
+const createInstantReplayBody = async (states, body, headers) => {
   if (states.captured.type === "instantReplay") {
     body.duration =
       states.recording.duration ||
@@ -756,9 +776,9 @@ const createInstantReplay = async (states, body, headers) => {
     body: JSON.stringify(body),
     headers: headers,
   });
-  const responseData = await res.json();
+  return res;
 };
-const createScreenshotCheck = async (body, headers) => {
+const createScreenshotCheckBody = async (body, headers) => {
   const apiUrl = "create-screenshot-check";
 
   const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
@@ -766,7 +786,119 @@ const createScreenshotCheck = async (body, headers) => {
     body: JSON.stringify(body),
     headers: headers,
   });
-  const responseData = await res.json();
+  return res;
+};
+
+const devtoolsToData = async ({ devtools, states, responseData }) => {
+  //  processing the devtools
+  const devtoolsData = Object.entries(devtools).reduce(
+    (acc, [tabId, data]: any) => {
+      acc[tabId] = {
+        networks: data?.networks?.map((network) => ({
+          ...network,
+          second: getTimestampInSeconds(
+            network.createdAt,
+            states.recording.startTime,
+            states.recording.endTime,
+            states.recording.pauseTimes,
+            states.recording.resumeTimes,
+            states.recording.trimStart || 0,
+            states.recording.trimEnd ||
+              (states.recording.endTime - states.recording.startTime) / 1000 ||
+              100, ////trim end time
+            states.recording.duration
+          ),
+        })),
+        actions: data?.actions?.map((action) => ({
+          ...action,
+          second: getTimestampInSeconds(
+            action.createdAt,
+            states.recording.startTime,
+            states.recording.endTime,
+            states.recording.pauseTimes,
+            states.recording.resumeTimes,
+            states.recording.trimStart || 0,
+            states.recording.trimEnd ||
+              (states.recording.endTime - states.recording.startTime) / 1000 ||
+              100, ////trim end time
+            states.recording.duration
+          ),
+        })),
+        consoles: data?.consoles?.map((console) => ({
+          ...console,
+          second: getTimestampInSeconds(
+            console.createdAt,
+            states.recording.startTime,
+            states.recording.endTime,
+            states.recording.pauseTimes,
+            states.recording.resumeTimes,
+            states.recording.trimStart || 0,
+            states.recording.trimEnd ||
+              (states.recording.endTime - states.recording.startTime) / 1000 ||
+              100, ////trim end time
+            states.recording.duration
+          ),
+        })),
+        tabInfo: data?.tabInfo?.map((tab) => ({
+          ...tab,
+        })),
+      };
+
+      return acc;
+    },
+    {}
+  );
+  //converting json string to a file
+  const devtoolsJson = JSON.stringify(devtoolsData);
+  const blob = new Blob([devtoolsJson], { type: "application/json" });
+  const jsonFile = new File([blob], "devtools.json", {
+    type: "application/json",
+  });
+
+  //converting SOURCE json string to a file  in case of instant reply
+  const blobIR = new Blob([states?.captured?.source], {
+    type: "application/json",
+  });
+  const jsonFileIR = new File([blobIR], "devtools.json", {
+    type: "application/json",
+  });
+
+  const devResponse = await fetch(`${responseData?.devtoolsSignedUrl}`, {
+    method: "PUT",
+    body: jsonFile,
+  });
+
+  let sourceResponse;
+  if (states.captured.type === "instantReplay") {
+    sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
+      headers: {},
+      method: "PUT",
+      body: jsonFileIR,
+    });
+  }
+  if (states.captured.type !== "instantReplay") {
+    const binaryData = decodeBase64Uri(states.captured.source);
+
+    sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
+      headers: {
+        "Content-Type": "video/mp4",
+      },
+      method: "PUT",
+      body: binaryData,
+    });
+  }
+
+  const base64ImageData = decodeBase64Uri(states.captured.preview);
+
+  const thumbnailResponse = await fetch(`${responseData?.thumbnailSignedUrl}`, {
+    method: "PUT",
+    body: base64ImageData,
+    headers: {
+      "Content-Type": "image/png",
+    },
+  });
+
+  return { devResponse, sourceResponse, thumbnailResponse };
 };
 
 function decodeBase64Uri(base64Uri) {
