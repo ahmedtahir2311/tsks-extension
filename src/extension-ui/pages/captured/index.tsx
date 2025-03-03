@@ -9,6 +9,7 @@ import DelIcon from "../../../assets/icons/del";
 import style from "./captured.module.scss";
 
 const CapturedUI = () => {
+  console.log('CapturedUI: ', CapturedUI);
   const { captureType, captured, discardCapture, handleSubmit, isSubmitting } =
     useCaptured();
 

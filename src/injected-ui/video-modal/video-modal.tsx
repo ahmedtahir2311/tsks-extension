@@ -1,3 +1,4 @@
+// Not used in the extension
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -11,6 +12,7 @@ import { reduxStore } from "../../utils/redux-store.util";
 import { getGeneralInfo } from "../../utils/device-info";
 
 function VideoUI(props) {
+  console.log('VideoUI: ', VideoUI);
   const videoRef = useRef(null);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);

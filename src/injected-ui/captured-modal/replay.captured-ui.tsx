@@ -9,6 +9,7 @@ import Trimmer from "../../components/trimmer";
 import { reduxStore } from "../../utils/redux-store.util";
 
 function VideoUI({ events }) {
+  console.log('src/injected-ui/captured-modal/captured.tsx: VideoUI: ');
   const playerRef = useRef(null);
   const rrwebPlayerInstance = useRef(null); // Holds the rrweb player instance
 
