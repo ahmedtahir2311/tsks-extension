@@ -443,31 +443,45 @@ export const createCheck = async (request, sender) => {
     //   body.recordingPreview = states.captured.preview;
     // }
 
+    // Covered
     // visibleScreenshot
-    const apiUrl =
+    // const apiUrl =
+    //   states.captured.type === "visibleScreenshot" ||
+    //   states.captured.type === "selectedAreaScreenshot" ||
+    //   states.captured.type === "fullPageScreenshot"
+    //     ? "create-screenshot-check"
+    //     : states.captured.type === "instantReplay"
+    //     ? "create-replay-check"
+    //     : "create-recording-check";
+
+    // const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
+    //   method: "POST",
+    //   body: JSON.stringify(body),
+    //   headers: headers,
+    // });
+    // const responseData = await res.json();
+
+    let responseData = null;
+
+    if (states.captured.type === "instantReplay") {
+      responseData = await createInstantReplay(states, body, headers);
+    } else if (
+      states.captured.type === "currentTab" ||
+      states.captured.type === "fullScreen"
+    ) {
+      responseData = await createRecordingCheck(
+        states,
+        body,
+        headers,
+        defaultstorage,
+        allowTrimming
+      );
+    } else if (
       states.captured.type === "visibleScreenshot" ||
       states.captured.type === "selectedAreaScreenshot" ||
       states.captured.type === "fullPageScreenshot"
-        ? "create-screenshot-check"
-        : states.captured.type === "instantReplay"
-        ? "create-replay-check"
-        : "create-recording-check";
-
-    const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
-      method: "POST",
-      body: JSON.stringify(body),
-      headers: headers,
-    });
-    const responseData = await res.json();
-
-    if(states.captured.type === "instantReplay") {
-      createInstantReplay(states, body, headers);
-
-    } else if(states.captured.type === "currentTab" || states.captured.type === "fullScreen") {
-      createRecordingCheck(states, body, headers, defaultstorage, allowTrimming);
-      
-    } else if(states.captured.type === "visibleScreenshot" || states.captured.type === "selectedAreaScreenshot" || states.captured.type === "fullPageScreenshot") {
-
+    ) {
+      responseData = await createScreenshotCheck(body, headers);
     }
 
     //if no trimming and default storage is S3
@@ -475,7 +489,7 @@ export const createCheck = async (request, sender) => {
       ((states.captured.type === "currentTab" ||
         states.captured.type === "fullScreen") &&
         defaultstorage === "S3" &&
-        totalDuration === durationCalculated) ||
+        !allowTrimming) ||
       (defaultstorage === "S3" && states.captured.type === "instantReplay")
     ) {
       delete body.source;
@@ -622,7 +636,7 @@ export const createCheck = async (request, sender) => {
       (states.captured.type === "currentTab" ||
         states.captured.type === "fullScreen") &&
       defaultstorage === "S3" &&
-      totalDuration !== durationCalculated
+      allowTrimming
     ) {
       const requestBody = JSON.stringify({
         ...body,
@@ -683,23 +697,19 @@ const createRecordingCheck = async (
   const body = {
     ...sharedBody,
   };
-  if (
-    states.captured.type === "currentTab" ||
-    states.captured.type === "fullScreen"
-  ) {
-    body.duration =
-      states.recording.duration ||
-      (states.recording.endTime - states.recording.startTime) / 1000; // Note: it can not be calculated in background.js as we do not have initial seconds
-    body.recStartTime = states.recording.startTime;
-    body.recEndTime = states.recording.endTime;
-    body.pauseTimes = states.recording.pauseTimes;
-    body.resumeTimes = states.recording.resumeTimes;
-    body.startTime = states.recording.trimStart || 0;
-    body.endTime =
-      states.recording.trimEnd ||
-      (states.recording.endTime - states.recording.startTime) / 1000 ||
-      100;
-  }
+
+  body.duration =
+    states.recording.duration ||
+    (states.recording.endTime - states.recording.startTime) / 1000; // Note: it can not be calculated in background.js as we do not have initial seconds
+  body.recStartTime = states.recording.startTime;
+  body.recEndTime = states.recording.endTime;
+  body.pauseTimes = states.recording.pauseTimes;
+  body.resumeTimes = states.recording.resumeTimes;
+  body.startTime = states.recording.trimStart || 0;
+  body.endTime =
+    states.recording.trimEnd ||
+    (states.recording.endTime - states.recording.startTime) / 1000 ||
+    100;
 
   if (defaultstorage === "Google Drive" && !allowTrimming) {
     body.recordingPreview = states.captured.preview;
@@ -748,8 +758,7 @@ const createInstantReplay = async (states, body, headers) => {
   });
   const responseData = await res.json();
 };
-const createScreenshotCheck = async (states, body, headers) => {
-
+const createScreenshotCheck = async (body, headers) => {
   const apiUrl = "create-screenshot-check";
 
   const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
