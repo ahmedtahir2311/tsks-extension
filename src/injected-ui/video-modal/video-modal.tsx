@@ -12,7 +12,6 @@ import { reduxStore } from "../../utils/redux-store.util";
 import { getGeneralInfo } from "../../utils/device-info";
 
 function VideoUI(props) {
-  console.log('VideoUI: ', VideoUI);
   const videoRef = useRef(null);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);

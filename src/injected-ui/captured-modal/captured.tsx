@@ -6,7 +6,6 @@ import CapturedScreenshot from "./screenshot.captured-ui";
 import useCaptured from "../../hooks/use-captured";
 
 function CapturedModal(props) {
-  console.log('CapturedModal: ', CapturedModal);
   const {
     captureType,
     captured,
