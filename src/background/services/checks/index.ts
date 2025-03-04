@@ -1,8 +1,7 @@
-import { API_BASE_URL } from "../../../constants/secrets";
 import { discardRecording } from "../../../store/actions";
 import store from "../../../store/store";
 import localStorage from "../../../utils/localstorage";
-import { getLocation, getTimestampInSeconds } from "../../helper-functions";
+import { getLocation } from "../../helper-functions";
 import { clearSelectionDevtools, getSelectiveDevtools } from "../devtools";
 import {
   captureTypes,
