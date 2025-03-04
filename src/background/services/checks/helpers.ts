@@ -21,19 +21,19 @@ export const createRecordingCheckBody = async ({
   defaultstorage,
   allowTrimming,
 }) => {
+  const { recording } = states;
   const parsedBody = {
     ...body,
     duration:
-      states.recording.duration ||
-      (states.recording.endTime - states.recording.startTime) / 1000, // Note: it can not be calculated in background.js as we do not have initial seconds
-    recStartTime: states.recording.startTime,
-    recEndTime: states.recording.endTime,
-    pauseTimes: states.recording.pauseTimes,
-    resumeTimes: states.recording.resumeTimes,
-    startTime: states.recording.trimStart || 0,
+      recording.duration || (recording.endTime - recording.startTime) / 1000, // Note: it can not be calculated in background.js as we do not have initial seconds
+    recStartTime: recording.startTime,
+    recEndTime: recording.endTime,
+    pauseTimes: recording.pauseTimes,
+    resumeTimes: recording.resumeTimes,
+    startTime: recording.trimStart || 0,
     endTime:
-      states.recording.trimEnd ||
-      (states.recording.endTime - states.recording.startTime) / 1000 ||
+      recording.trimEnd ||
+      (recording.endTime - recording.startTime) / 1000 ||
       100,
   };
 
@@ -66,22 +66,23 @@ export const createInstantReplayBody = async ({
   const trimEnd =
     body.endTime * 1000 === body.duration ? 0 : body.endTime * 1000;
 
+  const { recording, captured } = states;
+
   const parsedBody = {
     ...body,
     duration:
-      states.recording.duration ||
-      (states.recording.endTime - states.recording.startTime) / 1000, // Note: it can not be calculated in background.js as we do not have initial seconds
-    pauseTimes: states.recording.pauseTimes,
-    resumeTimes: states.recording.resumeTimes,
-    startTime: states.recording.trimStart || 0,
+      recording.duration || (recording.endTime - recording.startTime) / 1000, // Note: it can not be calculated in background.js as we do not have initial seconds
+    pauseTimes: recording.pauseTimes,
+    resumeTimes: recording.resumeTimes,
+    startTime: recording.trimStart || 0,
     endTime:
-      states.recording.trimEnd ||
-      (states.recording.endTime - states.recording.startTime) / 1000 ||
+      recording.trimEnd ||
+      (recording.endTime - recording.startTime) / 1000 ||
       100,
 
-    recStartTime: states.recording.startTime + trimStart,
-    recEndTime: states.recording.endTime + trimEnd,
-    replayPreview: states.captured.preview,
+    recStartTime: recording.startTime + trimStart,
+    recEndTime: recording.endTime + trimEnd,
+    replayPreview: captured.preview,
   };
 
   const apiUrl = "create-replay-check";
@@ -115,6 +116,7 @@ export const handleS3Calls = async ({
   responseData,
   headers,
 }) => {
+  const { recording, captured } = states;
   //  processing the devtools
   const devtoolsData = Object.entries(devtools).reduce(
     (acc, [tabId, data]: any) => {
@@ -123,45 +125,45 @@ export const handleS3Calls = async ({
           ...network,
           second: getTimestampInSeconds(
             network.createdAt,
-            states.recording.startTime,
-            states.recording.endTime,
-            states.recording.pauseTimes,
-            states.recording.resumeTimes,
-            states.recording.trimStart || 0,
-            states.recording.trimEnd ||
-              (states.recording.endTime - states.recording.startTime) / 1000 ||
+            recording.startTime,
+            recording.endTime,
+            recording.pauseTimes,
+            recording.resumeTimes,
+            recording.trimStart || 0,
+            recording.trimEnd ||
+              (recording.endTime - recording.startTime) / 1000 ||
               100, ////trim end time
-            states.recording.duration
+            recording.duration
           ),
         })),
         actions: data?.actions?.map((action) => ({
           ...action,
           second: getTimestampInSeconds(
             action.createdAt,
-            states.recording.startTime,
-            states.recording.endTime,
-            states.recording.pauseTimes,
-            states.recording.resumeTimes,
-            states.recording.trimStart || 0,
-            states.recording.trimEnd ||
-              (states.recording.endTime - states.recording.startTime) / 1000 ||
+            recording.startTime,
+            recording.endTime,
+            recording.pauseTimes,
+            recording.resumeTimes,
+            recording.trimStart || 0,
+            recording.trimEnd ||
+              (recording.endTime - recording.startTime) / 1000 ||
               100, ////trim end time
-            states.recording.duration
+            recording.duration
           ),
         })),
         consoles: data?.consoles?.map((console) => ({
           ...console,
           second: getTimestampInSeconds(
             console.createdAt,
-            states.recording.startTime,
-            states.recording.endTime,
-            states.recording.pauseTimes,
-            states.recording.resumeTimes,
-            states.recording.trimStart || 0,
-            states.recording.trimEnd ||
-              (states.recording.endTime - states.recording.startTime) / 1000 ||
+            recording.startTime,
+            recording.endTime,
+            recording.pauseTimes,
+            recording.resumeTimes,
+            recording.trimStart || 0,
+            recording.trimEnd ||
+              (recording.endTime - recording.startTime) / 1000 ||
               100, ////trim end time
-            states.recording.duration
+            recording.duration
           ),
         })),
         tabInfo: data?.tabInfo?.map((tab) => ({
@@ -194,7 +196,7 @@ export const handleS3Calls = async ({
   });
 
   let sourceResponse = null;
-  if (states.captured.type === captureTypes.INSTANT_REPLAY) {
+  if (captured.type === captureTypes.INSTANT_REPLAY) {
     sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
       headers: {},
       method: "PUT",
@@ -202,8 +204,8 @@ export const handleS3Calls = async ({
     });
   }
 
-  if (states.captured.type !== captureTypes.INSTANT_REPLAY) {
-    const binaryData = decodeBase64Uri(states.captured.source);
+  if (captured.type !== captureTypes.INSTANT_REPLAY) {
+    const binaryData = decodeBase64Uri(captured.source);
 
     sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
       headers: {
@@ -214,7 +216,7 @@ export const handleS3Calls = async ({
     });
   }
 
-  const base64ImageData = decodeBase64Uri(states.captured.preview);
+  const base64ImageData = decodeBase64Uri(captured.preview);
 
   const thumbnailResponse = await fetch(`${responseData?.thumbnailSignedUrl}`, {
     method: "PUT",
@@ -254,7 +256,12 @@ export const handleS3Calls = async ({
   };
 };
 
-export const handleTrimCall = async ({body, AuthorizationToken, responseData, headers})=>{
+export const handleTrimCall = async ({
+  body,
+  AuthorizationToken,
+  responseData,
+  headers,
+}) => {
   const requestBody = JSON.stringify({
     ...body,
     jwtToken: AuthorizationToken,
@@ -269,7 +276,7 @@ export const handleTrimCall = async ({body, AuthorizationToken, responseData, he
       body: requestBody,
     }
   );
-}
+};
 
 function decodeBase64Uri(base64Uri) {
   const base64 = base64Uri.split(",")[1];

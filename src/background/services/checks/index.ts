@@ -24,7 +24,8 @@ export const createCheck = async (request, sender) => {
     const token = await localStorage.get("accessToken");
 
     const states: any = store.getState();
-    const generalInfo: any = states.captured.deviceInfo;
+    const { captured = {}, recording = {} } = states || {};
+    const generalInfo: any = captured.deviceInfo;
 
     const devtools = getSelectiveDevtools();
     const devToolsKeys = Object.keys(devtools);
@@ -38,14 +39,14 @@ export const createCheck = async (request, sender) => {
     }
 
     const endStartDiff =
-      (states?.recording?.endTime - states?.recording?.startTime) / 1000;
-    const trimmedVideoStartTime = states?.recording?.trimStart || 0;
+      (recording?.endTime - recording?.startTime) / 1000;
+    const trimmedVideoStartTime = recording?.trimStart || 0;
     const trimmedVideoEndTime =
-      states?.recording?.trimEnd || endStartDiff || 100;
+      recording?.trimEnd || endStartDiff || 100;
     const trimmedTimeDiff = trimmedVideoEndTime - trimmedVideoStartTime;
-    const duration = states?.recording?.duration || trimmedTimeDiff; // Both Duration and trimmedTimeDiff will always be equal
+    const duration = recording?.duration || trimmedTimeDiff; // Both Duration and trimmedTimeDiff will always be equal
     const durationCalculated = Math.floor(duration);
-    const totalDuration = Math.floor(states?.recording?.fullDuration);
+    const totalDuration = Math.floor(recording?.fullDuration);
 
     const allowTrimming = totalDuration !== durationCalculated;
 
@@ -68,13 +69,11 @@ export const createCheck = async (request, sender) => {
       networkSpeed: generalInfo?.networkSpeed,
       country: location,
       shouldCreatePublicLink: settings.linkType === "Public",
-      type: states?.captured?.type,
-      source: states?.captured?.source,
-      ...(states?.captured?.comment?.text
-        ? { comment: states?.captured?.comment?.text }
-        : {}),
-      ...(states?.captured?.comment?.files?.length > 0
-        ? { file: states?.captured?.comment?.files }
+      type: captured?.type,
+      source: captured?.source,
+      ...(captured?.comment?.text ? { comment: captured?.comment?.text } : {}),
+      ...(captured?.comment?.files?.length > 0
+        ? { file: captured?.comment?.files }
         : {}),
 
       devtools,
@@ -82,7 +81,7 @@ export const createCheck = async (request, sender) => {
 
     let res = null;
 
-    if (states.captured.type === captureTypes.INSTANT_REPLAY) {
+    if (captured?.type === captureTypes.INSTANT_REPLAY) {
       res = await createInstantReplayBody({
         states,
         body,
@@ -90,8 +89,8 @@ export const createCheck = async (request, sender) => {
         defaultstorage,
       });
     } else if (
-      states.captured.type === captureTypes.CURRENT_TAB ||
-      states.captured.type === captureTypes.FULL_SCREEN
+      captured?.type === captureTypes.CURRENT_TAB ||
+      captured?.type === captureTypes.FULL_SCREEN
     ) {
       res = await createRecordingCheckBody({
         states,
@@ -101,9 +100,9 @@ export const createCheck = async (request, sender) => {
         allowTrimming,
       });
     } else if (
-      states.captured.type === captureTypes.VISIBLE_SCREENSHOT ||
-      states.captured.type === captureTypes.SELECTED_AREA_SCREENSHOT ||
-      states.captured.type === captureTypes.FULL_PAGE_SCREENSHOT
+      captured?.type === captureTypes.VISIBLE_SCREENSHOT ||
+      captured?.type === captureTypes.SELECTED_AREA_SCREENSHOT ||
+      captured?.type === captureTypes.FULL_PAGE_SCREENSHOT
     ) {
       res = await createScreenshotCheckBody({ body, headers });
     }
@@ -113,7 +112,7 @@ export const createCheck = async (request, sender) => {
 
     // Case of default Storage is S3, Upload on S3
     if (defaultstorage === defaultStorages.S3) {
-      if (states.captured.type === captureTypes.INSTANT_REPLAY) {
+      if (captured?.type === captureTypes.INSTANT_REPLAY) {
         await handleS3Calls({
           states,
           devtools,
@@ -121,8 +120,8 @@ export const createCheck = async (request, sender) => {
           headers,
         });
       } else if (
-        states.captured.type === captureTypes.CURRENT_TAB ||
-        states.captured.type === captureTypes.FULL_SCREEN
+        captured?.type === captureTypes.CURRENT_TAB ||
+        captured?.type === captureTypes.FULL_SCREEN
       ) {
         // Upload on S3
         if (!allowTrimming) {
