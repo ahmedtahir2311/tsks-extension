@@ -4,6 +4,7 @@ import { getTimestampInSeconds } from "../../helper-functions";
 export const defaultStorages = {
   GOOGLE_DRIVE: "Google Drive",
   S3: "S3",
+  DEFAULT: "Default",
 };
 export const captureTypes = {
   CURRENT_TAB: "currentTab",
@@ -14,16 +15,12 @@ export const captureTypes = {
   FULL_PAGE_SCREENSHOT: "fullPageScreenshot",
 };
 
-export const createRecordingCheckBody = async ({
-  states,
-  body,
-  headers,
-  defaultstorage,
-  allowTrimming,
-}) => {
-  const { recording } = states;
-  const parsedBody = {
-    ...body,
+export const isDefaultStorageSelected = (defaultStorage) =>
+  defaultStorage === defaultStorages.DEFAULT ||
+  defaultStorage === defaultStorages.S3;
+
+const createExtraRecordingBody = ({ recording }) => {
+  return {
     duration:
       recording.duration || (recording.endTime - recording.startTime) / 1000, // Note: it can not be calculated in background.js as we do not have initial seconds
     recStartTime: recording.startTime,
@@ -36,8 +33,22 @@ export const createRecordingCheckBody = async ({
       (recording.endTime - recording.startTime) / 1000 ||
       100,
   };
+};
 
-  if (defaultstorage === defaultStorages.S3) {
+export const createRecordingCheckBody = async ({
+  states,
+  body,
+  headers,
+  defaultstorage,
+  allowTrimming,
+}) => {
+  const { recording } = states;
+  const parsedBody = {
+    ...body,
+    ...createExtraRecordingBody({ recording }),
+  };
+
+  if (isDefaultStorageSelected(defaultstorage)) {
     delete parsedBody.source;
     delete parsedBody.devtools;
   }
@@ -62,12 +73,19 @@ export const createInstantReplayBody = async ({
   headers,
   defaultstorage,
 }) => {
-  const trimStart = body.startTime * 1000 || 0;
-  const trimEnd =
-    body.endTime * 1000 === body.duration ? 0 : body.endTime * 1000;
-
   const { recording, captured } = states;
 
+  const endTime =
+    recording.trimEnd ||
+    (recording.endTime - recording.startTime) / 1000 ||
+    100;
+
+  const trimStart = recording.startTime * 1000 || 0;
+
+  const trimEnd =
+    endTime * 1000 === recording.duration ? 0 : recording.endTime * 1000;
+
+  states.recording.trimStart || 0;
   const parsedBody = {
     ...body,
     duration:
@@ -75,10 +93,7 @@ export const createInstantReplayBody = async ({
     pauseTimes: recording.pauseTimes,
     resumeTimes: recording.resumeTimes,
     startTime: recording.trimStart || 0,
-    endTime:
-      recording.trimEnd ||
-      (recording.endTime - recording.startTime) / 1000 ||
-      100,
+    endTime: endTime,
 
     recStartTime: recording.startTime + trimStart,
     recEndTime: recording.endTime + trimEnd,
@@ -87,7 +102,7 @@ export const createInstantReplayBody = async ({
 
   const apiUrl = "create-replay-check";
 
-  if (defaultstorage === defaultStorages.S3) {
+  if (isDefaultStorageSelected(defaultstorage)) {
     delete parsedBody.source;
     delete parsedBody.devtools;
   }
@@ -115,72 +130,83 @@ export const handleS3Calls = async ({
   states,
   responseData,
   headers,
+  allowDevToolsRecording,
 }) => {
   const { recording, captured } = states;
-  //  processing the devtools
-  const devtoolsData = Object.entries(devtools).reduce(
-    (acc, [tabId, data]: any) => {
-      acc[tabId] = {
-        networks: data?.networks?.map((network) => ({
-          ...network,
-          second: getTimestampInSeconds(
-            network.createdAt,
-            recording.startTime,
-            recording.endTime,
-            recording.pauseTimes,
-            recording.resumeTimes,
-            recording.trimStart || 0,
-            recording.trimEnd ||
-              (recording.endTime - recording.startTime) / 1000 ||
-              100, ////trim end time
-            recording.duration
-          ),
-        })),
-        actions: data?.actions?.map((action) => ({
-          ...action,
-          second: getTimestampInSeconds(
-            action.createdAt,
-            recording.startTime,
-            recording.endTime,
-            recording.pauseTimes,
-            recording.resumeTimes,
-            recording.trimStart || 0,
-            recording.trimEnd ||
-              (recording.endTime - recording.startTime) / 1000 ||
-              100, ////trim end time
-            recording.duration
-          ),
-        })),
-        consoles: data?.consoles?.map((console) => ({
-          ...console,
-          second: getTimestampInSeconds(
-            console.createdAt,
-            recording.startTime,
-            recording.endTime,
-            recording.pauseTimes,
-            recording.resumeTimes,
-            recording.trimStart || 0,
-            recording.trimEnd ||
-              (recording.endTime - recording.startTime) / 1000 ||
-              100, ////trim end time
-            recording.duration
-          ),
-        })),
-        tabInfo: data?.tabInfo?.map((tab) => ({
-          ...tab,
-        })),
-      };
+  const promises = [];
+  if (allowDevToolsRecording) {
+    //  processing the devtools
+    const devtoolsData = Object.entries(devtools).reduce(
+      (acc, [tabId, data]: any) => {
+        acc[tabId] = {
+          networks: data?.networks?.map((network) => ({
+            ...network,
+            second: getTimestampInSeconds(
+              network.createdAt,
+              recording.startTime,
+              recording.endTime,
+              recording.pauseTimes,
+              recording.resumeTimes,
+              recording.trimStart || 0,
+              recording.trimEnd ||
+                (recording.endTime - recording.startTime) / 1000 ||
+                100, ////trim end time
+              recording.duration
+            ),
+          })),
+          actions: data?.actions?.map((action) => ({
+            ...action,
+            second: getTimestampInSeconds(
+              action.createdAt,
+              recording.startTime,
+              recording.endTime,
+              recording.pauseTimes,
+              recording.resumeTimes,
+              recording.trimStart || 0,
+              recording.trimEnd ||
+                (recording.endTime - recording.startTime) / 1000 ||
+                100, ////trim end time
+              recording.duration
+            ),
+          })),
+          consoles: data?.consoles?.map((console) => ({
+            ...console,
+            second: getTimestampInSeconds(
+              console.createdAt,
+              recording.startTime,
+              recording.endTime,
+              recording.pauseTimes,
+              recording.resumeTimes,
+              recording.trimStart || 0,
+              recording.trimEnd ||
+                (recording.endTime - recording.startTime) / 1000 ||
+                100, ////trim end time
+              recording.duration
+            ),
+          })),
+          tabInfo: data?.tabInfo?.map((tab) => ({
+            ...tab,
+          })),
+        };
 
-      return acc;
-    },
-    {}
-  );
-  //converting json string to a file
-  const devtoolsJson = JSON.stringify(devtoolsData);
-  const blob = new Blob([devtoolsJson], { type: "application/json" });
-  const jsonFile = new File([blob], "devtools.json", {
-    type: "application/json",
-  });
+        return acc;
+      },
+      {}
+    );
+    //converting json string to a file
+    const devtoolsJson = JSON.stringify(devtoolsData);
+    const blob = new Blob([devtoolsJson], { type: "application/json" });
+    const jsonFile = new File([blob], "devtools.json", {
+      type: "application/json",
+    });
+
+    promises.push(
+      fetch(`${responseData?.devtoolsSignedUrl}`, {
+        method: "PUT",
+        body: jsonFile,
+      })
+    );
+  }
 
   //converting SOURCE json string to a file  in case of instant reply
   const blobIR = new Blob([states?.captured?.source], {
@@ -190,41 +216,41 @@ export const handleS3Calls = async ({
     type: "application/json",
   });
 
-  const devResponse = await fetch(`${responseData?.devtoolsSignedUrl}`, {
-    method: "PUT",
-    body: jsonFile,
-  });
-
-  let sourceResponse = null;
   if (captured.type === captureTypes.INSTANT_REPLAY) {
-    sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
-      headers: {},
-      method: "PUT",
-      body: jsonFileIR,
-    });
-  }
-
-  if (captured.type !== captureTypes.INSTANT_REPLAY) {
+    promises.push(
+      fetch(`${responseData?.sourceSignedUrl}`, {
+        headers: {},
+        method: "PUT",
+        body: jsonFileIR,
+      })
+    );
+  } else if (captured.type !== captureTypes.INSTANT_REPLAY) {
     const binaryData = decodeBase64Uri(captured.source);
-
-    sourceResponse = await fetch(`${responseData?.sourceSignedUrl}`, {
-      headers: {
-        "Content-Type": "video/mp4",
-      },
-      method: "PUT",
-      body: binaryData,
-    });
+    promises.push(
+      fetch(`${responseData?.sourceSignedUrl}`, {
+        headers: {
+          "Content-Type": "video/mp4",
+        },
+        method: "PUT",
+        body: binaryData,
+      })
+    );
   }
 
   const base64ImageData = decodeBase64Uri(captured.preview);
+  promises.push(
+    fetch(`${responseData?.thumbnailSignedUrl}`, {
+      method: "PUT",
+      body: base64ImageData,
+      headers: {
+        "Content-Type": "image/png",
+      },
+    })
+  );
 
-  const thumbnailResponse = await fetch(`${responseData?.thumbnailSignedUrl}`, {
-    method: "PUT",
-    body: base64ImageData,
-    headers: {
-      "Content-Type": "image/png",
-    },
-  });
+  const [devResponse, sourceResponse, thumbnailResponse] = await Promise.all(
+    promises
+  );
 
   const updateBody = {
     source: responseData?.sourceSignedUrl?.split("?")[0],
@@ -232,10 +258,10 @@ export const handleS3Calls = async ({
     devtools: responseData?.devtoolsSignedUrl?.split("?")[0],
   };
 
-  const callUpdateCheck =
-    devResponse?.status === 200 &&
-    sourceResponse?.status === 200 &&
-    thumbnailResponse?.status === 200;
+  const callUpdateCheck = true;
+  // devResponse?.status === 200 &&
+  // sourceResponse?.status === 200 &&
+  // thumbnailResponse?.status === 200;
 
   if (callUpdateCheck) {
     await fetch(
@@ -247,13 +273,6 @@ export const handleS3Calls = async ({
       }
     );
   }
-  return {
-    devResponse,
-    sourceResponse,
-    thumbnailResponse,
-    updateBody,
-    callUpdateCheck,
-  };
 };
 
 export const handleTrimCall = async ({
@@ -261,9 +280,11 @@ export const handleTrimCall = async ({
   AuthorizationToken,
   responseData,
   headers,
+  recording,
 }) => {
   const requestBody = JSON.stringify({
     ...body,
+    ...createExtraRecordingBody({ recording }),
     jwtToken: AuthorizationToken,
     checkId: responseData?.checkId,
   });

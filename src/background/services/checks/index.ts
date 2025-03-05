@@ -11,6 +11,7 @@ import {
   defaultStorages,
   handleS3Calls,
   handleTrimCall,
+  isDefaultStorageSelected,
 } from "./helpers";
 
 export const createCheck = async (request, sender) => {
@@ -19,15 +20,16 @@ export const createCheck = async (request, sender) => {
 
     // Get local storage data
     const defaultstorage = await localStorage.get("defaultStorage");
+
     const settings: any = (await localStorage.get("settings")) || {};
+
     const token = await localStorage.get("accessToken");
+
+    const { devtoolsRecording: allowDevToolsRecording } = settings;
 
     const states: any = store.getState();
     const { captured = {}, recording = {} } = states || {};
     const generalInfo: any = captured.deviceInfo;
-
-    const devtools = getSelectiveDevtools();
-    const devToolsKeys = Object.keys(devtools);
 
     const AuthorizationToken = token;
     const headers = {
@@ -37,28 +39,30 @@ export const createCheck = async (request, sender) => {
       headers["Authorization"] = AuthorizationToken;
     }
 
-    const endStartDiff =
-      (recording?.endTime - recording?.startTime) / 1000;
+    const endStartDiff = (recording?.endTime - recording?.startTime) / 1000;
     const trimmedVideoStartTime = recording?.trimStart || 0;
-    const trimmedVideoEndTime =
-      recording?.trimEnd || endStartDiff || 100;
+    const trimmedVideoEndTime = recording?.trimEnd || endStartDiff || 100;
     const trimmedTimeDiff = trimmedVideoEndTime - trimmedVideoStartTime;
     const duration = recording?.duration || trimmedTimeDiff; // Both Duration and trimmedTimeDiff will always be equal
     const durationCalculated = Math.floor(duration);
     const totalDuration = Math.floor(recording?.fullDuration);
 
     const allowTrimming = totalDuration !== durationCalculated;
-
-    devToolsKeys.forEach((key) => {
-      if (
-        !devtools[key].consoles.length &&
-        !devtools[key].tabInfo.length &&
-        !devtools[key].networks.length &&
-        !devtools[key].actions.length
-      ) {
-        delete devtools[key];
-      }
-    });
+    let devtools = {};
+    if (allowDevToolsRecording) {
+      devtools = getSelectiveDevtools();
+      const devToolsKeys = Object.keys(devtools);
+      devToolsKeys.forEach((key) => {
+        if (
+          !devtools[key].consoles.length &&
+          !devtools[key].tabInfo.length &&
+          !devtools[key].networks.length &&
+          !devtools[key].actions.length
+        ) {
+          delete devtools[key];
+        }
+      });
+    }
 
     const body = {
       url: generalInfo?.url,
@@ -74,12 +78,10 @@ export const createCheck = async (request, sender) => {
       ...(captured?.comment?.files?.length > 0
         ? { file: captured?.comment?.files }
         : {}),
-
       devtools,
     };
 
     let res = null;
-
     if (captured?.type === captureTypes.INSTANT_REPLAY) {
       res = await createInstantReplayBody({
         states,
@@ -106,17 +108,21 @@ export const createCheck = async (request, sender) => {
       res = await createScreenshotCheckBody({ body, headers });
     }
 
+    if (!res) return;
+
     // Response is received
-    const responseData = await res.json();
+    const responseData = await res?.json();
 
     // Case of default Storage is S3, Upload on S3
-    if (defaultstorage === defaultStorages.S3) {
+
+    if (isDefaultStorageSelected(defaultstorage)) {
       if (captured?.type === captureTypes.INSTANT_REPLAY) {
         await handleS3Calls({
           states,
           devtools,
           responseData,
           headers,
+          allowDevToolsRecording,
         });
       } else if (
         captured?.type === captureTypes.CURRENT_TAB ||
@@ -129,6 +135,7 @@ export const createCheck = async (request, sender) => {
             devtools,
             responseData,
             headers,
+            allowDevToolsRecording,
           });
         }
         // Upload on S3 and trimming will be done here
@@ -138,6 +145,7 @@ export const createCheck = async (request, sender) => {
             AuthorizationToken,
             responseData,
             headers,
+            recording,
           });
         }
       }
