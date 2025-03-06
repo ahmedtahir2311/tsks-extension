@@ -33,14 +33,15 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         sendResponse({ msg: "link copied to Clipboard" });
         return true;
       default:
-        console.log("Unrecognized message:", message.type);
+        return true;
     }
   }
 });
 
 async function startRecording(streamId, enableAudio, activeTabId) {
   if (recorder?.state === "recording") {
-    console.log("Called startRecording while recording is in progress.");
+    // No action will be perfomred in this case as recording is already in progress
+    return;
   }
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
@@ -106,6 +107,9 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     activeTabId: activeTabId,
   });
 
+  await new Promise((res) => {
+    setTimeout(res, 1000);
+  });
   recorder.start();
 
   window.location.hash = "recording";
@@ -114,7 +118,8 @@ async function startRecording(streamId, enableAudio, activeTabId) {
 
 async function startDesktopRecording(streamId, enableAudio) {
   if (recorder?.state === "recording") {
-    console.log("Called startRecording while recording is in progress.");
+    // No action will be perfomred in this case as recording is already in progress
+    return;
   }
   tabStream = await navigator.mediaDevices.getDisplayMedia({
     audio: true,
@@ -200,14 +205,17 @@ async function discardRecording() {
 
 async function togglePauseRecording() {
   if (!recorder) {
-    console.log("No recorder initialized");
+    // No action will be performed
+    return;
   }
   if (recorder?.state === "recording") {
     recorder.pause();
-  } else if (recorder.state === "paused") {
+  } else if (recorder?.state === "paused") {
     recorder.resume();
   } else {
-    console.log("Recorder is not recording. Current state: " + recorder.state);
+    console.warning(
+      "Recorder is not recording. Current state: " + recorder?.state
+    );
   }
 }
 

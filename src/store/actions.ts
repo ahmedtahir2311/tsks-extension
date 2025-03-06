@@ -13,6 +13,7 @@ export const TOGGLE_RECORDING = "TOGGLE_RECORDING";
 export const TOGGLE_MIC = "TOGGLE_MIC";
 export const FINISH_RECORDING = "FINISH_RECORDING";
 export const UPDATE_EXTENSION_STATE = "UPDATE_EXTENSION_STATE";
+export const UPDATE_EXTENSION_DIMENSION = "UPDATE_EXTENSION_DIMENSION";
 export const CAPTURE_SCREENSHOT = "CAPTURE_SCREENSHOT";
 export const UPDATE_IMAGE = "UPDATE_IMAGE";
 export const Add_COMMENT_FILE = "ADD_COMMENT_FILE";
@@ -29,6 +30,7 @@ export const SET_TAB_INFO = "SET_TAB_INFO";
 export const DELETE_TABS_EVENTS = "DELETE_TABS_EVENTS";
 export const REMOVE_SPECIFIC_TAB_DEVTOOLS = "REMOVE_SPECIFIC_TAB_DEVTOOLS";
 export const RECORDING_TABS_IDS = "RECORDING_TABS_IDS";
+export const SET_DURATION = "SET_DURATION";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -105,6 +107,12 @@ export const setTrimValues = ({ start, end, duration }) => {
   };
 };
 
+export const updateExtensionDimension = (state) => {
+  return {
+    type: UPDATE_EXTENSION_DIMENSION,
+    payload: state,
+  };
+};
 export const updateExtensionState = (state) => {
   return {
     type: UPDATE_EXTENSION_STATE,
@@ -170,6 +178,9 @@ export const clearDevtools = () => {
 export const instantStartEndTime = ({ startTime, endTime }) => {
   return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
 };
+export const setDuration = ({ duration}) => {
+  return { type: SET_DURATION, payload: { duration } };
+};
 
 export const updateDevtools = (payload) => {
   return { type: UPDATE_DEVTOOLS, payload };
@@ -192,4 +203,5 @@ export const actionsForReact = {
   addCommentText,
   setTrimValues,
   instantStartEndTime,
+  setDuration
 };

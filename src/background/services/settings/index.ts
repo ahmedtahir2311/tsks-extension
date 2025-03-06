@@ -31,6 +31,7 @@ export const getExtensionData = async () => {
 
     if (res.ok && responseData?.extension) {
       await localStorage.set('settings', responseData?.extension);
+      await localStorage.set('defaultStorage', responseData?.extension?.userId?.checksDefaultStorage);
 
       return responseData?.extension;
     } else {

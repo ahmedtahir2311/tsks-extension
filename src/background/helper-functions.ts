@@ -78,7 +78,7 @@ async function registerOrUpdateContentScript(tabId) {
       js: ["assets/crosscheck-devtools.js"],
       persistAcrossSessions: false,
       matches: ["<all_urls>"],
-      // world: "MAIN",
+      world: "MAIN",
       runAt: "document_start",
     };
 
@@ -88,14 +88,12 @@ async function registerOrUpdateContentScript(tabId) {
       if (existingScript.js[0] !== contentScriptDetails.js[0]) {
         //@ts-ignore
         await chrome.scripting.updateContentScripts([contentScriptDetails]);
-        console.log("Content script updated successfully");
       } else {
-        console.log("No update necessary for content script");
+        // No actoin needed
       }
     } else {
       //@ts-ignore
       await chrome.scripting.registerContentScripts([contentScriptDetails]);
-      console.log("New Content script registered successfully");
       // Update the cache if new scripts are registered
       registeredScriptsCache.push(contentScriptDetails);
     }
@@ -116,7 +114,7 @@ async function checkForScriptInjection(tabId) {
       },
     });
 
-    const { contentScript, injectedUi } = result.result;
+    const { contentScript, injectedUi } = result?.result || {};
 
     if (contentScript && injectedUi) {
       console.warn("Content script already injected.");
@@ -136,8 +134,6 @@ async function checkForScriptInjection(tabId) {
         target: { tabId: tabId },
         files: scriptsToInject,
       });
-
-      console.log("Scripts injected: ", scriptsToInject);
     }
   } catch (error) {
     console.error("Error injecting content script: ", error);
@@ -145,6 +141,9 @@ async function checkForScriptInjection(tabId) {
 }
 
 export async function injectContentScript(tabId: number) {
+  if (!tabId) {
+    return;
+  }
   try {
     await checkForScriptInjection(tabId);
     // // Attempt to execute a small script to check if your content script is loaded
@@ -354,18 +353,17 @@ export const shouldRecordDevTools = async (tabId) => {
       const settings: any = await localStorage.get("settings");
       const state = store.getState();
 
-      const { devtoolsRecording } = settings;
+      const { devtoolsRecording } = settings || {};
 
       const { recording, initiatorTabId } = state;
 
-      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
 
       //case 1 if Devtools Recording is not on
       if (!devtoolsRecording) {
         return false;
       }
       // case 2 if Devtools recording is on && recording is on
-      else if (recording.isRecording) {
+      if (recording.isRecording) {
         if (
           recording.mode === "currentTab" &&
           initiatorTabId === currentTab.id
@@ -374,10 +372,12 @@ export const shouldRecordDevTools = async (tabId) => {
         } else if (recording.mode === "fullScreen") {
           return true;
         }
+        return false
       }
+      const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
 
       //case 3 if Devtools recording is On && instant Replay is On
-      else if (isInstantReplay) {
+       if (isInstantReplay) {
         return true;
       }
       //case 4 all other Scenarios is false
@@ -423,7 +423,7 @@ export const getCurrentTabDetails = async (tabId) => {
   }
 };
 
-export async function getTimestampInSeconds(
+export function getTimestampInSeconds(
   createdAtOfConsole,
   recStartTime,
   recEndTime,
@@ -470,7 +470,7 @@ export async function getTimestampInSeconds(
       }
     }
   } catch (err) {
-    console.log(err);
+    console.error(err);
   }
 
   return isNaN(consoleAppearanceTime) || consoleAppearanceTime === null

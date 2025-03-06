@@ -94,12 +94,13 @@ export const processTabsInfo = async (tabId: number) => {
       const currentTab = await getCurrentTabDetails(tabId);
       if (!currentTab) return;
       const settings: any = await localStorage.get("settings");
+      if(!settings) return;
       const state = store.getState();
-      const { recording } = state;
-      const { devtoolsRecording = false } = settings;
+      const { recording } = state || {};
+      const { devtoolsRecording = false } = settings || {};
       const timeStamp = Date.now();
 
-      if (recording.isRecording && devtoolsRecording) {
+      if (recording?.isRecording && devtoolsRecording) {
         store.dispatch(setTabInfo(tabId, currentTab, timeStamp));
       }
     }
@@ -162,9 +163,9 @@ export const clearSelectionDevtools = async () => {
 
   const states = store.getState();
 
-  const { devTools } = states;
+  const { devTools } = states || {};
 
-  const { instantReplay, alwaysEnableUrls, replayDuration } = settings;
+  const { instantReplay, alwaysEnableUrls, replayDuration } = settings || {};
 
   if (!instantReplay) {
     store.dispatch(clearDevtools());

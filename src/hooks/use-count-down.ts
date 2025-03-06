@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getCountDownType, getCountDownValue } from "../common";
+import { getCountDownType, getCountDownValue, getDimensions } from "../common";
 
 const useCountDown = () => {
   const [countDown, setCountDown] = useState(-1);
@@ -12,19 +12,19 @@ const useCountDown = () => {
     getCurrentType();
 
     function listenForCountDown(request) {
-      if (request?.action === "countDownChange")
+      if (request?.action === "countDownChange"){
         setCountDown(request?.countdownValue);
-      request?.selectionDimensions?.x &&
-        setSelectedArea(request?.selectionDimensions);
+      }
     }
 
     chrome.runtime.onMessage.addListener(listenForCountDown);
-    () => chrome.runtime.onMessage.removeListener(listenForCountDown);
+    return () => chrome.runtime.onMessage.removeListener(listenForCountDown);
   }, []);
 
   const getCurrentValue = async () => {
     const seconds: any = await getCountDownValue();
-
+    const dimensions: any = await getDimensions();
+    setSelectedArea(dimensions.data);
     setCountDown(seconds.data);
   };
 

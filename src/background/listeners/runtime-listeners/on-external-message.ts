@@ -12,6 +12,7 @@ export default async function (request, sender, sendResponse) {
     return null;
   } else {
     try {
+
       if (request && request.token) {
         const accessToken = await localStorage.get('accessToken');
         if (typeof accessToken === 'string') {

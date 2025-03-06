@@ -1,4 +1,4 @@
-import { setDelayAndType, updateExtensionState } from "../../../store/actions";
+import { setDelayAndType, updateExtensionDimension, updateExtensionState } from "../../../store/actions";
 import store from "../../../store/store";
 
 let countdownValue = 3;
@@ -12,6 +12,10 @@ export function getCountDownType() {
   const delayType = store.getState().delay.type;
   return delayType || "screenshot";
 }
+export function getDimensions() {
+  const dimensions = store.getState()?.dimensions;
+  return dimensions || {};
+}
 
 export function startCountdown(
   tabId,
@@ -20,6 +24,7 @@ export function startCountdown(
 ) {
   let countdownValue = countDownValue;
   store.dispatch(updateExtensionState("delay"));
+  store.dispatch(updateExtensionDimension(selectionDimensions));
   broadcastCountDown(countdownValue, tabId, selectionDimensions);
   clearInterval(countdownInterval);
 

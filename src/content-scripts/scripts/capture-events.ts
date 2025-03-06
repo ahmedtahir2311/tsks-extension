@@ -27,7 +27,13 @@ const actionHandler = (event) => {
     // @ts-ignore
     classNames: targetElement.className,
     timeStamp: event.timeStamp,
-    ...(event.type === "keypress" ? { keyPressed: event.textTyped } : {}),
+    ...(event.type === "keypress"
+      ? (() => {
+          typed += event.key;
+          debouncedTypedDebounce(event, typed);
+          return { keyPressed: typed };
+        })()
+      : {}),
     ...(event.type === "navigate"
       ? { navigateTo: event.url, tabTitle: event.tabTitle }
       : {}),
@@ -102,6 +108,6 @@ export function startCapturingEvents() {
   document.addEventListener("dblclick", actionHandler, false);
   document.addEventListener("keypress", typedDebounce, false);
   if (!urlIntervalId) {
-    urlIntervalId = setInterval(checkURL, 60);
+    urlIntervalId = setInterval(checkURL, 1000);
   }
 }

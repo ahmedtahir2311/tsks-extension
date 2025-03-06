@@ -21,14 +21,15 @@
     "webRequest",
     "tabCapture",
     "scripting",
-    "offscreen"
+    "offscreen",
+    "activeTab"
   ],
   "background": {
     "service_worker": "src/background/index.ts",
     "type": "module"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; media-src 'self'; img-src 'self';"
+    "extension_pages": "script-src 'self'; object-src 'self'; media-src 'self'; img-src 'self' data;"
   },
   "web_accessible_resources": [
     {

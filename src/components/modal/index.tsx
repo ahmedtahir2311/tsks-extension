@@ -15,6 +15,7 @@ const Modal = ({
   allowComments = false,
   allowDownload = true,
 }) => {
+
   if (!isModalOpen) return null;
   return (
     <div className={"crosscheck-modal "}>

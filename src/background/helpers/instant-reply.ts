@@ -18,7 +18,7 @@ const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
     const {
       instantReplay,
       alwaysEnableUrls,
-    }: { instantReplay: boolean; alwaysEnableUrls: string[] } = settings;
+    }: { instantReplay: boolean; alwaysEnableUrls: string[] } = settings || {};
 
     if (!instantReplay) {
       return false;
@@ -52,7 +52,7 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
     );
 
     if (!isInstantReplay) {
-      await stopInstantRecording(tabId);
+      await stopInstantRecording(tabId); // TODO: Maybe we should check if instant recording is running then stop it. otherwise it is triggered even if its already stopped
       if (!recording.isRecording) stopDevtoolsCapture(tabId); // if recording is happening then not to do it
       return false;
     } else {
@@ -86,8 +86,9 @@ const checkInstantRecordOnSettingUpdate = async () => {
   }
 };
 
-const filterOldEvents = (data, duration = 5) => {
+const filterOldEvents = (data: any[], duration = 5) => {
   try {
+    if (!data?.length) return [];
     const now = Date.now();
     const maxRecordingTime = duration * 60 * 1000;
     const updatedEvents =

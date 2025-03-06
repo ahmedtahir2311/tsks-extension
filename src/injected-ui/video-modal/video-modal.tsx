@@ -1,3 +1,4 @@
+// Not used in the extension
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
