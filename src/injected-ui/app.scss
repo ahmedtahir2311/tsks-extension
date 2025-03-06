@@ -896,6 +896,7 @@
     }
     .iconContainer {
       display: flex;
+      flex-direction: row;
       justify-content: space-evenly;
       align-items: center;
       max-width: 450px;

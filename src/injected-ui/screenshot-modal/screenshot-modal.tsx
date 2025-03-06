@@ -165,12 +165,13 @@ function ScreenshotUI(props) {
         handleCopy={copyImageToClipboard}
         allowComments
       >
-        {imageForEditor && (
+        <div>wow</div>
+        {/* {imageForEditor && (
           <ImageEditor
             base64Image={imageForEditor}
             //  onSave={setEditedImage}
           />
-        )}
+        )} */}
       </Modal>
     </div>
   );
