@@ -257,32 +257,32 @@
 //               alignItems: "center",
 //             }}
 //           >
-//             <svg
-//               width="24"
-//               height="24"
-//               viewBox="0 0 24 24"
-//               fill="none"
-//               xmlns="http://www.w3.org/2000/svg"
-//               style={{
-//                 cursor: "pointer",
-//                 border: `2px solid #676565`,
-//                 borderRadius: "50%",
-//               }}
-//               onClick={() => {
-//                 setShowColorPicker(!showColorPicker);
-//                 imageEditorInst?.current?.stopDrawingMode();
-//                 imageEditorInst.current?.discardSelection();
-//               }}
-//             >
-//               <circle cx="12" cy="12" r="12" fill={selectedColor} />
-//             </svg>
-//             <span
-//               style={{
-//                 border: "1px solid rgb(214, 214, 214)",
-//                 height: "20px",
-//                 marginLeft: "10px",
-//               }}
-//             />
+// <svg
+//   width="24"
+//   height="24"
+//   viewBox="0 0 24 24"
+//   fill="none"
+//   xmlns="http://www.w3.org/2000/svg"
+//   style={{
+//     cursor: "pointer",
+//     border: `2px solid #676565`,
+//     borderRadius: "50%",
+//   }}
+//   onClick={() => {
+//     setShowColorPicker(!showColorPicker);
+//     imageEditorInst?.current?.stopDrawingMode();
+//     imageEditorInst.current?.discardSelection();
+//   }}
+// >
+//   <circle cx="12" cy="12" r="12" fill={selectedColor} />
+// </svg>
+// <span
+//   style={{
+//     border: "1px solid rgb(214, 214, 214)",
+//     height: "20px",
+//     marginLeft: "10px",
+//   }}
+// />
 //           </div>
 
 //           {btnsList.map((btn) => (
@@ -294,15 +294,15 @@
 //               tooltip={btn.tooltipText}
 //             />
 //           ))}
-//           {showColorPicker && (
-//             <ColorPicker
-//               selectedColor={selectedColor}
-//               onClick={(clr) => {
-//                 setSelectedColor(clr);
-//                 setShowColorPicker(false);
-//               }}
-//             />
-//           )}
+// {showColorPicker && (
+//   <ColorPicker
+//     selectedColor={selectedColor}
+//     onClick={(clr) => {
+//       setSelectedColor(clr);
+//       setShowColorPicker(false);
+//     }}
+//   />
+// )}
 //         </div>{" "}
 //       </div>
 //       <div id="crosscheck-image-editor" className="crosscheck-image-editor">
@@ -315,19 +315,8 @@
 // export default ImageEditor;
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Canvas,
-  util,
-  Rect,
-  Circle,
-  Line,
-  Triangle,
-  Group,
-  IText,
-  FabricImage,
-  Image,
-} from "fabric";
-import Blur from "fabric/dist/src/filters/Blur";
+import { fabric } from "fabric";
+import "fabric-history";
 
 import ColorPicker from "../color-picker";
 import IconButton from "./icon-button";
@@ -341,6 +330,20 @@ import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
 import CircleIcon from "../../assets/icons/circleIcon";
 import BlurIcon from "../../assets/icons/blur-icon";
+import { base64ToUrl } from "../../background/services/checks/helpers";
+
+const {
+  Canvas,
+  util,
+  Rect,
+  Circle,
+  Line,
+  Triangle,
+  Group,
+  IText,
+  Image: FabricImage,
+  PencilBrush,
+} = fabric;
 
 const ImageEditor = ({ base64Image, onEditImage }) => {
   const canvasRef = useRef(null);
@@ -348,28 +351,118 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
   const [selectedTool, setSelectedTool] = useState(null);
   const [selectedColor, setSelectedColor] = useState("#E61B1B");
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const historyUndo = useRef([]);
+  const historyRedo = useRef([]);
 
+  const makeImg = async (base64Image) => {
+    if (!base64Image) return;
+
+    const imgElement = new Image();
+    imgElement.src = base64Image;
+    imgElement.crossOrigin = "anonymous"; // Needed for some images
+
+    imgElement.onload = () => {
+      const fabricImg = new fabric.Image(imgElement, {
+        left: 0,
+        top: 0,
+        scaleX: fabricCanvas.current.width / imgElement.width,
+        scaleY: fabricCanvas.current.height / imgElement.height,
+      });
+
+      fabricCanvas.current.add(fabricImg);
+      fabricCanvas.current.centerObject(fabricImg);
+      fabricCanvas.current.setActiveObject(fabricImg);
+      fabricCanvas.current.renderAll();
+    };
+  };
+
+  // const makeImg = async (base64Image) => {
+  //   // const url1 =
+  //   //   base64ToUrl(base64Image) || "http://fabricjs.com/assets/pug_small.jpg";
+  //   const url1 = "http://fabricjs.com/assets/pug_small.jpg";
+  //   console.log("url1: ", url1);
+  //   console.log("typeof url: ", typeof url1);
+  //   console.log('url.split("blob:"): ', url1.split("blob:"));
+  //   const url = url1.startsWith("blob:")
+  //     ? url1.split("blob:")[1]
+  //     : url1.split("blob:")[0];
+  //   console.log("url: ", url);
+
+  //   let imgEle = document.createElement("img");
+  //   imgEle.src = url;
+
+  //   // const img = await FabricImage.fromURL(url.split("blob:")[0], {
+  //   //   crossOrigin: "anonymous",
+  //   // });
+  //   const canvasWidth = fabricCanvas.current.width;
+  //   const canvasHeight = fabricCanvas.current.height;
+  //   const img = await FabricImage.fromURL(url, (img) => {
+  //     console.log("imwowg: ", img);
+  //     if (!img) return;
+  //     img.set({
+  //       left: 0,
+  //       top: 0,
+  //       // width: 150, height: 150,
+
+  //       scaleX: canvasWidth / img.width, // Scale to fit width
+  //       scaleY: canvasHeight / img.height, // Scale to fit height
+  //     });
+  //     fabricCanvas.current.add(img);
+  //     fabricCanvas.current.centerObject(img);
+  //     fabricCanvas.current.setActiveObject(img);
+
+  //     fabricCanvas.current.renderAll();
+  //   });
+  //   // const img = new FabricImage(imgEle);
+  //   console.log("img: ", img);
+
+  //   // const canvasWidth = fabricCanvas.current.width;
+  //   // const canvasHeight = fabricCanvas.current.height;
+  //   // var img1 = img?.set({
+  //   //   left: 0,
+  //   //   top: 0,
+  //   //   scaleX: canvasWidth / img.width, // Scale to fit width
+  //   //   scaleY: canvasHeight / img.height, // Scale to fit height
+  //   //   selectable: false,
+  //   //   evented: false,
+  //   //   hasControls: false,
+  //   // });
+  //   // console.log("img1: ", img1);
+  //   // fabricCanvas.current.add(img1);
+  //   // fabricCanvas.current.centerObject(img1);
+  //   // fabricCanvas.current.setActiveObject(img1);
+  // };
   useEffect(() => {
+    if (!canvasRef.current) return;
     fabricCanvas.current = new Canvas(canvasRef.current, {
       selection: true,
     });
 
-    Image.fromURL(base64Image, (img) => {
-      img.set({ selectable: false, evented: false });
-      fabricCanvas.current.setBackgroundImage(
-        img,
-        fabricCanvas.current.renderAll.bind(fabricCanvas.current)
-      );
-      fabricCanvas.current.add(img);
-      // fabricCanvas.current.add(img);
-      fabricCanvas.current.centerObject(img);
-      fabricCanvas.current.setActiveObject(img);
-    });
+    const saveState = () => {
+      historyUndo?.current?.push(JSON.stringify(fabricCanvas.current));
+      historyRedo.current = []; // Clear redo history
+    };
+
+    fabricCanvas.current.on("object:added", saveState);
+    fabricCanvas.current.on("object:modified", saveState);
+    fabricCanvas.current.on("object:removed", saveState);
+    makeImg(base64Image);
 
     return () => {
       fabricCanvas.current.dispose();
     };
   }, [base64Image]);
+
+  function toggleDrawing() {
+    const brush = new PencilBrush(fabricCanvas.current);
+    brush.color = "black";
+    brush.width = 5;
+    fabricCanvas.current.freeDrawingBrush = brush;
+    fabricCanvas.current.freeDrawingBrush.color = selectedColor; // Default color
+    fabricCanvas.current.freeDrawingBrush.width = 5; // Brush thickness
+    fabricCanvas.current.isDrawingMode = !fabricCanvas.current.isDrawingMode;
+  }
+
   const addRectangle = () => {
     const rect = new Rect({
       left: 100,
@@ -414,7 +507,7 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
       width: 10,
       height: 10,
       fill: selectedColor,
-      angle: 45,
+      angle: 90,
     });
     const group = new Group([line, triangle]);
     fabricCanvas.current.add(group).setActiveObject(group);
@@ -425,7 +518,7 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
       left: 200,
       top: 200,
       fill: selectedColor,
-      fontSize: 24,
+      fontSize: 22,
       fontWeight: "bold",
     });
     fabricCanvas.current.add(text).setActiveObject(text);
@@ -442,47 +535,46 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
   };
 
   const undo = () => {
-    fabricCanvas.current.undo && fabricCanvas.current.undo();
+    // fabricCanvas.current.undo &&
+    fabricCanvas.current.undo();
   };
 
   const redo = () => {
-    fabricCanvas.current.redo && fabricCanvas.current.redo();
+    // fabricCanvas.current.redo &&
+    fabricCanvas.current.redo();
   };
 
-  // useEffect(() => {
-  //   const canvas = new Canvas("canvas");
-
-  //   util.loadImage(base64Image).then((img) => {
-  //     console.log('img: ', img);
-  //     const fabricImg = new FabricImage(img);
-  //     const newImg = new Image(img)
-  //     console.log('fabricImg: ', fabricImg);
-  //     canvas.add(newImg);
-  //     // canvas.add(newImg);
-  //     canvas.centerObject(newImg);
-  //     canvas.setActiveObject(newImg);
-  //     canvas.setWidth(800);
-
-  //   });
-
-  //   const handleModified = () => {
-  //     const dataUrl = canvas.toDataURL();
-  //     onEditImage(dataUrl);
-  //   };
-
-  //   canvas.on("object:modified", handleModified);
-
-  //   return () => {
-  //     canvas.off("object:modified", handleModified);
-  //     canvas.dispose();
-  //   };
-  // }, [base64Image]);
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <div
         className="iconContainer"
         style={{ display: "flex", flexDirection: "row" }}
       >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style={{
+            cursor: "pointer",
+            border: `2px solid #676565`,
+            borderRadius: "50%",
+          }}
+          onClick={() => {
+            setShowColorPicker(!showColorPicker);
+          }}
+        >
+          <circle cx="12" cy="12" r="12" fill={selectedColor} />
+        </svg>
+        <span
+          style={{
+            border: "1px solid rgb(214, 214, 214)",
+            height: "20px",
+            marginLeft: "10px",
+          }}
+        />
+        <IconButton onClick={toggleDrawing} Icon={DrawIcon} tooltip="Draw" />
         <IconButton
           onClick={addRectangle}
           Icon={RectangleIcon}
@@ -495,11 +587,20 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
         <IconButton onClick={applyBlur} Icon={BlurIcon} tooltip="Blur" />
         <IconButton onClick={undo} Icon={UndoIcon} tooltip="Undo" />
         <IconButton onClick={redo} Icon={RedoIcon} tooltip="Redo" />
+        {showColorPicker && (
+          <ColorPicker
+            selectedColor={selectedColor}
+            onClick={(clr) => {
+              setSelectedColor(clr);
+              setShowColorPicker(false);
+            }}
+          />
+        )}
       </div>
       <canvas
         ref={canvasRef}
-        width={800}
-        height={600}
+        width={1100}
+        height={800}
         style={{ border: "1px solid #ccc" }}
       />
     </div>
