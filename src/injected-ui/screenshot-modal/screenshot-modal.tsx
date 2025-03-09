@@ -1,3 +1,4 @@
+// File not used.
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -7,6 +8,7 @@ import { createCheck } from "../../common";
 import { getGeneralInfo } from "../../utils/device-info";
 
 function ScreenshotUI(props) {
+  console.log('ScreenshotUI: ', ScreenshotUI);
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
   const [editedImage, setEditedImage] = useState<string>(props.data);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);

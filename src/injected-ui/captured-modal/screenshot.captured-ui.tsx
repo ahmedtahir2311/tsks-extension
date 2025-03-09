@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { ImageEditor } from "../../components";
 
 const CapturedScreenshot: any = ({ source, onEditImage }) => {

@@ -12,6 +12,27 @@
   max-height: max-content !important;
 }
 
+.canvas-container {
+  height: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: max-content !important;
+  position: relative !important;
+}
+
+.canvas-container > .lower-canvas {
+  height: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: max-content !important;
+}
+.canvas-container > .upper-canvas {
+  height: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: max-content !important;
+}
+
 #crosscheck-image-editor .tui-image-editor-controls,
 #crosscheck-image-editor .tui-image-editor-submenu,
 #crosscheck-image-editor .tui-image-editor-header,

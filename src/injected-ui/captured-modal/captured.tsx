@@ -1,3 +1,4 @@
+// File That actually works for capture modal
 import { Modal } from "../../components";
 import CapturedVideo from "./video.captured-ui";
 import InstantReplay from "./replay.captured-ui";
@@ -6,6 +7,7 @@ import CapturedScreenshot from "./screenshot.captured-ui";
 import useCaptured from "../../hooks/use-captured";
 
 function CapturedModal(props) {
+  console.log('CapturedModal: ', CapturedModal);
   const {
     captureType,
     captured,
