@@ -369,6 +369,9 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
     selectedTool: null,
   });
 
+  console.log('fabricCanvas.current: ', fabricCanvas.current);
+  console.log('fabricCanvas.current.selection: ', fabricCanvas.current.selection);
+
   const makeImg = async (base64Image) => {
     if (!base64Image) return;
 
@@ -409,6 +412,7 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
   }, [base64Image]);
 
   const getToolStyle = (tool) => {
+    console.log('logicRef.current.selectedTool: ', logicRef.current.selectedTool);
     return logicRef.current.selectedTool === tool
       ? { backgroundColor: "#F3F3F3" }
       : {};
@@ -792,8 +796,8 @@ const ImageEditor = ({ base64Image, onEditImage }) => {
 
   function enableSelect() {
     fabricCanvas.current.selection = true;
-    fabricCanvas.current.defaultCursor = "default";
-    fabricCanvas.current.hoverCursor = "default";
+    // fabricCanvas.current.defaultCursor = "default";
+    // fabricCanvas.current.hoverCursor = "default";
     logicRef.current.selectedTool = "Select";
   }
   

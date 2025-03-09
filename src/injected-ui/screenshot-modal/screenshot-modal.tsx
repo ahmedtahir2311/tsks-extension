@@ -8,7 +8,6 @@ import { createCheck } from "../../common";
 import { getGeneralInfo } from "../../utils/device-info";
 
 function ScreenshotUI(props) {
-  console.log('ScreenshotUI: ', ScreenshotUI);
   const [imageForEditor, setImageForEditor] = useState<string>(props.data);
   const [editedImage, setEditedImage] = useState<string>(props.data);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -167,13 +166,12 @@ function ScreenshotUI(props) {
         handleCopy={copyImageToClipboard}
         allowComments
       >
-        <div>wow</div>
-        {/* {imageForEditor && (
+        {imageForEditor && (
           <ImageEditor
             base64Image={imageForEditor}
-            //  onSave={setEditedImage}
+            onEditImage={()=>{}}
           />
-        )} */}
+        )}
       </Modal>
     </div>
   );

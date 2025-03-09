@@ -2,13 +2,9 @@
 //   // const url1 =
 //   //   base64ToUrl(base64Image) || "http://fabricjs.com/assets/pug_small.jpg";
 //   const url1 = "http://fabricjs.com/assets/pug_small.jpg";
-//   console.log("url1: ", url1);
-//   console.log("typeof url: ", typeof url1);
-//   console.log('url.split("blob:"): ', url1.split("blob:"));
 //   const url = url1.startsWith("blob:")
 //     ? url1.split("blob:")[1]
 //     : url1.split("blob:")[0];
-//   console.log("url: ", url);
 
 //   let imgEle = document.createElement("img");
 //   imgEle.src = url;
@@ -19,7 +15,6 @@
 //   const canvasWidth = fabricCanvas.current.width;
 //   const canvasHeight = fabricCanvas.current.height;
 //   const img = await FabricImage.fromURL(url, (img) => {
-//     console.log("imwowg: ", img);
 //     if (!img) return;
 //     img.set({
 //       left: 0,
@@ -36,7 +31,6 @@
 //     fabricCanvas.current.renderAll();
 //   });
 //   // const img = new FabricImage(imgEle);
-//   console.log("img: ", img);
 
 //   // const canvasWidth = fabricCanvas.current.width;
 //   // const canvasHeight = fabricCanvas.current.height;
@@ -49,7 +43,6 @@
 //   //   evented: false,
 //   //   hasControls: false,
 //   // });
-//   // console.log("img1: ", img1);
 //   // fabricCanvas.current.add(img1);
 //   // fabricCanvas.current.centerObject(img1);
 //   // fabricCanvas.current.setActiveObject(img1);
