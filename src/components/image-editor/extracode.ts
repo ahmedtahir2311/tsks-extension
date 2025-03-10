@@ -97,3 +97,14 @@
 //     const group = new Group([line, triangle]);
 //     fabricCanvas.current.add(group).setActiveObject(group);
 //   };
+
+// const addText = () => {
+//     const text = new IText("Text", {
+//       left: 200,
+//       top: 200,
+//       fill: selectedColor,
+//       fontSize: 22,
+//       fontWeight: "bold",
+//     });
+//     fabricCanvas.current.add(text).setActiveObject(text);
+//   };
