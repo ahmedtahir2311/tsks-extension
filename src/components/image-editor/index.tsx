@@ -1,320 +1,4 @@
-// import React, { useEffect, useRef, useState } from "react";
-// import TuiImageEditor from "tui-image-editor";
-
-// import ColorPicker from "../color-picker";
-
-// import { reduxStore } from "../../utils/redux-store.util";
-// import { updateImage } from "../../store/actions";
-
-// import ArrowIcon from "../../assets/icons/arrowIcon";
-// import DrawIcon from "../../assets/icons/drawIcon";
-// import LineIcon from "../../assets/icons/lineIcon";
-// import RectangleIcon from "../../assets/icons/rectangleIcon";
-// import RedoIcon from "../../assets/icons/redoIcon";
-// import AddTextIcon from "../../assets/icons/textIcon";
-// import UndoIcon from "../../assets/icons/undoIcon";
-// import CircleIcon from "../../assets/icons/circleIcon";
-// import BlurIcon from "../../assets/icons/blur-icon";
-// import IconButton from "./icon-button";
-
-// const ImageEditor: any = ({ base64Image, onEditImage }) => {
-//   const rootEl = useRef<any>(null);
-//   const imageEditorInst = useRef<any>(null);
-//   const [isModified, setIsModified] = useState(false);
-//   const [selectedTool, setSelectedTool] = useState(null);
-//   const [showColorPicker, setShowColorPicker] = useState(false);
-//   const [selectedColor, setSelectedColor] = useState("#E61B1B");
-
-//   const includeUI = {
-//     uiSize: {
-//       width: "100%",
-//       height: `${window.innerHeight - 260}px`,
-//     },
-//     submenu: false,
-//   };
-
-//   const selectionStyle = {
-//     cornerSize: 4,
-//     rotatingPointOffset: 20,
-//   };
-
-//   useEffect(() => {
-//     if (base64Image) {
-//       imageEditorInst.current = new TuiImageEditor(rootEl.current, {
-//         includeUI: {
-//           loadImage: {
-//             path: base64Image,
-//             name: "Sample Image",
-//           },
-//           ...includeUI,
-//           menuBarPosition: "none",
-//         },
-//         cssMaxWidth: window.innerWidth - 250,
-//         cssMaxHeight: window.innerHeight,
-//         selectionStyle: selectionStyle,
-//       });
-//       imageEditorInst.current.on("change", () => setIsModified(true));
-//       imageEditorInst.current.on("objectAdded", () => setIsModified(true));
-//       imageEditorInst.current.on("objectRotated", () => setIsModified(true));
-//       imageEditorInst.current.on("objectScaled", () => setIsModified(true));
-//       imageEditorInst.current.on("objectModified", () => setIsModified(true));
-//       imageEditorInst.current.on("objectMoved", () => setIsModified(true));
-//       imageEditorInst.current.on("textChanged", () => setIsModified(true));
-//       imageEditorInst.current.on("createdPath", () => setIsModified(true));
-//     }
-
-//     return () => {
-//       if (imageEditorInst.current) {
-//         imageEditorInst.current.destroy();
-//       }
-//     };
-//   }, []);
-
-//   useEffect(() => {
-//     if (isModified) {
-//       const resultImage = imageEditorInst.current.toDataURL();
-//       onEditImage(resultImage);
-//       setIsModified(false); // Reset isModified after saving
-//     }
-//   }, [isModified]);
-
-// const getToolStyle = (tool) => {
-//   return selectedTool === tool ? { backgroundColor: "#F3F3F3" } : {};
-// };
-
-//   const btnsList = [
-//     {
-//       name: "Draw",
-//       icon: DrawIcon,
-//       tooltipText: "Draw",
-
-//       onClick: () => {
-//         imageEditorInst.current?.discardSelection();
-//         imageEditorInst.current.startDrawingMode("FREE_DRAWING", {
-//           color: selectedColor,
-//           width: 2,
-//         });
-//         imageEditorInst?.current?.changeCursor(DrawIcon);
-//         setSelectedTool("Draw");
-//       },
-//     },
-//     {
-//       name: "Rectangle",
-//       icon: RectangleIcon,
-//       tooltipText: "Rectangle",
-//       onClick: () => {
-//         imageEditorInst?.current?.stopDrawingMode();
-//         imageEditorInst.current?.discardSelection();
-//         imageEditorInst.current.startDrawingMode("SHAPE");
-//         imageEditorInst.current.setDrawingShape("rect", {
-//           fill: "transparent",
-//           stroke: selectedColor,
-//           strokeWidth: 2,
-//         });
-//         setSelectedTool("Rectangle");
-//       },
-//     },
-//     {
-//       name: "Circle",
-//       icon: CircleIcon,
-//       tooltipText: "Circle",
-//       onClick: () => {
-//         imageEditorInst?.current?.stopDrawingMode();
-//         imageEditorInst.current?.discardSelection();
-//         imageEditorInst.current.startDrawingMode("SHAPE");
-//         imageEditorInst.current.setDrawingShape("circle", {
-//           fill: "transparent",
-//           stroke: selectedColor,
-//           strokeWidth: 2,
-//         });
-//         setSelectedTool("Circle");
-//       },
-//     },
-//     {
-//       name: "Arrow",
-//       icon: ArrowIcon,
-//       tooltipText: "Arrow",
-//       onClick: () => {
-//         imageEditorInst?.current?.stopDrawingMode();
-//         imageEditorInst.current?.discardSelection();
-
-//         imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
-//           width: 2,
-//           color: selectedColor,
-//           arrowType: {
-//             tail: "chevron", // arrow
-//           },
-//         });
-//         setSelectedTool("Arrow");
-//       },
-//     },
-//     {
-//       name: "Line",
-//       icon: LineIcon,
-//       tooltipText: "Line",
-//       onClick: () => {
-//         imageEditorInst?.current?.stopDrawingMode();
-//         imageEditorInst.current?.discardSelection();
-//         imageEditorInst.current.startDrawingMode("LINE_DRAWING", {
-//           width: 2,
-//           color: selectedColor,
-//           arrowType: {
-//             tail: "none",
-//           },
-//         });
-//         setSelectedTool("Line");
-//       },
-//     },
-//     {
-//       name: "Text",
-//       icon: AddTextIcon,
-//       tooltipText: "Text",
-//       onClick: () => {
-//         imageEditorInst.current?.discardSelection();
-//         imageEditorInst.current.addText("", {
-//           styles: {
-//             fill: selectedColor,
-//             fontSize: 24,
-//             fontWeight: "bold",
-//           },
-//         });
-//         setSelectedTool("Text");
-//       },
-//     },
-//     {
-//       name: "Blur",
-//       icon: BlurIcon,
-//       tooltipText: "Blur",
-//       onClick: () => {
-//         imageEditorInst?.current?.stopDrawingMode();
-//         imageEditorInst.current?.discardSelection();
-//         imageEditorInst.current.startDrawingMode("SHAPE");
-//         imageEditorInst.current.setDrawingShape("rect", {
-//           fill: {
-//             type: "filter",
-//             filter: [{ blur: 0.3 }],
-//           },
-//           strokeWidth: 0,
-//         });
-//         setSelectedTool("Blur");
-//       },
-//     },
-//     {
-//       name: "Undo",
-//       icon: UndoIcon,
-//       tooltipText: "Undo",
-//       style: {
-//         cursor: imageEditorInst?.current?.isEmptyUndoStack()
-//           ? "not-allowed"
-//           : "pointer",
-//       },
-//       onClick: () => {
-//         if (imageEditorInst?.current?.isEmptyUndoStack()) return;
-//         imageEditorInst.current
-//           .undo()
-//           .then((img) => {
-//             setIsModified(true);
-//             setSelectedTool("Draw");
-//           })
-//           .catch((error) => {
-//             console.error("Undo failed:", error);
-//           });
-//         setSelectedTool("Undo");
-//       },
-//     },
-//     {
-//       name: "Redo",
-//       icon: RedoIcon,
-//       tooltipText: "Redo",
-//       onClick: () => {
-//         imageEditorInst.current
-//           .redo()
-//           .then((img) => {
-//             setIsModified(true);
-//             setSelectedTool("Draw");
-//           })
-//           .catch((error) => {
-//             console.error("Redo failed:", error);
-//           });
-//         setSelectedTool("Redo");
-//       },
-//     },
-//   ];
-
-//   return (
-//     <div
-//       style={{
-//         display: "flex",
-//         flexDirection: "column",
-//         height: "100%",
-//       }}
-//     >
-//       <div className={"imageWrapper"}>
-//         <div className={"iconContainer"}>
-//           <div
-//             style={{
-//               display: "flex",
-//               alignItems: "center",
-//             }}
-//           >
-// <svg
-//   width="24"
-//   height="24"
-//   viewBox="0 0 24 24"
-//   fill="none"
-//   xmlns="http://www.w3.org/2000/svg"
-//   style={{
-//     cursor: "pointer",
-//     border: `2px solid #676565`,
-//     borderRadius: "50%",
-//   }}
-//   onClick={() => {
-//     setShowColorPicker(!showColorPicker);
-//     imageEditorInst?.current?.stopDrawingMode();
-//     imageEditorInst.current?.discardSelection();
-//   }}
-// >
-//   <circle cx="12" cy="12" r="12" fill={selectedColor} />
-// </svg>
-// <span
-//   style={{
-//     border: "1px solid rgb(214, 214, 214)",
-//     height: "20px",
-//     marginLeft: "10px",
-//   }}
-// />
-//           </div>
-
-//           {btnsList.map((btn) => (
-//             <IconButton
-//               key={btn.name}
-//               onClick={btn.onClick}
-//               Icon={btn.icon}
-//               style={{ ...getToolStyle(btn.name), ...btn.style }}
-//               tooltip={btn.tooltipText}
-//             />
-//           ))}
-// {showColorPicker && (
-//   <ColorPicker
-//     selectedColor={selectedColor}
-//     onClick={(clr) => {
-//       setSelectedColor(clr);
-//       setShowColorPicker(false);
-//     }}
-//   />
-// )}
-//         </div>{" "}
-//       </div>
-//       <div id="crosscheck-image-editor" className="crosscheck-image-editor">
-//         <div ref={rootEl} />
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ImageEditor;
-
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fabric } from "fabric";
 import "fabric-history";
 
@@ -330,40 +14,31 @@ import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
 import CircleIcon from "../../assets/icons/circleIcon";
 import BlurIcon from "../../assets/icons/blur-icon";
-import { base64ToUrl } from "../../background/services/checks/helpers";
 import { reduxStore } from "../../utils/redux-store.util";
 import SelectIcon from "../../assets/icons/select-icon";
 
-const {
-  Canvas,
-  util,
-  Rect,
-  Circle,
-  Line,
-  Triangle,
-  Group,
-  IText,
-  Image: FabricImage,
-  PencilBrush,
-} = fabric;
+const { Canvas, PencilBrush } = fabric;
 
 const ImageEditor = ({ base64Image }) => {
   const canvasRef = useRef(null);
   const fabricCanvas = useRef(null);
   const [selectedColor, setSelectedColor] = useState("#E61B1B");
   const [showColorPicker, setShowColorPicker] = useState(false);
-  const blurredCanvas = useRef(null);
-  const [blurImg, setBlurImg] = useState(null);
   const startDrawingCircle = useRef(false);
   const circleRef = useRef(null);
   const startDrawingLine = useRef(false);
   const lineRef = useRef(null);
   const startDrawing = useRef(false);
   const rectRef = useRef(null);
+  const blurRef = useRef(null);
   const startDrawingArrow = useRef(false);
   const arrowRef = useRef(null);
   const arrowHeadRef = useRef(null);
   const [selectedTool, setSelectedTool] = useState(null);
+  const blurredCanvasRef = useRef(null);
+  const blurredImageRef = useRef(null);
+
+  const wowRef = useRef(null);
 
   const makeImg = async (base64Image) => {
     if (!base64Image) return;
@@ -383,14 +58,241 @@ const ImageEditor = ({ base64Image }) => {
         hasControls: false,
       });
 
-      copyCanvas();
       fabricCanvas.current.add(fabricImg);
-      fabricCanvas.current.centerObject(fabricImg);
-      fabricCanvas.current.setActiveObject(fabricImg);
+      // fabricCanvas.current.centerObject(fabricImg);
+      // fabricCanvas.current.setActiveObject(fabricImg);
       fabricCanvas.current.renderAll();
     };
   };
-  console.log("fabricCanvas.current: ", fabricCanvas?.current);
+
+  // Modified blur mode function to use the new approach
+  const enableBlurMode = () => {
+    fabricCanvas.current.off("mouse:down");
+    fabricCanvas.current.off("mouse:move");
+    fabricCanvas.current.off("mouse:up");
+    fabricCanvas.current.defaultCursor = "crosshair";
+
+    fabricCanvas.current.on("mouse:down", (event) => {
+      const pointer = fabricCanvas.current.getPointer(event.e);
+
+      blurRef.current = new fabric.Rect({
+        left: pointer.x,
+        top: pointer.y,
+        width: 0,
+        height: 0,
+        fill: "transparent",
+        stroke: "black",
+        strokeWidth: 1,
+        strokeDashArray: [5, 5],
+        selectable: true,
+      });
+
+      fabricCanvas.current.add(blurRef.current);
+    });
+
+    fabricCanvas.current.on("mouse:move", (event) => {
+      console.log("mouse:move: ", "========");
+      if (!blurRef.current) return;
+
+      const pointer = fabricCanvas.current.getPointer(event.e);
+      const dottedBoundary = blurRef.current;
+      dottedBoundary.set({
+        width: pointer.x - dottedBoundary.left,
+        height: pointer.y - dottedBoundary.top,
+      });
+
+      fabricCanvas.current.renderAll();
+    });
+
+    fabricCanvas.current.on("mouse:up", () => {
+      console.log("mouse:up called: ", "+++++++++");
+      if (!blurRef.current) return;
+      fabricCanvas.current.remove(blurRef.current);
+      const { left, top, width, height } = blurRef.current;
+
+      // Get the area to blur from the canvas
+      const sourceCanvas = fabricCanvas.current.toCanvasElement();
+
+      // Create a clipped version
+      const clipCanvas = document.createElement("canvas");
+      clipCanvas.width = width;
+      clipCanvas.height = height;
+      const clipCtx = clipCanvas.getContext("2d");
+
+      // Draw the selected portion
+      clipCtx.drawImage(
+        sourceCanvas,
+        left,
+        top,
+        width,
+        height,
+        0,
+        0,
+        width,
+        height
+      );
+
+      // Create a blurred version
+      fabric.Image.fromURL(clipCanvas.toDataURL(), (blurredImg) => {
+        // Apply blur filter
+        const filter = new fabric.Image.filters.Blur({ blur: 0.7 });
+        blurredImg.filters.push(filter);
+        blurredImg.applyFilters();
+
+        blurredImageRef.current = blurredImg;
+        blurredImg.set({
+          left,
+          top,
+          isBlurGroup: true,
+        });
+
+        fabricCanvas.current.add(blurredImg);
+        fabricCanvas.current.setActiveObject(blurredImg);
+
+        // Update content on interaction
+        blurredImg.on("moving", function () {
+          fabricCanvas.current.getObjects().forEach((obj) => {
+            if (obj.isBlurGroup) {
+              fabricCanvas.current.remove(obj);
+            }
+          });
+          
+        });
+
+        blurredImg.on("scaling", function () {
+          updateBlurContent(blurredImg);
+        });
+
+        blurredImg.on("mousedown", function () {
+          console.log("User started interacting with the object.");
+        });
+
+        blurredImg.on("mouseup", function () {
+          console.log("User released the object.");
+          updateBlurContent(blurredImg);
+        });
+
+        blurredImg.on("modified", function () {
+          console.log(
+            "User moved, scaled, or rotated the object and then released."
+          );
+        });
+
+        fabricCanvas.current.renderAll();
+      });
+
+      onMouseUp();
+      blurRef.current = null;
+    });
+
+    // Function to update blur content when moved
+    const updateBlurContent = (blurGroup) => {
+      if (!blurGroup) return;
+      fabricCanvas.current.getObjects().forEach((obj) => {
+        if (obj.isBlurGroup) {
+          fabricCanvas.current.remove(obj);
+        }
+      });
+
+      // Get the current position and dimensions
+      const { left, top, width, height, scaleX, scaleY } = blurGroup;
+      const scaledWidth = width * scaleX;
+      const scaledHeight = height * scaleY;
+
+      // Remove the old blur group
+      fabricCanvas.current.remove(blurGroup);
+
+      // Get new source from current canvas state
+      const sourceCanvas = fabricCanvas.current.toCanvasElement();
+
+      // Create a clipped version for the new position
+      const clipCanvas = document.createElement("canvas");
+      clipCanvas.width = scaledWidth;
+      clipCanvas.height = scaledHeight;
+      const clipCtx = clipCanvas.getContext("2d");
+
+      // Draw the selected portion at new position
+      clipCtx.drawImage(
+        sourceCanvas,
+        left,
+        top,
+        scaledWidth,
+        scaledHeight,
+        0,
+        0,
+        scaledWidth,
+        scaledHeight
+      );
+
+      // Create a new blurred version
+      fabric.Image.fromURL(clipCanvas.toDataURL(), (blurredImg) => {
+        // Apply blur filter
+        const filter = new fabric.Image.filters.Blur({ blur: 0.7 });
+        blurredImg.filters.push(filter);
+        blurredImg.applyFilters();
+
+        blurredImg.set({
+          left,
+          top,
+        });
+
+        const newBlurGroup = blurredImg;
+
+        // Save reference and add custom property
+        newBlurGroup.isBlurGroup = true;
+
+        // Add to canvas
+        fabricCanvas.current.add(blurredImg);
+        fabricCanvas.current.setActiveObject(blurredImg);
+
+        // Setup event handlers for the new group
+        blurredImg.on("moving", function (e) {
+          console.log("moving", e)
+          fabricCanvas.current.getObjects().forEach((obj) => {
+            if (obj.isBlurGroup) {
+              fabricCanvas.current.remove(obj);
+            }
+          });
+
+          // const dottedBorder = new fabric.Rect({
+          //   left: e.x,
+          //   top: e.y,
+          //   width: 100,
+          //   height: 100,
+          //   fill: "transparent",
+          //   stroke: "black",
+          //   strokeWidth: 1,
+          //   strokeDashArray: [5, 5],
+          //   selectable: true,
+          //   // isBlurGroup: true,
+          // });
+
+          // fabricCanvas.current.add(dottedBorder);
+        });
+
+        blurredImg.on("scaling", function () {
+          updateBlurContent(blurredImg);
+        });
+
+        blurredImg.on("mousedown", function () {
+          console.log("User started interacting with the object.");
+        });
+
+        blurredImg.on("mouseup", function () {
+          console.log("User released the object.");
+          updateBlurContent(blurredImg);
+        });
+
+        blurredImg.on("modified", function () {
+          console.log(
+            "User moved, scaled, or rotated the object and then released."
+          );
+        });
+
+        fabricCanvas.current.renderAll();
+      });
+    };
+  };
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -402,6 +304,9 @@ const ImageEditor = ({ base64Image }) => {
 
     return () => {
       fabricCanvas.current.dispose();
+      if (blurredCanvasRef.current) {
+        blurredCanvasRef.current.dispose();
+      }
     };
   }, [base64Image]);
 
@@ -409,6 +314,7 @@ const ImageEditor = ({ base64Image }) => {
     return selectedTool === tool ? { backgroundColor: "#d9d9d9" } : {};
   };
 
+  // Draw
   function toggleDrawing() {
     const brush = new PencilBrush(fabricCanvas.current);
     brush.color = "black";
@@ -418,24 +324,6 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.freeDrawingBrush.width = 5; // Brush thickness
     fabricCanvas.current.isDrawingMode = true;
   }
-
-  const copyCanvas = () => {
-    const copiedCanvas = fabricCanvas.current.toCanvasElement();
-    const blurredImage = new fabric.Image(copiedCanvas);
-
-    const filter = new fabric.Image.filters.Blur({ blur: 0.2 });
-    blurredImage.filters.push(filter);
-    blurredImage.applyFilters();
-
-    blurredCanvas.current = new fabric.Canvas(copiedCanvas);
-    blurredCanvas.current.setDimensions({
-      width: fabricCanvas.current.getWidth() * 2,
-      height: fabricCanvas.current.getHeight() * 2,
-    });
-
-    blurredCanvas.current.add(blurredImage);
-    blurredCanvas.current.renderAll();
-  };
 
   const onMouseUp = () => {
     fabricCanvas.current.off("mouse:down");
@@ -447,7 +335,7 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.hoverCursor = "default";
   };
 
-  // Draw
+  // Square
   const enableDrawMode = () => {
     fabricCanvas.current.off("mouse:down");
     fabricCanvas.current.off("mouse:move");
@@ -539,7 +427,10 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.on("mouse:up", () => {
       startDrawingCircle.current = false;
       fabricCanvas.current.defaultCursor = "default"; // Reset cursor
-      if (circleRef.current) circleRef.current.set({ selectable: true });
+      if (circleRef.current)
+        circleRef.current.set({ selectable: true, selected: true });
+      fabricCanvas.current.setActiveObject(circleRef.current);
+
       onMouseUp();
     });
   };
@@ -584,6 +475,7 @@ const ImageEditor = ({ base64Image }) => {
     });
   };
 
+  // Arrow
   const enableArrowDrawMode = () => {
     fabricCanvas.current.off("mouse:down");
     fabricCanvas.current.off("mouse:move");
@@ -644,8 +536,6 @@ const ImageEditor = ({ base64Image }) => {
 
     fabricCanvas.current.on("mouse:up", () => {
       startDrawingArrow.current = false;
-      fabricCanvas.current.defaultCursor = "default";
-      fabricCanvas.current.hoverCursor = "default";
 
       // Group arrow with head
       const group = new fabric.Group([arrowRef.current, arrowHeadRef.current], {
@@ -694,183 +584,49 @@ const ImageEditor = ({ base64Image }) => {
   };
 
   const undo = () => {
+    console.log('fabricCanvas.current: ', fabricCanvas.current);
     fabricCanvas.current.undo && fabricCanvas.current.undo();
+    enableSelect();
   };
-
-  const enableBlurMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-
-    let rect;
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      rect = new fabric.Rect({
-        left: pointer.x,
-        top: pointer.y,
-        width: 0,
-        height: 0,
-        fill: "rgba(255,255,255,0.5)", // Temporary overlay
-        stroke: "black",
-        strokeWidth: 1,
-        selectable: false,
-      });
-
-      fabricCanvas.current.add(rect);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!rect) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      rect.set({
-        width: pointer.x - rect.left,
-        height: pointer.y - rect.top,
-      });
-
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      if (!rect) return;
-
-      const { left, top, width, height } = rect;
-
-      const croppedCanvas = document.createElement("canvas");
-      croppedCanvas.width = width;
-      croppedCanvas.height = height;
-      const ctx = croppedCanvas.getContext("2d");
-
-      ctx.drawImage(
-        fabricCanvas.current.toCanvasElement(),
-        left,
-        top,
-        width,
-        height,
-        0,
-        0,
-        width,
-        height
-      );
-
-      const imgDataUrl = croppedCanvas.toDataURL();
-      fabric.Image.fromURL(imgDataUrl, (img) => {
-        img.set({
-          left,
-          top,
-          width,
-          height,
-          objectCaching: false,
-        });
-
-        const blurFilter = new fabric.Image.filters.Blur({ blur: 0.2 });
-        img.filters.push(blurFilter);
-        img.applyFilters();
-
-        fabricCanvas.current.add(img);
-        fabricCanvas.current.remove(rect);
-        fabricCanvas.current.renderAll();
-      });
-
-      onMouseUp();
-      rect = null;
-    });
-  };
-  const enableBlurDrawMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-
-    let blurRect = null;
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      blurRect = new fabric.Rect({
-        left: pointer.x,
-        top: pointer.y,
-        width: 0,
-        height: 0,
-        fill: "rgba(255,255,255,0.3)", // Transparent overlay
-        stroke: "black",
-        strokeWidth: 1,
-        selectable: true,
-      });
-
-      fabricCanvas.current.add(blurRect);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!blurRect) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      blurRect.set({
-        width: Math.abs(pointer.x - blurRect.left),
-        height: Math.abs(pointer.y - blurRect.top),
-      });
-
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      if (!blurRect) return;
-
-      const { left, top, width, height } = blurRect;
-
-      // Create a dynamic blur effect
-      const blurFilter = new fabric.Image.filters.Blur({ blur: 0.2 });
-
-      fabric.Image.fromURL(fabricCanvas.current.toDataURL(), (img) => {
-        img.set({
-          left,
-          top,
-          width,
-          height,
-          selectable: true, // Now it's movable
-          objectCaching: false,
-        });
-
-        img.filters.push(blurFilter);
-        img.applyFilters();
-
-        fabricCanvas.current.add(img);
-        fabricCanvas.current.remove(blurRect); // Remove temp rectangle
-        fabricCanvas.current.renderAll();
-      });
-
-      blurRect = null;
-    });
-  };
-
+  
+  // Redo
   const redo = () => {
+    console.log('fabricCanvas.current: ', fabricCanvas.current);
     fabricCanvas.current.redo && fabricCanvas.current.redo();
+    enableSelect();
   };
 
   function handleKeyDown(e) {
-    console.log("e.key", e.key);
     if (e.key === "Delete" || e.key === "Backspace") {
       const activeObjects = fabricCanvas.current.getActiveObjects();
       if (!activeObjects.length) return;
 
       activeObjects.forEach((obj) => fabricCanvas.current.remove(obj));
 
-      fabricCanvas.current.discardActiveObject().renderAll(); // Fix issue
+      fabricCanvas.current.discardActiveObject().renderAll();
     }
   }
 
   function enableSelect() {
+    setSelectedTool("Select");
     fabricCanvas.current.selection = true;
-    // fabricCanvas.current.defaultCursor = "default";
-    // fabricCanvas.current.hoverCursor = "default";
-    // selectedTool.current.selectedTool = "Select";
   }
 
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
+    fabricCanvas.current.on("object:added", function (e) {
+      const obj = e.target;
+      if (obj && obj.isBlurGroup) {
+        console.log('obj: ', obj);
+      }
+    });
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+
+
+ 
 
   const toolsList = [
     {
@@ -913,7 +669,6 @@ const ImageEditor = ({ base64Image }) => {
       name: "Blur",
       icon: BlurIcon,
       tooltipText: "Blur",
-      // onClick: enableBlurDrawMode,
       onClick: enableBlurMode,
     },
     {
@@ -951,6 +706,7 @@ const ImageEditor = ({ base64Image }) => {
           margin: "auto",
           marginBottom: "15px",
           gap: "4px",
+          position: "relative",
         }}
       >
         <svg
@@ -998,22 +754,32 @@ const ImageEditor = ({ base64Image }) => {
                 fabricCanvas.current.selection = true;
                 setSelectedTool("Select");
               }
-              console.log("tool.name: ", tool.name);
             }}
             Icon={tool.icon}
             style={{ ...getToolStyle(tool.name) }}
             tooltip={tool.tooltipText}
           />
         ))}
-
         {showColorPicker && (
-          <ColorPicker
-            selectedColor={selectedColor}
-            onClick={(clr) => {
-              setSelectedColor(clr);
-              setShowColorPicker(false);
+          <div
+            style={{
+              position: "absolute",
+              top: "60px",
+              left: "0",
+              zIndex: "1",
+              background: "white",
+              borderRadius: "10px",
+              padding: "8px",
             }}
-          />
+          >
+            <ColorPicker
+              selectedColor={selectedColor}
+              onClick={(clr) => {
+                setSelectedColor(clr);
+                setShowColorPicker(false);
+              }}
+            />
+          </div>
         )}
       </div>
       <canvas
@@ -1023,7 +789,6 @@ const ImageEditor = ({ base64Image }) => {
         style={{
           width: "100%",
           height: "auto",
-          border: "1px solid #808080",
         }}
       />
     </div>

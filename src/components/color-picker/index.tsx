@@ -1,4 +1,3 @@
-import style from './color-picker.module.scss';
 
 import CircleIcon from './icon';
 
@@ -11,7 +10,7 @@ const ColorPicker = ({ selectedColor, onClick }) => {
           alignItems: 'center',
         }}
       >
-        {firstRowIcons.map((color) => (
+        {[...firstRowIcons, ...secondRowIcons].map((color) => (
           <CircleIcon
             color={color}
             isSelected={selectedColor === color}
@@ -19,7 +18,7 @@ const ColorPicker = ({ selectedColor, onClick }) => {
           />
         ))}
       </div>
-      <div
+      {/* <div
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -32,7 +31,7 @@ const ColorPicker = ({ selectedColor, onClick }) => {
             onClick={() => onClick(color)}
           />
         ))}
-      </div>
+      </div> */}
     </div>
   );
 };

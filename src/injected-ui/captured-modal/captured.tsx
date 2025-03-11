@@ -49,7 +49,6 @@ function CapturedModal(props) {
         {captureType === "Screenshot" && captured?.source && (
           <CapturedScreenshot
             source={captured?.source}
-            onEditImage={onEditImage}
           />
         )}
 

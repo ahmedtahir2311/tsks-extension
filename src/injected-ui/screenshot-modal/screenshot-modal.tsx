@@ -169,7 +169,6 @@ function ScreenshotUI(props) {
         {imageForEditor && (
           <ImageEditor
             base64Image={imageForEditor}
-            onEditImage={()=>{}}
           />
         )}
       </Modal>
