@@ -12,7 +12,7 @@ import Tooltip from "../../components/tooltip";
 
 import useRecordingToolbar from "../../hooks/use-recording-toolbar";
 import localstorage from "../../utils/localstorage";
-
+import UserCam from "../user-cam"
 function ScreenRecording(props) {
   const {
     recordingTime,
@@ -40,6 +40,7 @@ function ScreenRecording(props) {
           pointerEvents: !shouldShowToolbar ? "none" : "all",
         }}
       >
+        <UserCam/>
         <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
           <DragDropIcon />
         </div>

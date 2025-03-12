@@ -22,7 +22,8 @@
     "tabCapture",
     "scripting",
     "offscreen",
-    "activeTab"
+    "activeTab",
+    "camera"
   ],
   "background": {
     "service_worker": "src/background/index.ts",

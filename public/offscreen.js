@@ -61,11 +61,25 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   try {
     // Attempt to get microphone audio
     micStream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
+      video: true
     });
   } catch (error) {
     console.warn("Microphone access was not granted.");
   }
+  try {
+    const videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+  
+    const [videoTrack] = videoStream.getVideoTracks(); // Extract track
+  
+    chrome.runtime.sendMessage({
+      type: "STREAM_READY",
+      videoTrackId: videoTrack ? videoTrack.id : null,
+    });
+  
+  } catch (error) {
+    console.warn("Camera access was not granted.");
+  }
+
 
   // Combine the streams if micStream was acquired
   const media = micStream

@@ -21,6 +21,7 @@ import {
   DISCARD_RECORDING,
   SET_TRIM_VALUES,
   AUDIO_ENABLE,
+  CAM_ENABLE,
   SET_INSTANT_INITIATOR_TAB_ID,
   FINISH_INSTANT_REPLAY,
   SET_INSTANT_TIMES,
@@ -136,6 +137,14 @@ function appReducer(state = initialState, action) {
         recording: {
           ...state.recording,
           isMuted: action.payload,
+        },
+      };
+    case CAM_ENABLE:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          camOn: action.payload,
         },
       };
 

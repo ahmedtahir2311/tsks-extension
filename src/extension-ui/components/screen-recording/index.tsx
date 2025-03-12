@@ -11,10 +11,14 @@ import MicOffIcon from "../../../assets/icons/mic-off-icon";
 import { useEffect, useState } from "react";
 import MicOnIcon from "../../../assets/icons/mic-icon";
 import Tooltip from "../../../components/tooltip";
+import { reduxStore } from "../../../utils/redux-store.util";
+import { setCamForRecording } from "../../../store/actions";
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
+  const [videoPermission, setVideoPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
+  const [enableVideo, setEnableVideo] = useState(false);
 
   useEffect(() => {
     navigator.permissions
@@ -30,6 +34,39 @@ const Index = ({ isSelecting }) => {
       .catch((err) => {
         console.error(err);
       });
+  }, []);
+  // useEffect(() => {
+  //   navigator.permissions
+  //     // @ts-ignore
+  //     .query({ name: "camera" })
+  //     .then(async function (result) {
+  //       console.log('result: ', result);
+  //       if (result.state === "granted") {
+  //         setVideoPermission(true);
+  //       } else {
+  //         setVideoPermission(false);
+  //       }
+  //     })
+  //     .catch((err) => {
+  //       console.error(err);
+  //     });
+  // }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+        });
+        setVideoPermission(true);
+        reduxStore.dispatch(setCamForRecording(true));
+
+        console.log("Camera access granted", stream);
+      } catch (error) {
+        setVideoPermission(false);
+        console.warn("Camera access denied", error);
+      }
+    })();
   }, []);
 
   const handleTabRecording = () => {
@@ -73,6 +110,25 @@ const Index = ({ isSelecting }) => {
         >
           <Tooltip text={audioPermission && enableAudio ? "Mute" : "Unmute"}>
             {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
+          </Tooltip>
+        </div>
+        <div
+          style={{
+            cursor: "pointer",
+            display: isSelecting ? "none" : "block",
+          }}
+          onClick={() => {
+            if (!videoPermission) {
+              chrome.tabs.create({
+                url: chrome.runtime.getURL("videoPermission.html"),
+              });
+            } else {
+              setEnableVideo(!enableVideo);
+            }
+          }}
+        >
+          <Tooltip text={videoPermission && enableVideo ? "Off" : "On"}>
+            {videoPermission && enableVideo ? <MicOnIcon /> : <MicOffIcon />}
           </Tooltip>
         </div>
       </div>

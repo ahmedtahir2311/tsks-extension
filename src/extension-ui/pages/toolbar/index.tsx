@@ -1,3 +1,4 @@
+// TODO: File not used. Remove it.
 import { useNavigate } from "react-router-dom";
 import Tooltip from "../../../components/tooltip";
 
