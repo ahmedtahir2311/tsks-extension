@@ -39,11 +39,9 @@ const ImageEditor = ({ base64Image }) => {
   const blurredImageRef = useRef(null);
 
   const makeImg = async (base64Image) => {
-    console.log('base64Image: ', base64Image);
     if (!base64Image) return;
 
     const imgElement = new Image();
-    console.log('imgElement: ', imgElement);
     imgElement.src = base64Image;
     imgElement.crossOrigin = "anonymous"; // Needed for some images
 
@@ -66,9 +64,10 @@ const ImageEditor = ({ base64Image }) => {
       const fabricImg = new fabric.Image(imgElement, {
         left: 0,
         top: 0,
-        scaleX: fabricCanvas.current.width / imgElement.width,
+        // scaleX: fabricCanvas.current.width / imgElement.width,
         scaleY: fabricCanvas.current.height / imgElement.height,
-        // scaleX: (fabricCanvas.current.width / imgElement.width) > 2 ? 2 : fabricCanvas.current.width / imgElement.width,
+        // scaleY: 1,
+        scaleX: (fabricCanvas.current.width / imgElement.width) > 2 ? 2 : fabricCanvas.current.width / imgElement.width,
         // scaleY: fabricCanvas.current.height / imgElement.height,
         // scaleX: fabricCanvas.current.width ,
         // scaleY: fabricCanvas.current.height,
@@ -728,7 +727,7 @@ const ImageEditor = ({ base64Image }) => {
   ];
 
   return (
-    <div style={{ position: "relative", padding: "25px" }}>
+    <div style={{ position: "relative", padding: "25px", }}>
       <div
         className="iconContainer"
         style={{
