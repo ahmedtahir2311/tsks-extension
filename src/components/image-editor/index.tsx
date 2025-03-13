@@ -91,7 +91,6 @@ const ImageEditor = ({ base64Image }) => {
     });
 
     fabricCanvas.current.on("mouse:move", (event) => {
-      console.log("mouse:move: ", "========");
       if (!blurRef.current) return;
 
       const pointer = fabricCanvas.current.getPointer(event.e);
@@ -105,7 +104,6 @@ const ImageEditor = ({ base64Image }) => {
     });
 
     fabricCanvas.current.on("mouse:up", () => {
-      console.log("mouse:up called: ", "+++++++++");
       if (!blurRef.current) return;
       fabricCanvas.current.remove(blurRef.current);
       const { left, top, width, height } = blurRef.current;
@@ -156,27 +154,19 @@ const ImageEditor = ({ base64Image }) => {
               fabricCanvas.current.remove(obj);
             }
           });
-          
         });
 
         blurredImg.on("scaling", function () {
-          updateBlurContent(blurredImg);
+          // updateBlurContent(blurredImg);
         });
 
-        blurredImg.on("mousedown", function () {
-          console.log("User started interacting with the object.");
-        });
+        blurredImg.on("mousedown", function () {});
 
         blurredImg.on("mouseup", function () {
-          console.log("User released the object.");
           updateBlurContent(blurredImg);
         });
 
-        blurredImg.on("modified", function () {
-          console.log(
-            "User moved, scaled, or rotated the object and then released."
-          );
-        });
+        blurredImg.on("modified", function () {});
 
         fabricCanvas.current.renderAll();
       });
@@ -186,112 +176,104 @@ const ImageEditor = ({ base64Image }) => {
     });
 
     // Function to update blur content when moved
-    const updateBlurContent = (blurGroup) => {
-      if (!blurGroup) return;
-      fabricCanvas.current.getObjects().forEach((obj) => {
-        if (obj.isBlurGroup) {
-          fabricCanvas.current.remove(obj);
-        }
-      });
+  };
+  const updateBlurContent = (blurGroup) => {
+    if (!blurGroup) return;
+    fabricCanvas.current.getObjects().forEach((obj) => {
+      if (obj.isBlurGroup) {
+        fabricCanvas.current.remove(obj);
+      }
+    });
 
-      // Get the current position and dimensions
-      const { left, top, width, height, scaleX, scaleY } = blurGroup;
-      const scaledWidth = width * scaleX;
-      const scaledHeight = height * scaleY;
+    // Get the current position and dimensions
+    const { left, top, width, height, scaleX, scaleY } = blurGroup;
+    const scaledWidth = width * scaleX;
+    const scaledHeight = height * scaleY;
 
-      // Remove the old blur group
-      fabricCanvas.current.remove(blurGroup);
+    // Remove the old blur group
+    fabricCanvas.current.remove(blurGroup);
 
-      // Get new source from current canvas state
-      const sourceCanvas = fabricCanvas.current.toCanvasElement();
+    // Get new source from current canvas state
+    const sourceCanvas = fabricCanvas.current.toCanvasElement();
 
-      // Create a clipped version for the new position
-      const clipCanvas = document.createElement("canvas");
-      clipCanvas.width = scaledWidth;
-      clipCanvas.height = scaledHeight;
-      const clipCtx = clipCanvas.getContext("2d");
+    // Create a clipped version for the new position
+    const clipCanvas = document.createElement("canvas");
+    clipCanvas.width = scaledWidth;
+    clipCanvas.height = scaledHeight;
+    const clipCtx = clipCanvas.getContext("2d");
 
-      // Draw the selected portion at new position
-      clipCtx.drawImage(
-        sourceCanvas,
+    // Draw the selected portion at new position
+    clipCtx.drawImage(
+      sourceCanvas,
+      left,
+      top,
+      scaledWidth,
+      scaledHeight,
+      0,
+      0,
+      scaledWidth,
+      scaledHeight
+    );
+
+    // Create a new blurred version
+    fabric.Image.fromURL(clipCanvas.toDataURL(), (blurredImg) => {
+      // Apply blur filter
+      const filter = new fabric.Image.filters.Blur({ blur: 0.7 });
+      blurredImg.filters.push(filter);
+      blurredImg.applyFilters();
+
+      blurredImg.set({
         left,
         top,
-        scaledWidth,
-        scaledHeight,
-        0,
-        0,
-        scaledWidth,
-        scaledHeight
-      );
-
-      // Create a new blurred version
-      fabric.Image.fromURL(clipCanvas.toDataURL(), (blurredImg) => {
-        // Apply blur filter
-        const filter = new fabric.Image.filters.Blur({ blur: 0.7 });
-        blurredImg.filters.push(filter);
-        blurredImg.applyFilters();
-
-        blurredImg.set({
-          left,
-          top,
-        });
-
-        const newBlurGroup = blurredImg;
-
-        // Save reference and add custom property
-        newBlurGroup.isBlurGroup = true;
-
-        // Add to canvas
-        fabricCanvas.current.add(blurredImg);
-        fabricCanvas.current.setActiveObject(blurredImg);
-
-        // Setup event handlers for the new group
-        blurredImg.on("moving", function (e) {
-          console.log("moving", e)
-          fabricCanvas.current.getObjects().forEach((obj) => {
-            if (obj.isBlurGroup) {
-              fabricCanvas.current.remove(obj);
-            }
-          });
-
-          // const dottedBorder = new fabric.Rect({
-          //   left: e.x,
-          //   top: e.y,
-          //   width: 100,
-          //   height: 100,
-          //   fill: "transparent",
-          //   stroke: "black",
-          //   strokeWidth: 1,
-          //   strokeDashArray: [5, 5],
-          //   selectable: true,
-          //   // isBlurGroup: true,
-          // });
-
-          // fabricCanvas.current.add(dottedBorder);
-        });
-
-        blurredImg.on("scaling", function () {
-          updateBlurContent(blurredImg);
-        });
-
-        blurredImg.on("mousedown", function () {
-          console.log("User started interacting with the object.");
-        });
-
-        blurredImg.on("mouseup", function () {
-          console.log("User released the object.");
-          updateBlurContent(blurredImg);
-        });
-
-        blurredImg.on("modified", function () {
-          console.log(
-            "User moved, scaled, or rotated the object and then released."
-          );
-        });
-
-        fabricCanvas.current.renderAll();
       });
-    };
+
+      const newBlurGroup = blurredImg;
+
+      // Save reference and add custom property
+      newBlurGroup.isBlurGroup = true;
+
+      // Add to canvas
+      fabricCanvas.current.add(blurredImg);
+      fabricCanvas.current.setActiveObject(blurredImg);
+
+      // Setup event handlers for the new group
+      blurredImg.on("moving", function (e) {
+        fabricCanvas.current.getObjects().forEach((obj) => {
+          if (obj.isBlurGroup) {
+            fabricCanvas.current.remove(obj);
+          }
+        });
+
+        // const dottedBorder = new fabric.Rect({
+        //   left: e.x,
+        //   top: e.y,
+        //   width: 100,
+        //   height: 100,
+        //   fill: "transparent",
+        //   stroke: "black",
+        //   strokeWidth: 1,
+        //   strokeDashArray: [5, 5],
+        //   selectable: true,
+        //   // isBlurGroup: true,
+        // });
+
+        // fabricCanvas.current.add(dottedBorder);
+      });
+
+      blurredImg.on("scaling", function () {
+        // updateBlurContent(blurredImg);
+      });
+
+      blurredImg.on("mousedown", function () {});
+
+      blurredImg.on("mouseup", function () {
+        updateBlurContent(blurredImg);
+      });
+
+      blurredImg.on("modified", function () {});
+
+      fabricCanvas.current.renderAll();
+    });
   };
 
   useEffect(() => {
@@ -584,14 +566,14 @@ const ImageEditor = ({ base64Image }) => {
   };
 
   const undo = () => {
-    console.log('fabricCanvas.current: ', fabricCanvas.current);
+    
     fabricCanvas.current.undo && fabricCanvas.current.undo();
     enableSelect();
   };
-  
+
   // Redo
   const redo = () => {
-    console.log('fabricCanvas.current: ', fabricCanvas.current);
+    
     fabricCanvas.current.redo && fabricCanvas.current.redo();
     enableSelect();
   };
@@ -611,22 +593,55 @@ const ImageEditor = ({ base64Image }) => {
     setSelectedTool("Select");
     fabricCanvas.current.selection = true;
   }
+  const attachBlurEvents = (blurredImg) => {
+    blurredImg.on("moving", function (e) {});
+
+    blurredImg.on("scaling", function () {
+      // updateBlurContent(blurredImg);
+    });
+
+    blurredImg.on("mousedown", function () {});
+
+    blurredImg.on("mouseup", function () {
+      // updateBlurContent(blurredImg);
+    });
+
+    blurredImg.on("modified", function () {});
+  };
 
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
     fabricCanvas.current.on("object:added", function (e) {
       const obj = e.target;
-      if (obj && obj.isBlurGroup) {
-        console.log('obj: ', obj);
+
+      // if (obj && obj.isBlurGroup) {
+      if (obj && obj.type === "image" && obj.filters?.[0]?.type === "Blur") {
+        attachBlurEvents(obj);
+        obj.on("moving", function (e) {
+          fabricCanvas.current.getObjects().forEach((obj) => {
+            if (obj?.type === "image" && obj.filters?.[0]?.type === "Blur") {
+              fabricCanvas.current.remove(obj);
+            }
+          });
+        });
+
+        obj.on("scaling", function () {
+          // updateBlurContent(obj);
+        });
+
+        obj.on("mousedown", function () {});
+
+        obj.on("mouseup", function () {
+          updateBlurContent(obj);
+        });
+
+        obj.on("modified", function () {});
       }
     });
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-
-
- 
 
   const toolsList = [
     {
