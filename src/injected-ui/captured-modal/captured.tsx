@@ -4,6 +4,7 @@ import InstantReplay from "./replay.captured-ui";
 
 import CapturedScreenshot from "./screenshot.captured-ui";
 import useCaptured from "../../hooks/use-captured";
+import { ReactComponent as Spinner } from "../../assets/videos/rolling.svg";
 
 function CapturedModal(props) {
   const {
@@ -28,9 +29,8 @@ function CapturedModal(props) {
       props.reset();
     }
   };
-
   return (
-    <div className='crosscheck-modal' style={{ position: "relative" }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -41,20 +41,20 @@ function CapturedModal(props) {
         handleCopy={handleCopy}
         allowComments
       >
-        {captureType === "Recording" && captured?.source && (
+        {!captured?.source ? (
+          <div style={{ marginInline: "auto", marginTop: "200px", width: "fit-content" }}>
+            <Spinner />
+          </div>
+        ) : captureType === "Recording" ? (
           <CapturedVideo videoUrl={captured?.source} />
-        )}
-
-        {captureType === "Screenshot" && captured?.source && (
+        ) : captureType === "Screenshot" ? (
           <CapturedScreenshot
             source={captured?.source}
             onEditImage={onEditImage}
           />
-        )}
-
-        {captureType === "Instant Replay" && captured?.source && (
+        ) : captureType === "Instant Replay" ? (
           <InstantReplay events={captured?.source} />
-        )}
+        ) : null}
       </Modal>
     </div>
   );
