@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Trimmer } from "../../components";
 
 import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";
-import debounce from "../../utils/debounce-util";
 
 function CapturedVideo({ videoUrl }) {
   const videoRef = useRef(null);
@@ -74,8 +73,9 @@ function CapturedVideo({ videoUrl }) {
           onEnded={() => {
             setIsPlaying(false);
           }}
+          preload="metadata"
         >
-          <source src={videoUrl} type='video/mp4' />
+          <source src={`${videoUrl}#t=1.5`} type='video/mp4' />
         </video>
       </div>
       <div style={{ marginTop: "10px", padding: "0px 20px" }}>
