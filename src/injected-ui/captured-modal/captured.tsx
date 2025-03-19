@@ -1,3 +1,4 @@
+// File That actually works for capture modal
 import { Modal } from "../../components";
 import CapturedVideo from "./video.captured-ui";
 import InstantReplay from "./replay.captured-ui";
@@ -42,16 +43,25 @@ function CapturedModal(props) {
         allowComments
       >
         {!captured?.source ? (
-          <div style={{ marginInline: "auto", marginTop: "200px", width: "fit-content" }}>
-            <Spinner />
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              height: "100%",
+              background: "transparent",
+            }}
+          >
+            <Spinner
+              style={{
+                background: "transparent",
+              }}
+            />
           </div>
         ) : captureType === "Recording" ? (
           <CapturedVideo videoUrl={captured?.source} />
         ) : captureType === "Screenshot" ? (
-          <CapturedScreenshot
-            source={captured?.source}
-            onEditImage={onEditImage}
-          />
+          <CapturedScreenshot source={captured?.source} />
         ) : captureType === "Instant Replay" ? (
           <InstantReplay events={captured?.source} />
         ) : null}
