@@ -901,6 +901,9 @@
 
       z-index: 1000;
     }
+    .iconContainer::-webkit-scrollbar {
+      display: none;
+    }
     .iconContainer {
       display: flex;
       flex-direction: row;

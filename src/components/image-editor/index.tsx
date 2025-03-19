@@ -65,16 +65,16 @@ const ImageEditor = ({ base64Image }) => {
         left: 0,
         top: 0,
         // scaleX: fabricCanvas.current.width / imgElement.width,
-        scaleY:
-          fabricCanvas.current.height / imgElement.height < 1
-            ? 1
-            : fabricCanvas.current.height / imgElement.height,
+        // scaleY:
+        //   fabricCanvas.current.height / imgElement.height < 1
+        //     ? 1
+        //     : fabricCanvas.current.height / imgElement.height,
         // scaleY: 1,
         scaleX:
           fabricCanvas.current.width / imgElement.width > 2
             ? 2
             : fabricCanvas.current.width / imgElement.width,
-        // scaleY: fabricCanvas.current.height / imgElement.height,
+        scaleY: fabricCanvas.current.height / imgElement.height,
         // scaleX: fabricCanvas.current.width ,
         // scaleY: fabricCanvas.current.height,
         // scaleX: scale,
@@ -90,8 +90,6 @@ const ImageEditor = ({ base64Image }) => {
       fabricCanvas.current.renderAll();
     };
   };
-
-  
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -115,7 +113,7 @@ const ImageEditor = ({ base64Image }) => {
 
   // Draw
   function enableDrawing(clr = selectedColor) {
-    console.log("selectedColor: called ", selectedColor);
+
     const brush = new PencilBrush(fabricCanvas.current);
     brush.color = clr;
     brush.width = 5;
@@ -123,21 +121,21 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.freeDrawingBrush.color = clr; // Default color
     fabricCanvas.current.freeDrawingBrush.width = 5; // Brush thickness
     fabricCanvas.current.isDrawingMode = true;
-    onMouseUp()
+    onMouseUp();
   }
 
   const onMouseUp = () => {
-    console.log('onMouseUp: ');
+
     fabricCanvas.current.off("mouse:down");
     fabricCanvas.current.off("mouse:move");
     fabricCanvas.current.off("mouse:up");
-    console.log('changing cursor: ');
+
     fabricCanvas.current.selection = true;
     fabricCanvas.current.defaultCursor = "default";
     fabricCanvas.current.hoverCursor = "default";
-    console.log('changing img: ');
+
     const resultImage = fabricCanvas.current.toDataURL();
-    console.log('resultImage: ', resultImage);
+
     reduxStore.dispatch({
       type: "updateImage",
       payload: resultImage,
@@ -195,7 +193,7 @@ const ImageEditor = ({ base64Image }) => {
       const clipCanvas = document.createElement("canvas");
       clipCanvas.width = width;
       clipCanvas.height = height;
-      const clipCtx = clipCanvas.getContext("2d",{ willReadFrequently: true });
+      const clipCtx = clipCanvas.getContext("2d", { willReadFrequently: true });
 
       // Draw the selected portion
       clipCtx.drawImage(
@@ -245,17 +243,17 @@ const ImageEditor = ({ base64Image }) => {
           updateBlurContent(blurredImg);
           onMouseUp();
         });
-        
+
         blurredImg.on("modified", function () {});
-        
+
         onMouseUp();
         fabricCanvas.current.renderAll();
       });
       onMouseUp();
-      
+
       blurRef.current = null;
     });
-    
+
     // Function to update blur content when moved
   };
   const updateBlurContent = (blurGroup) => {
@@ -265,24 +263,24 @@ const ImageEditor = ({ base64Image }) => {
         fabricCanvas.current.remove(obj);
       }
     });
-    
+
     // Get the current position and dimensions
     const { left, top, width, height, scaleX, scaleY } = blurGroup;
     const scaledWidth = width * scaleX;
     const scaledHeight = height * scaleY;
-    
+
     // Remove the old blur group
     fabricCanvas.current.remove(blurGroup);
-    
+
     // Get new source from current canvas state
     const sourceCanvas = fabricCanvas.current.toCanvasElement();
-    
+
     // Create a clipped version for the new position
     const clipCanvas = document.createElement("canvas");
     clipCanvas.width = scaledWidth;
     clipCanvas.height = scaledHeight;
-    const clipCtx = clipCanvas.getContext("2d",{ willReadFrequently: true });
-    
+    const clipCtx = clipCanvas.getContext("2d", { willReadFrequently: true });
+
     // Draw the selected portion at new position
     clipCtx.drawImage(
       sourceCanvas,
@@ -295,28 +293,28 @@ const ImageEditor = ({ base64Image }) => {
       scaledWidth,
       scaledHeight
     );
-    
+
     // Create a new blurred version
     fabric.Image.fromURL(clipCanvas.toDataURL(), (blurredImg) => {
       // Apply blur filter
       const filter = new fabric.Image.filters.Blur({ blur: 0.7 });
       blurredImg.filters.push(filter);
       blurredImg.applyFilters();
-      
+
       blurredImg.set({
         left,
         top,
       });
-      
+
       const newBlurGroup = blurredImg;
-      
+
       // Save reference and add custom property
       newBlurGroup.isBlurGroup = true;
-      
+
       // Add to canvas
       fabricCanvas.current.add(blurredImg);
       fabricCanvas.current.setActiveObject(blurredImg);
-      
+
       // Setup event handlers for the new group
       blurredImg.on("moving", function (e) {
         fabricCanvas.current.getObjects().forEach((obj) => {
@@ -324,43 +322,42 @@ const ImageEditor = ({ base64Image }) => {
             fabricCanvas.current.remove(obj);
           }
         });
-        
+
         // const dottedBorder = new fabric.Rect({
-          //   left: e.x,
-          //   top: e.y,
-          //   width: 100,
-          //   height: 100,
-          //   fill: "transparent",
-          //   stroke: "black",
-          //   strokeWidth: 1,
-          //   strokeDashArray: [5, 5],
-          //   selectable: true,
-          //   // isBlurGroup: true,
-          // });
-          
-          // fabricCanvas.current.add(dottedBorder);
-        });
-        
-        blurredImg.on("scaling", function () {
-          // updateBlurContent(blurredImg);
-        });
-        
-        blurredImg.on("mousedown", function () {});
-        
-        blurredImg.on("mouseup", function () {
-          onMouseUp();
-          updateBlurContent(blurredImg);
-          onMouseUp();
-        });
-        
-        blurredImg.on("modified", function () {});
+        //   left: e.x,
+        //   top: e.y,
+        //   width: 100,
+        //   height: 100,
+        //   fill: "transparent",
+        //   stroke: "black",
+        //   strokeWidth: 1,
+        //   strokeDashArray: [5, 5],
+        //   selectable: true,
+        //   // isBlurGroup: true,
+        // });
+
+        // fabricCanvas.current.add(dottedBorder);
+      });
+
+      blurredImg.on("scaling", function () {
+        // updateBlurContent(blurredImg);
+      });
+
+      blurredImg.on("mousedown", function () {});
+
+      blurredImg.on("mouseup", function () {
         onMouseUp();
-        
-        fabricCanvas.current.renderAll();
+        updateBlurContent(blurredImg);
         onMouseUp();
       });
-    // onMouseUp();
 
+      blurredImg.on("modified", function () {});
+      onMouseUp();
+
+      fabricCanvas.current.renderAll();
+      onMouseUp();
+    });
+    // onMouseUp();
   };
 
   // Square
@@ -772,6 +769,11 @@ const ImageEditor = ({ base64Image }) => {
           marginBottom: "15px",
           gap: "4px",
           position: "relative",
+          minWidth: "30px",
+          scrollbarWidth: "none" /* Firefox */,
+          msOverflowStyle: "none" /* IE/Edge */,
+          overflowX: "scroll",
+          maxWidth: "100%"
         }}
       >
         <svg
@@ -784,6 +786,7 @@ const ImageEditor = ({ base64Image }) => {
             cursor: "pointer",
             borderRadius: "50%",
             padding: "8px",
+            minWidth: "30px",
           }}
           onClick={() => {
             setShowColorPicker(!showColorPicker);
