@@ -22,7 +22,7 @@ function ScreenRecording(props) {
     handlePause,
     handleStopRecording,
     handleMute,
-    handleCam
+    handleCam,
   } = useRecordingToolbar();
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
@@ -83,17 +83,6 @@ function ScreenRecording(props) {
               </Tooltip>
             ) : (
               <Tooltip text="Unmute">
-                <MicOffIcon />{" "}
-              </Tooltip>
-            )}
-          </div>
-          <div className={"recording_icons"} onClick={handleCam}>
-            {!isCamOff ? (
-              <Tooltip text="Cam Off">
-                <MicOnIcon isWhite={true} />{" "}
-              </Tooltip>
-            ) : (
-              <Tooltip text="Cam on">
                 <MicOffIcon />{" "}
               </Tooltip>
             )}
