@@ -3,6 +3,7 @@ import {
   finishRecording,
   startTabRecording,
   toggleMic,
+  toggleCam,
   togglePause,
   updateExtensionState,
 } from "../../../store/actions";
@@ -125,6 +126,38 @@ export const recordingStarted = async (request, sender) => {
     }
   );
 };
+export const cameraStreamData = async (request, sender) => {
+  console.log('request: ', request);
+  const {tabId, data} = request
+  console.log('tabId: ', tabId);
+  if (!tabId || tabId === -1) return;
+
+    // if (recordingMode === "fullScreen") {
+    //   //Note: in case of Full screen it must send seconds to all tabs
+    //   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    //     const currentTab = tabs[0]?.id;
+    //     if (!currentTab || currentTab === -1) return;
+    //     chrome.tabs.sendMessage(currentTab, {
+    //       action: "recordingTime",
+    //       seconds,
+    //     });
+
+    //     chrome.runtime.sendMessage({
+    //       action: "recordingTime",
+    //       seconds,
+    //     });
+    //   });
+    // } else {
+      chrome.tabs.sendMessage(tabId, {
+        action: "cameraStreamData",
+        data,
+      });
+      chrome.runtime.sendMessage({
+        action: "cameraStreamData",
+        data,
+      });
+    // }
+};
 
 export const toggleRecording = async (request, sender) => {
   chrome.runtime.sendMessage(
@@ -179,6 +212,27 @@ export const toggleAudioMic = async () => {
       target: "offscreen",
     });
     store.dispatch(toggleMic(!store.getState().recording.isMuted));
+  }
+};
+export const toggleVideoCam = async () => {
+  const micPerm = await checkMicrophonePermission();
+  if (!micPerm) {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+          type: "SHOW_TOAST",
+          action: "SHOW_TOAST",
+          message: "Cam permission is required!",
+        });
+      }
+    });
+  } else {
+    chrome.runtime.sendMessage({
+      // type: "toggle-audio-mic",
+      type: "toggle-cam",
+      target: "offscreen",
+    });
+    store.dispatch(toggleMic(!store.getState().recording.isCamOff));
   }
 };
 

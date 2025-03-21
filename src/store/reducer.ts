@@ -10,6 +10,7 @@ import {
   START_RECORDING,
   TOGGLE_RECORDING,
   TOGGLE_MIC,
+  TOGGLE_CAM,
   FINISH_RECORDING,
   UPDATE_EXTENSION_STATE,
   CAPTURE_SCREENSHOT,
@@ -48,6 +49,7 @@ const initialState = {
     mode: null,
     isPaused: false,
     isMuted: true,
+    isCamOff: true,
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
@@ -202,6 +204,14 @@ function appReducer(state = initialState, action) {
       };
 
     case TOGGLE_MIC:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          isMuted: action.payload,
+        },
+      };
+    case TOGGLE_CAM:
       return {
         ...state,
         recording: {

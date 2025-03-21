@@ -22,19 +22,22 @@
     "tabCapture",
     "scripting",
     "offscreen",
-    "activeTab",
-    "camera"
+    "activeTab"
   ],
   "background": {
     "service_worker": "src/background/index.ts",
     "type": "module"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; media-src 'self'; img-src 'self' data;"
+    "extension_pages": "script-src 'self'; object-src 'self'; media-src 'self'; img-src 'self' data; camera 'self'"
   },
   "web_accessible_resources": [
     {
       "resources": ["permissions.js"],
+      "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["bubble.html"],
       "matches": ["<all_urls>"]
     }
   ],
