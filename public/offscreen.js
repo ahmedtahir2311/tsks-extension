@@ -12,7 +12,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
     switch (message.type) {
       case "start-recording":
         startRecording(message.data, message.enableAudio, message.activeTabId);
-        // startVideoStream(message.activeTabId);
         break;
       case "stop-recording":
         stopRecording();
@@ -41,16 +40,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         copyToClipboard(message.data);
         sendResponse({ msg: "link copied to Clipboard" });
         return true;
-      // case "startStream":
-      //   startVideoStream(message);
-      //   sendResponse({ status: "started" });
-      //   return true;
-
-      // case "startStream":
-      //   stopVideoStream();
-      //   sendResponse({ status: "stopped" });
-      //   return true;
-
       default:
         return true;
     }
@@ -265,9 +254,6 @@ function combineAudioStreams(tabStream, micStream) {
 function toggleAudio() {
   recorder.stream.getAudioTracks().forEach((t) => (t.enabled = !t.enabled));
 }
-function toggleAudio() {
-  videoStream.stream.getVideoTracks().forEach((t) => (t.enabled = !t.enabled));
-}
 
 const copyToClipboard = (link) => {
   const textarea = document.createElement("textarea");
@@ -304,85 +290,4 @@ const copyToClipboard = (link) => {
   return true; // Keep the message channel open for the sendResponse callback
 };
 
-function startVideoStream(activeTabId) {
-  console.log("startVideoStream: ");
-  // Connect to the background script
-  port = chrome.runtime.connect({ name: "videoStream" });
 
-  // Get camera access
-  navigator.mediaDevices
-    .getUserMedia({ video: true })
-    .then((videoStream) => {
-      stream = videoStream;
-
-      // Send MediaStream track info to background script
-      const videoTrack = stream.getVideoTracks()[0];
-
-      // Create a MediaRecorder to capture data
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: "video/webm; codecs=vp8", // Ensure a supported format
-      });
-
-      mediaRecorder.ondataavailable = async (event) => {
-        if (event.data.size > 0 && port) {
-          // const blob = new Blob(event.data, { type: "video/webm" });
-
-          // Convert blob to data URL
-
-          // const buffer = await event.data.arrayBuffer();
-
-          // chrome.runtime.sendMessage({
-          //   action: "cameraStreamData",
-          //   mode: "currentTab",
-          //   // data: reader.result, // will send base64
-          //   // data: event.data, // not being send for some reason
-          //   data: buffer,
-          //   tabId: activeTabId,
-          // });
-
-          // CODE THAT WAS ACTUALLY WORKING AT LEAST FOR SENDING DATA
-          // Convert blob to base64 and send to background script
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            // this will send a signal to script stuff
-            chrome.runtime.sendMessage({
-              action: "cameraStreamData",
-              mode: "currentTab",
-              data: reader.result, // will send base64
-              // data: event.data,
-              tabId: activeTabId,
-            });
-
-            // reader.onloadend = () => {
-            //   const base64data = reader.result;
-            //   chrome.runtime.sendMessage({
-            //     action: "cameraStreamData",
-            //     data: base64data,
-            //     tabId: activeTabId
-            //   });
-            // };
-          };
-          reader.readAsDataURL(event.data);
-          // reader.readAsDataURL(blob);
-        }
-      };
-
-      // Start recording - capture data every 100ms
-      mediaRecorder.start(100);
-    })
-    .catch((error) => {
-      console.error("Error accessing camera:", error);
-    });
-}
-
-function stopVideoStream() {
-  if (stream) {
-    stream.getTracks().forEach((track) => track.stop());
-    stream = null;
-  }
-
-  if (port) {
-    port.disconnect();
-    port = null;
-  }
-}

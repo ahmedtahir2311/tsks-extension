@@ -1,7 +1,6 @@
 import {
-  setInitiator,
   startFullScreenRecording,
-  startScreenRecording,
+  startScreenRecording
 } from "../../../common";
 
 import ScreenRecordingIcon from "../../../assets/icons/screen-recording.svg";
@@ -11,8 +10,6 @@ import MicOffIcon from "../../../assets/icons/mic-off-icon";
 import { useEffect, useState } from "react";
 import MicOnIcon from "../../../assets/icons/mic-icon";
 import Tooltip from "../../../components/tooltip";
-import { reduxStore } from "../../../utils/redux-store.util";
-import { setCamForRecording } from "../../../store/actions";
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -34,39 +31,6 @@ const Index = ({ isSelecting }) => {
       .catch((err) => {
         console.error(err);
       });
-  }, []);
-  // useEffect(() => {
-  //   navigator.permissions
-  //     // @ts-ignore
-  //     .query({ name: "camera" })
-  //     .then(async function (result) {
-  //       console.log('result: ', result);
-  //       if (result.state === "granted") {
-  //         setVideoPermission(true);
-  //       } else {
-  //         setVideoPermission(false);
-  //       }
-  //     })
-  //     .catch((err) => {
-  //       console.error(err);
-  //     });
-  // }, []);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-        });
-        setVideoPermission(true);
-        reduxStore.dispatch(setCamForRecording(true));
-
-        console.log("Camera access granted", stream);
-      } catch (error) {
-        setVideoPermission(false);
-        console.warn("Camera access denied", error);
-      }
-    })();
   }, []);
 
   const handleTabRecording = () => {

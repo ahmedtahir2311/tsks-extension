@@ -18,11 +18,9 @@ function ScreenRecording(props) {
     recordingTime,
     isPaused,
     isMuted,
-    isCamOff,
     handlePause,
     handleStopRecording,
     handleMute,
-    handleCam,
   } = useRecordingToolbar();
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
