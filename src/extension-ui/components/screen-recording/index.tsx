@@ -1,6 +1,6 @@
 import {
   startFullScreenRecording,
-  startScreenRecording
+  startScreenRecording,
 } from "../../../common";
 
 import ScreenRecordingIcon from "../../../assets/icons/screen-recording.svg";
@@ -10,6 +10,7 @@ import MicOffIcon from "../../../assets/icons/mic-off-icon";
 import { useEffect, useState } from "react";
 import MicOnIcon from "../../../assets/icons/mic-icon";
 import Tooltip from "../../../components/tooltip";
+import CamOnIcon from "../../../assets/icons/cam-on-icon";
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -31,6 +32,17 @@ const Index = ({ isSelecting }) => {
       .catch((err) => {
         console.error(err);
       });
+
+    navigator.permissions
+      .query({ name: "camera" }) // Change "microphone" to "camera"
+      .then((result) => {
+        if (result.state === "granted") {
+          setVideoPermission(true);
+        } else {
+          setVideoPermission(false);
+        }
+      })
+      .catch((err) => console.error(err));
   }, []);
 
   const handleTabRecording = () => {
@@ -92,7 +104,7 @@ const Index = ({ isSelecting }) => {
           }}
         >
           <Tooltip text={videoPermission && enableVideo ? "Off" : "On"}>
-            {videoPermission && enableVideo ? <MicOnIcon /> : <MicOffIcon />}
+            {videoPermission && enableVideo ? <CamOnIcon /> : <CamOnIcon />}
           </Tooltip>
         </div>
       </div>

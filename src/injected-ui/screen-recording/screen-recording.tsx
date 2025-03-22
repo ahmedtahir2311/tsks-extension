@@ -13,6 +13,7 @@ import Tooltip from "../../components/tooltip";
 import useRecordingToolbar from "../../hooks/use-recording-toolbar";
 import localstorage from "../../utils/localstorage";
 import UserCam from "../user-cam";
+import NewCrossIcon from "../../assets/icons/new-cross-icon";
 function ScreenRecording(props) {
   const {
     recordingTime,
@@ -24,12 +25,19 @@ function ScreenRecording(props) {
   } = useRecordingToolbar();
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
+  const [showCam, setShowCam] = useState(false);
 
   useEffect(() => {
     localstorage.get("settings").then((settings: any) => {
       setShouldShowToolbar(settings?.recordingToolbar);
+      setShowCam(settings?.recordingToolbar);
     });
   }, []);
+
+  const handleClose = () => {
+    setShowCam(false);
+    chrome.runtime.sendMessage({ target: "bubble", type: "turn-off-cam" });
+  };
 
   return (
     <>
@@ -37,10 +45,13 @@ function ScreenRecording(props) {
         <div
           className={`is_recording_container-cam drag-handle-cam ${"drag_icon"}`}
           style={{
-            opacity: !shouldShowToolbar ? 0 : 1,
-            pointerEvents: !shouldShowToolbar ? "none" : "all",
+            opacity: showCam && shouldShowToolbar ? 1 : 0,
+            pointerEvents: showCam && shouldShowToolbar ? "all" : "none",
           }}
         >
+          <div className={"cross-icon"} onClick={handleClose}>
+            <NewCrossIcon />
+          </div>
           <UserCam />
         </div>
       </Draggable>
