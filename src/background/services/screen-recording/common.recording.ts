@@ -2,10 +2,7 @@ import {
   discardRecording,
   finishRecording,
   startTabRecording,
-  toggleMic,
-  toggleCam,
-  togglePause,
-  updateExtensionState,
+  toggleMic, togglePause
 } from "../../../store/actions";
 
 import store from "../../../store/store";
@@ -109,7 +106,7 @@ export const recordingStarted = async (request, sender) => {
     { active: true, currentWindow: true },
     async function (tabs) {
       startDevtoolsCapture(
-        request.mode === "currentTab" ? request.activeTabId : tabs[0].id,
+        request.mode === "currentTab" ? request.activeTabId : tabs[0].id
       );
 
       const recordingPreview = await chrome.tabs.captureVisibleTab({
@@ -125,38 +122,6 @@ export const recordingStarted = async (request, sender) => {
       screenRecordingTime();
     }
   );
-};
-export const cameraStreamData = async (request, sender) => {
-  console.log('request: ', request);
-  const {tabId, data} = request
-  console.log('tabId: ', tabId);
-  if (!tabId || tabId === -1) return;
-
-    // if (recordingMode === "fullScreen") {
-    //   //Note: in case of Full screen it must send seconds to all tabs
-    //   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    //     const currentTab = tabs[0]?.id;
-    //     if (!currentTab || currentTab === -1) return;
-    //     chrome.tabs.sendMessage(currentTab, {
-    //       action: "recordingTime",
-    //       seconds,
-    //     });
-
-    //     chrome.runtime.sendMessage({
-    //       action: "recordingTime",
-    //       seconds,
-    //     });
-    //   });
-    // } else {
-      chrome.tabs.sendMessage(tabId, {
-        action: "cameraStreamData",
-        data,
-      });
-      chrome.runtime.sendMessage({
-        action: "cameraStreamData",
-        data,
-      });
-    // }
 };
 
 export const toggleRecording = async (request, sender) => {
@@ -232,7 +197,7 @@ export const toggleVideoCam = async () => {
       type: "toggle-cam",
       target: "offscreen",
     });
-    store.dispatch(toggleMic(!store.getState().recording.isCamOff));
+    store.dispatch(toggleMic(store.getState().recording.showCam));
   }
 };
 
@@ -270,7 +235,6 @@ export const screenRecordingTime = (status = "playing") => {
   const resumeTimes = store.getState().recording.resumeTimes;
 
   const broadcastRecordingTime = (tabId, seconds) => {
-
     if (!tabId || tabId === -1) return;
 
     if (recordingMode === "fullScreen") {

@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import MicOnIcon from "../../../assets/icons/mic-icon";
 import Tooltip from "../../../components/tooltip";
 import CamOnIcon from "../../../assets/icons/cam-on-icon";
+import store from "../../../store/store";
+import { toggleCam } from "../../../store/actions";
 
 const Index = ({ isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
@@ -100,6 +102,8 @@ const Index = ({ isSelecting }) => {
               });
             } else {
               setEnableVideo(!enableVideo);
+              console.log('enableVideo: ', enableVideo);
+              store.dispatch(toggleCam(!enableVideo))
             }
           }}
         >
@@ -109,7 +113,7 @@ const Index = ({ isSelecting }) => {
             }
           >
             {videoPermission && enableVideo ? (
-              <CamOnIcon isWhite={true} />
+              <CamOnIcon color={"black"} />
             ) : (
               <CamOnIcon />
             )}

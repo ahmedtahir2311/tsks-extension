@@ -15,6 +15,7 @@ import localstorage from "../../utils/localstorage";
 import UserCam from "../user-cam";
 import NewCrossIcon from "../../assets/icons/new-cross-icon";
 import CamOnIcon from "../../assets/icons/cam-on-icon";
+import store from "../../store/store";
 function ScreenRecording(props) {
   const {
     recordingTime,
@@ -27,18 +28,19 @@ function ScreenRecording(props) {
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
   const [showCam, setShowCam] = useState(false);
+  console.log("showCam: ", showCam);
 
   useEffect(() => {
     localstorage.get("settings").then((settings: any) => {
       setShouldShowToolbar(settings?.recordingToolbar);
-      setShowCam(settings?.recordingToolbar);
     });
-  }, []);
 
-  const handleClose = () => {
-    setShowCam(false);
-    chrome.runtime.sendMessage({ target: "bubble", type: "turn-off-cam" });
-  };
+    const showCam = store.getState().recording.showCam;
+    console.log("showCam: ", showCam);
+    const camStatus = showCam ? "turn-on-cam" : "turn-off-cam";
+    chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
+    setShowCam(!showCam);
+  }, []);
 
   const toggleVideo = () => {
     chrome.runtime.sendMessage(
@@ -101,7 +103,7 @@ function ScreenRecording(props) {
               </Tooltip>
             ) : (
               <Tooltip text="Turn off Cam">
-                <CamOnIcon isWhite={true} />{" "}
+                <CamOnIcon color={"white"} />{" "}
               </Tooltip>
             )}
           </div>

@@ -4,9 +4,6 @@ let tabStream;
 let videoStream;
 let data = [];
 
-let stream = null;
-let port = null;
-
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
@@ -32,10 +29,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         toggleAudio();
         sendResponse({ status: recorder });
         return true;
-      case "toggle-cam":
-        toggleAudio();
-        sendResponse({ status: recorder });
-        return true;
       case "copy-to-clipboard":
         copyToClipboard(message.data);
         sendResponse({ msg: "link copied to Clipboard" });
@@ -47,7 +40,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 });
 
 async function startRecording(streamId, enableAudio, activeTabId) {
-  console.log("startRecording: ", "-----");
   if (recorder?.state === "recording") {
     // No action will be perfomred in this case as recording is already in progress
     return;
@@ -222,7 +214,7 @@ async function togglePauseRecording() {
   } else if (recorder?.state === "paused") {
     recorder.resume();
   } else {
-    console.warning(
+    console.warn(
       "Recorder is not recording. Current state: " + recorder?.state
     );
   }
@@ -289,5 +281,3 @@ const copyToClipboard = (link) => {
 
   return true; // Keep the message channel open for the sendResponse callback
 };
-
-

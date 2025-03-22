@@ -24,7 +24,6 @@ export const INITIAL_STATE = "INITIAL_STATE";
 export const DISCARD_RECORDING = "DISCARD_RECORDING";
 export const SET_TRIM_VALUES = "SET_TRIM_VALUES";
 export const AUDIO_ENABLE = "AUDIO_ENABLE";
-export const CAM_ENABLE = "CAM_ENABLE";
 export const FINISH_INSTANT_REPLAY = "FINISH_INSTANT_REPLAY";
 export const SET_INSTANT_TIMES = "SET_INSTANT_TIMES";
 export const UPDATE_DEVTOOLS = "UPDATE_DEVTOOLS";
@@ -64,12 +63,7 @@ export const setAudioForRecording = (audio) => {
     payload: audio,
   };
 };
-export const setCamForRecording = (cam) => {
-  return {
-    type: CAM_ENABLE,
-    payload: cam,
-  };
-};
+
 export const startTabRecording = (mode, recordingPreview) => {
   return {
     type: START_RECORDING,
@@ -86,9 +80,9 @@ export const toggleMic = (isMuted) => ({
   type: TOGGLE_MIC,
   payload: isMuted,
 });
-export const toggleCam = (isCamOff) => ({
+export const toggleCam = (showCam) => ({
   type: TOGGLE_CAM,
-  payload: isCamOff,
+  payload: showCam,
 });
 
 export const finishRecording = (video, deviceInfo) => {

@@ -22,7 +22,6 @@ import {
   DISCARD_RECORDING,
   SET_TRIM_VALUES,
   AUDIO_ENABLE,
-  CAM_ENABLE,
   SET_INSTANT_INITIATOR_TAB_ID,
   FINISH_INSTANT_REPLAY,
   SET_INSTANT_TIMES,
@@ -32,7 +31,7 @@ import {
   REMOVE_SPECIFIC_TAB_DEVTOOLS,
   RECORDING_TABS_IDS,
   UPDATE_EXTENSION_DIMENSION,
-  SET_DURATION
+  SET_DURATION,
 } from "./actions";
 
 const initialState = {
@@ -49,7 +48,7 @@ const initialState = {
     mode: null,
     isPaused: false,
     isMuted: true,
-    isCamOff: true,
+    showCam: false,
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
@@ -141,12 +140,13 @@ function appReducer(state = initialState, action) {
           isMuted: action.payload,
         },
       };
-    case CAM_ENABLE:
+    case TOGGLE_CAM:
+      console.log("action.payload: ", action.payload);
       return {
         ...state,
         recording: {
           ...state.recording,
-          camOn: action.payload,
+          showCam: action.payload,
         },
       };
 
@@ -204,14 +204,6 @@ function appReducer(state = initialState, action) {
       };
 
     case TOGGLE_MIC:
-      return {
-        ...state,
-        recording: {
-          ...state.recording,
-          isMuted: action.payload,
-        },
-      };
-    case TOGGLE_CAM:
       return {
         ...state,
         recording: {
@@ -282,7 +274,7 @@ function appReducer(state = initialState, action) {
         ...state,
         recording: {
           ...state.recording,
-          fullDuration: action.payload.duration
+          fullDuration: action.payload.duration,
         },
       };
 

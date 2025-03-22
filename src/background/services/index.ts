@@ -21,8 +21,7 @@ import {
   toggleAudioMic,
   toggleRecording,
   getInitialSeconds,
-  toggleVideoCam,
-  // cameraStreamData
+  toggleVideoCam
 } from "./screen-recording/common.recording";
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
@@ -62,6 +61,5 @@ export default {
   getDimensions,
   //instant Record
   checkForInstantRecord: checkInstantRecordOnSettingUpdate,
-  toggleVideoCam,
-  // cameraStreamData
+  toggleVideoCam
 };
