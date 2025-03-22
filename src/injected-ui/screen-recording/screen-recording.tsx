@@ -14,6 +14,7 @@ import useRecordingToolbar from "../../hooks/use-recording-toolbar";
 import localstorage from "../../utils/localstorage";
 import UserCam from "../user-cam";
 import NewCrossIcon from "../../assets/icons/new-cross-icon";
+import CamOnIcon from "../../assets/icons/cam-on-icon";
 function ScreenRecording(props) {
   const {
     recordingTime,
@@ -39,19 +40,27 @@ function ScreenRecording(props) {
     chrome.runtime.sendMessage({ target: "bubble", type: "turn-off-cam" });
   };
 
+  const toggleVideo = () => {
+    chrome.runtime.sendMessage(
+      { target: "bubble", type: "toggle-cam" },
+      (response) => {
+        if (response) {
+          console.log("Camera turned on, trigger another function here");
+          setShowCam((prev) => !prev);
+        }
+      }
+    );
+  };
   return (
     <>
       <Draggable handle=".drag-handle-cam" bounds={"body"}>
         <div
-          className={`is_recording_container-cam drag-handle-cam ${"drag_icon"}`}
+          className={`is_recording_container-cam drag-handle-cam`}
           style={{
             opacity: showCam && shouldShowToolbar ? 1 : 0,
             pointerEvents: showCam && shouldShowToolbar ? "all" : "none",
           }}
         >
-          <div className={"cross-icon"} onClick={handleClose}>
-            <NewCrossIcon />
-          </div>
           <UserCam />
         </div>
       </Draggable>
@@ -85,6 +94,17 @@ function ScreenRecording(props) {
           </div>
           <div className={"recording_icons"}>{recordingTime}</div>
           <div className={"straightLine"}></div>
+          <div className={"recording_icons"} onClick={toggleVideo}>
+            {!showCam ? (
+              <Tooltip text="Turn on Cam">
+                <CamOnIcon />
+              </Tooltip>
+            ) : (
+              <Tooltip text="Turn off Cam">
+                <CamOnIcon isWhite={true} />{" "}
+              </Tooltip>
+            )}
+          </div>
           <div className={"recording_icons"} onClick={handleMute}>
             {!isMuted ? (
               <Tooltip text="Mute">

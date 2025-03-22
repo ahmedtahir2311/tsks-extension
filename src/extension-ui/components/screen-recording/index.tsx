@@ -34,7 +34,7 @@ const Index = ({ isSelecting }) => {
       });
 
     navigator.permissions
-      .query({ name: "camera" }) // Change "microphone" to "camera"
+      .query({ name: "camera" as PermissionName })
       .then((result) => {
         if (result.state === "granted") {
           setVideoPermission(true);
@@ -103,8 +103,16 @@ const Index = ({ isSelecting }) => {
             }
           }}
         >
-          <Tooltip text={videoPermission && enableVideo ? "Off" : "On"}>
-            {videoPermission && enableVideo ? <CamOnIcon /> : <CamOnIcon />}
+          <Tooltip
+            text={
+              videoPermission && enableVideo ? "Turn off Cam" : "Turn On Cam"
+            }
+          >
+            {videoPermission && enableVideo ? (
+              <CamOnIcon isWhite={true} />
+            ) : (
+              <CamOnIcon />
+            )}
           </Tooltip>
         </div>
       </div>

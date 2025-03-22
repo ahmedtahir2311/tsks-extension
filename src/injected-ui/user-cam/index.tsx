@@ -1,3 +1,5 @@
+
+
 const extensionId = chrome.runtime.id;
 const cameraIframeSrc = `chrome-extension://${extensionId}/bubble.html`;
 
