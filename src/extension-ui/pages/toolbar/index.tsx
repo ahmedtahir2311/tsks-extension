@@ -1,4 +1,3 @@
-// TODO: File not used. Remove it.
 import { useNavigate } from "react-router-dom";
 import Tooltip from "../../../components/tooltip";
 
@@ -16,6 +15,7 @@ import style from "./toolbar.module.scss";
 import useRecordingToolbar from "../../../hooks/use-recording-toolbar";
 
 const ToolbarUI = () => {
+  console.log('ToolbarUI: ', ToolbarUI);
   const navigate = useNavigate();
   const {
     isPaused,
@@ -24,6 +24,7 @@ const ToolbarUI = () => {
     handlePause,
     handleStopRecording,
     handleMute,
+    showCam
   } = useRecordingToolbar();
 
   const handleDeleteRecording = async () => {

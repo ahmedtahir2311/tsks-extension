@@ -80,10 +80,13 @@ export const toggleMic = (isMuted) => ({
   type: TOGGLE_MIC,
   payload: isMuted,
 });
-export const toggleCam = (showCam) => ({
-  type: TOGGLE_CAM,
-  payload: showCam,
-});
+export const toggleCam = (showCam) => {
+  console.log("showCam: ", showCam);
+  return {
+    type: TOGGLE_CAM,
+    payload: showCam,
+  };
+};
 
 export const finishRecording = (video, deviceInfo) => {
   return {
@@ -184,7 +187,7 @@ export const clearDevtools = () => {
 export const instantStartEndTime = ({ startTime, endTime }) => {
   return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
 };
-export const setDuration = ({ duration}) => {
+export const setDuration = ({ duration }) => {
   return { type: SET_DURATION, payload: { duration } };
 };
 
@@ -209,5 +212,5 @@ export const actionsForReact = {
   addCommentText,
   setTrimValues,
   instantStartEndTime,
-  setDuration
+  setDuration,
 };

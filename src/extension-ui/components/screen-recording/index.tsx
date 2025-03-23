@@ -1,3 +1,4 @@
+// MAIN POPUP FILE
 import {
   startFullScreenRecording,
   startScreenRecording,
@@ -19,6 +20,7 @@ const Index = ({ isSelecting }) => {
   const [videoPermission, setVideoPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
   const [enableVideo, setEnableVideo] = useState(false);
+  console.log("enableVideo: ", enableVideo);
 
   useEffect(() => {
     navigator.permissions
@@ -48,12 +50,12 @@ const Index = ({ isSelecting }) => {
   }, []);
 
   const handleTabRecording = () => {
-    startScreenRecording({ enableAudio });
+    startScreenRecording({ enableAudio, showCam: enableVideo });
     window.close();
   };
 
   const handleFullScreenRecording = () => {
-    startFullScreenRecording({ enableAudio });
+    startFullScreenRecording({ enableAudio, showCam: enableVideo });
     window.close();
   };
 
@@ -95,15 +97,15 @@ const Index = ({ isSelecting }) => {
             cursor: "pointer",
             display: isSelecting ? "none" : "block",
           }}
+          role="button"
           onClick={() => {
             if (!videoPermission) {
               chrome.tabs.create({
                 url: chrome.runtime.getURL("videoPermission.html"),
               });
             } else {
-              setEnableVideo(!enableVideo);
-              console.log('enableVideo: ', enableVideo);
-              store.dispatch(toggleCam(!enableVideo))
+              setEnableVideo((prev) => !prev);
+              store.dispatch(toggleCam(!enableVideo));
             }
           }}
         >

@@ -179,27 +179,6 @@ export const toggleAudioMic = async () => {
     store.dispatch(toggleMic(!store.getState().recording.isMuted));
   }
 };
-export const toggleVideoCam = async () => {
-  const micPerm = await checkMicrophonePermission();
-  if (!micPerm) {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0]?.id) {
-        chrome.tabs.sendMessage(tabs[0].id, {
-          type: "SHOW_TOAST",
-          action: "SHOW_TOAST",
-          message: "Cam permission is required!",
-        });
-      }
-    });
-  } else {
-    chrome.runtime.sendMessage({
-      // type: "toggle-audio-mic",
-      type: "toggle-cam",
-      target: "offscreen",
-    });
-    store.dispatch(toggleMic(store.getState().recording.showCam));
-  }
-};
 
 async function checkMicrophonePermission() {
   try {

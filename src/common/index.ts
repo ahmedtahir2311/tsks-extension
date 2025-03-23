@@ -167,5 +167,5 @@ export {
   getInitialSeconds,
   getInitialExtensionState,
   getDimensions,
-  toggleCam
+  // toggleCam
 };

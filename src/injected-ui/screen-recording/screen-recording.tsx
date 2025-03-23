@@ -1,3 +1,4 @@
+// FILE USED FOR FLOATING TOOLBAR
 import { useEffect, useState } from "react";
 import Draggable from "react-draggable";
 
@@ -13,7 +14,6 @@ import Tooltip from "../../components/tooltip";
 import useRecordingToolbar from "../../hooks/use-recording-toolbar";
 import localstorage from "../../utils/localstorage";
 import UserCam from "../user-cam";
-import NewCrossIcon from "../../assets/icons/new-cross-icon";
 import CamOnIcon from "../../assets/icons/cam-on-icon";
 import store from "../../store/store";
 function ScreenRecording(props) {
@@ -24,23 +24,28 @@ function ScreenRecording(props) {
     handlePause,
     handleStopRecording,
     handleMute,
+    showCam: showCamRedux,
   } = useRecordingToolbar();
+  console.log("showCamReduxOutside: ", showCamRedux);
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
   const [showCam, setShowCam] = useState(false);
-  console.log("showCam: ", showCam);
 
   useEffect(() => {
     localstorage.get("settings").then((settings: any) => {
       setShouldShowToolbar(settings?.recordingToolbar);
     });
-
-    const showCam = store.getState().recording.showCam;
-    console.log("showCam: ", showCam);
-    const camStatus = showCam ? "turn-on-cam" : "turn-off-cam";
-    chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
-    setShowCam(!showCam);
   }, []);
+
+  useEffect(() => {
+    console.log("showCamReduxInside: ", showCamRedux);
+    const camStatus = showCamRedux ? "turn-on-cam" : "turn-off-cam";
+    console.log("camStatus: ", camStatus);
+    setTimeout(() => {
+      chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
+      setShowCam(showCamRedux);
+    }, 1200);
+  }, [showCamRedux]);
 
   const toggleVideo = () => {
     chrome.runtime.sendMessage(
