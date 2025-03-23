@@ -19,7 +19,6 @@ export const startScreenRecording = async (request, sender) => {
       })
     );
     store.dispatch(setAudioForRecording(!request.data.enableAudio));
-    console.log('request.data.showCam: ', request.data.showCam);
     store.dispatch(toggleCam(request.data.showCam));
 
     await startCountdown(initiatorTabId, 3);

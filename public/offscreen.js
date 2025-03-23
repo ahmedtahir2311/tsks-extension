@@ -1,7 +1,6 @@
 let recorder;
 let micStream;
 let tabStream;
-let videoStream;
 let data = [];
 
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {

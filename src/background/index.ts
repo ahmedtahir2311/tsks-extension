@@ -3,7 +3,6 @@ import listeners from "./listeners/index";
 
 listeners();
 
-
 // Function to select parts of the state
 const selectExtensionState = (state) => state.extensionState;
 const selectIsMuted = (state) => state.recording.isMuted;
@@ -37,19 +36,20 @@ observeStore(store, selectIsPaused, (isPaused) => {
 
 const handleChange = ({ type, tabId = null, newState }) => {
   const isPaused = store.getState().recording.isPaused;
+  const showCam = store.getState().recording.showCam;
   switch (type) {
     case "extensionState":
       broadcast(type, newState, tabId);
       break;
     case "isMuted":
-      broadcast("toolbarChange", { isPaused, isMuted: newState });
+      broadcast("toolbarChange", { isPaused, showCam, isMuted: newState });
       break;
     case "showCam":
       broadcast("toolbarChange", { isPaused, showCam: newState });
       break;
     case "isPaused":
       const isMuted = store.getState().recording.isMuted;
-      broadcast("toolbarChange", { isPaused: newState, isMuted });
+      broadcast("toolbarChange", { isPaused: newState, isMuted, showCam });
       break;
     // Add other cases here if needed
     default:
