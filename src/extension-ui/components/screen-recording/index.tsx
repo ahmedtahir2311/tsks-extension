@@ -20,7 +20,6 @@ const Index = ({ isSelecting }) => {
   const [videoPermission, setVideoPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
   const [enableVideo, setEnableVideo] = useState(false);
-  console.log("enableVideo: ", enableVideo);
 
   useEffect(() => {
     navigator.permissions

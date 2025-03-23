@@ -141,7 +141,6 @@ function appReducer(state = initialState, action) {
         },
       };
     case TOGGLE_CAM:
-      console.log("action.payload: ", action.payload);
       return {
         ...state,
         recording: {

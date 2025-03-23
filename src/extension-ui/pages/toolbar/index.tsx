@@ -15,7 +15,6 @@ import style from "./toolbar.module.scss";
 import useRecordingToolbar from "../../../hooks/use-recording-toolbar";
 
 const ToolbarUI = () => {
-  console.log('ToolbarUI: ', ToolbarUI);
   const navigate = useNavigate();
   const {
     isPaused,

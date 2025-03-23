@@ -26,7 +26,6 @@ function ScreenRecording(props) {
     handleMute,
     showCam: showCamRedux,
   } = useRecordingToolbar();
-  console.log("showCamReduxOutside: ", showCamRedux);
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
   const [showCam, setShowCam] = useState(false);
@@ -38,9 +37,7 @@ function ScreenRecording(props) {
   }, []);
 
   useEffect(() => {
-    console.log("showCamReduxInside: ", showCamRedux);
     const camStatus = showCamRedux ? "turn-on-cam" : "turn-off-cam";
-    console.log("camStatus: ", camStatus);
     setTimeout(() => {
       chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
       setShowCam(showCamRedux);
@@ -52,7 +49,6 @@ function ScreenRecording(props) {
       { target: "bubble", type: "toggle-cam" },
       (response) => {
         if (response) {
-          console.log("Camera turned on, trigger another function here");
           setShowCam((prev) => !prev);
         }
       }

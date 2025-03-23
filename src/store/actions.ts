@@ -81,7 +81,6 @@ export const toggleMic = (isMuted) => ({
   payload: isMuted,
 });
 export const toggleCam = (showCam) => {
-  console.log("showCam: ", showCam);
   return {
     type: TOGGLE_CAM,
     payload: showCam,
