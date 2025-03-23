@@ -41,12 +41,22 @@ function ScreenRecording(props) {
     setTimeout(() => {
       chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
       setShowCam(showCamRedux);
-    }, 1200);
+    }, 800);
   }, [showCamRedux]);
 
-  const toggleVideo = () => {
+  const toggleVideoOn = () => {
     chrome.runtime.sendMessage(
-      { target: "bubble", type: "toggle-cam" },
+      { target: "bubble", type: "turn-on-cam" },
+      (response) => {
+        if (response) {
+          setShowCam((prev) => !prev);
+        }
+      }
+    );
+  };
+  const toggleVideoOff = () => {
+    chrome.runtime.sendMessage(
+      { target: "bubble", type: "turn-off-cam" },
       (response) => {
         if (response) {
           setShowCam((prev) => !prev);
@@ -97,7 +107,10 @@ function ScreenRecording(props) {
           </div>
           <div className={"recording_icons"}>{recordingTime}</div>
           <div className={"straightLine"}></div>
-          <div className={"recording_icons"} onClick={toggleVideo}>
+          <div
+            className={"recording_icons"}
+            onClick={showCam ? toggleVideoOff : toggleVideoOn}
+          >
             {!showCam ? (
               <Tooltip text="Turn on Cam">
                 <CamOnIcon />

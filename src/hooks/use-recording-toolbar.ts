@@ -11,7 +11,7 @@ import {
 const useRecordingToolbar = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [showCam, setShowCam] = useState(true);
+  const [showCam, setShowCam] = useState(false);
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
