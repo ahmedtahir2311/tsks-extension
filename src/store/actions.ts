@@ -11,6 +11,7 @@ export const SET_INSTANT_INITIATOR_TAB_ID = "SET_INSTANT_INITIATOR_TAB_ID";
 export const START_RECORDING = "START_RECORDING";
 export const TOGGLE_RECORDING = "TOGGLE_RECORDING";
 export const TOGGLE_MIC = "TOGGLE_MIC";
+export const TOGGLE_CAM = "TOGGLE_CAM";
 export const FINISH_RECORDING = "FINISH_RECORDING";
 export const UPDATE_EXTENSION_STATE = "UPDATE_EXTENSION_STATE";
 export const UPDATE_EXTENSION_DIMENSION = "UPDATE_EXTENSION_DIMENSION";
@@ -62,6 +63,7 @@ export const setAudioForRecording = (audio) => {
     payload: audio,
   };
 };
+
 export const startTabRecording = (mode, recordingPreview) => {
   return {
     type: START_RECORDING,
@@ -78,6 +80,12 @@ export const toggleMic = (isMuted) => ({
   type: TOGGLE_MIC,
   payload: isMuted,
 });
+export const toggleCam = (showCam) => {
+  return {
+    type: TOGGLE_CAM,
+    payload: showCam,
+  };
+};
 
 export const finishRecording = (video, deviceInfo) => {
   return {
@@ -178,7 +186,7 @@ export const clearDevtools = () => {
 export const instantStartEndTime = ({ startTime, endTime }) => {
   return { type: SET_INSTANT_TIMES, payload: { startTime, endTime } };
 };
-export const setDuration = ({ duration}) => {
+export const setDuration = ({ duration }) => {
   return { type: SET_DURATION, payload: { duration } };
 };
 
@@ -203,5 +211,5 @@ export const actionsForReact = {
   addCommentText,
   setTrimValues,
   instantStartEndTime,
-  setDuration
+  setDuration,
 };

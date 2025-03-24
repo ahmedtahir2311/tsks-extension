@@ -1,3 +1,4 @@
+// FILE USED FOR FLOATING TOOLBAR
 import { useEffect, useState } from "react";
 import Draggable from "react-draggable";
 
@@ -12,7 +13,9 @@ import Tooltip from "../../components/tooltip";
 
 import useRecordingToolbar from "../../hooks/use-recording-toolbar";
 import localstorage from "../../utils/localstorage";
-
+import UserCam from "../user-cam";
+import CamOnIcon from "../../assets/icons/cam-on-icon";
+import store from "../../store/store";
 function ScreenRecording(props) {
   const {
     recordingTime,
@@ -21,9 +24,11 @@ function ScreenRecording(props) {
     handlePause,
     handleStopRecording,
     handleMute,
+    showCam: showCamRedux,
   } = useRecordingToolbar();
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
+  const [showCam, setShowCam] = useState(false);
 
   useEffect(() => {
     localstorage.get("settings").then((settings: any) => {
@@ -31,49 +36,105 @@ function ScreenRecording(props) {
     });
   }, []);
 
+  useEffect(() => {
+    const camStatus = showCamRedux ? "turn-on-cam" : "turn-off-cam";
+    setTimeout(() => {
+      chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
+      setShowCam(showCamRedux);
+    }, 800);
+  }, [showCamRedux]);
+
+  const toggleVideoOn = () => {
+    chrome.runtime.sendMessage(
+      { target: "bubble", type: "turn-on-cam" },
+      (response) => {
+        if (response) {
+          setShowCam((prev) => !prev);
+        }
+      }
+    );
+  };
+  const toggleVideoOff = () => {
+    chrome.runtime.sendMessage(
+      { target: "bubble", type: "turn-off-cam" },
+      (response) => {
+        if (response) {
+          setShowCam((prev) => !prev);
+        }
+      }
+    );
+  };
   return (
-    <Draggable handle=".drag-handle" bounds={"body"}>
-      <div
-        className={"is_recording_container"}
-        style={{
-          opacity: !shouldShowToolbar ? 0 : 1,
-          pointerEvents: !shouldShowToolbar ? "none" : "all",
-        }}
-      >
-        <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
-          <DragDropIcon />
-        </div>
-        <div className={"recording_icons"} onClick={handlePause}>
-          <Tooltip text={!isPaused ? "Pause" : "Resume"}>
-            {!isPaused ? <PausePurpleIcon /> : <ResumeIcon />}
-          </Tooltip>
-        </div>
+    <>
+      <Draggable handle=".drag-handle-cam" bounds={"body"}>
         <div
-          className={"recording_icons"}
-          onClick={() => {
-            handleStopRecording();
-            props.reset();
+          className={`is_recording_container-cam drag-handle-cam`}
+          style={{
+            opacity: showCam && shouldShowToolbar ? 1 : 0,
+            pointerEvents: showCam && shouldShowToolbar ? "all" : "none",
           }}
         >
-          <Tooltip text="Stop">
-            <StopRedIcon />
-          </Tooltip>
+          <UserCam />
         </div>
-        <div className={"recording_icons"}>{recordingTime}</div>
-        <div className={"straightLine"}></div>
-        <div className={"recording_icons"} onClick={handleMute}>
-          {!isMuted ? (
-            <Tooltip text="Mute">
-              <MicOnIcon isWhite={true} />{" "}
+      </Draggable>
+
+      <Draggable handle=".drag-handle" bounds={"body"}>
+        <div
+          className={"is_recording_container"}
+          style={{
+            opacity: !shouldShowToolbar ? 0 : 1,
+            pointerEvents: !shouldShowToolbar ? "none" : "all",
+          }}
+        >
+          <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
+            <DragDropIcon />
+          </div>
+          <div className={"recording_icons"} onClick={handlePause}>
+            <Tooltip text={!isPaused ? "Pause" : "Resume"}>
+              {!isPaused ? <PausePurpleIcon /> : <ResumeIcon />}
             </Tooltip>
-          ) : (
-            <Tooltip text="Unmute">
-              <MicOffIcon />{" "}
+          </div>
+          <div
+            className={"recording_icons"}
+            onClick={() => {
+              handleStopRecording();
+              props.reset();
+            }}
+          >
+            <Tooltip text="Stop">
+              <StopRedIcon />
             </Tooltip>
-          )}
+          </div>
+          <div className={"recording_icons"}>{recordingTime}</div>
+          <div className={"straightLine"}></div>
+          <div
+            className={"recording_icons"}
+            onClick={showCam ? toggleVideoOff : toggleVideoOn}
+          >
+            {!showCam ? (
+              <Tooltip text="Turn on Cam">
+                <CamOnIcon />
+              </Tooltip>
+            ) : (
+              <Tooltip text="Turn off Cam">
+                <CamOnIcon color={"white"} />{" "}
+              </Tooltip>
+            )}
+          </div>
+          <div className={"recording_icons"} onClick={handleMute}>
+            {!isMuted ? (
+              <Tooltip text="Mute">
+                <MicOnIcon isWhite={true} />{" "}
+              </Tooltip>
+            ) : (
+              <Tooltip text="Unmute">
+                <MicOffIcon />{" "}
+              </Tooltip>
+            )}
+          </div>
         </div>
-      </div>
-    </Draggable>
+      </Draggable>
+    </>
   );
 }
 

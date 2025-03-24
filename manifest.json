@@ -35,6 +35,10 @@
     {
       "resources": ["permissions.js"],
       "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["bubble.html"],
+      "matches": ["<all_urls>"]
     }
   ],
   "content_scripts": [

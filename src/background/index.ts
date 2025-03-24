@@ -3,10 +3,10 @@ import listeners from "./listeners/index";
 
 listeners();
 
-
 // Function to select parts of the state
 const selectExtensionState = (state) => state.extensionState;
 const selectIsMuted = (state) => state.recording.isMuted;
+const selectIsCamOff = (state) => state.recording.showCam;
 const selectIsPaused = (state) => state.recording.isPaused;
 
 // Observe store and broadcast updates to the popup and content script
@@ -24,6 +24,10 @@ observeStore(store, selectIsMuted, (isMuted) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
   if (initiatorTabId) handleChange({ type: "isMuted", newState: isMuted });
 });
+observeStore(store, selectIsCamOff, (showCam) => {
+  const initiatorTabId = store?.getState()?.initiatorTabId;
+  if (initiatorTabId) handleChange({ type: "showCam", newState: showCam });
+});
 
 observeStore(store, selectIsPaused, (isPaused) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
@@ -31,17 +35,21 @@ observeStore(store, selectIsPaused, (isPaused) => {
 });
 
 const handleChange = ({ type, tabId = null, newState }) => {
+  const isPaused = store.getState().recording.isPaused;
+  const showCam = store.getState().recording.showCam;
   switch (type) {
     case "extensionState":
       broadcast(type, newState, tabId);
       break;
     case "isMuted":
-      const isPaused = store.getState().recording.isPaused;
-      broadcast("toolbarChange", { isPaused, isMuted: newState });
+      broadcast("toolbarChange", { isPaused, showCam, isMuted: newState });
+      break;
+    case "showCam":
+      broadcast("toolbarChange", { isPaused, showCam: newState });
       break;
     case "isPaused":
       const isMuted = store.getState().recording.isMuted;
-      broadcast("toolbarChange", { isPaused: newState, isMuted });
+      broadcast("toolbarChange", { isPaused: newState, isMuted, showCam });
       break;
     // Add other cases here if needed
     default:

@@ -1,6 +1,7 @@
 import {
   setAudioForRecording,
   setDelayAndType,
+  toggleCam,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
 import localStorage from "../../../../utils/localstorage";
@@ -19,6 +20,8 @@ export const startFullScreenRecording = async (request, sender) => {
     );
 
     store.dispatch(setAudioForRecording(!request.data.enableAudio));
+    store.dispatch(toggleCam(request.data.showCam));
+
 
     await ensureOffscreenDocument(
       async () => {
