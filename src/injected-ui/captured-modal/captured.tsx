@@ -1,9 +1,11 @@
+// File That actually works for capture modal
 import { Modal } from "../../components";
 import CapturedVideo from "./video.captured-ui";
 import InstantReplay from "./replay.captured-ui";
 
 import CapturedScreenshot from "./screenshot.captured-ui";
 import useCaptured from "../../hooks/use-captured";
+import { ReactComponent as Spinner } from "../../assets/videos/rolling.svg";
 
 function CapturedModal(props) {
   const {
@@ -28,9 +30,8 @@ function CapturedModal(props) {
       props.reset();
     }
   };
-
   return (
-    <div className='crosscheck-modal' style={{ position: "relative" }}>
+    <div className="crosscheck-modal" style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}
@@ -41,20 +42,29 @@ function CapturedModal(props) {
         handleCopy={handleCopy}
         allowComments
       >
-        {captureType === "Recording" && captured?.source && (
+        {!captured?.source ? (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              height: "100%",
+              background: "transparent",
+            }}
+          >
+            <Spinner
+              style={{
+                background: "transparent",
+              }}
+            />
+          </div>
+        ) : captureType === "Recording" ? (
           <CapturedVideo videoUrl={captured?.source} />
-        )}
-
-        {captureType === "Screenshot" && captured?.source && (
-          <CapturedScreenshot
-            source={captured?.source}
-            onEditImage={onEditImage}
-          />
-        )}
-
-        {captureType === "Instant Replay" && captured?.source && (
+        ) : captureType === "Screenshot" ? (
+          <CapturedScreenshot source={captured?.source} />
+        ) : captureType === "Instant Replay" ? (
           <InstantReplay events={captured?.source} />
-        )}
+        ) : null}
       </Modal>
     </div>
   );
