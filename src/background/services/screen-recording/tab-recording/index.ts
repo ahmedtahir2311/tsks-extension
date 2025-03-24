@@ -1,6 +1,7 @@
 import {
   setAudioForRecording,
   setDelayAndType,
+  toggleCam,
 } from "../../../../store/actions";
 import store from "../../../../store/store";
 import { ensureOffscreenDocument } from "../../../helpers/off-screen";
@@ -18,6 +19,7 @@ export const startScreenRecording = async (request, sender) => {
       })
     );
     store.dispatch(setAudioForRecording(!request.data.enableAudio));
+    store.dispatch(toggleCam(request.data.showCam));
 
     await startCountdown(initiatorTabId, 3);
     await ensureOffscreenDocument(

@@ -213,7 +213,7 @@ async function togglePauseRecording() {
   } else if (recorder?.state === "paused") {
     recorder.resume();
   } else {
-    console.warning(
+    console.warn(
       "Recorder is not recording. Current state: " + recorder?.state
     );
   }

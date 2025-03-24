@@ -2,9 +2,7 @@ import {
   discardRecording,
   finishRecording,
   startTabRecording,
-  toggleMic,
-  togglePause,
-  updateExtensionState,
+  toggleMic, togglePause
 } from "../../../store/actions";
 
 import store from "../../../store/store";
@@ -108,7 +106,7 @@ export const recordingStarted = async (request, sender) => {
     { active: true, currentWindow: true },
     async function (tabs) {
       startDevtoolsCapture(
-        request.mode === "currentTab" ? request.activeTabId : tabs[0].id,
+        request.mode === "currentTab" ? request.activeTabId : tabs[0].id
       );
 
       const recordingPreview = await chrome.tabs.captureVisibleTab({
@@ -216,7 +214,6 @@ export const screenRecordingTime = (status = "playing") => {
   const resumeTimes = store.getState().recording.resumeTimes;
 
   const broadcastRecordingTime = (tabId, seconds) => {
-
     if (!tabId || tabId === -1) return;
 
     if (recordingMode === "fullScreen") {

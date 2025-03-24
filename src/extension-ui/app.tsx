@@ -125,7 +125,7 @@ const App = () => {
       {accessToken ? (
         <>
           <Route
-            path='/'
+            path="/"
             element={
               <Home
                 onUrlAddition={async () => {
@@ -136,7 +136,7 @@ const App = () => {
             }
           />
           <Route
-            path='/settings'
+            path="/settings"
             element={
               <Setting
                 token={accessToken}
@@ -148,12 +148,12 @@ const App = () => {
               />
             }
           />
-          <Route path='/delay' element={<DelayUI />} />
-          <Route path='/captured' element={<CapturedUI />} />
-          <Route path='/toolbar' element={<ToolbarUI />} />
+          <Route path="/delay" element={<DelayUI />} />
+          <Route path="/captured" element={<CapturedUI />} />
+          <Route path="/toolbar" element={<ToolbarUI />} />
         </>
       ) : (
-        <Route path='/' element={<Login />} />
+        <Route path="/" element={<Login />} />
       )}
     </Routes>
   );

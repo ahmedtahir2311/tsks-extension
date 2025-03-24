@@ -22,7 +22,7 @@ const ToolbarUI = () => {
     recordingTime,
     handlePause,
     handleStopRecording,
-    handleMute,
+    handleMute
   } = useRecordingToolbar();
 
   const handleDeleteRecording = async () => {

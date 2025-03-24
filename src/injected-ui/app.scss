@@ -188,6 +188,40 @@
       display: flex;
     }
   }
+  .is_recording_container-cam {
+    width: fit-content;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background-color: #1f1f1f;
+    color: white;
+    padding: 10px;
+    z-index: 2147483647;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid grey;
+    border-radius: 10px;
+    box-shadow: 0px 4px 4px 0px #00000040;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+
+    .recording_icons {
+      cursor: pointer;
+      // margin-left: 10px;
+      font-size: 20px;
+      display: flex;
+    }
+
+    .straightLine {
+      height: 20px;
+      border-right: 1px solid white;
+      // margin-left: 10px;
+      display: flex;
+    }
+  }
 
   //Screen-timer-page
   .overlay-screenTimer {

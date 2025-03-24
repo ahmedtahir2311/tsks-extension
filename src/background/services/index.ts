@@ -20,7 +20,7 @@ import {
   stopScreenRecording,
   toggleAudioMic,
   toggleRecording,
-  getInitialSeconds,
+  getInitialSeconds
 } from "./screen-recording/common.recording";
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
@@ -59,5 +59,5 @@ export default {
   getInitialExtensionState,
   getDimensions,
   //instant Record
-  checkForInstantRecord: checkInstantRecordOnSettingUpdate,
+  checkForInstantRecord: checkInstantRecordOnSettingUpdate
 };

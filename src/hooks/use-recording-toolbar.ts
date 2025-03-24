@@ -11,6 +11,7 @@ import {
 const useRecordingToolbar = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [showCam, setShowCam] = useState(false);
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
@@ -21,6 +22,7 @@ const useRecordingToolbar = () => {
       // change actions
       if (request?.action === "toolbarChange") {
         setIsMuted(request?.isMuted);
+        setShowCam(request?.showCam);
         setIsPaused(request?.isPaused);
       } else if (request?.action === "recordingTime") {
         setSeconds(request?.seconds);
@@ -47,6 +49,7 @@ const useRecordingToolbar = () => {
     const states = await reduxStore.getStates("recording");
     setIsPaused(states.isPaused);
     setIsMuted(states.isMuted);
+    setShowCam(states.showCam);
   };
   const getInitialRecordingSeconds = async () => {
     const seconds: any = await getInitialSeconds();
@@ -64,6 +67,7 @@ const useRecordingToolbar = () => {
   return {
     isPaused,
     isMuted,
+    showCam,
     recordingTime,
     handlePause,
     handleStopRecording,

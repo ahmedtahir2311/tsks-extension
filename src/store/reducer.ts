@@ -10,6 +10,7 @@ import {
   START_RECORDING,
   TOGGLE_RECORDING,
   TOGGLE_MIC,
+  TOGGLE_CAM,
   FINISH_RECORDING,
   UPDATE_EXTENSION_STATE,
   CAPTURE_SCREENSHOT,
@@ -30,7 +31,7 @@ import {
   REMOVE_SPECIFIC_TAB_DEVTOOLS,
   RECORDING_TABS_IDS,
   UPDATE_EXTENSION_DIMENSION,
-  SET_DURATION
+  SET_DURATION,
 } from "./actions";
 
 const initialState = {
@@ -47,6 +48,7 @@ const initialState = {
     mode: null,
     isPaused: false,
     isMuted: true,
+    showCam: false,
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
@@ -136,6 +138,14 @@ function appReducer(state = initialState, action) {
         recording: {
           ...state.recording,
           isMuted: action.payload,
+        },
+      };
+    case TOGGLE_CAM:
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          showCam: action.payload,
         },
       };
 
@@ -263,7 +273,7 @@ function appReducer(state = initialState, action) {
         ...state,
         recording: {
           ...state.recording,
-          fullDuration: action.payload.duration
+          fullDuration: action.payload.duration,
         },
       };
 
