@@ -24,7 +24,7 @@ const ImageEditor = ({ base64Image }) => {
   const fabricCanvas = useRef(null);
   const [selectedColor, setSelectedColor] = useState("#E61B1B");
   const [showColorPicker, setShowColorPicker] = useState(false);
-  // console.log("showColorPicker: ", showColorPicker);
+
   const startDrawingCircle = useRef(false);
   const circleRef = useRef(null);
   const startDrawingLine = useRef(false);
@@ -46,23 +46,20 @@ const ImageEditor = ({ base64Image }) => {
     imgElement.src = base64Image;
     imgElement.crossOrigin = "anonymous"; // Needed for some images
     const containerWidth = canvasRef.current.parentElement.clientWidth - 50;
-    // console.log("containerWidth: ", containerWidth);
 
     // Maintain aspect ratio
     // const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
     const canvasWidth = fabricCanvas.current.width;
-    // console.log("canvasWidth: ", canvasWidth);
+
     const canvasHeight = fabricCanvas.current.height;
-    // console.log("canvasHeight: ", canvasHeight);
+
     imgElement.onload = () => {
       const imgWidth = imgElement.width;
-      // console.log("imgWidth: ", imgWidth);
+
       const imgHeight = imgElement.height;
-      // console.log("imgHeight: ", imgHeight);
 
       // Scale width to fit canvas, maintain original height
       const scaleX = containerWidth / imgWidth;
-      const scale = Math.max(canvasWidth / imgWidth, canvasHeight / imgHeight);
 
       const fabricImg = new fabric.Image(imgElement, {
         left: 0,
@@ -322,21 +319,6 @@ const ImageEditor = ({ base64Image }) => {
             fabricCanvas.current.remove(obj);
           }
         });
-
-        // const dottedBorder = new fabric.Rect({
-        //   left: e.x,
-        //   top: e.y,
-        //   width: 100,
-        //   height: 100,
-        //   fill: "transparent",
-        //   stroke: "black",
-        //   strokeWidth: 1,
-        //   strokeDashArray: [5, 5],
-        //   selectable: true,
-        //   // isBlurGroup: true,
-        // });
-
-        // fabricCanvas.current.add(dottedBorder);
       });
 
       blurredImg.on("scaling", function () {
