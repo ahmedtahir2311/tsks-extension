@@ -39,9 +39,6 @@ const ImageEditor = ({ base64Image }) => {
   const blurredCanvasRef = useRef(null);
   const blurredImageRef = useRef(null);
 
-  const [canvasWidth, setCanvasWidth] = useState(0);
-  const canvasContainerRef = useRef(null);
-
   const makeImg = async (base64Image) => {
     if (!base64Image) return;
 

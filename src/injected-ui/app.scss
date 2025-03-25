@@ -431,6 +431,7 @@
       background: #e6e6e6;
       @media (max-width: 980px) {
         width: 100%;
+        height: 70%;
       }
     }
 
@@ -781,6 +782,7 @@
       justify-content: space-between;
       gap: 20px;
       margin-bottom: 20px;
+      flex-wrap: wrap;
       @media (max-width: 980px) {
         width: 100%;
         justify-content: center;
