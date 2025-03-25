@@ -391,6 +391,7 @@
         right: -16px;
         top: -16px;
         display: flex;
+        z-index: 1;
         svg {
           transition: transform 0.3s ease;
         }

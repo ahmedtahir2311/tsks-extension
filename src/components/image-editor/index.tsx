@@ -807,7 +807,7 @@ const ImageEditor = ({ base64Image }) => {
           minWidth: "30px",
           borderRadius: "10px",
           width: "fit-content",
-          margin: "30px auto",
+          margin: "35px auto",
           marginBottom: "12px",
         }}
       >
