@@ -329,7 +329,7 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
         >
           <button
             style={{
-              backgroundColor: '#4a90e2',
+              backgroundColor: '#e25e3e',
               color: 'white',
               border: 'none',
               padding: '8px 15px',
