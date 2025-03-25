@@ -12,6 +12,16 @@
   max-height: max-content !important;
 }
 
+.canvas-container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.canvas-container canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+
 #crosscheck-image-editor .tui-image-editor-controls,
 #crosscheck-image-editor .tui-image-editor-submenu,
 #crosscheck-image-editor .tui-image-editor-header,

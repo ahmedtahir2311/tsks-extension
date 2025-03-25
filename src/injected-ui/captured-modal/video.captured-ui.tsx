@@ -78,7 +78,7 @@ function CapturedVideo({ videoUrl }) {
           <source src={`${videoUrl}#t=1.5`} type='video/mp4' />
         </video>
       </div>
-      <div style={{ marginTop: "10px" }}>
+      <div style={{ marginTop: "10px", padding: "0px 20px" }}>
         <p className={"duration"}>{durationTime}</p>
         <div className={"flexClass"}>
           <button onClick={togglePlayPause} className={"btnClass"}>

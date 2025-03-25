@@ -1,4 +1,4 @@
-const IconButton = ({ onClick, Icon, style, tooltip }) => {
+const IconButton = ({ onClick, Icon, style = {}, tooltip }) => {
   return (
     <div className={"icon-button"} onClick={onClick} style={{ ...style }}>
       <Icon />

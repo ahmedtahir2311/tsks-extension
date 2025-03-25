@@ -61,7 +61,9 @@ function CapturedModal(props) {
         ) : captureType === "Recording" ? (
           <CapturedVideo videoUrl={captured?.source} />
         ) : captureType === "Screenshot" ? (
-          <CapturedScreenshot source={captured?.source} />
+          <CapturedScreenshot
+            source={captured?.source}
+          />
         ) : captureType === "Instant Replay" ? (
           <InstantReplay events={captured?.source} />
         ) : null}
