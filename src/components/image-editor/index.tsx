@@ -24,6 +24,7 @@ const ImageEditor = ({ base64Image }) => {
   const fabricCanvas = useRef(null);
   const [selectedColor, setSelectedColor] = useState("#E61B1B");
   const [showColorPicker, setShowColorPicker] = useState(false);
+  console.log("showColorPicker: ", showColorPicker);
   const startDrawingCircle = useRef(false);
   const circleRef = useRef(null);
   const startDrawingLine = useRef(false);
@@ -38,63 +39,67 @@ const ImageEditor = ({ base64Image }) => {
   const blurredCanvasRef = useRef(null);
   const blurredImageRef = useRef(null);
 
+  const [canvasWidth, setCanvasWidth] = useState(0);
+  const canvasContainerRef = useRef(null);
+
   const makeImg = async (base64Image) => {
     if (!base64Image) return;
 
     const imgElement = new Image();
     imgElement.src = base64Image;
     imgElement.crossOrigin = "anonymous"; // Needed for some images
+    const containerWidth = canvasRef.current.parentElement.clientWidth - 50;
+    console.log("containerWidth: ", containerWidth);
 
     // Maintain aspect ratio
     // const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
     const canvasWidth = fabricCanvas.current.width;
+    console.log("canvasWidth: ", canvasWidth);
     const canvasHeight = fabricCanvas.current.height;
+    console.log("canvasHeight: ", canvasHeight);
     // console.log('scale: ', scale);
     imgElement.onload = () => {
       const imgWidth = imgElement.width;
+      console.log("imgWidth: ", imgWidth);
       const imgHeight = imgElement.height;
-      // console.log('imgWidth: ', imgWidth);
-      // console.log('imgHeight: ', imgHeight);
-      // console.log('canvasWidth: ', canvasWidth);
-      // console.log('canvasHeight: ', canvasHeight);
+      console.log("imgHeight: ", imgHeight);
+
+      // Scale width to fit canvas, maintain original height
+      const scaleX = containerWidth / imgWidth;
       const scale = Math.max(canvasWidth / imgWidth, canvasHeight / imgHeight);
 
-      // console.log('fabricCanvas.current.width / imgElement.width: ', fabricCanvas.current.width / imgElement.width);
-      // console.log('scaleY: fabricCanvas.current.height / imgElement.height: ', fabricCanvas.current.height / imgElement.height);
       const fabricImg = new fabric.Image(imgElement, {
         left: 0,
         top: 0,
-        // scaleX: fabricCanvas.current.width / imgElement.width,
-        // scaleY:
-        //   fabricCanvas.current.height / imgElement.height < 1
-        //     ? 1
-        //     : fabricCanvas.current.height / imgElement.height,
-        // scaleY: 1,
-        scaleX:
-          fabricCanvas.current.width / imgElement.width > 2
-            ? 2
-            : fabricCanvas.current.width / imgElement.width,
-        scaleY: fabricCanvas.current.height / imgElement.height,
-        // scaleX: fabricCanvas.current.width ,
-        // scaleY: fabricCanvas.current.height,
-        // scaleX: scale,
-        // scaleY: scale,
+
+        // Last working
+        // scaleX:
+        //   fabricCanvas.current.width / imgElement.width > 2
+        //     ? 2
+        //     : fabricCanvas.current.width / imgElement.width,
+        // scaleY: fabricCanvas.current.height / imgElement.height,
+        scaleX,
+        scaleY: scaleX,
+
         selectable: false,
         evented: false,
         hasControls: false,
       });
 
+      fabricCanvas.current.setWidth(containerWidth);
+      fabricCanvas.current.setHeight(imgHeight * scaleX);
       fabricCanvas.current.add(fabricImg);
-      // fabricCanvas.current.centerObject(fabricImg);
-      // fabricCanvas.current.setActiveObject(fabricImg);
       fabricCanvas.current.renderAll();
     };
   };
 
   useEffect(() => {
     if (!canvasRef.current) return;
+    const containerWidth = canvasRef.current.parentElement.clientWidth - 50; // Subtract padding
+
     fabricCanvas.current = new Canvas(canvasRef.current, {
       selection: true,
+      width: containerWidth,
     });
 
     makeImg(base64Image);
@@ -113,7 +118,6 @@ const ImageEditor = ({ base64Image }) => {
 
   // Draw
   function enableDrawing(clr = selectedColor) {
-
     const brush = new PencilBrush(fabricCanvas.current);
     brush.color = clr;
     brush.width = 5;
@@ -122,10 +126,10 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.freeDrawingBrush.width = 5; // Brush thickness
     fabricCanvas.current.isDrawingMode = true;
     onMouseUp();
+    setSelectedTool("Draw");
   }
 
   const onMouseUp = () => {
-
     fabricCanvas.current.off("mouse:down");
     fabricCanvas.current.off("mouse:move");
     fabricCanvas.current.off("mouse:up");
@@ -391,11 +395,25 @@ const ImageEditor = ({ base64Image }) => {
       const pointer = fabricCanvas.current.getPointer(event.e);
       const rect = rectRef.current;
 
-      rect.set({
-        width: pointer.x - rect.left,
-        height: pointer.y - rect.top,
-      });
+      // rect.set({
+      //   width: pointer.x - rect.left,
+      //   height: pointer.y - rect.top,
+      // });
 
+      // Calculate width and handle right-to-left drawing
+      const width = pointer.x - rect.left;
+      const left = width < 0 ? pointer.x : rect.left;
+
+      // Calculate height and handle bottom-to-top drawing
+      const height = pointer.y - rect.top;
+      const top = height < 0 ? pointer.y : rect.top;
+
+      rect.set({
+        left: rect.left,
+        top: rect.top,
+        width: width,
+        height: height,
+      });
       fabricCanvas.current.renderAll();
     });
 
@@ -592,7 +610,7 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.on("mouse:down", (event) => {
       const pointer = fabricCanvas.current.getPointer(event.e);
 
-      const text = new fabric.IText("Type here...", {
+      const text = new fabric.IText("DoubleTap", {
         left: pointer.x,
         top: pointer.y,
         fill: selectedColor,
@@ -753,86 +771,96 @@ const ImageEditor = ({ base64Image }) => {
     },
   ];
 
+  const onIconClick = (tool) => {
+    setSelectedTool(tool.name);
+
+    if (tool.name !== "Draw") {
+      fabricCanvas.current.isDrawingMode = false;
+    }
+
+    if (tool.name !== "Select") {
+      fabricCanvas.current.selection = false; // Disable selection globally
+    } else {
+      fabricCanvas.current.selection = true;
+      setSelectedTool("Select");
+    }
+
+    tool.onClick();
+    setShowColorPicker(false);
+  };
+
   return (
-    <div style={{ position: "relative", padding: "25px" }}>
+    <div
+      style={{
+        position: "relative",
+        padding: "0 25px",
+        overflowY: "scroll",
+        maxHeight: "90vh",
+        height: "100%",
+      }}
+    >
       <div
-        className="iconContainer"
         style={{
-          display: "flex",
-          flexDirection: "row",
           background: "white",
           padding: "7px",
-          borderRadius: "10px",
           boxShadow: "rgba(0, 0, 0, 0.1) 0px 2px 12px",
-          width: "fit-content",
-          margin: "auto",
-          marginBottom: "15px",
-          gap: "4px",
-          position: "relative",
           minWidth: "30px",
-          scrollbarWidth: "none" /* Firefox */,
-          msOverflowStyle: "none" /* IE/Edge */,
-          overflowX: "scroll",
-          maxWidth: "100%"
+          borderRadius: "10px",
+          width: "fit-content",
+          margin: "30px auto",
+          marginBottom: "12px",
         }}
       >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+        <div
+          className="iconContainer"
           style={{
-            cursor: "pointer",
-            borderRadius: "50%",
-            padding: "8px",
-            minWidth: "30px",
-          }}
-          onClick={() => {
-            setShowColorPicker(!showColorPicker);
+            display: "flex",
+            flexDirection: "row",
+            gap: "4px",
+            position: "relative",
+            flexWrap: "wrap",
+            maxWidth: "100%",
           }}
         >
-          <circle cx="12" cy="12" r="12" fill={selectedColor} />
-        </svg>
-        <span
-          style={{
-            border: "1px solid rgb(226 226 226)",
-            height: "20px",
-            marginLeft: "3px",
-            padding: "8px 0px",
-          }}
-        />
-        {toolsList.map((tool) => (
-          <IconButton
-            key={tool.name}
-            onClick={() => {
-              setSelectedTool(tool.name);
-              if (tool.name !== "Draw") {
-                fabricCanvas.current.isDrawingMode = false;
-              }
-              tool.onClick();
-
-              if (tool.name !== "Select") {
-                fabricCanvas.current.selection = false; // Disable selection globally
-              } else {
-                fabricCanvas.current.selection = true;
-                setSelectedTool("Select");
-              }
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            style={{
+              cursor: "pointer",
+              borderRadius: "50%",
+              padding: "8px",
+              minWidth: "30px",
             }}
-            Icon={tool.icon}
-            style={{ ...getToolStyle(tool.name) }}
-            tooltip={tool.tooltipText}
+            onClick={() => {
+              setShowColorPicker(!showColorPicker);
+            }}
+          >
+            <circle cx="12" cy="12" r="12" fill={selectedColor} />
+          </svg>
+          <span
+            style={{
+              border: "1px solid rgb(226 226 226)",
+              height: "20px",
+              marginLeft: "3px",
+              padding: "8px 0px",
+            }}
           />
-        ))}
+          {toolsList.map((tool) => (
+            <IconButton
+              key={tool.name}
+              onClick={() => onIconClick(tool)}
+              Icon={tool.icon}
+              style={{ ...getToolStyle(tool.name) }}
+              tooltip={tool.tooltipText}
+            />
+          ))}
+        </div>
         {showColorPicker && (
           <div
             style={{
-              position: "absolute",
-              top: "60px",
-              left: "0",
-              zIndex: "1",
-              background: "white",
-              borderRadius: "10px",
               padding: "8px",
             }}
           >
@@ -851,12 +879,16 @@ const ImageEditor = ({ base64Image }) => {
       </div>
       <canvas
         ref={canvasRef}
-        width={1100}
+        // width={500}
         height={600}
+        // style={{
+        // width: "100%",
+        // height: "auto",
+        // maxHeight: "800px !important",
+        // }}
         style={{
           width: "100%",
           height: "auto",
-          maxHeight: "800px !important",
         }}
       />
     </div>
