@@ -24,7 +24,7 @@ const ImageEditor = ({ base64Image }) => {
   const fabricCanvas = useRef(null);
   const [selectedColor, setSelectedColor] = useState("#E61B1B");
   const [showColorPicker, setShowColorPicker] = useState(false);
-  console.log("showColorPicker: ", showColorPicker);
+  // console.log("showColorPicker: ", showColorPicker);
   const startDrawingCircle = useRef(false);
   const circleRef = useRef(null);
   const startDrawingLine = useRef(false);
@@ -46,20 +46,19 @@ const ImageEditor = ({ base64Image }) => {
     imgElement.src = base64Image;
     imgElement.crossOrigin = "anonymous"; // Needed for some images
     const containerWidth = canvasRef.current.parentElement.clientWidth - 50;
-    console.log("containerWidth: ", containerWidth);
+    // console.log("containerWidth: ", containerWidth);
 
     // Maintain aspect ratio
     // const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
     const canvasWidth = fabricCanvas.current.width;
-    console.log("canvasWidth: ", canvasWidth);
+    // console.log("canvasWidth: ", canvasWidth);
     const canvasHeight = fabricCanvas.current.height;
-    console.log("canvasHeight: ", canvasHeight);
-    // console.log('scale: ', scale);
+    // console.log("canvasHeight: ", canvasHeight);
     imgElement.onload = () => {
       const imgWidth = imgElement.width;
-      console.log("imgWidth: ", imgWidth);
+      // console.log("imgWidth: ", imgWidth);
       const imgHeight = imgElement.height;
-      console.log("imgHeight: ", imgHeight);
+      // console.log("imgHeight: ", imgHeight);
 
       // Scale width to fit canvas, maintain original height
       const scaleX = containerWidth / imgWidth;
@@ -804,8 +803,8 @@ const ImageEditor = ({ base64Image }) => {
           minWidth: "30px",
           borderRadius: "10px",
           width: "fit-content",
-          margin: "35px auto",
-          marginBottom: "12px",
+          margin: "36px auto",
+          // marginBottom: "12px",
         }}
       >
         <div
