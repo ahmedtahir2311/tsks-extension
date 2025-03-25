@@ -17,7 +17,7 @@ import BlurIcon from "../../assets/icons/blur-icon";
 import { reduxStore } from "../../utils/redux-store.util";
 import SelectIcon from "../../assets/icons/select-icon";
 
-const { Canvas, PencilBrush } = fabric;
+const { Canvas, PencilBrush, Rect, Circle, IText } = fabric;
 
 const ImageEditor = ({ base64Image }) => {
   const canvasRef = useRef(null);
@@ -153,7 +153,7 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.on("mouse:down", (event) => {
       const pointer = fabricCanvas.current.getPointer(event.e);
 
-      blurRef.current = new fabric.Rect({
+      blurRef.current = new Rect({
         left: pointer.x,
         top: pointer.y,
         width: 0,
@@ -371,7 +371,7 @@ const ImageEditor = ({ base64Image }) => {
       fabricCanvas.current.defaultCursor = "crosshair";
       fabricCanvas.current.hoverCursor = "crosshair";
 
-      rectRef.current = new fabric.Rect({
+      rectRef.current = new Rect({
         left: pointer.x,
         top: pointer.y,
         fill: "transparent",
@@ -435,7 +435,7 @@ const ImageEditor = ({ base64Image }) => {
       startDrawingCircle.current = true;
       const pointer = fabricCanvas.current.getPointer(event.e);
 
-      circleRef.current = new fabric.Circle({
+      circleRef.current = new Circle({
         left: pointer.x,
         top: pointer.y,
         fill: "transparent",
@@ -606,7 +606,7 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.on("mouse:down", (event) => {
       const pointer = fabricCanvas.current.getPointer(event.e);
 
-      const text = new fabric.IText("DoubleTap", {
+      const text = new IText("DoubleTap", {
         left: pointer.x,
         top: pointer.y,
         fill: selectedColor,
