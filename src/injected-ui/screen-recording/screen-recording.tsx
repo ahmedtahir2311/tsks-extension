@@ -15,7 +15,9 @@ import useRecordingToolbar from "../../hooks/use-recording-toolbar";
 import localstorage from "../../utils/localstorage";
 import UserCam from "../user-cam";
 import CamOnIcon from "../../assets/icons/cam-on-icon";
-import store from "../../store/store";
+import DrawIcon from "../../assets/icons/drawIcon";
+import AnnotationCanvas from "./annotation-canvas";
+
 function ScreenRecording(props) {
   const {
     recordingTime,
@@ -29,6 +31,7 @@ function ScreenRecording(props) {
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
   const [showCam, setShowCam] = useState(false);
+  const [isAnnotating, setIsAnnotating] = useState(false);
 
   useEffect(() => {
     localstorage.get("settings").then((settings: any) => {
@@ -64,8 +67,16 @@ function ScreenRecording(props) {
       }
     );
   };
+
+  const toggleAnnotation = () => {
+    setIsAnnotating(!isAnnotating);
+  };
+
   return (
     <>
+      {isAnnotating && (
+        <AnnotationCanvas onClose={() => setIsAnnotating(false)} />
+      )}
       <Draggable handle=".drag-handle-cam" bounds={"body"}>
         <div
           className={`is_recording_container-cam drag-handle-cam`}
@@ -86,6 +97,20 @@ function ScreenRecording(props) {
             pointerEvents: !shouldShowToolbar ? "none" : "all",
           }}
         >
+          <div className={"recording_icons"}>{recordingTime}</div>{" "}
+          <div className={"straightLine"}></div>{" "}
+          <div
+            className={"recording_icons"}
+            onClick={toggleAnnotation}
+            style={{ background: "transparent" }}
+          >
+            {" "}
+            <Tooltip text="Annotate">
+              {" "}
+              <DrawIcon color={isAnnotating ? "white" : "#e25e3e"} />
+            </Tooltip>{" "}
+          </div>{" "}
+          <div className={"straightLine"}></div>
           <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
             <DragDropIcon />
           </div>
