@@ -10,7 +10,7 @@ const index = () => {
         src={cameraIframeSrc}
         width="180"
         height="180"
-        style={{ border: "none", borderRadius: "50%" }}
+        style={{ border: "none", borderRadius: "50%", pointerEvents: 'none', cursor: 'pointer' }}
         title="MyIframe"
         allow="camera; microphone; display-capture"
       />
