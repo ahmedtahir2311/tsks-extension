@@ -7,6 +7,8 @@ const ColorPicker = ({ selectedColor, onClick }) => {
         style={{
           display: "flex",
           alignItems: "center",
+          maxWidth: "100%",
+          flexWrap: "wrap",
         }}
       >
         {[...firstRowIcons, ...secondRowIcons].map((color) => (

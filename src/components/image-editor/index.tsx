@@ -820,6 +820,7 @@ const ImageEditor = ({ base64Image }) => {
               position: "absolute",
               zIndex: 1,
               borderRadius: "10px",
+              margin: '0 10px',
             }}
           >
             <ColorPicker

@@ -112,7 +112,6 @@ export const createCheck = async (request, sender) => {
 
     // Response is received
     const responseData = await res?.json();
-    console.log('responseData: ', responseData);
 
     // Case of default Storage is S3, Upload on S3
 
