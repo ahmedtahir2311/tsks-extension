@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import MicOnIcon from "../../../assets/icons/mic-icon";
 import Tooltip from "../../../components/tooltip";
 import CamOnIcon from "../../../assets/icons/cam-on-icon";
+import CamOfIcon from "../../../assets/icons/cam-of-icon";
 import store from "../../../store/store";
 import { toggleCam } from "../../../store/actions";
 
@@ -72,53 +73,55 @@ const Index = ({ isSelecting }) => {
           <p>Screen Recording</p>
         </div>
 
-        <div
-          style={{
-            cursor: "pointer",
-            display: isSelecting ? "none" : "block",
-          }}
-          onClick={() => {
-            if (!audioPermission) {
-              chrome.tabs.create({
-                url: chrome.runtime.getURL("permissions.html"),
-              });
-            } else {
-              setEnableAudio(!enableAudio);
-            }
-          }}
-        >
-          <Tooltip text={audioPermission && enableAudio ? "Mute" : "Unmute"}>
-            {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
-          </Tooltip>
-        </div>
-        <div
-          style={{
-            cursor: "pointer",
-            display: isSelecting ? "none" : "block",
-          }}
-          role="button"
-          onClick={() => {
-            if (!videoPermission) {
-              chrome.tabs.create({
-                url: chrome.runtime.getURL("videoPermission.html"),
-              });
-            } else {
-              setEnableVideo((prev) => !prev);
-              store.dispatch(toggleCam(!enableVideo));
-            }
-          }}
-        >
-          <Tooltip
-            text={
-              videoPermission && enableVideo ? "Turn off Cam" : "Turn On Cam"
-            }
+        <div style={{ display: "flex", gap: "10px", marginRight: "10px" }}>
+          <div
+            style={{
+              cursor: "pointer",
+              display: isSelecting ? "none" : "block",
+            }}
+            onClick={() => {
+              if (!audioPermission) {
+                chrome.tabs.create({
+                  url: chrome.runtime.getURL("permissions.html"),
+                });
+              } else {
+                setEnableAudio(!enableAudio);
+              }
+            }}
           >
-            {videoPermission && enableVideo ? (
-              <CamOnIcon color={"black"} />
-            ) : (
-              <CamOnIcon />
-            )}
-          </Tooltip>
+            <Tooltip text={audioPermission && enableAudio ? "Mute" : "Unmute"}>
+              {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
+            </Tooltip>
+          </div>
+          <div
+            style={{
+              cursor: "pointer",
+              display: isSelecting ? "none" : "block",
+            }}
+            role="button"
+            onClick={() => {
+              if (!videoPermission) {
+                chrome.tabs.create({
+                  url: chrome.runtime.getURL("videoPermission.html"),
+                });
+              } else {
+                setEnableVideo((prev) => !prev);
+                store.dispatch(toggleCam(!enableVideo));
+              }
+            }}
+          >
+            <Tooltip
+              text={
+                videoPermission && enableVideo ? "Turn off Cam" : "Turn On Cam"
+              }
+            >
+              {videoPermission && enableVideo ? (
+                <CamOnIcon color={"black"} />
+              ) : (
+                <CamOfIcon />
+              )}
+            </Tooltip>
+          </div>
         </div>
       </div>
       <div className={style.buttonsGroup}>

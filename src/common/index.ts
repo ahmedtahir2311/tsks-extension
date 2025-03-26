@@ -111,6 +111,10 @@ const toggleAudioMic = async () => {
   const resp = await query.get("toggleAudioMic");
   return resp;
 };
+const toggleVideoCam = async () => {
+  const resp = await query.get("toggleVideoCam");
+  return resp;
+};
 
 const createCheck = async () => {
   const resp = await query.get("createCheck");
@@ -163,4 +167,5 @@ export {
   getInitialSeconds,
   getInitialExtensionState,
   getDimensions,
+  toggleVideoCam
 };

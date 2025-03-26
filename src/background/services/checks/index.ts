@@ -170,7 +170,7 @@ export const createCheck = async (request, sender) => {
 
       if (settings?.openInNewTab)
         chrome.tabs.create({ url: responseData?.link, active: false });
-      return { msg: `${responseData.msg} and link copy to Clipboard` };
+      return { msg: `${responseData?.msg} and link copy to Clipboard` };
     } else {
       const errorMessage =
         Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message

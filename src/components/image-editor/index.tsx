@@ -16,6 +16,7 @@ import CircleIcon from "../../assets/icons/circleIcon";
 import BlurIcon from "../../assets/icons/blur-icon";
 import { reduxStore } from "../../utils/redux-store.util";
 import SelectIcon from "../../assets/icons/select-icon";
+import { getToolStyle } from "./utils";
 
 const { Canvas, PencilBrush, Rect, Circle, IText } = fabric;
 
@@ -47,12 +48,6 @@ const ImageEditor = ({ base64Image }) => {
     imgElement.crossOrigin = "anonymous"; // Needed for some images
     const containerWidth = canvasRef.current.parentElement.clientWidth - 50;
 
-    // Maintain aspect ratio
-    // const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
-    const canvasWidth = fabricCanvas.current.width;
-
-    const canvasHeight = fabricCanvas.current.height;
-
     imgElement.onload = () => {
       const imgWidth = imgElement.width;
 
@@ -64,13 +59,6 @@ const ImageEditor = ({ base64Image }) => {
       const fabricImg = new fabric.Image(imgElement, {
         left: 0,
         top: 0,
-
-        // Last working
-        // scaleX:
-        //   fabricCanvas.current.width / imgElement.width > 2
-        //     ? 2
-        //     : fabricCanvas.current.width / imgElement.width,
-        // scaleY: fabricCanvas.current.height / imgElement.height,
         scaleX,
         scaleY: scaleX,
 
@@ -105,10 +93,6 @@ const ImageEditor = ({ base64Image }) => {
     };
   }, [base64Image]);
 
-  const getToolStyle = (tool) => {
-    return selectedTool === tool ? { backgroundColor: "#d9d9d9" } : {};
-  };
-
   // Draw
   function enableDrawing(clr = selectedColor) {
     const brush = new PencilBrush(fabricCanvas.current);
@@ -118,11 +102,20 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.freeDrawingBrush.color = clr; // Default color
     fabricCanvas.current.freeDrawingBrush.width = 5; // Brush thickness
     fabricCanvas.current.isDrawingMode = true;
-    onMouseUp();
-    setSelectedTool("Draw");
+    fabricCanvas.current.on("path:created", () => {
+      reduxStore.dispatch({
+        type: "updateImage",
+        payload: fabricCanvas.current.toDataURL({
+          format: "png",
+          multiplier: 2,
+        }),
+      });
+
+      fabricCanvas.current.renderAll();
+    });
   }
 
-  const onMouseUp = () => {
+  const onMouseUp = (chooseSelect: boolean = true) => {
     fabricCanvas.current.off("mouse:down");
     fabricCanvas.current.off("mouse:move");
     fabricCanvas.current.off("mouse:up");
@@ -131,13 +124,18 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.defaultCursor = "default";
     fabricCanvas.current.hoverCursor = "default";
 
-    const resultImage = fabricCanvas.current.toDataURL();
+    const resultImage = fabricCanvas.current.toDataURL({
+      format: "png",
+      multiplier: 2,
+    });
 
     reduxStore.dispatch({
       type: "updateImage",
       payload: resultImage,
     });
-    setSelectedTool("Select");
+    if (chooseSelect) {
+      setSelectedTool("Select");
+    }
   };
 
   // Modified blur mode function to use the new approach
@@ -321,9 +319,7 @@ const ImageEditor = ({ base64Image }) => {
         });
       });
 
-      blurredImg.on("scaling", function () {
-        // updateBlurContent(blurredImg);
-      });
+      blurredImg.on("scaling", function () {});
 
       blurredImg.on("mousedown", function () {});
 
@@ -337,9 +333,7 @@ const ImageEditor = ({ base64Image }) => {
       onMouseUp();
 
       fabricCanvas.current.renderAll();
-      onMouseUp();
     });
-    // onMouseUp();
   };
 
   // Square
@@ -604,6 +598,7 @@ const ImageEditor = ({ base64Image }) => {
     });
   };
 
+  // Undo
   const undo = () => {
     fabricCanvas.current.undo && fabricCanvas.current.undo();
     enableSelect();
@@ -636,30 +631,13 @@ const ImageEditor = ({ base64Image }) => {
     setSelectedTool("Select");
     fabricCanvas.current.selection = true;
   }
-  const attachBlurEvents = (blurredImg) => {
-    blurredImg.on("moving", function (e) {});
-
-    blurredImg.on("scaling", function () {
-      // updateBlurContent(blurredImg);
-    });
-
-    blurredImg.on("mousedown", function () {});
-
-    blurredImg.on("mouseup", function () {
-      // updateBlurContent(blurredImg);
-    });
-
-    blurredImg.on("modified", function () {});
-  };
 
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
     fabricCanvas.current.on("object:added", function (e) {
       const obj = e.target;
 
-      // if (obj && obj.isBlurGroup) {
       if (obj && obj.type === "image" && obj.filters?.[0]?.type === "Blur") {
-        attachBlurEvents(obj);
         obj.on("moving", function (e) {
           fabricCanvas.current.getObjects().forEach((obj) => {
             if (obj?.type === "image" && obj.filters?.[0]?.type === "Blur") {
@@ -668,17 +646,9 @@ const ImageEditor = ({ base64Image }) => {
           });
         });
 
-        obj.on("scaling", function () {
-          // updateBlurContent(obj);
-        });
-
-        obj.on("mousedown", function () {});
-
         obj.on("mouseup", function () {
           updateBlurContent(obj);
         });
-
-        obj.on("modified", function () {});
       }
     });
     return () => {
@@ -785,8 +755,10 @@ const ImageEditor = ({ base64Image }) => {
           minWidth: "30px",
           borderRadius: "10px",
           width: "fit-content",
-          margin: "36px auto",
-          // marginBottom: "12px",
+          margin: "0px auto",
+          position: "sticky",
+          top: "40px",
+          zIndex: 1,
         }}
       >
         <div
@@ -829,9 +801,11 @@ const ImageEditor = ({ base64Image }) => {
           {toolsList.map((tool) => (
             <IconButton
               key={tool.name}
-              onClick={() => onIconClick(tool)}
+              onClick={() => {
+                onIconClick(tool);
+              }}
               Icon={tool.icon}
-              style={{ ...getToolStyle(tool.name) }}
+              style={{ ...getToolStyle(selectedTool, tool.name) }}
               tooltip={tool.tooltipText}
             />
           ))}
@@ -840,6 +814,13 @@ const ImageEditor = ({ base64Image }) => {
           <div
             style={{
               padding: "8px",
+              background: "white",
+              boxShadow: "rgba(0, 0, 0, 0.1) 0px 2px 12px",
+              top: "60px",
+              position: "absolute",
+              zIndex: 1,
+              borderRadius: "10px",
+              margin: '0 10px',
             }}
           >
             <ColorPicker
@@ -857,16 +838,11 @@ const ImageEditor = ({ base64Image }) => {
       </div>
       <canvas
         ref={canvasRef}
-        // width={500}
         height={600}
-        // style={{
-        // width: "100%",
-        // height: "auto",
-        // maxHeight: "800px !important",
-        // }}
         style={{
           width: "100%",
           height: "auto",
+          marginTop: "50px",
         }}
       />
     </div>

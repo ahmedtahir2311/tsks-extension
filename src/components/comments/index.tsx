@@ -1,5 +1,5 @@
+// Right Section of modal
 import { useEffect, useMemo, useState } from "react";
-
 import DownloadIcon from "../../assets/icons/download-icon";
 import GeneralInfo from "./general-info";
 import { CustomButton } from "..";
