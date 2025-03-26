@@ -6,7 +6,7 @@ listeners();
 // Function to select parts of the state
 const selectExtensionState = (state) => state.extensionState;
 const selectIsMuted = (state) => state.recording.isMuted;
-const selectIsCamOff = (state) => state.recording.showCam;
+const selectIsCamOn = (state) => state.recording.showCam;
 const selectIsPaused = (state) => state.recording.isPaused;
 
 // Observe store and broadcast updates to the popup and content script
@@ -24,7 +24,7 @@ observeStore(store, selectIsMuted, (isMuted) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
   if (initiatorTabId) handleChange({ type: "isMuted", newState: isMuted });
 });
-observeStore(store, selectIsCamOff, (showCam) => {
+observeStore(store, selectIsCamOn, (showCam) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
   if (initiatorTabId) handleChange({ type: "showCam", newState: showCam });
 });

@@ -6,6 +6,7 @@ import {
   stopScreenRecording,
   toggleAudioMic,
   toggleRecording,
+  toggleVideoCam,
 } from "../common";
 
 const useRecordingToolbar = () => {
@@ -44,6 +45,9 @@ const useRecordingToolbar = () => {
   const handleMute = () => {
     toggleAudioMic();
   };
+  const handleCam = () => {
+    toggleVideoCam();
+  };
 
   const getRecordingData = async () => {
     const states = await reduxStore.getStates("recording");
@@ -72,6 +76,7 @@ const useRecordingToolbar = () => {
     handlePause,
     handleStopRecording,
     handleMute,
+    handleCam
   };
 };
 

@@ -2,7 +2,9 @@ import {
   discardRecording,
   finishRecording,
   startTabRecording,
-  toggleMic, togglePause
+  toggleCam,
+  toggleMic,
+  togglePause,
 } from "../../../store/actions";
 
 import store from "../../../store/store";
@@ -178,6 +180,10 @@ export const toggleAudioMic = async () => {
     });
     store.dispatch(toggleMic(!store.getState().recording.isMuted));
   }
+};
+
+export const toggleVideoCam = async () => {
+  store.dispatch(toggleCam(!store.getState().recording.showCam));
 };
 
 async function checkMicrophonePermission() {

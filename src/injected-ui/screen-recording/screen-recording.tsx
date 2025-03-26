@@ -15,6 +15,7 @@ import useRecordingToolbar from "../../hooks/use-recording-toolbar";
 import localstorage from "../../utils/localstorage";
 import UserCam from "../user-cam";
 import CamOnIcon from "../../assets/icons/cam-on-icon";
+import CamOfIcon from "../../assets/icons/cam-of-icon";
 import DrawIcon from "../../assets/icons/drawIcon";
 import AnnotationCanvas from "./annotation-canvas";
 
@@ -27,6 +28,7 @@ function ScreenRecording(props) {
     handleStopRecording,
     handleMute,
     showCam: showCamRedux,
+    handleCam,
   } = useRecordingToolbar();
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
@@ -53,6 +55,7 @@ function ScreenRecording(props) {
       (response) => {
         if (response) {
           setShowCam((prev) => !prev);
+          handleCam();
         }
       }
     );
@@ -63,6 +66,7 @@ function ScreenRecording(props) {
       (response) => {
         if (response) {
           setShowCam((prev) => !prev);
+          handleCam();
         }
       }
     );
@@ -83,6 +87,7 @@ function ScreenRecording(props) {
           style={{
             opacity: showCam && shouldShowToolbar ? 1 : 0,
             pointerEvents: showCam && shouldShowToolbar ? "all" : "none",
+            cursor: "pointer",
           }}
         >
           <UserCam />
@@ -138,7 +143,7 @@ function ScreenRecording(props) {
           >
             {!showCam ? (
               <Tooltip text="Turn on Cam">
-                <CamOnIcon />
+                <CamOfIcon />
               </Tooltip>
             ) : (
               <Tooltip text="Turn off Cam">

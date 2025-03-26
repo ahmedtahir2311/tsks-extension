@@ -19,6 +19,7 @@ import {
   saveVideoForTab,
   stopScreenRecording,
   toggleAudioMic,
+  toggleVideoCam,
   toggleRecording,
   getInitialSeconds
 } from "./screen-recording/common.recording";
@@ -44,6 +45,7 @@ export default {
   recordingStarted,
   toggleRecording,
   toggleAudioMic,
+  toggleVideoCam,
   dispatchStore,
   getStore,
   stopScreenshotExecutionFullPage,
