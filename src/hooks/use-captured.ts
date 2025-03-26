@@ -84,12 +84,18 @@ const useCaptured = () => {
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     const link = document.createElement("a");
     link.href = captured?.source;
     if (captureType === "Recording") {
       link.download = "downloaded_video.mp4";
     } else if (captureType === "Screenshot") {
+      const captured = await reduxStore.getStates("captured");
+      const { source } = captured || {};
+      if (source) {
+        link.href = source;
+      }
+
       link.download = "downloaded_screenshot.png";
     }
 

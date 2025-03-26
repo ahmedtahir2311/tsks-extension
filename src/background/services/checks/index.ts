@@ -112,6 +112,7 @@ export const createCheck = async (request, sender) => {
 
     // Response is received
     const responseData = await res?.json();
+    console.log('responseData: ', responseData);
 
     // Case of default Storage is S3, Upload on S3
 
@@ -170,7 +171,7 @@ export const createCheck = async (request, sender) => {
 
       if (settings?.openInNewTab)
         chrome.tabs.create({ url: responseData?.link, active: false });
-      return { msg: `${responseData.msg} and link copy to Clipboard` };
+      return { msg: `${responseData?.msg} and link copy to Clipboard` };
     } else {
       const errorMessage =
         Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
