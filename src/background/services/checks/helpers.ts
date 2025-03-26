@@ -309,3 +309,11 @@ function decodeBase64Uri(base64Uri) {
   }
   return bytes;
 }
+
+export const base64ToUrl = (base64) => {
+  const byteCharacters = atob(base64.split(",")[1]); // Decode Base64
+  const byteNumbers = new Array(byteCharacters.length).fill(0).map((_, i) => byteCharacters.charCodeAt(i));
+  const byteArray = new Uint8Array(byteNumbers);
+  const blob = new Blob([byteArray], { type: "image/png" }); // Change type if needed
+  return URL.createObjectURL(blob);
+};

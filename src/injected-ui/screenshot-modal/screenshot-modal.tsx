@@ -1,3 +1,4 @@
+// File not used.
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -168,7 +169,6 @@ function ScreenshotUI(props) {
         {imageForEditor && (
           <ImageEditor
             base64Image={imageForEditor}
-            //  onSave={setEditedImage}
           />
         )}
       </Modal>
