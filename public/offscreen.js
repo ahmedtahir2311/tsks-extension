@@ -13,11 +13,11 @@ const mimeTypes = [
   "video/webm",
 ];
 
-// const audioBitsPerSecond = 96000;
-// const videoBitsPerSecond = 2500000;
+const audioBitsPerSecond = 96000;
+const videoBitsPerSecond = 2500000;
 
-const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
-const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
+// const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
+// const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
 
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
@@ -59,6 +59,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     // No action will be perfomred in this case as recording is already in progress
     return;
   }
+  console.log("running")
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
       mandatory: {
@@ -86,6 +87,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   }
 
   // Combine the streams if micStream was acquired
+  console.log('micStream avl or not, toggle: ', micStream);
   const media = micStream
     ? combineAudioStreams(tabStream, micStream)
     : tabStream;
@@ -95,15 +97,26 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   const source = output.createMediaStreamSource(tabStream);
   source.connect(output.destination);
 
+  let mimeType = mimeTypes.find((mimeType) =>
+    MediaRecorder.isTypeSupported(mimeType)
+  );
+  console.log("mimeType: ", mimeType);
+
   recorder = new MediaRecorder(media, {
     mimeType,
     audioBitsPerSecond: audioBitsPerSecond,
     videoBitsPerSecond: videoBitsPerSecond,
   });
-  if (!enableAudio)
+  console.log("enableAudio: ", enableAudio);
+  if (!enableAudio) {
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
-  recorder.ondataavailable = (event) => data.push(event.data);
+  }
+  recorder.ondataavailable = (event) => {
+    console.log("ondataavailable: ", event.data);
+    return data.push(event.data);
+  };
   recorder.onstop = () => {
+    console.log('onstop Called: ',);
     const blob = new Blob(data, { type: "video/webm" });
 
     // Convert blob to data URL
@@ -132,6 +145,8 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   await new Promise((res) => {
     setTimeout(res, 1000);
   });
+
+  console.log("Recorder start gonna run")
   recorder.start();
 
   window.location.hash = "recording";
