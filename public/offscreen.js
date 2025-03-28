@@ -13,8 +13,11 @@ const mimeTypes = [
   "video/webm",
 ];
 
-const audioBitsPerSecond = 96000;
-const videoBitsPerSecond = 2500000;
+// const audioBitsPerSecond = 96000;
+// const videoBitsPerSecond = 2500000;
+
+const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
+const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
 
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
@@ -129,7 +132,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   await new Promise((res) => {
     setTimeout(res, 1000);
   });
-  recorder.start(3000);
+  recorder.start();
 
   window.location.hash = "recording";
   return "";
