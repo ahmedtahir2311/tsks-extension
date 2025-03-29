@@ -15,6 +15,7 @@ import instantReplay from "./services/instant-replay";
 let networkListeners: any = {};
 
 export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
+  return;
   try {
     if (tabId && tabId !== -1) {
       const settings: any = await localStorage.get("settings");

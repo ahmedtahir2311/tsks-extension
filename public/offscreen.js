@@ -5,12 +5,12 @@ let data = [];
 
 const mimeTypes = [
   // "video/webm;codecs=avc1",
+  "video/webm",
   "video/webm;codecs=vp8,opus",
   "video/webm;codecs=vp9,opus",
   "video/webm;codecs=vp9",
   "video/webm;codecs=vp8",
   "video/webm;codecs=h264",
-  "video/webm",
 ];
 
 const audioBitsPerSecond = 96000;
@@ -59,7 +59,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     // No action will be perfomred in this case as recording is already in progress
     return;
   }
-  console.log("running")
+  // console.log("running")
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
       mandatory: {
@@ -87,7 +87,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   }
 
   // Combine the streams if micStream was acquired
-  console.log('micStream avl or not, toggle: ', micStream);
+  // console.log('micStream avl or not, toggle: ', micStream);
   const media = micStream
     ? combineAudioStreams(tabStream, micStream)
     : tabStream;
@@ -100,23 +100,23 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   let mimeType = mimeTypes.find((mimeType) =>
     MediaRecorder.isTypeSupported(mimeType)
   );
-  console.log("mimeType: ", mimeType);
+  // console.log("mimeType: ", mimeType);
 
   recorder = new MediaRecorder(media, {
     mimeType,
     audioBitsPerSecond: audioBitsPerSecond,
     videoBitsPerSecond: videoBitsPerSecond,
   });
-  console.log("enableAudio: ", enableAudio);
+  // console.log("enableAudio: ", enableAudio);
   if (!enableAudio) {
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   }
   recorder.ondataavailable = (event) => {
-    console.log("ondataavailable: ", event.data);
+    // console.log("ondataavailable: ", event.data);
     return data.push(event.data);
   };
   recorder.onstop = () => {
-    console.log('onstop Called: ',);
+    // console.log('onstop Called: ',);
     const blob = new Blob(data, { type: "video/webm" });
 
     // Convert blob to data URL
@@ -146,7 +146,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     setTimeout(res, 1000);
   });
 
-  console.log("Recorder start gonna run")
+  // console.log("Recorder start gonna run")
   recorder.start();
 
   window.location.hash = "recording";
