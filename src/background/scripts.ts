@@ -195,7 +195,7 @@ const shouldProccess = (recordingMood, TabIds, requestDetails) => {
 
 const requestQueue = [];
 let processingQueue = false;
-const BATCH_SIZE = 20; // Process 20 requests at a time
+const BATCH_SIZE = 40; // Process 20 requests at a time
 const PROCESSING_INTERVAL = 500; // Process every 500ms
 const tabRequests = {};
 
