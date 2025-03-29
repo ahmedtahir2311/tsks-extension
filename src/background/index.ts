@@ -37,18 +37,19 @@ observeStore(store, selectIsPaused, (isPaused) => {
 const handleChange = ({ type, tabId = null, newState }) => {
   const isPaused = store.getState().recording.isPaused;
   const showCam = store.getState().recording.showCam;
+  const isMuted = store.getState().recording.isMuted;
+
   switch (type) {
     case "extensionState":
       broadcast(type, newState, tabId);
       break;
     case "isMuted":
-      broadcast("toolbarChange", { isPaused, showCam, isMuted: newState });
+      broadcast("toolbarChange", { isPaused, isMuted: newState, showCam});
       break;
     case "showCam":
-      broadcast("toolbarChange", { isPaused, showCam: newState });
+      broadcast("toolbarChange", { isPaused, isMuted, showCam: newState });
       break;
     case "isPaused":
-      const isMuted = store.getState().recording.isMuted;
       broadcast("toolbarChange", { isPaused: newState, isMuted, showCam });
       break;
     // Add other cases here if needed
