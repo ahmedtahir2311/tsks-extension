@@ -22,16 +22,17 @@ const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
 
     if (!instantReplay) {
       return false;
-    } else {
-      const isUrlEnabled = alwaysEnableUrls.some((url) =>
-        tabUrl.startsWith(url)
-      );
-      if (isUrlEnabled) {
-        return true;
-      } else {
-        return false;
-      }
     }
+
+    const isUrlEnabled = alwaysEnableUrls.some((url) => tabUrl.startsWith(url));
+    console.log("tabUrl: ", tabUrl);
+    console.log("alwaysEnableUrls: ", alwaysEnableUrls);
+    console.log("isUrlEnabled: ", isUrlEnabled);
+    if (isUrlEnabled) {
+      return true;
+    }
+
+    return false;
   } catch (error) {
     console.error(error);
     return false;
@@ -43,6 +44,7 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
   try {
     const currentTab = await getCurrentTabDetails(tabId);
     if (!currentTab) return false;
+    
     const state = store.getState();
 
     const { recording } = state;
@@ -50,6 +52,7 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
     const isInstantReplay: boolean = await shouldInstantReplayRecord(
       currentTab.url
     );
+    console.log('isInstantReplay: ', isInstantReplay);
 
     if (!isInstantReplay) {
       await stopInstantRecording(tabId); // TODO: Maybe we should check if instant recording is running then stop it. otherwise it is triggered even if its already stopped
