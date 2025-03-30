@@ -74,9 +74,7 @@ const shouldProccess = (recordingMood, TabIds, requestDetails) => {
   if (recordingMood === captureTypes.INSTANT_REPLAY || true) {
     // In case of instant replay, recordingMode is null so we shouldn't have check here
     const instantReplays = store.getState().instantReplays;
-    // console.log('instantReplays: ', instantReplays);
     const instantReplayTabIds = Object.keys(instantReplays);
-    // console.log('instantReplayTabIds: ', instantReplayTabIds);
     if (instantReplayTabIds.includes(tabId.toString())) {
       // Check if it inlcude in instant replay list
       return true;
@@ -94,21 +92,15 @@ const shouldProccess = (recordingMood, TabIds, requestDetails) => {
 //   };
 
 //   listeners.onBeforeRequestListener = async (requestDetails) => {
-//     console.log("requestDetails: ", requestDetails);
 //     const { tabId } = requestDetails;
 //     if (!tabId || tabId === -1) {
 //       return false;
 //     }
 //     try {
 //       // TODO: Check when we push things in recordingTabIds
-//       const TabIds = store.getState().recording.recordingTabIds;
-//       console.log("store.getState(): ", store.getState());
-//       console.log("TabIds: ", TabIds);
-//       const instantReplays = store.getState().instantReplays;
-//       console.log('instantReplays: ', instantReplays);
+//       const TabIds = store.getState().recording.recordingTabIds;//       const instantReplays = store.getState().instantReplays
 
-//       const recordingMood = store.getState().recording.mode;
-//       console.log("recordingMood: ", recordingMood);
+//       const recordingMood = store.getState().recording.mode
 
 //       if (shouldProccess(recordingMood, TabIds, requestDetails)) {
 //         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
@@ -196,7 +188,7 @@ const shouldProccess = (recordingMood, TabIds, requestDetails) => {
 const requestQueue = [];
 let processingQueue = false;
 const BATCH_SIZE = 40; // Process 20 requests at a time
-const PROCESSING_INTERVAL = 500; // Process every 500ms
+const PROCESSING_INTERVAL = 800; // Process every 800ms
 const tabRequests = {};
 
 const shouldProcess = (recordingMood, TabIds, requestDetails) => {
@@ -230,7 +222,6 @@ const batchProcessRequests = (tabId, requests) => {
 
   // Process all requests in batch
   for (const request of requests) {
-    console.log("requestsReqqq: ", requests);
     processRequestDetails(tabRequests[tabId], request);
   }
 };
@@ -241,7 +232,6 @@ const batchUpdateHeaders = (tabId, headersRequests) => {
   }
 
   // Process all header requests in batch
-  console.log("headersRequestsUpdate: ", headersRequests);
   for (const request of headersRequests) {
     updateRequestHeaders(tabRequests[tabId], request);
   }
@@ -253,7 +243,6 @@ const batchProcessResponses = async (tabId, responses) => {
   }
 
   // Process all responses in batch
-  console.log("responsesResponse: ", responses);
   for (const response of responses) {
     await processResponseDetails(tabRequests[tabId], response);
   }
@@ -271,7 +260,6 @@ const processRequestQueue = async () => {
       0,
       Math.min(BATCH_SIZE, requestQueue.length)
     );
-    console.log("batch: ", batch);
 
     // Process the batch (group by tabId for efficiency)
     const tabGrouped = batch.reduce((acc, item) => {
