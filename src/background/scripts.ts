@@ -1,6 +1,6 @@
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
-import { clearDevtools, storeRecordingTab } from "../store/actions";
+import { storeRecordingTab } from "../store/actions";
 
 import {
   getCurrentTabDetails,
@@ -10,7 +10,6 @@ import {
   updateRequestHeaders,
 } from "./helper-functions";
 import { shouldInstantReplayRecord } from "./helpers/instant-reply";
-import instantReplay from "./services/instant-replay";
 import { captureTypes } from "./services/checks/helpers";
 
 let networkListeners: any = {};
@@ -61,27 +60,6 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
   }
 }
 
-const shouldProccess = (recordingMood, TabIds, requestDetails) => {
-  const { tabId } = requestDetails;
-  if (
-    recordingMood === captureTypes.FULL_SCREEN ||
-    recordingMood === captureTypes.CURRENT_TAB
-  ) {
-    if (TabIds.includes(tabId)) {
-      return true;
-    }
-  }
-  if (recordingMood === captureTypes.INSTANT_REPLAY || true) {
-    // In case of instant replay, recordingMode is null so we shouldn't have check here
-    const instantReplays = store.getState().instantReplays;
-    const instantReplayTabIds = Object.keys(instantReplays);
-    if (instantReplayTabIds.includes(tabId.toString())) {
-      // Check if it inlcude in instant replay list
-      return true;
-    }
-  }
-  return false;
-};
 // export const captureNetworkRequests = () => {
 //   const tabRequests = {};
 //   // References to the listeners
@@ -297,35 +275,40 @@ const processRequestQueue = async () => {
 setInterval(processRequestQueue, PROCESSING_INTERVAL);
 
 // Cleanup mechanism for request data
-const MAX_REQUESTS_PER_TAB = 1000; // Maximum number of requests to keep per tab
-const REQUEST_RETENTION_TIME = 15 * 60 * 1000; // 15 minutes (Can change it to time of instant replay)
+const cleanupOldRequests = async () => {
+  const recordingMode = store.getState().recording.mode;
+  if (
+    recordingMode !== captureTypes.FULL_SCREEN &&
+    recordingMode !== captureTypes.CURRENT_TAB
+  ) {
+    const settings = (await localStorage.get("settings")) as any;
+    const replayDuration = settings?.replayDuration || 5; // Default to 5 minutes if not set which is max
+    if (!replayDuration) return;
 
-const cleanupOldRequests = () => {
-  const now = new Date().getTime();
+    const requestRetentionTime = replayDuration * 60 * 1000;
 
-  Object.keys(tabRequests).forEach((tabId) => {
-    // Filter out requests older than REQUEST_RETENTION_TIME
-    const oldestAllowedTime = now - REQUEST_RETENTION_TIME;
+    // Only run cleanup if its instant replay
+    const now = new Date().getTime();
 
-    // Keep only recent requests
-    tabRequests[tabId] = tabRequests[tabId].filter(
-      (req) => req.startTime && req.startTime > oldestAllowedTime
-    );
+    Object.keys(tabRequests).forEach((tabId) => {
+      // Filter out requests older than requestRetentionTime
+      const oldestAllowedTime = now - requestRetentionTime;
 
-    // If we still have too many requests, trim the oldest ones
-    if (tabRequests[tabId].length > MAX_REQUESTS_PER_TAB) {
-      tabRequests[tabId] = tabRequests[tabId].slice(-MAX_REQUESTS_PER_TAB);
-    }
+      // Keep only recent requests
+      tabRequests[tabId] = tabRequests[tabId].filter(
+        (req) => req.startTime && req.startTime > oldestAllowedTime
+      );
 
-    // If the tab has no requests left, delete the entry
-    if (tabRequests[tabId].length === 0) {
-      delete tabRequests[tabId];
-    }
-  });
+      // If the tab has no requests left, delete the entry
+      if (tabRequests[tabId].length === 0) {
+        delete tabRequests[tabId];
+      }
+    });
+  }
 };
 
 // Run cleanup periodically
-setInterval(cleanupOldRequests, 60 * 1000); // Run every minute
+setInterval(cleanupOldRequests, 30 * 1000); // Run every 30 seconds
 
 export const captureNetworkRequests = () => {
   const listeners = {
