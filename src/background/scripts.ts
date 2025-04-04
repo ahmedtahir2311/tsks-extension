@@ -1,6 +1,6 @@
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
-import { clearDevtools, storeRecordingTab } from "../store/actions";
+import { storeRecordingTab } from "../store/actions";
 
 import {
   getCurrentTabDetails,
@@ -10,7 +10,7 @@ import {
   updateRequestHeaders,
 } from "./helper-functions";
 import { shouldInstantReplayRecord } from "./helpers/instant-reply";
-import instantReplay from "./services/instant-replay";
+import { captureTypes } from "./services/checks/helpers";
 
 let networkListeners: any = {};
 
@@ -24,10 +24,8 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
 
       if (recordDevTools) store.dispatch(storeRecordingTab({ tabId }));
       // @ts-ignore
-      if (tabId && tabId !== -1) {
-        //TODO: this checks only work if not Present if it is present already then what?
-        networkListeners = recordDevTools ? captureNetworkRequests() : {};
-      }
+      //TODO: this checks only work if not Present if it is present already then what?
+      networkListeners = recordDevTools ? captureNetworkRequests() : {};
 
       chrome.tabs.sendMessage(tabId, {
         action: "startDevtoolsCapture",
@@ -62,9 +60,257 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
   }
 }
 
+// export const captureNetworkRequests = () => {
+//   const tabRequests = {};
+//   // References to the listeners
+//   const listeners = {
+//     onBeforeRequestListener: null,
+//     onBeforeSendHeadersListener: null,
+//     onCompletedListener: null,
+//   };
+
+//   listeners.onBeforeRequestListener = async (requestDetails) => {
+//     const { tabId } = requestDetails;
+//     if (!tabId || tabId === -1) {
+//       return false;
+//     }
+//     try {
+//       // TODO: Check when we push things in recordingTabIds
+//       const TabIds = store.getState().recording.recordingTabIds;//       const instantReplays = store.getState().instantReplays
+
+//       const recordingMood = store.getState().recording.mode
+
+//       if (shouldProccess(recordingMood, TabIds, requestDetails)) {
+//         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+
+//         if (shouldRecord) {
+//           requestDetails.startTime = new Date().getTime();
+
+//           if (!tabRequests[tabId]) {
+//             tabRequests[tabId] = [];
+//           }
+
+//           processRequestDetails(tabRequests[tabId], requestDetails);
+//         }
+//       }
+//     } catch (error) {
+//       console.error(error);
+//     }
+//   };
+
+//   listeners.onBeforeSendHeadersListener = async (requestDetails) => {
+//     try {
+//       const TabIds = store.getState().recording.recordingTabIds;
+//       const recordingMood = store.getState().recording.mode;
+
+//       if (shouldProccess(recordingMood, TabIds, requestDetails)) {
+//         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+
+//         if (shouldRecord) {
+//           const { tabId } = requestDetails;
+
+//           if (tabId !== -1) {
+//             updateRequestHeaders(tabRequests[tabId], requestDetails);
+//           }
+//         }
+//       }
+//     } catch (error) {
+//       console.error(error);
+//     }
+//   };
+
+//   listeners.onCompletedListener = async (responseDetails) => {
+//     try {
+//       const TabIds = store.getState().recording.recordingTabIds;
+//       const recordingMood = store.getState().recording.mode;
+//       if (shouldProccess(recordingMood, TabIds, responseDetails)) {
+//         const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
+
+//         if (
+//           shouldRecord // it should check for initiator ID in case of
+//         ) {
+//           const { tabId } = responseDetails;
+
+//           if (tabId !== -1) {
+//             await processResponseDetails(tabRequests[tabId], responseDetails);
+//           }
+//         }
+//       }
+//     } catch (error) {
+//       console.error(error);
+//     }
+//   };
+
+//   chrome.webRequest?.onBeforeRequest.addListener(
+//     listeners.onBeforeRequestListener,
+//     { urls: ["<all_urls>"] },
+//     ["requestBody", "extraHeaders"]
+//   );
+
+//   chrome.webRequest?.onBeforeSendHeaders.addListener(
+//     listeners.onBeforeSendHeadersListener,
+//     { urls: ["<all_urls>"] },
+//     ["requestHeaders", "extraHeaders"]
+//   );
+
+//   chrome.webRequest?.onCompleted.addListener(
+//     listeners.onCompletedListener,
+//     { urls: ["<all_urls>"] },
+//     ["responseHeaders"]
+//   );
+//   return listeners;
+// };
+
+// Define the queue and processing variables
+
+const requestQueue = [];
+let processingQueue = false;
+const BATCH_SIZE = 40; // Process 20 requests at a time
+const PROCESSING_INTERVAL = 800; // Process every 800ms
+const tabRequests = {};
+
+const shouldProcess = (recordingMood, TabIds, requestDetails) => {
+  const { tabId } = requestDetails;
+
+  // Check for full screen or current tab recording
+  if (
+    recordingMood === captureTypes.FULL_SCREEN ||
+    recordingMood === captureTypes.CURRENT_TAB
+  ) {
+    if (TabIds.includes(tabId)) {
+      return true;
+    }
+  }
+
+  // Will run for instant replay
+  const instantReplays = store.getState().instantReplays;
+  const instantReplayTabIds = Object.keys(instantReplays);
+  if (instantReplayTabIds.includes(tabId.toString())) {
+    return true;
+  }
+
+  return false;
+};
+
+// Batch processing functions
+const batchProcessRequests = (tabId, requests) => {
+  if (!tabRequests[tabId]) {
+    tabRequests[tabId] = [];
+  }
+
+  // Process all requests in batch
+  for (const request of requests) {
+    processRequestDetails(tabRequests[tabId], request);
+  }
+};
+
+const batchUpdateHeaders = (tabId, headersRequests) => {
+  if (!tabRequests[tabId]) {
+    tabRequests[tabId] = [];
+  }
+
+  // Process all header requests in batch
+  for (const request of headersRequests) {
+    updateRequestHeaders(tabRequests[tabId], request);
+  }
+};
+
+const batchProcessResponses = async (tabId, responses) => {
+  if (!tabRequests[tabId]) {
+    tabRequests[tabId] = [];
+  }
+
+  // Process all responses in batch
+  for (const response of responses) {
+    await processResponseDetails(tabRequests[tabId], response);
+  }
+};
+
+// Function to process the queue
+const processRequestQueue = async () => {
+  if (processingQueue || requestQueue.length === 0) return;
+
+  processingQueue = true;
+
+  try {
+    // Take a batch of requests
+    const batch = requestQueue.splice(
+      0,
+      Math.min(BATCH_SIZE, requestQueue.length)
+    );
+
+    // Process the batch (group by tabId for efficiency)
+    const tabGrouped = batch.reduce((acc, item) => {
+      const { tabId, data, type } = item;
+      if (!acc[tabId])
+        acc[tabId] = { requests: [], headers: [], responses: [] };
+      acc[tabId][type].push(data);
+      return acc;
+    }, {});
+
+    // Process each tab's data in bulk
+    for (const eachTab of Object.entries(tabGrouped)) {
+      const [tabId, data] = eachTab as [any, any];
+      if (data.requests.length) {
+        batchProcessRequests(Number(tabId), data.requests);
+      }
+      if (data.headers.length) {
+        batchUpdateHeaders(Number(tabId), data.headers);
+      }
+      if (data.responses.length) {
+        await batchProcessResponses(Number(tabId), data.responses);
+      }
+    }
+  } finally {
+    processingQueue = false;
+
+    // If there are more items, schedule another processing
+    if (requestQueue.length > 0) {
+      setTimeout(processRequestQueue, 0);
+    }
+  }
+};
+
+// Start the processing interval
+setInterval(processRequestQueue, PROCESSING_INTERVAL);
+
+// Cleanup mechanism for request data
+const cleanupOldRequests = async () => {
+  const recordingMode = store.getState().recording.mode;
+  if (
+    recordingMode !== captureTypes.FULL_SCREEN &&
+    recordingMode !== captureTypes.CURRENT_TAB
+  ) {
+    const settings = (await localStorage.get("settings")) as any;
+    const replayDuration = settings?.replayDuration || 5; // Default to 5 minutes if not set which is max
+    if (!replayDuration) return;
+
+    const requestRetentionTime = replayDuration * 60 * 1000;
+
+    // Only run cleanup if its instant replay
+    const now = new Date().getTime();
+
+    Object.keys(tabRequests).forEach((tabId) => {
+      // Filter out requests older than requestRetentionTime
+      const oldestAllowedTime = now - requestRetentionTime;
+
+      // Keep only recent requests
+      tabRequests[tabId] = tabRequests[tabId].filter(
+        (req) => req.startTime && req.startTime > oldestAllowedTime
+      );
+
+      // If the tab has no requests left, delete the entry
+      if (tabRequests[tabId].length === 0) {
+        delete tabRequests[tabId];
+      }
+    });
+  }
+};
+
+// Run cleanup periodically
+setInterval(cleanupOldRequests, 30 * 1000); // Run every 30 seconds
+
 export const captureNetworkRequests = () => {
-  const tabRequests = {};
-  // References to the listeners
   const listeners = {
     onBeforeRequestListener: null,
     onBeforeSendHeadersListener: null,
@@ -72,84 +318,88 @@ export const captureNetworkRequests = () => {
   };
 
   listeners.onBeforeRequestListener = async (requestDetails) => {
+    const { tabId } = requestDetails;
+    if (!tabId || tabId === -1) {
+      return false;
+    }
+
     try {
-      const TabIds = store.getState().recording.recordingTabIds;
-      const recordingMood = store.getState().recording.mode;
-      if (
-        requestDetails.tabId &&
-        (recordingMood === "fullScreen"
-          ? TabIds.includes(requestDetails.tabId)
-          : true)
-      ) {
+      const state = store.getState();
+      const TabIds = state.recording.recordingTabIds;
+      const recordingMood = state.recording.mode;
+
+      if (shouldProcess(recordingMood, TabIds, requestDetails)) {
         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
         if (shouldRecord) {
-          const { tabId } = requestDetails;
           requestDetails.startTime = new Date().getTime();
 
-          if (tabId !== -1) {
-            if (!tabRequests[tabId]) {
-              tabRequests[tabId] = [];
-            }
+          // Only queue for batch processing
+          requestQueue.push({
+            tabId,
+            type: "requests",
+            data: requestDetails,
+          });
 
-            processRequestDetails(tabRequests[tabId], requestDetails);
+          // Initialize tab requests array if needed
+          if (!tabRequests[tabId]) {
+            tabRequests[tabId] = [];
           }
         }
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error in onBeforeRequestListener:", error);
     }
   };
 
   listeners.onBeforeSendHeadersListener = async (requestDetails) => {
     try {
-      const TabIds = store.getState().recording.recordingTabIds;
-      const recordingMood = store.getState().recording.mode;
-      if (
-        requestDetails.tabId &&
-        (recordingMood === "fullScreen"
-          ? TabIds.includes(requestDetails.tabId)
-          : true)
-      ) {
+      const state = store.getState();
+      const TabIds = state.recording.recordingTabIds;
+      const recordingMood = state.recording.mode;
+
+      if (shouldProcess(recordingMood, TabIds, requestDetails)) {
         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
 
         if (shouldRecord) {
           const { tabId } = requestDetails;
-
           if (tabId !== -1) {
-            updateRequestHeaders(tabRequests[tabId], requestDetails);
+            // Queue with correct type
+            requestQueue.push({
+              tabId,
+              type: "headers",
+              data: requestDetails,
+            });
           }
         }
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error in onBeforeSendHeadersListener:", error);
     }
   };
 
   listeners.onCompletedListener = async (responseDetails) => {
     try {
-      const TabIds = store.getState().recording.recordingTabIds;
-      const recordingMood = store.getState().recording.mode;
-      if (
-        responseDetails.tabId &&
-        (recordingMood === "fullScreen"
-          ? TabIds.includes(responseDetails.tabId)
-          : true)
-      ) {
+      const state = store.getState();
+      const TabIds = state.recording.recordingTabIds;
+      const recordingMood = state.recording.mode;
+
+      if (shouldProcess(recordingMood, TabIds, responseDetails)) {
         const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
 
-        if (
-          shouldRecord // it should check for initiator ID in case of
-        ) {
+        if (shouldRecord) {
           const { tabId } = responseDetails;
-
           if (tabId !== -1) {
-            await processResponseDetails(tabRequests[tabId], responseDetails);
+            requestQueue.push({
+              tabId,
+              type: "responses",
+              data: responseDetails,
+            });
           }
         }
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error in onCompletedListener:", error);
     }
   };
 
@@ -170,9 +420,20 @@ export const captureNetworkRequests = () => {
     { urls: ["<all_urls>"] },
     ["responseHeaders"]
   );
+
   return listeners;
 };
 
+// Add cleanup on tab close
+chrome.tabs.onRemoved.addListener((tabId) => {
+  if (tabRequests[tabId]) {
+    delete tabRequests[tabId];
+  }
+});
+
+/*TODOS:
+Add allInstantreplay urls from settings and current tab urls initiator tab instead of <all_urls>
+*/
 export const removeNetworkRequestListeners = (listeners) => {
   if (listeners.onBeforeRequestListener) {
     chrome.webRequest?.onBeforeRequest.removeListener(

@@ -3,6 +3,22 @@ let micStream;
 let tabStream;
 let data = [];
 
+const mimeTypes = [
+  // "video/webm;codecs=avc1",
+  "video/webm",
+  "video/webm;codecs=vp8,opus",
+  "video/webm;codecs=vp9,opus",
+  "video/webm;codecs=vp9",
+  "video/webm;codecs=vp8",
+  "video/webm;codecs=h264",
+];
+
+const audioBitsPerSecond = 96000;
+const videoBitsPerSecond = 2500000;
+
+// const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
+// const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
+
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
@@ -43,6 +59,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     // No action will be perfomred in this case as recording is already in progress
     return;
   }
+
   tabStream = await navigator.mediaDevices.getUserMedia({
     audio: {
       mandatory: {
@@ -57,17 +74,20 @@ async function startRecording(streamId, enableAudio, activeTabId) {
       },
     },
   });
-
   try {
-    // Attempt to get microphone audio
     micStream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
     });
   } catch (error) {
     console.warn("Microphone access was not granted.");
   }
 
   // Combine the streams if micStream was acquired
+
   const media = micStream
     ? combineAudioStreams(tabStream, micStream)
     : tabStream;
@@ -77,10 +97,22 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   const source = output.createMediaStreamSource(tabStream);
   source.connect(output.destination);
 
-  recorder = new MediaRecorder(media, { mimeType: "video/webm" });
-  if (!enableAudio)
+  let mimeType = mimeTypes.find((mimeType) =>
+    MediaRecorder.isTypeSupported(mimeType)
+  );
+
+  recorder = new MediaRecorder(media, {
+    mimeType,
+    audioBitsPerSecond: audioBitsPerSecond,
+    videoBitsPerSecond: videoBitsPerSecond,
+  });
+
+  if (!enableAudio) {
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
-  recorder.ondataavailable = (event) => data.push(event.data);
+  }
+  recorder.ondataavailable = (event) => {
+    return data.push(event.data);
+  };
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
 
@@ -110,6 +142,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   await new Promise((res) => {
     setTimeout(res, 1000);
   });
+
   recorder.start();
 
   window.location.hash = "recording";
@@ -121,6 +154,10 @@ async function startDesktopRecording(streamId, enableAudio) {
     // No action will be perfomred in this case as recording is already in progress
     return;
   }
+
+  let mimeType = mimeTypes.find((mimeType) =>
+    MediaRecorder.isTypeSupported(mimeType)
+  );
   tabStream = await navigator.mediaDevices.getDisplayMedia({
     audio: true,
     video: true,
@@ -139,7 +176,7 @@ async function startDesktopRecording(streamId, enableAudio) {
     : tabStream;
 
   // Start recording.
-  recorder = new MediaRecorder(media, { mimeType: "video/webm" });
+  recorder = new MediaRecorder(media, { mimeType });
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   recorder.ondataavailable = (event) => data.push(event.data);

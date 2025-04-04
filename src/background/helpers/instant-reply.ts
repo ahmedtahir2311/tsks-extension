@@ -22,16 +22,14 @@ const shouldInstantReplayRecord = async (tabUrl: string): Promise<boolean> => {
 
     if (!instantReplay) {
       return false;
-    } else {
-      const isUrlEnabled = alwaysEnableUrls.some((url) =>
-        tabUrl.startsWith(url)
-      );
-      if (isUrlEnabled) {
-        return true;
-      } else {
-        return false;
-      }
     }
+
+    const isUrlEnabled = alwaysEnableUrls.some((url) => tabUrl.startsWith(url));
+    if (isUrlEnabled) {
+      return true;
+    }
+
+    return false;
   } catch (error) {
     console.error(error);
     return false;
@@ -43,6 +41,7 @@ const shouldStartInstantReplay = async (tabId: number): Promise<boolean> => {
   try {
     const currentTab = await getCurrentTabDetails(tabId);
     if (!currentTab) return false;
+
     const state = store.getState();
 
     const { recording } = state;

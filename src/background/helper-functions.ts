@@ -8,6 +8,8 @@ import {
 import { stopDevtoolsCapture } from "./scripts";
 import { processTabsInfo, receivingRequest } from "./services/devtools";
 
+
+
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
     const rawBytes = requestDetails.requestBody.raw[0].bytes;
@@ -370,6 +372,7 @@ export const shouldRecordDevTools = async (tabId) => {
         ) {
           return true;
         } else if (recording.mode === "fullScreen") {
+          // TODO: it should check  (TabIds.includes(tabId))  
           return true;
         }
         return false
