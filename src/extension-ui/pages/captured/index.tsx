@@ -1,3 +1,4 @@
+// Extension File running when check modal is opened
 import { CustomButton } from "../../../components";
 import CapturedImage from "./image.captured";
 import CapturedVideo from "./video.captured";

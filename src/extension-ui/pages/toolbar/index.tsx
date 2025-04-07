@@ -1,4 +1,4 @@
-// File is enabled in place of popup when screen is being recorded.
+// File running in popup when screen is being recorded.
 import { useNavigate } from "react-router-dom";
 import Tooltip from "../../../components/tooltip";
 
