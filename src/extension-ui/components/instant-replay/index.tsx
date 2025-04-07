@@ -80,10 +80,44 @@ const InstantReplay = ({
   };
 
   return (
+    // <div
+    //   className={`${style.dottedLine} ${
+    //     (state !== "available" || isSelecting) && style["not-available"]
+    //   }`}
+    // >
+    //   <div
+    //     className={style.titleContainer}
+    //     onClick={() => {
+    //       if (state === "available") {
+    //         showInstantReplay();
+    //         window.close();
+    //       }
+    //     }}
+    //   >
+    //     {/* <img
+    //       src={
+    //         state === "available" ? InstantReplayIcon : InstantReplayDisabled
+    //       }
+    //       style={{width: "24px"}}
+    //     /> */}
+    //     <p>Instant Replay</p>
+    //     {state === "not-available" && (
+    //       <p className={style.text} onClick={handleEnableUrl}>
+    //         Enable for this site
+    //       </p>
+    //     )}
+    //     {state === "disabled" && (
+    //       <p className={style.text} onClick={handleTurnOn}>
+    //         Turn on
+    //       </p>
+    //     )}
+    //   </div>
+    // </div>
+
     <div
-      className={`${style.dottedLine} ${
-        (state !== "available" || isSelecting) && style["not-available"]
-      }`}
+      className={`${style.dottedLine}
+    
+      `}
     >
       <div
         className={style.titleContainer}
@@ -94,21 +128,17 @@ const InstantReplay = ({
           }
         }}
       >
-        <img
-          src={
-            state === "available" ? InstantReplayIcon : InstantReplayDisabled
-          }
-        />
-        <p>Instant Replay</p>
-        {state === "not-available" && (
-          <p className={style.text} onClick={handleEnableUrl}>
-            Enable for this site
+        {state === "not-available" ? (
+          <p className="" onClick={handleEnableUrl}>
+            Enable IR
+            {/* for this site */}
           </p>
-        )}
-        {state === "disabled" && (
-          <p className={style.text} onClick={handleTurnOn}>
-            Turn on
+        ) : state === "disabled" ? (
+          <p onClick={handleTurnOn}>Turn on IR 
+          {/* Instant Replay */}
           </p>
+        ) : (
+          <p>Instant Replay</p>
         )}
       </div>
     </div>

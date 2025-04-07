@@ -15,8 +15,9 @@ import CamOnIcon from "../../../assets/icons/cam-on-icon";
 import CamOfIcon from "../../../assets/icons/cam-of-icon";
 import store from "../../../store/store";
 import { toggleCam } from "../../../store/actions";
+import InstantReplay from "../instant-replay";
 
-const Index = ({ isSelecting }) => {
+const Index = ({ extensionSetting, onUrlAddition, isSelecting }) => {
   const [audioPermission, setAudioPermission] = useState(false);
   const [videoPermission, setVideoPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
@@ -131,12 +132,17 @@ const Index = ({ isSelecting }) => {
         <button
           className={style.button}
           style={{
-            borderLeft: "1px solid #2A2C33",
+            borderLeft: "1px solid rgba(0, 0, 0, .12)",
           }}
           onClick={handleFullScreenRecording}
         >
           Full Screen
         </button>
+        <InstantReplay
+          isSelecting={!!isSelecting}
+          onUrlAddition={onUrlAddition}
+          extensionSetting={extensionSetting}
+        />
       </div>
     </div>
   );

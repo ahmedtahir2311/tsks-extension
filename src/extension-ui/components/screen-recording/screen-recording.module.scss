@@ -1,5 +1,5 @@
 .dottedLine {
-  border: 0.5px dashed #2a2c33;
+  border: 1px solid rgba(0, 0, 0, .12);
   border-radius: 10px;
   padding: 10px;
 
@@ -18,7 +18,7 @@
 
   .buttonsGroup {
     display: flex;
-    border: 1px solid #2a2c33;
+    border: 1px solid rgba(0, 0, 0, .12);
     border-radius: 5px;
 
     :first-child {

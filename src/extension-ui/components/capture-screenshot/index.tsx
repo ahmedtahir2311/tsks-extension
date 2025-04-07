@@ -73,8 +73,8 @@ const CaptureScreenshot = ({ isSelecting }) => {
           <button
             className={style.button}
             style={{
-              borderRight: "1px solid #2A2C33",
-              borderLeft: "1px solid #2A2C33",
+              borderRight: "1px solid rgba(0, 0, 0, .12)",
+              borderLeft: "1px solid rgba(0, 0, 0, .12)",
             }}
             onClick={handleVisibleArea}
           >

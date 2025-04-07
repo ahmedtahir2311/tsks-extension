@@ -1,6 +1,7 @@
 .dottedLine {
-  border: 0.5px dashed #2a2c33;
-  border-radius: 10px;
+  // border: 1px solid rgba(0, 0, 0, .12);
+  border-left: 1px solid rgba(0, 0, 0, .12);
+  // border-radius: 10px;
   padding: 10px;
   cursor: pointer;
   .titleContainer {
@@ -9,7 +10,8 @@
     align-items: center;
 
     p {
-      font-size: 15px;
+      // font-size: 15px;
+      font-size: 13px;
       font-weight: 600;
       color: #2a2c33;
     }
