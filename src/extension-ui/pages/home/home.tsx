@@ -1,5 +1,4 @@
-import { useState } from "react";
-
+// Main Home File for extension which use components folder
 import CaptureScreenshot from "../../components/capture-screenshot";
 import ScreenRecording from "../../components/screen-recording";
 import InstantReplay from "../../components/instant-replay";

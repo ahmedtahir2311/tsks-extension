@@ -164,14 +164,19 @@ export const toggleRecording = async (request, sender) => {
 export const toggleAudioMic = async () => {
   const micPerm = await checkMicrophonePermission();
   if (!micPerm) {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0]?.id) {
-        chrome.tabs.sendMessage(tabs[0].id, {
-          type: "SHOW_TOAST",
-          action: "SHOW_TOAST",
-          message: "Microphone permission is required!",
-        });
-      }
+    // chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    //   if (tabs[0]?.id) {
+    //     chrome.tabs.sendMessage(tabs[0].id, {
+    //       type: "SHOW_TOAST",
+    //       action: "SHOW_TOAST",
+    //       message: "Microphone permission is required!",
+    //     });
+    //   }
+    // });
+
+    /// CHange here
+    chrome.tabs.create({
+      url: chrome.runtime.getURL("permissions.html"),
     });
   } else {
     chrome.runtime.sendMessage({

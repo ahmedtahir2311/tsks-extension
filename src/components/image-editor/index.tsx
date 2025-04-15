@@ -373,13 +373,14 @@ const ImageEditor = ({ base64Image }) => {
       // });
 
       // Calculate width and handle right-to-left drawing
-      const width = pointer.x - rect.left;
+      const width = Math.abs(pointer.x - rect.left);
       const left = width < 0 ? pointer.x : rect.left;
 
       // Calculate height and handle bottom-to-top drawing
-      const height = pointer.y - rect.top;
+      const height = Math.abs(pointer.y - rect.top);
       const top = height < 0 ? pointer.y : rect.top;
 
+      
       rect.set({
         left: rect.left,
         top: rect.top,
