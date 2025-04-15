@@ -1,4 +1,3 @@
-import { API_BASE_URL } from "../../constants/secrets";
 import client from "../axios-config";
 
 export function login(body) {
