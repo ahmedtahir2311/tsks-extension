@@ -1,6 +1,17 @@
-const IconButton = ({ onClick, Icon, style = {}, tooltip }) => {
+const IconButton = ({
+  onClick,
+  Icon,
+  style = {},
+  tooltip,
+  disabled = false,
+}) => {
   return (
-    <div className={"icon-button"} onClick={onClick} style={{ ...style }}>
+    <div
+      className={"icon-button"}
+      onClick={disabled ? () => {} : () => onClick()}
+      style={{ ...style, cursor: disabled ? "not-allowed" : "pointer" }}
+      role="button"
+    >
       <Icon />
       <span className={"icon-tooltip"}>{tooltip}</span>
     </div>

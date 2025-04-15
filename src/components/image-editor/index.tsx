@@ -97,10 +97,10 @@ const ImageEditor = ({ base64Image }) => {
   function enableDrawing(clr = selectedColor) {
     const brush = new PencilBrush(fabricCanvas.current);
     brush.color = clr;
-    brush.width = 5;
+    brush.width = 2;
     fabricCanvas.current.freeDrawingBrush = brush;
     fabricCanvas.current.freeDrawingBrush.color = clr; // Default color
-    fabricCanvas.current.freeDrawingBrush.width = 5; // Brush thickness
+    fabricCanvas.current.freeDrawingBrush.width = 2; // Brush thickness
     fabricCanvas.current.isDrawingMode = true;
     fabricCanvas.current.on("path:created", () => {
       reduxStore.dispatch({
@@ -115,6 +115,16 @@ const ImageEditor = ({ base64Image }) => {
     });
   }
 
+  const beforeMouseDown = () => {
+    fabricCanvas.current.off("mouse:down");
+    fabricCanvas.current.off("mouse:move");
+    fabricCanvas.current.off("mouse:up");
+    fabricCanvas.current.forEachObject((obj) => {
+      obj._origSelectable = obj.selectable;
+      obj.selectable = false;
+    });
+  };
+
   const onMouseUp = (chooseSelect: boolean = true) => {
     fabricCanvas.current.off("mouse:down");
     fabricCanvas.current.off("mouse:move");
@@ -123,6 +133,13 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current.selection = true;
     fabricCanvas.current.defaultCursor = "default";
     fabricCanvas.current.hoverCursor = "default";
+
+    fabricCanvas.current.forEachObject((obj) => {
+      if (obj._origSelectable !== undefined) {
+        obj.selectable = obj._origSelectable;
+        delete obj._origSelectable;
+      }
+    });
 
     const resultImage = fabricCanvas.current.toDataURL({
       format: "png",
@@ -249,10 +266,15 @@ const ImageEditor = ({ base64Image }) => {
       blurRef.current = null;
     });
 
-    // Function to update blur content when moved
+
   };
   const updateBlurContent = (blurGroup) => {
     if (!blurGroup) return;
+    const activeObjects = fabricCanvas.current.getActiveObjects();
+    // console.log('activeObjects: ', activeObjects);
+    // console.log('fabricCanvas.current.getObjects(): ', fabricCanvas.current.getObjects());
+
+
     fabricCanvas.current.getObjects().forEach((obj) => {
       if (obj.isBlurGroup) {
         fabricCanvas.current.remove(obj);
@@ -338,10 +360,10 @@ const ImageEditor = ({ base64Image }) => {
 
   // Square
   const enableSqrMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
+    beforeMouseDown();
     fabricCanvas.current.on("mouse:down", (event) => {
+      fabricCanvas.current.selection = true;
+
       startDrawing.current = true;
       const pointer = fabricCanvas.current.getPointer(event.e);
       fabricCanvas.current.defaultCursor = "crosshair";
@@ -380,7 +402,6 @@ const ImageEditor = ({ base64Image }) => {
       const height = Math.abs(pointer.y - rect.top);
       const top = height < 0 ? pointer.y : rect.top;
 
-      
       rect.set({
         left: rect.left,
         top: rect.top,
@@ -403,10 +424,7 @@ const ImageEditor = ({ base64Image }) => {
 
   // Circle
   const enableCircleDrawMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-    fabricCanvas.current.defaultCursor = "crosshair"; // Change cursor
+    beforeMouseDown();
 
     fabricCanvas.current.on("mouse:down", (event) => {
       startDrawingCircle.current = true;
@@ -442,10 +460,9 @@ const ImageEditor = ({ base64Image }) => {
 
     fabricCanvas.current.on("mouse:up", () => {
       startDrawingCircle.current = false;
-      fabricCanvas.current.defaultCursor = "default"; // Reset cursor
+      fabricCanvas.current.defaultCursor = "default";
       if (circleRef.current)
         circleRef.current.set({ selectable: true, selected: true });
-      fabricCanvas.current.setActiveObject(circleRef.current);
 
       onMouseUp();
     });
@@ -453,10 +470,7 @@ const ImageEditor = ({ base64Image }) => {
 
   // Line
   const enableLineDrawMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-    fabricCanvas.current.defaultCursor = "crosshair"; // Change cursor
+    beforeMouseDown();
 
     fabricCanvas.current.on("mouse:down", (event) => {
       startDrawingLine.current = true;
@@ -493,12 +507,7 @@ const ImageEditor = ({ base64Image }) => {
 
   // Arrow
   const enableArrowDrawMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-
-    fabricCanvas.current.defaultCursor = "crosshair";
-    fabricCanvas.current.hoverCursor = "crosshair";
+    beforeMouseDown();
 
     fabricCanvas.current.on("mouse:down", (event) => {
       startDrawingArrow.current = true;
@@ -556,6 +565,7 @@ const ImageEditor = ({ base64Image }) => {
       // Group arrow with head
       const group = new fabric.Group([arrowRef.current, arrowHeadRef.current], {
         selectable: true,
+        isArrow: true,
       });
 
       fabricCanvas.current.add(group);
@@ -573,17 +583,12 @@ const ImageEditor = ({ base64Image }) => {
 
   // Text
   const enableTextDrawMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-
-    fabricCanvas.current.defaultCursor = "crosshair";
-    fabricCanvas.current.hoverCursor = "crosshair";
+    beforeMouseDown();
 
     fabricCanvas.current.on("mouse:down", (event) => {
       const pointer = fabricCanvas.current.getPointer(event.e);
 
-      const text = new IText("DoubleTap", {
+      const text = new IText("", {
         left: pointer.x,
         top: pointer.y,
         fill: selectedColor,
@@ -601,14 +606,18 @@ const ImageEditor = ({ base64Image }) => {
 
   // Undo
   const undo = () => {
-    fabricCanvas.current.undo && fabricCanvas.current.undo();
-    enableSelect();
+    if (fabricCanvas.current.undo) {
+      fabricCanvas.current.undo();
+      enableSelect();
+    }
   };
 
   // Redo
   const redo = () => {
-    fabricCanvas.current.redo && fabricCanvas.current.redo();
-    enableSelect();
+    if (fabricCanvas.current.redo) {
+      fabricCanvas.current.redo();
+      enableSelect();
+    }
   };
 
   function handleKeyDown(e) {
@@ -711,12 +720,14 @@ const ImageEditor = ({ base64Image }) => {
       icon: UndoIcon,
       tooltipText: "Undo",
       onClick: undo,
+      disabled: !fabricCanvas?.current?.undo,
     },
     {
       name: "Redo",
       icon: RedoIcon,
       tooltipText: "Redo",
       onClick: redo,
+      disabled: !fabricCanvas?.current?.redo,
     },
   ];
 
@@ -808,6 +819,7 @@ const ImageEditor = ({ base64Image }) => {
               Icon={tool.icon}
               style={{ ...getToolStyle(selectedTool, tool.name) }}
               tooltip={tool.tooltipText}
+              disabled={tool?.disabled}
             />
           ))}
         </div>
@@ -821,7 +833,7 @@ const ImageEditor = ({ base64Image }) => {
               position: "absolute",
               zIndex: 1,
               borderRadius: "10px",
-              margin: '0 10px',
+              margin: "0 10px",
             }}
           >
             <ColorPicker
@@ -832,6 +844,46 @@ const ImageEditor = ({ base64Image }) => {
                   enableDrawing(clr);
                 }
                 setShowColorPicker(false);
+                const activeObjects = fabricCanvas.current.getActiveObjects();
+
+                activeObjects.forEach((obj) => {
+                  if (
+                    obj instanceof fabric.Rect ||
+                    obj instanceof fabric.Circle ||
+                    obj instanceof fabric.Line ||
+                    obj instanceof fabric.Path
+                  ) {
+                    obj.set({
+                      stroke: clr,
+                    });
+                  }
+
+                  if (obj.fill && obj.fill !== "transparent") {
+                    obj.set({
+                      fill: clr,
+                    });
+                  }
+
+                  if (obj?.isArrow) {
+                    for (const o of obj._objects) {
+                      o.set({
+                        stroke: clr,
+                        fill: clr,
+                      });
+                    }
+                  }
+
+                  const resultImage = fabricCanvas.current.toDataURL({
+                    format: "png",
+                    multiplier: 2,
+                  });
+
+                  reduxStore.dispatch({
+                    type: "updateImage",
+                    payload: resultImage,
+                  });
+                  fabricCanvas.current.renderAll();
+                });
               }}
             />
           </div>
