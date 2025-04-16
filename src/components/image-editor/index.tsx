@@ -17,7 +17,6 @@ import BlurIcon from "../../assets/icons/blur-icon";
 import { reduxStore } from "../../utils/redux-store.util";
 import SelectIcon from "../../assets/icons/select-icon";
 import { getToolStyle } from "./utils";
-import { v4 as uuidv4 } from "uuid";
 
 const { Canvas, PencilBrush, Rect, Circle, IText } = fabric;
 
@@ -333,7 +332,7 @@ const ImageEditor = ({ base64Image }) => {
 
       // Save reference and add custom property
       newBlurGroup.isBlurGroup = true;
-      newBlurGroup.id = uuidv4();
+      // newBlurGroup.id = uuidv4();
 
       // Add to canvas
       fabricCanvas.current.add(blurredImg);
