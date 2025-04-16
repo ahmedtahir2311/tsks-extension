@@ -17,6 +17,7 @@ import BlurIcon from "../../assets/icons/blur-icon";
 import { reduxStore } from "../../utils/redux-store.util";
 import SelectIcon from "../../assets/icons/select-icon";
 import { getToolStyle } from "./utils";
+import { v4 as uuidv4 } from "uuid";
 
 const { Canvas, PencilBrush, Rect, Circle, IText } = fabric;
 
@@ -39,6 +40,7 @@ const ImageEditor = ({ base64Image }) => {
   const [selectedTool, setSelectedTool] = useState(null);
   const blurredCanvasRef = useRef(null);
   const blurredImageRef = useRef(null);
+  const [canUndoState, setCanUndoState] = useState(false);
 
   const makeImg = async (base64Image) => {
     if (!base64Image) return;
@@ -81,6 +83,7 @@ const ImageEditor = ({ base64Image }) => {
     fabricCanvas.current = new Canvas(canvasRef.current, {
       selection: true,
       width: containerWidth,
+      // excludeFromExport: true,
     });
 
     makeImg(base64Image);
@@ -92,6 +95,48 @@ const ImageEditor = ({ base64Image }) => {
       }
     };
   }, [base64Image]);
+
+  const beforeMouseDown = () => {
+    fabricCanvas.current.off("mouse:down");
+    fabricCanvas.current.off("mouse:move");
+    fabricCanvas.current.off("mouse:up");
+    fabricCanvas.current.forEachObject((obj) => {
+      obj._origSelectable = obj.selectable;
+      obj.selectable = false;
+    });
+    fabricCanvas.current.renderAll();
+  };
+
+  const onMouseUp = (chooseSelect: boolean = true) => {
+    fabricCanvas.current.off("mouse:down");
+    fabricCanvas.current.off("mouse:move");
+    fabricCanvas.current.off("mouse:up");
+
+    fabricCanvas.current.selection = true;
+    fabricCanvas.current.defaultCursor = "default";
+    fabricCanvas.current.hoverCursor = "default";
+
+    fabricCanvas.current.forEachObject((obj) => {
+      if (obj._origSelectable !== undefined) {
+        obj.selectable = obj._origSelectable;
+        delete obj._origSelectable;
+      }
+    });
+    fabricCanvas.current.renderAll();
+
+    const resultImage = fabricCanvas.current.toDataURL({
+      format: "png",
+      multiplier: 2,
+    });
+
+    reduxStore.dispatch({
+      type: "updateImage",
+      payload: resultImage,
+    });
+    if (chooseSelect) {
+      setSelectedTool("Select");
+    }
+  };
 
   // Draw
   function enableDrawing(clr = selectedColor) {
@@ -115,46 +160,6 @@ const ImageEditor = ({ base64Image }) => {
     });
   }
 
-  const beforeMouseDown = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-    fabricCanvas.current.forEachObject((obj) => {
-      obj._origSelectable = obj.selectable;
-      obj.selectable = false;
-    });
-  };
-
-  const onMouseUp = (chooseSelect: boolean = true) => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-
-    fabricCanvas.current.selection = true;
-    fabricCanvas.current.defaultCursor = "default";
-    fabricCanvas.current.hoverCursor = "default";
-
-    fabricCanvas.current.forEachObject((obj) => {
-      if (obj._origSelectable !== undefined) {
-        obj.selectable = obj._origSelectable;
-        delete obj._origSelectable;
-      }
-    });
-
-    const resultImage = fabricCanvas.current.toDataURL({
-      format: "png",
-      multiplier: 2,
-    });
-
-    reduxStore.dispatch({
-      type: "updateImage",
-      payload: resultImage,
-    });
-    if (chooseSelect) {
-      setSelectedTool("Select");
-    }
-  };
-
   // Modified blur mode function to use the new approach
   const enableBlurMode = () => {
     fabricCanvas.current.off("mouse:down");
@@ -174,7 +179,11 @@ const ImageEditor = ({ base64Image }) => {
         stroke: "black",
         strokeWidth: 1,
         strokeDashArray: [5, 5],
-        selectable: true,
+        selectable: false,
+        evented: false,
+        hasControls: false,
+        lockMovementX: true,
+        lockMovementY: true,
       });
 
       fabricCanvas.current.add(blurRef.current);
@@ -232,51 +241,48 @@ const ImageEditor = ({ base64Image }) => {
           left,
           top,
           isBlurGroup: true,
+          // id: uuidv4(),
+          hasControls: false,
+          evented: false,
+          lockMovementX: true,
+          lockMovementY: true,
         });
 
         fabricCanvas.current.add(blurredImg);
         fabricCanvas.current.setActiveObject(blurredImg);
 
-        // Update content on interaction
-        blurredImg.on("moving", function () {
-          fabricCanvas.current.getObjects().forEach((obj) => {
-            if (obj.isBlurGroup) {
-              fabricCanvas.current.remove(obj);
-            }
-          });
-        });
-
         blurredImg.on("scaling", function () {});
 
         blurredImg.on("mousedown", function () {});
 
-        blurredImg.on("mouseup", function () {
-          onMouseUp();
-          updateBlurContent(blurredImg);
-          onMouseUp();
-        });
+        // blurredImg.on("mouseup", function () {
+        //   updateBlurContent(blurredImg);
+        // });
 
         blurredImg.on("modified", function () {});
 
-        onMouseUp();
         fabricCanvas.current.renderAll();
       });
       onMouseUp();
 
       blurRef.current = null;
     });
-
-
   };
-  const updateBlurContent = (blurGroup) => {
-    if (!blurGroup) return;
-    const activeObjects = fabricCanvas.current.getActiveObjects();
-    // console.log('activeObjects: ', activeObjects);
-    // console.log('fabricCanvas.current.getObjects(): ', fabricCanvas.current.getObjects());
 
+  const updateBlurContent = (blurGroup) => {
+    return;
+    if (!blurGroup) return;
+
+    const activeObj = fabricCanvas.current.getActiveObject();
+    console.log("activeObj2: ", activeObj);
 
     fabricCanvas.current.getObjects().forEach((obj) => {
-      if (obj.isBlurGroup) {
+      if (
+        obj?.id &&
+        obj?.id === activeObj?.id
+        // && obj.isBlurGroup
+      ) {
+        console.log("removing2");
         fabricCanvas.current.remove(obj);
       }
     });
@@ -327,6 +333,7 @@ const ImageEditor = ({ base64Image }) => {
 
       // Save reference and add custom property
       newBlurGroup.isBlurGroup = true;
+      newBlurGroup.id = uuidv4();
 
       // Add to canvas
       fabricCanvas.current.add(blurredImg);
@@ -334,8 +341,16 @@ const ImageEditor = ({ base64Image }) => {
 
       // Setup event handlers for the new group
       blurredImg.on("moving", function (e) {
+        const activeObj = fabricCanvas.current.getActiveObject();
+        console.log("activeObj3: ", activeObj);
+
         fabricCanvas.current.getObjects().forEach((obj) => {
-          if (obj.isBlurGroup) {
+          if (
+            obj?.id &&
+            obj?.id === activeObj?.id
+            // && obj.isBlurGroup
+          ) {
+            console.log("removing3");
             fabricCanvas.current.remove(obj);
           }
         });
@@ -346,9 +361,9 @@ const ImageEditor = ({ base64Image }) => {
       blurredImg.on("mousedown", function () {});
 
       blurredImg.on("mouseup", function () {
-        onMouseUp();
+        // onMouseUp();
         updateBlurContent(blurredImg);
-        onMouseUp();
+        // onMouseUp();
       });
 
       blurredImg.on("modified", function () {});
@@ -608,6 +623,7 @@ const ImageEditor = ({ base64Image }) => {
   const undo = () => {
     if (fabricCanvas.current.undo) {
       fabricCanvas.current.undo();
+      setCanUndoState((prev) => !prev);
       enableSelect();
     }
   };
@@ -616,6 +632,7 @@ const ImageEditor = ({ base64Image }) => {
   const redo = () => {
     if (fabricCanvas.current.redo) {
       fabricCanvas.current.redo();
+      setCanUndoState((prev) => !prev);
       enableSelect();
     }
   };
@@ -639,6 +656,12 @@ const ImageEditor = ({ base64Image }) => {
 
   function enableSelect() {
     setSelectedTool("Select");
+    fabricCanvas.current.forEachObject((obj) => {
+      if (obj._origSelectable !== undefined) {
+        obj.selectable = obj._origSelectable;
+        delete obj._origSelectable;
+      }
+    });
     fabricCanvas.current.selection = true;
   }
 
@@ -648,9 +671,23 @@ const ImageEditor = ({ base64Image }) => {
       const obj = e.target;
 
       if (obj && obj.type === "image" && obj.filters?.[0]?.type === "Blur") {
+        obj.set({
+          evented: false,
+          lockMovementX: true,
+          lockMovementY: true,
+          hasControls: false,
+        });
+        return;
         obj.on("moving", function (e) {
+          const activeObj = fabricCanvas.current.getActiveObject();
+          console.log("activeObj4: ", activeObj);
           fabricCanvas.current.getObjects().forEach((obj) => {
-            if (obj?.type === "image" && obj.filters?.[0]?.type === "Blur") {
+            if (
+              obj?.type === "image" &&
+              obj.filters?.[0]?.type === "Blur"
+              // && obj.id === activeObj?.id
+            ) {
+              console.log("removing4");
               fabricCanvas.current.remove(obj);
             }
           });
@@ -666,70 +703,72 @@ const ImageEditor = ({ base64Image }) => {
     };
   }, []);
 
-  const toolsList = [
-    {
-      name: "Draw",
-      icon: DrawIcon,
-      tooltipText: "Draw",
-      onClick: enableDrawing,
-    },
-    {
-      name: "Rectangle",
-      icon: RectangleIcon,
-      tooltipText: "Rectangle",
-      onClick: enableSqrMode,
-    },
-    {
-      name: "Circle",
-      icon: CircleIcon,
-      tooltipText: "Circle",
-      onClick: enableCircleDrawMode,
-    },
-    {
-      name: "Arrow",
-      icon: ArrowIcon,
-      tooltipText: "Arrow",
-      onClick: enableArrowDrawMode,
-    },
-    {
-      name: "Line",
-      icon: LineIcon,
-      tooltipText: "Line",
-      onClick: enableLineDrawMode,
-    },
-    {
-      name: "Text",
-      icon: AddTextIcon,
-      tooltipText: "Text",
-      onClick: enableTextDrawMode,
-    },
-    {
-      name: "Blur",
-      icon: BlurIcon,
-      tooltipText: "Blur",
-      onClick: enableBlurMode,
-    },
-    {
-      name: "Select",
-      icon: SelectIcon,
-      tooltipText: "Select",
-      onClick: enableSelect,
-    },
-    {
-      name: "Undo",
-      icon: UndoIcon,
-      tooltipText: "Undo",
-      onClick: undo,
-      disabled: !fabricCanvas?.current?.undo,
-    },
-    {
-      name: "Redo",
-      icon: RedoIcon,
-      tooltipText: "Redo",
-      onClick: redo,
-      disabled: !fabricCanvas?.current?.redo,
-    },
-  ];
+  const toolsList = () => {
+    return [
+      {
+        name: "Draw",
+        icon: DrawIcon,
+        tooltipText: "Draw",
+        onClick: enableDrawing,
+      },
+      {
+        name: "Rectangle",
+        icon: RectangleIcon,
+        tooltipText: "Rectangle",
+        onClick: enableSqrMode,
+      },
+      {
+        name: "Circle",
+        icon: CircleIcon,
+        tooltipText: "Circle",
+        onClick: enableCircleDrawMode,
+      },
+      {
+        name: "Arrow",
+        icon: ArrowIcon,
+        tooltipText: "Arrow",
+        onClick: enableArrowDrawMode,
+      },
+      {
+        name: "Line",
+        icon: LineIcon,
+        tooltipText: "Line",
+        onClick: enableLineDrawMode,
+      },
+      {
+        name: "Text",
+        icon: AddTextIcon,
+        tooltipText: "Text",
+        onClick: enableTextDrawMode,
+      },
+      {
+        name: "Blur",
+        icon: BlurIcon,
+        tooltipText: "Blur",
+        onClick: enableBlurMode,
+      },
+      {
+        name: "Select",
+        icon: SelectIcon,
+        tooltipText: "Select",
+        onClick: enableSelect,
+      },
+      {
+        name: "Undo",
+        icon: UndoIcon,
+        tooltipText: "Undo",
+        onClick: undo,
+        disabled: !fabricCanvas?.current?.canUndo(),
+      },
+      {
+        name: "Redo",
+        icon: RedoIcon,
+        tooltipText: "Redo",
+        onClick: redo,
+        disabled: !fabricCanvas?.current?.canRedo(),
+      },
+    ];
+  };
 
   const onIconClick = (tool) => {
     setSelectedTool(tool.name);
@@ -810,7 +849,7 @@ const ImageEditor = ({ base64Image }) => {
               padding: "8px 0px",
             }}
           />
-          {toolsList.map((tool) => (
+          {toolsList().map((tool) => (
             <IconButton
               key={tool.name}
               onClick={() => {

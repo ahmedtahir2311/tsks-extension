@@ -5,6 +5,7 @@ const IconButton = ({
   tooltip,
   disabled = false,
 }) => {
+  console.log('disabled: ', disabled);
   return (
     <div
       className={"icon-button"}
@@ -12,7 +13,7 @@ const IconButton = ({
       style={{ ...style, cursor: disabled ? "not-allowed" : "pointer" }}
       role="button"
     >
-      <Icon />
+      <Icon isStackEmpty={disabled}/>
       <span className={"icon-tooltip"}>{tooltip}</span>
     </div>
   );
