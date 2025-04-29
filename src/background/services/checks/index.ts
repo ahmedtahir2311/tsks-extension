@@ -19,9 +19,8 @@ export const createCheck = async (request, sender) => {
     const location = await getLocation();
 
     // Get local storage data
-    const defaultstorage = await localStorage.get("defaultStorage");
-
     const settings: any = (await localStorage.get("settings")) || {};
+    const defaultstorage = await localStorage.get("defaultStorage") || settings?.userId?.checksDefaultStorage || defaultStorages.DEFAULT;
 
     const token = await localStorage.get("accessToken");
 
