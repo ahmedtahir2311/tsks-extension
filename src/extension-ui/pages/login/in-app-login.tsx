@@ -29,7 +29,7 @@ const InAppLogin = () => {
 
       const accessToken = res?.headers?.authorization;
       localStorage.set("accessToken", accessToken);
-      localStorage.set("defaultStorage", res?.data?.data?.defaultStorage);
+      localStorage.set("defaultStorage", res?.data?.data?.defaultStorage || "Default");
     } catch (error) {
       console.error("Error during login:", error);
     }

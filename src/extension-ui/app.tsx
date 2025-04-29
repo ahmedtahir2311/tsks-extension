@@ -102,6 +102,7 @@ const App = () => {
           data: { extension },
         } = await getExtensionData();
         await localStorage.set("settings", extension);
+        await localStorage.set("defaultStorage", settings?.userId?.checksDefaultStorage || "Default");
         setExtensionData(extension);
       } else {
         setExtensionData(settings);
