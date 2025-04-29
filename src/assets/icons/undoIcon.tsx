@@ -1,6 +1,6 @@
 import React from 'react';
 
-const UndoIcon = ({ isStackEmpty }) => (
+const UndoIcon = ({ isStackEmpty, }) => (
   <svg
     width="24"
     height="24"
