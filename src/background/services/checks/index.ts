@@ -20,7 +20,10 @@ export const createCheck = async (request, sender) => {
 
     // Get local storage data
     const settings: any = (await localStorage.get("settings")) || {};
-    const defaultstorage = await localStorage.get("defaultStorage") || settings?.userId?.checksDefaultStorage || defaultStorages.DEFAULT;
+    const defaultstorage =
+      (await localStorage.get("defaultStorage")) ||
+      settings?.userId?.checksDefaultStorage ||
+      defaultStorages.DEFAULT;
 
     const token = await localStorage.get("accessToken");
 
@@ -46,7 +49,9 @@ export const createCheck = async (request, sender) => {
     const durationCalculated = Math.floor(duration);
     const totalDuration = Math.floor(recording?.fullDuration);
 
-    const allowTrimming = totalDuration !== durationCalculated;
+    // const allowTrimming = totalDuration !== durationCalculated;
+    const allowTrimming = Math.abs(duration - recording?.fullDuration) > 1.5;
+
     let devtools = {};
     if (allowDevToolsRecording) {
       devtools = getSelectiveDevtools();
