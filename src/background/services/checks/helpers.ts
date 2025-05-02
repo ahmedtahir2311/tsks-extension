@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../../../constants/secrets";
+import { ModeEnum } from "../../../enums/ModeEnums.enum";
 import { getTimestampInSeconds } from "../../helper-functions";
 
 export const defaultStorages = {
@@ -289,14 +290,16 @@ export const handleTrimCall = async ({
     checkId: responseData?.checkId,
   });
 
-  await fetch(
-    `https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/dev-trim`,
-    {
-      method: "POST",
-      headers: headers,
-      body: requestBody,
-    }
-  );
+  const trimUrl =
+    import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT
+      ? "https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/dev-trim"
+      : "https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/trim-prod";
+
+  await fetch(trimUrl, {
+    method: "POST",
+    headers: headers,
+    body: requestBody,
+  });
 };
 
 function decodeBase64Uri(base64Uri) {
@@ -312,7 +315,9 @@ function decodeBase64Uri(base64Uri) {
 
 export const base64ToUrl = (base64) => {
   const byteCharacters = atob(base64.split(",")[1]); // Decode Base64
-  const byteNumbers = new Array(byteCharacters.length).fill(0).map((_, i) => byteCharacters.charCodeAt(i));
+  const byteNumbers = new Array(byteCharacters.length)
+    .fill(0)
+    .map((_, i) => byteCharacters.charCodeAt(i));
   const byteArray = new Uint8Array(byteNumbers);
   const blob = new Blob([byteArray], { type: "image/png" }); // Change type if needed
   return URL.createObjectURL(blob);
