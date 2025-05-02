@@ -44,13 +44,13 @@ function ScreenRecording(props) {
   useEffect(() => {
     const camStatus = showCamRedux ? "turn-on-cam" : "turn-off-cam";
     setTimeout(() => {
-      chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
+      chrome.runtime?.id && chrome.runtime.sendMessage({ target: "bubble", type: camStatus });
       setShowCam(showCamRedux);
     }, 800);
   }, [showCamRedux]);
 
   const toggleVideoOn = () => {
-    chrome.runtime.sendMessage(
+    chrome.runtime?.id && chrome.runtime.sendMessage(
       { target: "bubble", type: "turn-on-cam" },
       (response) => {
         if (response) {
@@ -61,7 +61,7 @@ function ScreenRecording(props) {
     );
   };
   const toggleVideoOff = () => {
-    chrome.runtime.sendMessage(
+    chrome.runtime?.id && chrome.runtime.sendMessage(
       { target: "bubble", type: "turn-off-cam" },
       (response) => {
         if (response) {

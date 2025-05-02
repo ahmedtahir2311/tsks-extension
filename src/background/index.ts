@@ -66,7 +66,7 @@ const broadcast = (action, state, tabId = null) => {
       action,
       state,
     });
-    chrome.runtime.sendMessage({
+    chrome.runtime?.id && chrome.runtime.sendMessage({
       action,
       state,
     });
@@ -77,7 +77,7 @@ const broadcast = (action, state, tabId = null) => {
           action,
           ...state,
         });
-        chrome.runtime.sendMessage({
+        chrome.runtime?.id && chrome.runtime.sendMessage({
           action,
           ...state,
         });

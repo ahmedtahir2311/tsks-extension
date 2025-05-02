@@ -27,7 +27,7 @@ export const startFullScreenRecording = async (request, sender) => {
       async () => {
         try {
           //@ts-ignore
-          chrome.runtime.sendMessage({
+          chrome.runtime?.id && chrome.runtime.sendMessage({
             type: "start-desktop-recording",
             target: "offscreen",
             enableAudio: request.data.enableAudio,

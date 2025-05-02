@@ -48,7 +48,7 @@ const broadcastCountDown = (countdownValue, tabId, selectionDimensions) => {
     countdownValue,
     selectionDimensions,
   });
-  chrome.runtime.sendMessage({
+  chrome.runtime?.id && chrome.runtime.sendMessage({
     action: "countDownChange",
     countdownValue,
     selectionDimensions,

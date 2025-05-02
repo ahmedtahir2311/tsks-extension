@@ -13,7 +13,7 @@ const query = {
 function sendMessageToBackground(message) {
   return new Promise((resolve, reject) => {
     if (chrome.runtime?.id)
-      chrome.runtime.sendMessage(message, (response) => {
+      chrome.runtime?.id && chrome.runtime.sendMessage(message, (response) => {
         if (chrome.runtime.lastError) {
           reject(chrome.runtime.lastError);
         } else {

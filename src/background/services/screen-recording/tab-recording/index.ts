@@ -30,7 +30,7 @@ export const startScreenRecording = async (request, sender) => {
             targetTabId: initiatorTabId,
           });
 
-          chrome.runtime.sendMessage({
+          chrome.runtime?.id && chrome.runtime.sendMessage({
             type: "start-recording",
             target: "offscreen",
             data: streamId,

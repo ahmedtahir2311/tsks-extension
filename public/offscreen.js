@@ -121,7 +121,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     reader.readAsDataURL(blob);
     reader.onloadend = () => {
       const base64data = reader.result;
-      chrome.runtime.sendMessage({
+      chrome.runtime?.id && chrome.runtime.sendMessage({
         action: "saveVideoForTab",
         data: base64data,
       });
@@ -132,7 +132,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     data = [];
   };
 
-  chrome.runtime.sendMessage({
+  chrome.runtime?.id && chrome.runtime.sendMessage({
     action: "recordingStarted",
     mode: "currentTab",
     enableAudio: enableAudio,
@@ -188,7 +188,7 @@ async function startDesktopRecording(streamId, enableAudio) {
     reader.readAsDataURL(blob);
     reader.onloadend = () => {
       const base64data = reader.result;
-      chrome.runtime.sendMessage({
+      chrome.runtime?.id && chrome.runtime.sendMessage({
         action: "saveVideo",
         data: base64data,
       });
@@ -198,7 +198,7 @@ async function startDesktopRecording(streamId, enableAudio) {
     recorder = undefined;
     data = [];
   };
-  chrome.runtime.sendMessage({
+  chrome.runtime?.id && chrome.runtime.sendMessage({
     action: "recordingStarted",
     mode: "fullScreen",
     enableAudio: enableAudio,
@@ -224,7 +224,7 @@ async function stopRecording() {
 
 async function discardRecording() {
   recorder.onstop = () => {
-    chrome.runtime.sendMessage({
+    chrome.runtime?.id && chrome.runtime.sendMessage({
       action: "discardVideo",
     });
   };

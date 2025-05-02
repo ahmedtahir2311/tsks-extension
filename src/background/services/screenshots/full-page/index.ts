@@ -97,7 +97,7 @@ export const captureFullPageScreenshot = async (request, sender) => {
                 const mergedImageDataUrl = canvas.toDataURL("image/png");
 
                 // Send the merged image data URL to the background script
-                chrome.runtime.sendMessage({
+                chrome.runtime?.id && chrome.runtime.sendMessage({
                   type: "FULL_PAGE_SCREENSHOT_READY",
                   dataUrl: mergedImageDataUrl,
                 });

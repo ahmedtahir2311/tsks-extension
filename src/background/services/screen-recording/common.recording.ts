@@ -23,7 +23,7 @@ export const stopScreenRecording = (request, sender) => {
   seconds = 0;
   clearInterval(intervalId);
   intervalId = null;
-  chrome.runtime.sendMessage({
+  chrome.runtime?.id && chrome.runtime.sendMessage({
     type: "stop-recording",
     target: "offscreen",
   });
@@ -33,7 +33,7 @@ export const discardScreenRecording = (request, sender) => {
   seconds = 0;
   clearInterval(intervalId);
   intervalId = null;
-  chrome.runtime.sendMessage({
+  chrome.runtime?.id && chrome.runtime.sendMessage({
     type: "discard-recording",
     target: "offscreen",
   });
@@ -127,7 +127,7 @@ export const recordingStarted = async (request, sender) => {
 };
 
 export const toggleRecording = async (request, sender) => {
-  chrome.runtime.sendMessage(
+  chrome.runtime?.id && chrome.runtime.sendMessage(
     {
       type: "toggle-recording",
       target: "offscreen",
@@ -179,7 +179,7 @@ export const toggleAudioMic = async () => {
       url: chrome.runtime.getURL("permissions.html"),
     });
   } else {
-    chrome.runtime.sendMessage({
+    chrome.runtime?.id && chrome.runtime.sendMessage({
       type: "toggle-audio-mic",
       target: "offscreen",
     });
@@ -237,7 +237,7 @@ export const screenRecordingTime = (status = "playing") => {
           seconds,
         });
 
-        chrome.runtime.sendMessage({
+        chrome.runtime?.id && chrome.runtime.sendMessage({
           action: "recordingTime",
           seconds,
         });
@@ -247,7 +247,7 @@ export const screenRecordingTime = (status = "playing") => {
         action: "recordingTime",
         seconds,
       });
-      chrome.runtime.sendMessage({
+      chrome.runtime?.id && chrome.runtime.sendMessage({
         action: "recordingTime",
         seconds,
       });

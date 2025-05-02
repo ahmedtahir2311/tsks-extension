@@ -15,7 +15,6 @@ const rootElement = shadowHost.shadowRoot;
 
 const style = document.createElement("style");
 style.textContent = `
-      @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap');
   
       * {
         font-family: 'Public Sans', sans-serif !important;

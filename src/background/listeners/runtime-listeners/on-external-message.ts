@@ -22,7 +22,7 @@ export default async function (request, sender, sendResponse) {
           });
         } else {
           localStorage.set('accessToken', request.token);
-          chrome.runtime.sendMessage(
+          chrome.runtime?.id && chrome.runtime.sendMessage(
             { message: 'AUTH_TOKEN', token: request.token },
             (response) => {
               if (response?.reply) {

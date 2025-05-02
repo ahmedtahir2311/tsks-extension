@@ -74,7 +74,7 @@ export const captureSelectedArea = async (request, sender) => {
                 );
 
                 const croppedImageUrl = canvas.toDataURL();
-                chrome.runtime.sendMessage({
+                chrome.runtime?.id && chrome.runtime.sendMessage({
                   action: "screenshotCropped",
                   data: {
                     croppedImageUrl: croppedImageUrl,

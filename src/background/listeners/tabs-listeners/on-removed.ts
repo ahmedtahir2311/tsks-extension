@@ -20,7 +20,7 @@ export default async function (tabId) {
     store.dispatch(setInitiatorTabId(null));
     //on removing, redux is Emptied
     store.dispatch(setInitialState());
-    chrome.runtime.sendMessage({
+    chrome.runtime?.id && chrome.runtime.sendMessage({
       type: "discard-recording",
       target: "offscreen",
     });
