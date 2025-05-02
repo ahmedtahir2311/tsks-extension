@@ -8,8 +8,6 @@ import {
 import { stopDevtoolsCapture } from "./scripts";
 import { processTabsInfo, receivingRequest } from "./services/devtools";
 
-
-
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
     const rawBytes = requestDetails.requestBody.raw[0].bytes;
@@ -77,7 +75,7 @@ async function registerOrUpdateContentScript(tabId) {
 
     const contentScriptDetails = {
       id: scriptId,
-      js: ["assets/crosscheck-devtools.js"],
+      js: [chrome.extension.getURL("assets/crosscheck-devtools.js")],
       persistAcrossSessions: false,
       matches: ["<all_urls>"],
       world: "MAIN",
@@ -359,7 +357,6 @@ export const shouldRecordDevTools = async (tabId) => {
 
       const { recording, initiatorTabId } = state;
 
-
       //case 1 if Devtools Recording is not on
       if (!devtoolsRecording) {
         return false;
@@ -372,15 +369,15 @@ export const shouldRecordDevTools = async (tabId) => {
         ) {
           return true;
         } else if (recording.mode === "fullScreen") {
-          // TODO: it should check  (TabIds.includes(tabId))  
+          // TODO: it should check  (TabIds.includes(tabId))
           return true;
         }
-        return false
+        return false;
       }
       const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
 
       //case 3 if Devtools recording is On && instant Replay is On
-       if (isInstantReplay) {
+      if (isInstantReplay) {
         return true;
       }
       //case 4 all other Scenarios is false
