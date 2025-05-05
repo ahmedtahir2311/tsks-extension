@@ -75,7 +75,7 @@ async function registerOrUpdateContentScript(tabId) {
 
     const contentScriptDetails = {
       id: scriptId,
-      js: [chrome.extension.getURL("assets/crosscheck-devtools.js")],
+      js: ["assets/crosscheck-devtools.js"],
       persistAcrossSessions: false,
       matches: ["<all_urls>"],
       world: "MAIN",
