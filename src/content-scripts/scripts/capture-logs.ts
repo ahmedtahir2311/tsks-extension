@@ -48,10 +48,10 @@ export function startCapturingLogs() {
     sendLog("logs", args);
   };
 
-  // window.console.error = function (...args) {
-  //   OriginalConsoleError(...args);
-  //   sendLog("errors", args);
-  // };
+  window.console.error = function (...args) {
+    OriginalConsoleError(...args);
+    sendLog("errors", args);
+  };
 
   window.console.warn = function (...args) {
     OriginalConsoleWarn(...args);
