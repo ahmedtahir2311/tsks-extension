@@ -10,7 +10,7 @@ const OriginalConsoleInfo = window.console.info;
 function sendLog(type, args) {
   const clonedArgs = args.map((arg) => {
     try {
-      return stringify(arg);
+      return JSON.stringify(arg);
     } catch (error) {
       return `Error serializing argument: ${error.message}`;
     }
@@ -48,10 +48,10 @@ export function startCapturingLogs() {
     sendLog("logs", args);
   };
 
-  window.console.error = function (...args) {
-    OriginalConsoleError(...args);
-    sendLog("errors", args);
-  };
+  // window.console.error = function (...args) {
+  //   OriginalConsoleError(...args);
+  //   sendLog("errors", args);
+  // };
 
   window.console.warn = function (...args) {
     OriginalConsoleWarn(...args);
