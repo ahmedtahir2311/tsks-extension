@@ -378,6 +378,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      border-radius: 20px;
       @media (max-width: 980px) {
         min-width: 280px;
       }
@@ -429,6 +430,7 @@
       width: 70%;
       height: 100%;
       background: #e6e6e6;
+      border-radius: 15px 0px 0px 15px;
       @media (max-width: 980px) {
         width: 100%;
         height: 70%;
