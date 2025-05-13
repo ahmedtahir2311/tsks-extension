@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import DrawIcon from '../../assets/icons/drawIcon';
-import LineIcon from '../../assets/icons/lineIcon';
-import RectangleIcon from '../../assets/icons/rectangleIcon';
-import CircleIcon from '../../assets/icons/circleIcon';
-import UndoIcon from '../../assets/icons/undoIcon';
-import Tooltip from '../../components/tooltip';
+import React, { useEffect, useRef, useState } from "react";
+import DrawIcon from "../../assets/icons/drawIcon";
+import LineIcon from "../../assets/icons/lineIcon";
+import RectangleIcon from "../../assets/icons/rectangleIcon";
+import CircleIcon from "../../assets/icons/circleIcon";
+import UndoIcon from "../../assets/icons/undoIcon";
+import Tooltip from "../../components/tooltip";
 
-type AnnotationTool = 'draw' | 'line' | 'rectangle' | 'circle';
+type AnnotationTool = "draw" | "line" | "rectangle" | "circle";
 
 interface AnnotationCanvasProps {
   onClose: () => void;
@@ -16,8 +16,8 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [context, setContext] = useState<CanvasRenderingContext2D | null>(null);
-  const [selectedTool, setSelectedTool] = useState<AnnotationTool>('draw');
-  const [currentColor, setCurrentColor] = useState('#FF5733');
+  const [selectedTool, setSelectedTool] = useState<AnnotationTool>("draw");
+  const [currentColor, setCurrentColor] = useState("#FF5733");
   const [startPoint, setStartPoint] = useState({ x: 0, y: 0 });
   const [drawingHistory, setDrawingHistory] = useState<ImageData[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -31,11 +31,11 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.strokeStyle = currentColor;
       ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
+      ctx.lineCap = "round";
       setContext(ctx);
 
       // Save initial blank canvas
@@ -48,8 +48,8 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
     const handleResize = () => {
       if (canvas) {
         // Save current drawing
-        const tempCanvas = document.createElement('canvas');
-        const tempCtx = tempCanvas.getContext('2d');
+        const tempCanvas = document.createElement("canvas");
+        const tempCtx = tempCanvas.getContext("2d");
         tempCanvas.width = canvas.width;
         tempCanvas.height = canvas.height;
         if (tempCtx && ctx) {
@@ -65,14 +65,14 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
           ctx.drawImage(tempCanvas, 0, 0);
           ctx.strokeStyle = currentColor;
           ctx.lineWidth = 3;
-          ctx.lineCap = 'round';
+          ctx.lineCap = "round";
         }
       }
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
 
@@ -94,7 +94,7 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
     const y = e.clientY - rect.top;
     setStartPoint({ x, y });
 
-    if (selectedTool === 'draw') {
+    if (selectedTool === "draw") {
       context.beginPath();
       context.moveTo(x, y);
     }
@@ -107,7 +107,7 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    if (selectedTool === 'draw') {
+    if (selectedTool === "draw") {
       context.lineTo(x, y);
       context.stroke();
     } else {
@@ -120,14 +120,14 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
       // Then draw the current shape
       context.beginPath();
 
-      if (selectedTool === 'line') {
+      if (selectedTool === "line") {
         context.moveTo(startPoint.x, startPoint.y);
         context.lineTo(x, y);
-      } else if (selectedTool === 'rectangle') {
+      } else if (selectedTool === "rectangle") {
         const width = x - startPoint.x;
         const height = y - startPoint.y;
         context.rect(startPoint.x, startPoint.y, width, height);
-      } else if (selectedTool === 'circle') {
+      } else if (selectedTool === "circle") {
         const radius = Math.sqrt(
           Math.pow(x - startPoint.x, 2) + Math.pow(y - startPoint.y, 2)
         );
@@ -175,86 +175,89 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
   const renderIcon = (Icon) => <Icon />;
 
   const toolButtons = [
-    { tool: 'draw' as AnnotationTool, icon: DrawIcon, tooltip: 'Draw freely' },
-    { tool: 'line' as AnnotationTool, icon: LineIcon, tooltip: 'Draw line' },
+    { tool: "draw" as AnnotationTool, icon: DrawIcon, tooltip: "Draw freely" },
+    { tool: "line" as AnnotationTool, icon: LineIcon, tooltip: "Draw line" },
     {
-      tool: 'rectangle' as AnnotationTool,
+      tool: "rectangle" as AnnotationTool,
       icon: RectangleIcon,
-      tooltip: 'Draw rectangle',
+      tooltip: "Draw rectangle",
     },
     {
-      tool: 'circle' as AnnotationTool,
+      tool: "circle" as AnnotationTool,
       icon: CircleIcon,
-      tooltip: 'Draw circle',
+      tooltip: "Draw circle",
     },
   ];
 
   return (
     <div
       style={{
-        position: 'fixed',
+        position: "fixed",
         top: 0,
         left: 0,
-        width: '100%',
-        height: '100%',
+        width: "100%",
+        height: "100%",
         zIndex: 2147483646,
-        pointerEvents: 'all',
+        pointerEvents: "all",
       }}
+      id="annotation"
     >
       <canvas
         ref={canvasRef}
+        id="annotation"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
         style={{
-          position: 'absolute',
+          position: "absolute",
           top: 0,
           left: 0,
-          width: '100%',
-          height: '100%',
-          cursor: 'crosshair',
+          width: "100%",
+          height: "100%",
+          cursor: "crosshair",
           zIndex: 1,
         }}
       />
 
       <div
         style={{
-          position: 'fixed',
-          bottom: '20px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          display: 'flex',
-          gap: '20px',
-          backgroundColor: '#ffffff',
-          borderRadius: '8px',
-          padding: '10px 15px',
-          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.2)',
+          position: "fixed",
+          bottom: "20px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          display: "flex",
+          gap: "20px",
+          backgroundColor: "#ffffff",
+          borderRadius: "8px",
+          padding: "10px 15px",
+          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.2)",
           zIndex: 2,
         }}
+        id="annotation-toolbar"
       >
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            borderRight: '1px solid #eee',
-            paddingRight: '15px',
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            borderRight: "1px solid #eee",
+            paddingRight: "15px",
           }}
         >
           {toolButtons.map((btn) => (
             <div
               key={btn.tool}
               style={{
-                width: '36px',
-                height: '36px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '4px',
-                cursor: 'pointer',
+                width: "36px",
+                height: "36px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "4px",
+                cursor: "pointer",
                 backgroundColor:
-                  selectedTool === btn.tool ? '#f3f3f3' : 'transparent',
+                  selectedTool === btn.tool ? "#f3f3f3" : "transparent",
               }}
               onClick={() => handleToolSelect(btn.tool)}
             >
@@ -265,22 +268,22 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
 
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            borderRight: '1px solid #eee',
-            paddingRight: '15px',
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            borderRight: "1px solid #eee",
+            paddingRight: "15px",
           }}
         >
           <div
             style={{
-              width: '36px',
-              height: '36px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: '4px',
-              cursor: 'pointer',
+              width: "36px",
+              height: "36px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "4px",
+              cursor: "pointer",
               opacity: historyIndex <= 0 ? 0.5 : 1,
             }}
             onClick={handleUndo}
@@ -290,29 +293,29 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
 
           <div
             style={{
-              display: 'flex',
-              gap: '5px',
+              display: "flex",
+              gap: "5px",
             }}
           >
             {[
-              '#FF5733',
-              '#33FF57',
-              '#3357FF',
-              '#FFFF33',
-              '#FF33FF',
-              '#FFFFFF',
-              '#000000',
+              "#FF5733",
+              "#33FF57",
+              "#3357FF",
+              "#FFFF33",
+              "#FF33FF",
+              "#FFFFFF",
+              "#000000",
             ].map((color) => (
               <div
                 key={color}
                 style={{
-                  width: '20px',
-                  height: '20px',
-                  borderRadius: '50%',
-                  cursor: 'pointer',
-                  border: '1px solid #ddd',
+                  width: "20px",
+                  height: "20px",
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  border: "1px solid #ddd",
                   backgroundColor: color,
-                  boxShadow: currentColor === color ? '0 0 0 2px #333' : 'none',
+                  boxShadow: currentColor === color ? "0 0 0 2px #333" : "none",
                 }}
                 onClick={() => setCurrentColor(color)}
               />
@@ -322,20 +325,20 @@ const AnnotationCanvas: React.FC<AnnotationCanvasProps> = ({ onClose }) => {
 
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
           }}
         >
           <button
             style={{
-              backgroundColor: '#e25e3e',
-              color: 'white',
-              border: 'none',
-              padding: '8px 15px',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
+              backgroundColor: "#e25e3e",
+              color: "white",
+              border: "none",
+              padding: "8px 15px",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontWeight: "bold",
             }}
             onClick={onClose}
           >

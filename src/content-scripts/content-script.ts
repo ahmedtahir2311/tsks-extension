@@ -84,7 +84,8 @@ const handleReplayRecording = () => {
         console.error("Error in Emitting Event. Refresh the Page: ", error);
       }
     },
-    blockSelector: "crosscheck-ext",
+    // blockSelector: "crosscheck-ext",
+    blockSelector: "#crosscheck-ext",
     maskInputOptions: {
       password: true,
     },

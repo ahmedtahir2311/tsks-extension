@@ -273,7 +273,6 @@ const ImageEditor = ({ base64Image }) => {
     if (!blurGroup) return;
 
     const activeObj = fabricCanvas.current.getActiveObject();
-    console.log("activeObj2: ", activeObj);
 
     fabricCanvas.current.getObjects().forEach((obj) => {
       if (
@@ -281,7 +280,6 @@ const ImageEditor = ({ base64Image }) => {
         obj?.id === activeObj?.id
         // && obj.isBlurGroup
       ) {
-        console.log("removing2");
         fabricCanvas.current.remove(obj);
       }
     });
@@ -341,7 +339,6 @@ const ImageEditor = ({ base64Image }) => {
       // Setup event handlers for the new group
       blurredImg.on("moving", function (e) {
         const activeObj = fabricCanvas.current.getActiveObject();
-        console.log("activeObj3: ", activeObj);
 
         fabricCanvas.current.getObjects().forEach((obj) => {
           if (
@@ -349,7 +346,6 @@ const ImageEditor = ({ base64Image }) => {
             obj?.id === activeObj?.id
             // && obj.isBlurGroup
           ) {
-            console.log("removing3");
             fabricCanvas.current.remove(obj);
           }
         });
@@ -679,14 +675,26 @@ const ImageEditor = ({ base64Image }) => {
         return;
         obj.on("moving", function (e) {
           const activeObj = fabricCanvas.current.getActiveObject();
-          console.log("activeObj4: ", activeObj);
+
           fabricCanvas.current.getObjects().forEach((obj) => {
             if (
               obj?.type === "image" &&
               obj.filters?.[0]?.type === "Blur"
               // && obj.id === activeObj?.id
             ) {
-              console.log("removing4");
+              fabricCanvas.current.remove(obj);
+            }
+          });
+        });
+        obj.on("moving", function (e) {
+          const activeObj = fabricCanvas.current.getActiveObject();
+
+          fabricCanvas.current.getObjects().forEach((obj) => {
+            if (
+              obj?.type === "image" &&
+              obj.filters?.[0]?.type === "Blur"
+              // && obj.id === activeObj?.id
+            ) {
               fabricCanvas.current.remove(obj);
             }
           });
@@ -697,6 +705,25 @@ const ImageEditor = ({ base64Image }) => {
         });
       }
     });
+
+    // fabricCanvas.current.on("selection:created", handleGroup);
+    // fabricCanvas.current.on("selection:updated", handleGroup);
+
+    function handleGroup(e) {
+      const group = e.selected && e.selected.length > 1 ? e.e.target : null;
+
+      if (!group) return;
+      group.lockMovementX = true;
+      group.lockMovementY = true;
+      let _selected = [];
+      _selected = e.selected.filter((obj) => {
+        return !obj.lockMovementX && !obj.lockMovementY;
+      });
+      e.set({
+        lockMovementX: true,
+      });
+    }
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };

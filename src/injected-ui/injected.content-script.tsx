@@ -4,7 +4,9 @@ import { createRoot } from "react-dom/client";
 import "../assets/injection-main.css";
 import InjectedApp from "./index";
 
-const shadowHost = document.createElement("crosscheck-ext");
+// const shadowHost = document.createElement("crosscheck-ext");
+const shadowHost = document.createElement("div");
+shadowHost.id = "crosscheck-ext"; // id, not tagName
 document.body.appendChild(shadowHost);
 
 if (!shadowHost.shadowRoot) {
