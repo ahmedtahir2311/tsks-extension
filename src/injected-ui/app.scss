@@ -1,5 +1,14 @@
 @import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
+#crosscheck-ext {
+  pointer-events: none;
+}
+
+#annotation,
+#annotation-toolbar {
+  pointer-events: all;
+}
+
 .crosscheck-ui {
   font-family: "Public Sans", sans-serif, monospace;
   color: #11103d !important;
@@ -378,6 +387,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      border-radius: 20px;
       @media (max-width: 980px) {
         min-width: 280px;
       }
@@ -429,6 +439,7 @@
       width: 70%;
       height: 100%;
       background: #e6e6e6;
+      border-radius: 15px 0px 0px 15px;
       @media (max-width: 980px) {
         width: 100%;
         height: 70%;

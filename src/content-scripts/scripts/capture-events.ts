@@ -15,16 +15,17 @@ function debounce(func, delay) {
 }
 
 const actionHandler = (event) => {
-  // event?.stopImmediatePropagation();
   const targetElement = event.target;
 
+  const id =
+    targetElement.id === "crosscheck-ext"
+      ? "video-annotation"
+      : targetElement.id;
+
   let elementDetails = {
-    // @ts-ignore
     event: event.type,
     tagName: targetElement.tagName,
-    // @ts-ignore
-    id: targetElement.id,
-    // @ts-ignore
+    id: id,
     classNames: targetElement.className,
     timeStamp: event.timeStamp,
     ...(event.type === "keypress"
