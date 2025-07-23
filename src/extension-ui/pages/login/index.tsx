@@ -9,9 +9,9 @@ import logo from '../../../assets/icons/cross-logo.svg';
 import style from './style.module.scss';
 
 const Login = () => {
-  if (import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT) {
-    return <InAppLogin />;
-  } else {
+  // if (import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT) {
+  //   return <InAppLogin />;
+  // } else {
     return (
       <div className={style.login} style={{ width: '340px' }}>
         <img src={logo} alt="logo" className={style.logo} />
@@ -48,7 +48,7 @@ const Login = () => {
         </div>
       </div>
     );
-  }
+  // }
 };
 
 export default Login;

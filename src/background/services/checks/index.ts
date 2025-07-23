@@ -20,10 +20,7 @@ export const createCheck = async (request, sender) => {
 
     // Get local storage data
     const settings: any = (await localStorage.get("settings")) || {};
-    const defaultstorage =
-      (await localStorage.get("defaultStorage")) ||
-      settings?.userId?.checksDefaultStorage ||
-      defaultStorages.DEFAULT;
+    const defaultstorage = defaultStorages.DEFAULT;
 
     const token = await localStorage.get("accessToken");
 
@@ -77,7 +74,7 @@ export const createCheck = async (request, sender) => {
       country: location,
       shouldCreatePublicLink: settings.linkType === "Public",
       type: captured?.type,
-      source: captured?.source,
+      // source: captured?.source,
       ...(captured?.comment?.text ? { comment: captured?.comment?.text } : {}),
       ...(captured?.comment?.files?.length > 0
         ? { file: captured?.comment?.files }
@@ -91,7 +88,6 @@ export const createCheck = async (request, sender) => {
         states,
         body,
         headers,
-        defaultstorage,
       });
     } else if (
       captured?.type === captureTypes.CURRENT_TAB ||
@@ -101,8 +97,6 @@ export const createCheck = async (request, sender) => {
         states,
         body,
         headers,
-        defaultstorage,
-        allowTrimming,
       });
     } else if (
       captured?.type === captureTypes.VISIBLE_SCREENSHOT ||
@@ -114,13 +108,33 @@ export const createCheck = async (request, sender) => {
 
     if (!res) return;
 
-    // Response is received
     const responseData = await res?.json();
 
-    // Case of default Storage is S3, Upload on S3
-
-    if (isDefaultStorageSelected(defaultstorage)) {
-      if (captured?.type === captureTypes.INSTANT_REPLAY) {
+    if (
+      captured?.type === captureTypes.VISIBLE_SCREENSHOT ||
+      captured?.type === captureTypes.SELECTED_AREA_SCREENSHOT ||
+      captured?.type === captureTypes.FULL_PAGE_SCREENSHOT
+    ) {
+      await handleS3Calls({
+        states,
+        devtools,
+        responseData,
+        headers,
+        allowDevToolsRecording: false,
+      });
+    } else if (captured?.type === captureTypes.INSTANT_REPLAY) {
+      await handleS3Calls({
+        states,
+        devtools,
+        responseData,
+        headers,
+        allowDevToolsRecording,
+      });
+    } else if (
+      captured?.type === captureTypes.CURRENT_TAB ||
+      captured?.type === captureTypes.FULL_SCREEN
+    ) {
+      if (!allowTrimming) {
         await handleS3Calls({
           states,
           devtools,
@@ -128,30 +142,15 @@ export const createCheck = async (request, sender) => {
           headers,
           allowDevToolsRecording,
         });
-      } else if (
-        captured?.type === captureTypes.CURRENT_TAB ||
-        captured?.type === captureTypes.FULL_SCREEN
-      ) {
-        // Upload on S3
-        if (!allowTrimming) {
-          await handleS3Calls({
-            states,
-            devtools,
-            responseData,
-            headers,
-            allowDevToolsRecording,
-          });
-        }
-        // Upload on S3 and trimming will be done here
-        if (allowTrimming) {
-          await handleTrimCall({
-            body,
-            AuthorizationToken,
-            responseData,
-            headers,
-            recording,
-          });
-        }
+      }
+      if (allowTrimming) {
+        await handleTrimCall({
+          body,
+          AuthorizationToken,
+          responseData,
+          headers,
+          recording,
+        });
       }
     }
 

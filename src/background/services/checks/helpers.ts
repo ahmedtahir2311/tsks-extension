@@ -36,27 +36,15 @@ const createExtraRecordingBody = ({ recording }) => {
   };
 };
 
-export const createRecordingCheckBody = async ({
-  states,
-  body,
-  headers,
-  defaultstorage,
-  allowTrimming,
-}) => {
+export const createRecordingCheckBody = async ({ states, body, headers }) => {
   const { recording } = states;
   const parsedBody = {
     ...body,
     ...createExtraRecordingBody({ recording }),
   };
 
-  if (isDefaultStorageSelected(defaultstorage)) {
-    delete parsedBody.source;
-    delete parsedBody.devtools;
-  }
-
-  if (!allowTrimming && defaultstorage === defaultStorages.GOOGLE_DRIVE) {
-    parsedBody.recordingPreview = states.captured.preview;
-  }
+  delete parsedBody.source;
+  delete parsedBody.devtools;
 
   const apiUrl = "create-recording-check";
 
@@ -68,12 +56,7 @@ export const createRecordingCheckBody = async ({
   return res;
 };
 
-export const createInstantReplayBody = async ({
-  states,
-  body,
-  headers,
-  defaultstorage,
-}) => {
+export const createInstantReplayBody = async ({ states, body, headers }) => {
   const { recording, captured } = states;
 
   const endTime =
@@ -103,10 +86,8 @@ export const createInstantReplayBody = async ({
 
   const apiUrl = "create-replay-check";
 
-  if (isDefaultStorageSelected(defaultstorage)) {
-    delete parsedBody.source;
-    delete parsedBody.devtools;
-  }
+  delete parsedBody.source;
+  delete parsedBody.devtools;
 
   const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
     method: "POST",
@@ -133,6 +114,7 @@ export const handleS3Calls = async ({
   headers,
   allowDevToolsRecording,
 }) => {
+  console.log("states", states)
   const { recording, captured } = states;
   const promises = [];
   if (allowDevToolsRecording) {
@@ -217,6 +199,7 @@ export const handleS3Calls = async ({
     type: "application/json",
   });
 
+  console.log("jsonFileIR", jsonFileIR)
   if (captured.type === captureTypes.INSTANT_REPLAY) {
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {
@@ -225,7 +208,22 @@ export const handleS3Calls = async ({
         body: jsonFileIR,
       })
     );
-  } else if (captured.type !== captureTypes.INSTANT_REPLAY) {
+  } else if (
+    captured.type === captureTypes.VISIBLE_SCREENSHOT ||
+    captured.type === captureTypes.SELECTED_AREA_SCREENSHOT ||
+    captured.type === captureTypes.FULL_PAGE_SCREENSHOT
+  ) {
+    const binaryData = decodeBase64Uri(captured.source);
+    promises.push(
+      fetch(`${responseData?.sourceSignedUrl}`, {
+        headers: {
+          "Content-Type": "image/png",
+        },
+        method: "PUT",
+        body: binaryData,
+      })
+    );
+  } else if (captured.type === captureTypes.INSTANT_REPLAY) {
     const binaryData = decodeBase64Uri(captured.source);
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {
@@ -238,16 +236,24 @@ export const handleS3Calls = async ({
     );
   }
 
-  const base64ImageData = decodeBase64Uri(captured.preview);
-  promises.push(
-    fetch(`${responseData?.thumbnailSignedUrl}`, {
-      method: "PUT",
-      body: base64ImageData,
-      headers: {
-        "Content-Type": "image/png",
-      },
-    })
-  );
+  if (
+    !(
+      captured.type === captureTypes.VISIBLE_SCREENSHOT ||
+      captured.type === captureTypes.SELECTED_AREA_SCREENSHOT ||
+      captured.type === captureTypes.FULL_PAGE_SCREENSHOT
+    )
+  ) {
+    const base64ImageData = decodeBase64Uri(captured.preview);
+    promises.push(
+      fetch(`${responseData?.thumbnailSignedUrl}`, {
+        method: "PUT",
+        body: base64ImageData,
+        headers: {
+          "Content-Type": "image/png",
+        },
+      })
+    );
+  }
 
   const [devResponse, sourceResponse, thumbnailResponse] = await Promise.all(
     promises
@@ -260,9 +266,6 @@ export const handleS3Calls = async ({
   };
 
   const callUpdateCheck = true;
-  // devResponse?.status === 200 &&
-  // sourceResponse?.status === 200 &&
-  // thumbnailResponse?.status === 200;
 
   if (callUpdateCheck) {
     await fetch(
