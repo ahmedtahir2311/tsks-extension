@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { reduxStore } from "../utils/redux-store.util";
 
-import { createCheck } from "../common";
+import { createCheck, getCheckTagsScript, getProjectsScript } from "../common";
 import { toast } from "react-toastify";
 
 const useCaptured = () => {
@@ -64,6 +64,15 @@ const useCaptured = () => {
     setIsSubmitting(false);
   };
 
+  const handleGetProjects = async () => {
+    const res = await getProjectsScript();
+    return res as any;
+  };
+  const handleGetCheckTags = async () => {
+    const res = await getCheckTagsScript();
+    return res as any;
+  };
+
   const handleCopy = async () => {
     if (captureType === "Screenshot") {
       if (!navigator.clipboard || !window.ClipboardItem) {
@@ -122,6 +131,8 @@ const useCaptured = () => {
     discardCapture,
     handleSubmit,
     isSubmitting,
+    handleGetProjects,
+    handleGetCheckTags,
   };
 };
 

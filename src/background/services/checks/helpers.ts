@@ -223,7 +223,7 @@ export const handleS3Calls = async ({
         body: binaryData,
       })
     );
-  } else if (captured.type === captureTypes.INSTANT_REPLAY) {
+  } else if (captured.type === captureTypes.FULL_SCREEN || captured.type === captureTypes.CURRENT_TAB) {
     const binaryData = decodeBase64Uri(captured.source);
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {

@@ -24,12 +24,14 @@ const InAppLogin = () => {
     try {
       const res = await login({
         email,
-        password,
-      });
+        // password,
+      }) as any;
+      debugger;
+      console.log("res", res);
 
       const accessToken = res?.headers?.authorization;
-      localStorage.set("accessToken", accessToken);
-      localStorage.set("defaultStorage", res?.data?.data?.defaultStorage || "Default");
+      localStorage.set("accessToken", res.token || "");
+      // localStorage.set("defaultStorage", res?.data?.data?.defaultStorage || "Default");
     } catch (error) {
       console.error("Error during login:", error);
     }
@@ -43,7 +45,7 @@ const InAppLogin = () => {
     >
       <img src={logo} alt="logo" className={style.logo} />{" "}
       <p className={style.title}>Let’s Start</p>
-      <form onSubmit={onSubmit} style={{ width: "100%", marginTop: "10px" }}>
+      <form style={{ width: "100%", marginTop: "10px" }}>
         <div className={style.signUpSection}>
           <TextField
             label="Email"
@@ -72,7 +74,7 @@ const InAppLogin = () => {
             backCompo={undefined}
             onEnter={undefined}
           />
-          <TextField
+          {/* <TextField
             label="Password"
             placeholder="*******"
             name="password"
@@ -98,8 +100,8 @@ const InAppLogin = () => {
             defaultValue={undefined}
             backCompo={undefined}
             onEnter={undefined}
-          />
-          <Checkbox
+          /> */}
+          {/* <Checkbox
             label={"Show Password"}
             handleChange={() => setIsPasswordVisible((prev) => !prev)}
             id={undefined}
@@ -113,8 +115,8 @@ const InAppLogin = () => {
             onLabelClick={undefined}
             partial={undefined}
             checkMarkAfter={undefined}
-          />
-          <div style={{ width: "100%", textAlign: "end", margin: "12px 0px" }}>
+          /> */}
+          {/* <div style={{ width: "100%", textAlign: "end", margin: "12px 0px" }}>
             <a
               href={`${CROSSCHECK_WEBSITE}/forgot-password`}
               style={{ textDecoration: "none", color: "#000" }}
@@ -130,26 +132,17 @@ const InAppLogin = () => {
                 Forget Password?
               </span>
             </a>
-          </div>
+          </div> */}
 
-          <CustomButton
-            text={"Login"}
-            btnClass={style.btnClass}
-            className={undefined}
-            iconStart={undefined}
-            iconEnd={undefined}
-            handleClick={undefined}
-            type={undefined}
-            isLoading={undefined}
-            disabled={undefined}
-            btnLoaderClass={undefined}
-            form={undefined}
-            width={undefined}
-            showProgress={undefined}
-            progress={undefined}
-            startCompo={undefined}
-          />
-          <CustomButton
+          <button
+            onClick={(e) => {
+              console.log("onclicked")
+              onSubmit(e);
+            }}
+          >
+            Login
+          </button>
+          {/* <CustomButton
             text={"Signup"}
             btnClass={style.btnClassStroke}
             handleClick={goToSignUpLink}
@@ -165,7 +158,7 @@ const InAppLogin = () => {
             showProgress={undefined}
             progress={undefined}
             startCompo={undefined}
-          />
+          /> */}
         </div>
       </form>
     </div>

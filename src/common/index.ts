@@ -142,6 +142,17 @@ const getInitialExtensionState = async () => {
   return (resp as any).data;
 };
 
+const getProjectsScript = async () => {
+  const resp = await query.get("getProjects");
+  return resp;
+};
+
+const getCheckTagsScript = async () => {
+  const resp = await query.get("getCheckTags");
+  return resp;
+};
+
+
 export {
   createCheck,
   startScreenRecording,
@@ -167,5 +178,7 @@ export {
   getInitialSeconds,
   getInitialExtensionState,
   getDimensions,
-  toggleVideoCam
+  toggleVideoCam,
+  getProjectsScript,
+  getCheckTagsScript,
 };

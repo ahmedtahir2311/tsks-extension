@@ -16,12 +16,15 @@ export const setAuthHeader = (token) => {
 
 client.interceptors.request.use(async (config) => {
   let token = await localStorage.get('accessToken');
+  
+  let user = await localStorage.get('user');
 
   if (
     !config?.headers?.common?.Authorization ||
     (config?.headers?.common?.Authorization?.search('null') !== -1 && token)
   ) {
     config.headers['Authorization'] = token;
+    config.headers['last-accessed-workspace'] = user.lastAccessedWorkspace;
   }
   return config;
 });

@@ -1,8 +1,10 @@
+import { API_BASE_URL } from "../../../constants/secrets";
 import {
   setInitiatorInitiatorTabId,
   setInitiatorTabId,
 } from "../../../store/actions";
 import store from "../../../store/store";
+import localstorage from "../../../utils/localstorage";
 import { getLocation } from "../../helper-functions";
 
 export async function setInitiatorTab() {
@@ -32,4 +34,49 @@ export async function getDeviceInfo() {
     console.error(error);
     return {};
   }
+}
+
+export async function getProjectsService() {
+  console.log("getProjectsService");
+
+  const token = await localstorage.get("accessToken");
+  const user = await localstorage.get("user") as any;
+  console.log("user", user);
+
+  const headers = {
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    headers["Authorization"] = token;
+    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+  }
+  const apiUrl = "projects";
+  const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
+    method: "GET",
+    headers: headers,
+  });
+  const data = await res.json();
+  return data;
+}
+export async function getCheckTagsService() {
+  console.log("getProjectsService");
+
+  const token = await localstorage.get("accessToken");
+  const user = await localstorage.get("user") as any;
+  console.log("user", user);
+
+  const headers = {
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    headers["Authorization"] = token;
+    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+  }
+  const apiUrl = "check-tags";
+  const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
+    method: "GET",
+    headers: headers,
+  });
+  const data = await res.json();
+  return data;
 }

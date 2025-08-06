@@ -14,8 +14,8 @@ const Modal = ({
   handleCopy,
   allowComments = false,
   allowDownload = true,
+  deviceInfo,
 }) => {
-
   if (!isModalOpen) return null;
   return (
     <div className={"crosscheck-modal "}>
@@ -34,12 +34,14 @@ const Modal = ({
                 isSubmitting={isSubmitting}
                 handleCopy={handleCopy}
                 handleCreate={handleCreate}
+                deviceInfo={deviceInfo}
               />
             </div>
           )}
         </div>
 
-        {!allowComments && (
+        {/* never true */}
+        {/* {!allowComments && (
           <div className={"crosscheck-footer-modal"}>
             {allowDownload && (
               <div className={"download-button"} onClick={handleDownload}>
@@ -62,7 +64,7 @@ const Modal = ({
               isLoading={isSubmitting}
             />
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );

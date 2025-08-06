@@ -149,6 +149,7 @@ function VideoUI(props) {
         allowCopy={false}
         handleCopy={() => null}
         allowComments
+        deviceInfo={props.deviceInfo}
       >
         <div className={"videoContainer"}>
           <div ref={playerRef} className={"rrwebPlayer"} />

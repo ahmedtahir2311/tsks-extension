@@ -10,8 +10,13 @@ import DelIcon from "../../../assets/icons/del";
 import style from "./captured.module.scss";
 
 const CapturedUI = () => {
-  const { captureType, captured, discardCapture, handleSubmit, isSubmitting } =
-    useCaptured();
+  const {
+    captureType,
+    captured,
+    discardCapture,
+    handleSubmit,
+    isSubmitting,
+  } = useCaptured();
 
   const onDeleteCheck = async () => {
     await discardCapture();
@@ -23,12 +28,13 @@ const CapturedUI = () => {
     window.close();
   };
 
+
   if (!captureType) return null;
 
   return (
     <div className={style.main}>
       {captureType === "Screenshot" ? (
-        <CapturedImage imageURL={captured.source} type={captured.type} />
+        <CapturedImage imageURL={captured.source} type={captured.type}  />
       ) : captureType === "Instant Replay" ? (
         <InstantPreview imageURL={captured?.preview} />
       ) : (

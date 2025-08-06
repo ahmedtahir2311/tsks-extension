@@ -7,7 +7,7 @@ export interface ButtonCustomProps {
   text?: string;
   iconStart?: any;
   iconEnd?: any;
-  handleClick?: () => void;
+  handleClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   type?: "button" | "submit" | "reset";
   className?: string;
   isLoading?: boolean;

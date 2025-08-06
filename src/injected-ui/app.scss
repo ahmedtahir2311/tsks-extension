@@ -751,21 +751,6 @@
       }
     }
 
-    .comment-textSm {
-      font-family: Public Sans;
-      font-size: 13px;
-      font-weight: 400;
-      line-height: 15px;
-      letter-spacing: 0em;
-      max-width: 100px;
-      width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      text-align: right;
-      margin-left: 10px;
-    }
-
     .attachment {
       width: 100%;
       display: flex;
@@ -824,6 +809,84 @@
         }
       }
     }
+
+    .commentDiv {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      position: relative;
+
+      .userInfo_container {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-size: 13px;
+
+        p {
+          font-family: "Public Sans";
+          font-size: 18px;
+          font-style: normal;
+          font-weight: 300;
+          line-height: normal;
+        }
+
+        .logo2 {
+          height: 30px;
+          width: 30px;
+          border-radius: 30px;
+
+          img {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 30px;
+          }
+        }
+        span {
+          width: 30px;
+          height: 30px;
+          background: linear-gradient(85deg, #e25e3e, #e24872, #a44e86 98.49%);
+          border-radius: 30px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: 900;
+        }
+      }
+
+      .commentTextarea {
+        width: 100%;
+        height: 25px;
+        line-height: 25px;
+        border-radius: 24px;
+        padding: 9px 110px 9px 9px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .commentBtn {
+        position: absolute;
+        right: 20px;
+        top: 10.5px;
+        height: 24px;
+        border-radius: 5px;
+        border: none;
+        background: #e25e3e;
+        color: white;
+        padding: 0 10px;
+        cursor: pointer;
+      }
+    }
+    .createBtn {
+      border-radius: 10px;
+      height: 36px;
+      padding: 10px 23.5px;
+      span {
+        font-weight: 600;
+        font-size: 14px;
+        text-align: center;
+      }
+    }
   }
 
   //general-component
@@ -836,36 +899,86 @@
       display: none;
     }
 
-    .userInfo_container {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      font-size: 13px;
+    .titleInput {
+      border: none;
+      border-bottom: 2px solid #ddd;
+      font-size: 18px;
+      font-weight: 500;
+      color: #2e2e2e;
+      padding: 12px 0;
+      width: 100%;
+      outline: none;
+      background: transparent;
 
-      p {
-        font-family: "Public Sans";
-        font-size: 18px;
-        font-style: normal;
-        font-weight: 300;
-        line-height: normal;
+      &::placeholder {
+        color: #2e2e2e;
+        opacity: 1;
       }
+    }
 
-      .logo2 {
-        height: 30px;
-        width: 30px;
-        border-radius: 30px;
-      }
-      span {
-        width: 30px;
-        height: 30px;
-        background: linear-gradient(85deg, #e25e3e, #e24872, #a44e86 98.49%);
-        border-radius: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: 900;
-      }
+    font-size: 9px;
+
+    /* The switch - the box around the slider */
+    .PublicSwitch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 16px;
+    }
+
+    /* Hide default HTML checkbox */
+    .PublicSwitch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* The slider */
+    .PublicSlider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      -webkit-transition: 0.4s;
+      transition: 0.4s;
+    }
+
+    .PublicSlider:before {
+      position: absolute;
+      content: "";
+      height: 10px;
+      width: 10px;
+      left: 4px;
+      bottom: 3px;
+      background-color: white;
+      -webkit-transition: 0.4s;
+      transition: 0.4s;
+    }
+
+    input:checked + .PublicSlider {
+      background-color: #2196f3;
+    }
+
+    input:focus + .PublicSlider {
+      box-shadow: 0 0 1px #2196f3;
+    }
+
+    input:checked + .PublicSlider:before {
+      -webkit-transform: translateX(16px);
+      -ms-transform: translateX(16px);
+      transform: translateX(16px);
+    }
+
+    /* Rounded sliders */
+    .PublicSlider.PublicRound {
+      border-radius: 34px;
+    }
+
+    .PublicSlider.PublicRound:before {
+      border-radius: 50%;
     }
 
     h6 {
@@ -883,37 +996,6 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-
-      .infoFlex {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .innerP {
-        width: 150px;
-        color: var(--Font-A, #2d2d32);
-        font-family: Public Sans;
-        font-size: 13px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: normal;
-      }
-      .textSm {
-        font-family: Public Sans;
-        font-size: 13px;
-        font-weight: 400;
-        line-height: 15px;
-        letter-spacing: 0em;
-        max-width: 1020px;
-        width: 100%;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        text-align: right;
-        margin-left: 10px;
-      }
     }
 
     .url_tag {
@@ -921,17 +1003,12 @@
     }
   }
 
-  //imageEditor-component
   .imageWrapper {
     display: flex;
     justify-content: center;
     align-items: center;
     margin: 20px 0px;
     width: 100%;
-
-    // @media (max-width: 980px) {
-    //   margin-top: 54px;
-    // }
 
     .colorPickerContainer {
       position: absolute;
@@ -984,48 +1061,7 @@
     }
   }
 
-  //rr-player componnets
 
-  // .rrwebPlayer {
-  //   height: 100% !important;
-  //   width: 100% !important;
-  //   overflow: hidden;
-  //   @media (max-width: 980px) {
-  //     height: 500px !important;
-  //   }
-  //   div {
-  //     width: 100% !important;
-  //     height: 100% !important;
-  //     @media (max-width: 980px) {
-  //       height: 500px !important;
-  //     }
-  //     div {
-  //       width: 100% !important;
-  //       height: 100% !important;
-  //       @media (max-width: 980px) {
-  //         height: 500px !important;
-  //       }
-  //       div {
-  //         width: 100% !important;
-  //         height: 100% !important;
-  //         transform: none !important;
-  //         @media (max-width: 980px) {
-  //           height: 500px !important;
-  //         }
-  //         div {
-  //           display: none !important;
-  //         }
-  //         iframe {
-  //           width: 100% !important;
-  //           height: 100% !important;
-  //           @media (max-width: 980px) {
-  //             height: 500px !important;
-  //           }
-  //         }
-  //       }
-  //     }
-  //   }
-  // }
 
   .rrwebPlayer {
     transform: scale(1);
@@ -1242,5 +1278,67 @@
       background-color: #fff; // Grey color for trimmed area
       z-index: 1;
     }
+  }
+}
+
+//popover-component
+
+.popover-container {
+  position: relative;
+  display: inline-block;
+}
+
+.popover-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  padding: 8px;
+  z-index: 999;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  width: 200px;
+  border-radius: 10px;
+  border: none;
+
+  input {
+    width: 100%;
+    margin-bottom: 8px;
+    background: #ffffff;
+    box-shadow: inset 0px 0px 1px rgba(0, 0, 0, 0.25);
+    border-radius: 5px;
+  }
+}
+
+.tag-popover {
+  padding: 8px 12px;
+  max-width: 300px;
+
+  .label {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 8px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.tag-chip {
+  font-size: 14px;
+  padding: 4px 10px;
+  border: 1px solid #f0a500;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  background-color: #fff8e6;
+  color: #c67100;
+  transition: background-color 0.2s;
+
+  &.selected {
+    background-color: rgba(255, 213, 145, 0.75);
+    color: #a35400;
   }
 }

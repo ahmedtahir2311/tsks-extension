@@ -10,7 +10,7 @@ import style from './style.module.scss';
 
 const Login = () => {
   // if (import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT) {
-  //   return <InAppLogin />;
+    // return <InAppLogin />;
   // } else {
     return (
       <div className={style.login} style={{ width: '340px' }}>

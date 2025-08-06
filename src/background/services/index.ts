@@ -21,13 +21,18 @@ import {
   toggleAudioMic,
   toggleVideoCam,
   toggleRecording,
-  getInitialSeconds
+  getInitialSeconds,
 } from "./screen-recording/common.recording";
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
 import { showInstantReplay } from "./instant-replay";
 import { getCountDownValue, getCountDownType, getDimensions } from "./delay";
-import { setInitiatorTab, getDeviceInfo } from "./meta/meta.services";
+import {
+  setInitiatorTab,
+  getDeviceInfo,
+  getProjectsService,
+  getCheckTagsService,
+} from "./meta/meta.services";
 import { getInitialExtensionState } from "../helper-functions";
 import { checkInstantRecordOnSettingUpdate } from "../helpers/instant-reply";
 
@@ -61,5 +66,7 @@ export default {
   getInitialExtensionState,
   getDimensions,
   //instant Record
-  checkForInstantRecord: checkInstantRecordOnSettingUpdate
+  checkForInstantRecord: checkInstantRecordOnSettingUpdate,
+  getProjects: getProjectsService,
+  getCheckTags: getCheckTagsService,
 };
