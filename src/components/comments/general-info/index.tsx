@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
 
-import localStorage from "../../../utils/localstorage";
 import useDeviceInfo from "../../../hooks/use-deviceInfo";
 import Popover from "../../popover";
-import { getProjects } from "../../../api/v1/api-services";
-import { getCheckTags } from "../../../api/v1/api-services";
 import useCaptured from "../../../hooks/use-captured";
 
-const GeneralInfo = ({ deviceInfo, userDetails }) => {
-  const { handleGetProjects, handleGetCheckTags } = useCaptured();
+const GeneralInfo = ({ deviceInfo }) => {
+  const { handleGetProjects, handleGetCheckTags, handleAddProject, handleAddTag } = useCaptured();
   const [isPublic, setIsPublic] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [searchProject, setSearchProject] = useState("");
+  console.log("searchProject", searchProject)
   const [selectedTags, setSelectedTags] = useState([]);
   const [projects, setProjects] = useState([]);
   const [checkTags, setCheckTags] = useState([]);
+  console.log("checkTags", checkTags);
   const [title, setTitle] = useState("");
-  const { deviceInfo: fromDeviceInfo } = useDeviceInfo();
-
+  const [searchTag, setSearchTag] = useState("");
+  console.log("selectedProject", selectedProject);
   const getDomainName = (url) => {
     try {
       const { hostname } = new URL(url);
@@ -34,7 +34,7 @@ const GeneralInfo = ({ deviceInfo, userDetails }) => {
     };
     const getCheckTags = async () => {
       const res = await handleGetCheckTags();
-      setCheckTags(res);
+      setCheckTags(res?.data?.data);
     };
     getProjects();
     getCheckTags();
@@ -48,17 +48,29 @@ const GeneralInfo = ({ deviceInfo, userDetails }) => {
     }
   };
 
+  const addProject = async () => {
+    const res = await handleAddProject({ name: searchProject });
+    console.log("res from add project", res)
+    setProjects([...projects, res.data?.newProject]);
+  };
+
+  const addTag = async () => {
+    const res = await handleAddTag({ name: searchTag });
+    setCheckTags([...checkTags, res.data?.data]);
+  };
+
   return (
     <>
       <div className={"generalDiv"}>
-        hellos d world
         <input
           type="text"
           value={title || getDomainName(deviceInfo?.url)}
           className="titleInput"
           onChange={(e) => setTitle(e.target.value)}
         />
-        <div style={{ background: "#F3F3F3", padding: "3px" }}>
+        <div
+          style={{ background: "#F3F3F3", padding: "3px", color: "#8B909A" }}
+        >
           {deviceInfo?.url}
         </div>
         <div style={{ display: "flex" }}>
@@ -78,67 +90,139 @@ const GeneralInfo = ({ deviceInfo, userDetails }) => {
           <Popover
             content={
               <div>
-                <div style={{ background: "#FEFEFE" }}>
-                  <div>+ Assign Project</div>
+                <div style={{ background: "#F3F3F3", padding: "4px 8px" }}>
+                  <div style={{ marginBottom: "4px" }}>+ Assign Project</div>
                   <div className="popoverInput">
-                    <input type="text" placeholder="Search Project" />
+                    <input
+                      type="text"
+                      placeholder="Search Project"
+                      onChange={(e) => setSearchProject(e.target.value)}
+                    />
                   </div>
                 </div>
-                <div style={{ margin: "4px auto" }}>
-                  Select an option or create one
-                </div>
-                {projects?.map((project) => (
-                  <div key={project._id} onClick={() => setSelectedProject(project)}>
-                    <div
-                      style={{
-                        borderBottom: "1px solid #E0E0E0",
-                        padding: "4px",
-                        fontSize: "13px",
-                        cursor: "pointer",
-                        display: "flex",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      {project?.name}
-                      {selectedProject?._id === project._id && (
-                        <div>selected</div>
-                      )}
-                    </div>
+                <div
+                  style={{
+                    maxHeight: "200px",
+                    overflowY: "scroll",
+                    padding: "2px 8px",
+                  }}
+                >
+                  <div style={{ margin: "4px auto", color: "#8B909A" }}>
+                    Select an option or create one
                   </div>
-                ))}
+                  {projects.length > 0 ? (
+                    projects?.filter((project) =>
+                      project.name.includes(searchProject)
+                    ).length > 0 ? (
+                      projects
+                        ?.filter((project) =>
+                          project.name.includes(searchProject)
+                        )
+                        ?.map((project) => (
+                          <div
+                            key={project._id}
+                            onClick={() => setSelectedProject(project)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                setSelectedProject(project);
+                              }
+                            }}
+                          >
+                            <div
+                              style={{
+                                borderBottom: "1px solid #E0E0E0",
+                                padding: "7px",
+                                fontSize: "11px",
+                                cursor: "pointer",
+                                display: "flex",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              {project?.name}
+                              {selectedProject?._id === project?._id && (
+                                <div>selected</div>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                    ) : (
+                      <div onClick={addProject}>Add {searchProject}</div>
+                    )
+                  ) : (
+                    <div>Loading</div>
+                  )}
+                </div>
               </div>
             }
           >
-            {selectedProject ? selectedProject : "+ Assign Project"}
+            <div>{selectedProject ? selectedProject?.name : "+ Assign Project"}</div>
           </Popover>
         </div>
         <div>
           <Popover
             content={
-              <div className="tag-popover">
-                <p className="label">Select an option or create one</p>
-                {/* <div className="chips">
-                  {checkTags?.map((tag) => {
-                    const isSelected = selectedTags.some(
-                      (t) => t._id === tag._id
-                    );
-                    return (
-                      <div
-                        key={tag._id}
-                        className={`tag-chip ${isSelected ? "selected" : ""}`}
-                        // onClick={() => handleTagClick(tag)}
-                      >
-                        {tag.name}
-                      </div>
-                    );
-                  })}
-                </div> */}
+              <div>
+                <div style={{ background: "#F3F3F3", padding: "4px 8px" }}>
+                  <div style={{ marginBottom: "4px" }}>+ Assign Tags</div>
+                  <div className="popoverInput">
+                    <input
+                      type="text"
+                      placeholder="Search Tag"
+                      onChange={(e) => setSearchTag(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div
+                  style={{
+                    maxHeight: "200px",
+                    overflowY: "scroll",
+                    padding: "2px 8px",
+                  }}
+                >
+                  <p className="label">Select an option or create one</p>
+                  <div className="chips">
+                    chips here inside
+                    {checkTags.length > 0 ? (
+                      checkTags?.filter((tag) => tag.name.includes(searchTag))
+                        ?.length > 0 ? (
+                        checkTags
+                          ?.filter((tag) => tag.name.includes(searchTag))
+                          ?.map((tag) => {
+                            const isSelected = selectedTags.some(
+                              (t) => t._id === tag._id
+                            );
+                            return (
+                              <div
+                                key={tag._id}
+                                className={`tag-chip ${
+                                  isSelected ? "selected" : ""
+                                }`}
+                                onClick={() => handleTagClick(tag)}
+                                role="button"
+                                tabIndex={0}
+                              >
+                                {tag.name}
+                              </div>
+                            );
+                          })
+                      ) : (
+                        <div onClick={addTag} className={`tag-chip`}>
+                          Add {searchTag}
+                        </div>
+                      )
+                    ) : (
+                      <div>loading</div>
+                    )}
+                  </div>
+                </div>
               </div>
             }
           >
             {selectedTags.length > 0
-              ? selectedTags.map((tag) => tag).join(", ")
-              : "Add Tags"}
+              ? selectedTags.map((tag) => tag?.name).join(", ")
+              : "+ Add Tags"}
           </Popover>
         </div>
       </div>

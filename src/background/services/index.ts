@@ -32,6 +32,8 @@ import {
   getDeviceInfo,
   getProjectsService,
   getCheckTagsService,
+  createProjectService,
+  createTagService,
 } from "./meta/meta.services";
 import { getInitialExtensionState } from "../helper-functions";
 import { checkInstantRecordOnSettingUpdate } from "../helpers/instant-reply";
@@ -69,4 +71,6 @@ export default {
   checkForInstantRecord: checkInstantRecordOnSettingUpdate,
   getProjects: getProjectsService,
   getCheckTags: getCheckTagsService,
+  createProject: createProjectService,
+  createTag: createTagService,
 };

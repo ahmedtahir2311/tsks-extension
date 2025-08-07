@@ -80,3 +80,49 @@ export async function getCheckTagsService() {
   const data = await res.json();
   return data;
 }
+
+
+export async function createProjectService(body) {
+  console.log("createProjectService", body);
+  const token = await localstorage.get("accessToken");
+  const user = await localstorage.get("user") as any;
+  console.log("user", user);
+
+  const headers = {
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    headers["Authorization"] = token;
+    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+  }
+  const apiUrl = "projects";
+  const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(body.data),
+  });
+  const data = await res.json();
+  return data;
+}
+
+export async function createTagService(body) {
+  const token = await localstorage.get("accessToken");
+  const user = await localstorage.get("user") as any;
+  console.log("user", user);
+
+  const headers = {
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    headers["Authorization"] = token;
+    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+  }
+  const apiUrl = "check-tags";
+  const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  return data;
+}

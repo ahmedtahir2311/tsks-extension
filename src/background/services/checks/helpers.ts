@@ -114,7 +114,6 @@ export const handleS3Calls = async ({
   headers,
   allowDevToolsRecording,
 }) => {
-  console.log("states", states)
   const { recording, captured } = states;
   const promises = [];
   if (allowDevToolsRecording) {
@@ -199,7 +198,6 @@ export const handleS3Calls = async ({
     type: "application/json",
   });
 
-  console.log("jsonFileIR", jsonFileIR)
   if (captured.type === captureTypes.INSTANT_REPLAY) {
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {

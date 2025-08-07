@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import GeneralInfo from "./general-info";
 import { CustomButton } from "..";
 import { reduxStore } from "../../utils/redux-store.util";
-import defaultUser from "../../assets/icons/default-user.svg";
+import DefaultUser from "../../assets/icons/default-user";
+import localstorage from "../../utils/localstorage";
+
 type userProps = {
   _id: string;
   profilePicture: string;
@@ -30,7 +32,7 @@ const Comments = ({
 
   useEffect(() => {
     (async () => {
-      const settings: any = await localStorage.get("settings");
+      const settings: any = await localstorage.get("settings");
       setUserDetails({
         _id: settings?.userId?._id,
         profilePicture: settings?.userId?.profilePicture,
@@ -44,9 +46,10 @@ const Comments = ({
     reduxStore.dispatch({ type: "addCommentText", payload: e.target.value });
   };
 
+
   return (
     <div className={"comment-main"}>
-      <GeneralInfo deviceInfo={deviceInfo} userDetails={userDetails} />
+      <GeneralInfo deviceInfo={deviceInfo} />
 
       {/* <div className={"modalFooter"}>
         <div className={"downloadButton"} onClick={handleDownload}>
@@ -64,7 +67,7 @@ const Comments = ({
               />
             ) : (
               <span>
-                <img src={defaultUser} alt="" />
+                <DefaultUser />
               </span>
             )}
           </div>

@@ -152,6 +152,15 @@ const getCheckTagsScript = async () => {
   return resp;
 };
 
+const createProjectScript = async (body) => {
+  const resp = await query.post("createProject", body);
+  return resp;
+};
+
+const createTagScript = async (body) => {
+  const resp = await query.post("createTag", body);
+  return resp;
+};
 
 export {
   createCheck,
@@ -181,4 +190,6 @@ export {
   toggleVideoCam,
   getProjectsScript,
   getCheckTagsScript,
-};
+  createProjectScript,
+  createTagScript,
+  };

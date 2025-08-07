@@ -1,17 +1,18 @@
 import { useRef, useState, useEffect } from "react";
 
-export default function Popover({ content, children }) {
+export default function Popover({ children, content }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef();
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (ref.current) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // useEffect(() => {
+  //   const handleClickOutside = (e: MouseEvent) => {
+  //     if (ref.current && !ref.current.contains(e.target as Node)) {
+  //       setOpen(false);
+  //     }
+  //   };
+  //   document.addEventListener("mousedown", handleClickOutside);
+  //   return () => document.removeEventListener("mousedown", handleClickOutside);
+  // }, []);
 
   return (
     <div className="popover-container" ref={ref}>

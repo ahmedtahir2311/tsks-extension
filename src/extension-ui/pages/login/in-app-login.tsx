@@ -27,7 +27,6 @@ const InAppLogin = () => {
         // password,
       }) as any;
       debugger;
-      console.log("res", res);
 
       const accessToken = res?.headers?.authorization;
       localStorage.set("accessToken", res.token || "");
@@ -136,7 +135,6 @@ const InAppLogin = () => {
 
           <button
             onClick={(e) => {
-              console.log("onclicked")
               onSubmit(e);
             }}
           >

@@ -103,51 +103,9 @@
     overflow: hidden !important;
   }
 
-  .recording_message_bar {
-    position: fixed;
-    bottom: 50;
-    right: 20;
-    background-color: "#fefefe";
-    color: "white";
-    padding: "10px 20px";
-    border-radius: 5;
-    z-index: 9999;
-    display: "flex";
-    justify-content: center;
-    align-items: center;
-  }
-
-  .loading_container {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    height: 180px;
-    width: 350px;
-    border: 1px solid silver;
-    background-color: black;
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
-    border-radius: 10px;
-  }
   .drag_icon {
     margin-left: 0;
     cursor: grabbing;
-  }
-  .loaderText {
-    margin-left: 20px;
-    font-size: 30px;
-    animation: blink 1s infinite alternate;
-    color: white;
-  }
-
-  .spinner {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 5px solid rgba(0, 0, 0, 0.1);
-    border-top-color: #07f;
-    animation: spin 1s linear infinite;
   }
 
   .toaster {
@@ -229,23 +187,6 @@
       border-right: 1px solid white;
       // margin-left: 10px;
       display: flex;
-    }
-  }
-
-  //Screen-timer-page
-  .overlay-screenTimer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 100000000000000;
-    // background: rgba(0, 0, 0, 0.6);
-    // display: flex;
-    // justify-content: center;
-    // align-items: center;
-    pointer-events: none;
-    .timer {
     }
   }
 
@@ -462,38 +403,6 @@
       }
       @media (min-width: 980px) and (max-width: 1500px) {
         width: 30%;
-      }
-    }
-
-    .crosscheck-footer-modal {
-      align-self: flex-end;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-
-      .download-button {
-        cursor: pointer;
-        &:hover {
-          path {
-            stroke: #bf3f24;
-          }
-        }
-      }
-
-      .btn-class {
-        border: 2px solid #e25e3e !important;
-        box-sizing: border-box;
-        background: transparent;
-        border: 2px solid;
-        span {
-          color: #e25e3e !important;
-        }
-        &:hover {
-          background-color: #e25e3e;
-          span {
-            color: white !important;
-          }
-        }
       }
     }
   }
@@ -845,7 +754,7 @@
         span {
           width: 30px;
           height: 30px;
-          background: linear-gradient(85deg, #e25e3e, #e24872, #a44e86 98.49%);
+          background: #8B909A;
           border-radius: 30px;
           display: flex;
           align-items: center;
@@ -1060,8 +969,6 @@
       height: calc(90vh - 300px);
     }
   }
-
-
 
   .rrwebPlayer {
     transform: scale(1);
@@ -1293,20 +1200,28 @@
   top: 100%;
   left: 0;
   background: white;
-  padding: 8px;
   z-index: 999;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   width: 200px;
   border-radius: 10px;
   border: none;
 
-  input {
-    width: 100%;
-    margin-bottom: 8px;
-    background: #ffffff;
-    box-shadow: inset 0px 0px 1px rgba(0, 0, 0, 0.25);
-    border-radius: 5px;
-  }
+  // .popoverInput {
+    input {
+      width: 100%;
+      margin-bottom: 8px;
+      background: #ffffff;
+      border-radius: 5px;
+      height: 20px;
+      box-sizing: border-box;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      &::placeholder {
+        color: #5E5E5E;
+        font-size: 9px;
+        font-weight: 300;
+      }
+    }
+  
 }
 
 .tag-popover {
