@@ -32,6 +32,9 @@ export const DELETE_TABS_EVENTS = "DELETE_TABS_EVENTS";
 export const REMOVE_SPECIFIC_TAB_DEVTOOLS = "REMOVE_SPECIFIC_TAB_DEVTOOLS";
 export const RECORDING_TABS_IDS = "RECORDING_TABS_IDS";
 export const SET_DURATION = "SET_DURATION";
+export const ASSIGN_PROJECT = "ASSIGN_PROJECT";
+export const ASSIGN_TAG = "ASSIGN_TAG";
+export const ASSIGN_TITLE = "ASSIGN_TITLE";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -204,6 +207,18 @@ export const storeRecordingTab = ({ tabId }) => {
   return { type: RECORDING_TABS_IDS, payload: tabId };
 };
 
+export const assignProject = (projectId) => {
+  return { type: ASSIGN_PROJECT, payload: projectId };
+};
+export const assignTag = (tagIds) => {
+  return { type: ASSIGN_TAG, payload: tagIds };
+};
+export const assignTitle = (title) => {
+  return { type: ASSIGN_TITLE, payload: title };
+};
+
+
+
 export const actionsForReact = {
   updateImage,
   discardRecording,
@@ -212,4 +227,7 @@ export const actionsForReact = {
   setTrimValues,
   instantStartEndTime,
   setDuration,
+  assignProject,
+  assignTag,
+  assignTitle,
 };

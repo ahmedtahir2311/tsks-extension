@@ -28,6 +28,8 @@ export const createCheck = async (request, sender) => {
 
     const states: any = store.getState();
     const { captured = {}, recording = {} } = states || {};
+    console.log("captured", captured)
+    const {projectId, tagIds, title} = captured || {}
     const generalInfo: any = captured.deviceInfo;
 
     const AuthorizationToken = token;
@@ -80,6 +82,9 @@ export const createCheck = async (request, sender) => {
         ? { file: captured?.comment?.files }
         : {}),
       devtools,
+      projectId,
+      tagIds,
+      title
     };
 
     let res = null;

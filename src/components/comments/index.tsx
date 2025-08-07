@@ -43,9 +43,11 @@ const Comments = ({
 
   const textChangeHandler = (e) => {
     setText(e.target.value);
-    reduxStore.dispatch({ type: "addCommentText", payload: e.target.value });
   };
 
+  const handleCreateComment = () => {
+    reduxStore.dispatch({ type: "addCommentText", payload: text });
+  };
 
   return (
     <div className={"comment-main"}>
@@ -80,7 +82,7 @@ const Comments = ({
           />
           <button
             type="submit"
-            onClick={handleCreate}
+            onClick={handleCreateComment}
             disabled={isSubmitting}
             className={"commentBtn"}
             style={{

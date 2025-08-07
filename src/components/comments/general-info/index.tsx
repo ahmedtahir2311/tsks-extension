@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useDeviceInfo from "../../../hooks/use-deviceInfo";
 import Popover from "../../popover";
 import useCaptured from "../../../hooks/use-captured";
+import { reduxStore } from "../../../utils/redux-store.util";
 
 const GeneralInfo = ({ deviceInfo }) => {
   const { handleGetProjects, handleGetCheckTags, handleAddProject, handleAddTag } = useCaptured();
@@ -59,6 +60,23 @@ const GeneralInfo = ({ deviceInfo }) => {
     setCheckTags([...checkTags, res.data?.data]);
   };
 
+
+  const handleAddProjectToStore = (proj) => {
+    setSelectedProject(proj);
+    reduxStore.dispatch({ type: "assignProject", payload: proj._id });
+  };
+
+  const handleAddTagToStore = (tag) => {
+    setSelectedTags([...selectedTags, tag]);
+    const tagIds = [...selectedTags, tag].map((t) => t._id);
+    reduxStore.dispatch({ type: "assignTag", payload: tagIds });
+  };
+
+  const handleTitleChange = (e) => {
+    setTitle(e.target.value);
+    reduxStore.dispatch({ type: "assignTitle", payload: e.target.value });
+  };
+
   return (
     <>
       <div className={"generalDiv"}>
@@ -66,7 +84,7 @@ const GeneralInfo = ({ deviceInfo }) => {
           type="text"
           value={title || getDomainName(deviceInfo?.url)}
           className="titleInput"
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={handleTitleChange}
         />
         <div
           style={{ background: "#F3F3F3", padding: "3px", color: "#8B909A" }}
@@ -121,12 +139,12 @@ const GeneralInfo = ({ deviceInfo }) => {
                         ?.map((project) => (
                           <div
                             key={project._id}
-                            onClick={() => setSelectedProject(project)}
+                            onClick={() => handleAddProjectToStore(project)}
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
-                                setSelectedProject(project);
+                                handleAddProjectToStore(project);
                               }
                             }}
                           >
@@ -199,7 +217,7 @@ const GeneralInfo = ({ deviceInfo }) => {
                                 className={`tag-chip ${
                                   isSelected ? "selected" : ""
                                 }`}
-                                onClick={() => handleTagClick(tag)}
+                                onClick={() => handleAddTagToStore(tag)}
                                 role="button"
                                 tabIndex={0}
                               >

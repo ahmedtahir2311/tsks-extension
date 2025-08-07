@@ -32,6 +32,9 @@ import {
   RECORDING_TABS_IDS,
   UPDATE_EXTENSION_DIMENSION,
   SET_DURATION,
+  ASSIGN_PROJECT,
+  ASSIGN_TAG,
+  ASSIGN_TITLE,
 } from "./actions";
 
 const initialState = {
@@ -435,6 +438,25 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         devTools: action.payload,
+      };
+
+    case ASSIGN_PROJECT:
+      return {
+        ...state,
+
+        captured: { ...state.captured, projectId: action.payload },
+      };
+
+    case ASSIGN_TAG:
+      return {
+        ...state,
+        captured: { ...state.captured, tagIds: action.payload },
+      };
+
+    case ASSIGN_TITLE:
+      return {
+        ...state,
+        captured: { ...state.captured, title: action.payload },
       };
 
     default:
