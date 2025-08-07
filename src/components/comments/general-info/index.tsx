@@ -78,9 +78,11 @@ const GeneralInfo = ({ deviceInfo }) => {
       reduxStore.dispatch({ type: "assignTag", payload: tagIds });
     } else {
       setSelectedTags([...selectedTags, tag]);
+      const tagIds = [...selectedTags, tag].map((t) => t._id);
+
       reduxStore.dispatch({
         type: "assignTag",
-        payload: [...selectedTags, tag],
+        payload: tagIds,
       });
     }
   };
