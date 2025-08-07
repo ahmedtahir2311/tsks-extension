@@ -32,7 +32,7 @@ function CapturedModal(props) {
   };
 
   return (
-    <div className="crosscheck-modal" style={{ position: "relative" }}>
+    <div className={"crosscheck-modal"} style={{ position: "relative" }}>
       <Modal
         isModalOpen={true}
         handleClose={closeHandler}

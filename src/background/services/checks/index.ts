@@ -29,7 +29,7 @@ export const createCheck = async (request, sender) => {
     const states: any = store.getState();
     const { captured = {}, recording = {} } = states || {};
     console.log("captured", captured)
-    const {projectId, tagIds, title} = captured || {}
+    const {projectId, tagIds, title } = captured || {}
     const generalInfo: any = captured.deviceInfo;
 
     const AuthorizationToken = token;

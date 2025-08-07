@@ -6,11 +6,16 @@ import useCaptured from "../../../hooks/use-captured";
 import { reduxStore } from "../../../utils/redux-store.util";
 
 const GeneralInfo = ({ deviceInfo }) => {
-  const { handleGetProjects, handleGetCheckTags, handleAddProject, handleAddTag } = useCaptured();
+  const {
+    handleGetProjects,
+    handleGetCheckTags,
+    handleAddProject,
+    handleAddTag,
+  } = useCaptured();
   const [isPublic, setIsPublic] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [searchProject, setSearchProject] = useState("");
-  console.log("searchProject", searchProject)
+  console.log("searchProject", searchProject);
   const [selectedTags, setSelectedTags] = useState([]);
   const [projects, setProjects] = useState([]);
   const [checkTags, setCheckTags] = useState([]);
@@ -51,7 +56,7 @@ const GeneralInfo = ({ deviceInfo }) => {
 
   const addProject = async () => {
     const res = await handleAddProject({ name: searchProject });
-    console.log("res from add project", res)
+    console.log("res from add project", res);
     setProjects([...projects, res.data?.newProject]);
   };
 
@@ -60,16 +65,24 @@ const GeneralInfo = ({ deviceInfo }) => {
     setCheckTags([...checkTags, res.data?.data]);
   };
 
-
   const handleAddProjectToStore = (proj) => {
     setSelectedProject(proj);
     reduxStore.dispatch({ type: "assignProject", payload: proj._id });
   };
 
   const handleAddTagToStore = (tag) => {
-    setSelectedTags([...selectedTags, tag]);
-    const tagIds = [...selectedTags, tag].map((t) => t._id);
-    reduxStore.dispatch({ type: "assignTag", payload: tagIds });
+    if (selectedTags.some((t) => t._id === tag._id)) {
+      const finalTags = selectedTags.filter((t) => t._id !== tag._id);
+      setSelectedTags(finalTags);
+      const tagIds = finalTags.map((t) => t._id);
+      reduxStore.dispatch({ type: "assignTag", payload: tagIds });
+    } else {
+      setSelectedTags([...selectedTags, tag]);
+      reduxStore.dispatch({
+        type: "assignTag",
+        payload: [...selectedTags, tag],
+      });
+    }
   };
 
   const handleTitleChange = (e) => {
@@ -87,7 +100,14 @@ const GeneralInfo = ({ deviceInfo }) => {
           onChange={handleTitleChange}
         />
         <div
-          style={{ background: "#F3F3F3", padding: "3px", color: "#8B909A" }}
+          style={{
+            background: "#F3F3F3",
+            padding: "3px",
+            color: "#8B909A",
+            borderRadius: "3px",
+            width: "max-content",
+            fontWeight: "300",
+          }}
         >
           {deviceInfo?.url}
         </div>
@@ -175,7 +195,11 @@ const GeneralInfo = ({ deviceInfo }) => {
               </div>
             }
           >
-            <div>{selectedProject ? selectedProject?.name : "+ Assign Project"}</div>
+            <div>
+              {selectedProject
+                ? `Project > ${selectedProject?.name}`
+                : "+ Assign Project"}
+            </div>
           </Popover>
         </div>
         <div>
@@ -199,9 +223,17 @@ const GeneralInfo = ({ deviceInfo }) => {
                     padding: "2px 8px",
                   }}
                 >
-                  <p className="label">Select an option or create one</p>
+                  <p
+                    style={{
+                      fontSize: "8px",
+                      color: "#8B909A",
+                      fontWeight: "300",
+                      marginBottom: "8px",
+                    }}
+                  >
+                    Select an option or create one
+                  </p>
                   <div className="chips">
-                    chips here inside
                     {checkTags.length > 0 ? (
                       checkTags?.filter((tag) => tag.name.includes(searchTag))
                         ?.length > 0 ? (
@@ -226,8 +258,16 @@ const GeneralInfo = ({ deviceInfo }) => {
                             );
                           })
                       ) : (
-                        <div onClick={addTag} className={`tag-chip`}>
-                          Add {searchTag}
+                        <div
+                          onClick={addTag}
+                          style={{
+                            display: "flex",
+                            gap: "4px",
+                            margin: "4px 0px",
+                          }}
+                        >
+                          <div>{"Add "}</div>
+                          <div className={`tag-chip`}>{searchTag}</div>
                         </div>
                       )
                     ) : (
@@ -238,9 +278,13 @@ const GeneralInfo = ({ deviceInfo }) => {
               </div>
             }
           >
-            {selectedTags.length > 0
-              ? selectedTags.map((tag) => tag?.name).join(", ")
-              : "+ Add Tags"}
+            <div style={{ display: "flex", gap: "4px" }}>
+              {selectedTags.length > 0
+                ? selectedTags.map((tag) => (
+                    <div className={`tag-chip`}>{tag?.name}</div>
+                  ))
+                : "+ Add Tags"}
+            </div>
           </Popover>
         </div>
       </div>

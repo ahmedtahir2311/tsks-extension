@@ -18,26 +18,38 @@ const Modal = ({
 }) => {
   if (!isModalOpen) return null;
   return (
-    <div className={"crosscheck-modal "}>
-      <div className={`modal-content  "modal-content2`}>
-        <div className={"cross-icon"} onClick={handleClose}>
-          <NewCrossIcon />
+    // <div className={false ? "crosscheck-modal-loading" : "crosscheck-modal"}>
+    <div
+      className={isSubmitting ? " crosscheck-modal-loading" : "crosscheck-modal"}
+    >
+      {isSubmitting ? (
+        <>
+        <div>Uploading...</div>
+        <div className="minimize">
+          _
         </div>
-        <div className={"modal-content-wrapper"}>
-          <div className={"crosscheck-children"}> {children}</div>
+        </>
+      ) : (
+        <div className={`modal-content  "modal-content2`}>
+          <div className={"cross-icon"} onClick={handleClose}>
+            <NewCrossIcon />
+          </div>
+          <div className={"modal-content-wrapper"}>
+            <div className={"crosscheck-children"}> {children}</div>
 
-          <div className={"crosscheck-comments"}>
-            <Comments
-              handleDownload={handleDownload}
-              allowCopy={allowCopy}
-              isSubmitting={isSubmitting}
-              handleCopy={handleCopy}
-              handleCreate={handleCreate}
-              deviceInfo={deviceInfo}
-            />
+            <div className={"crosscheck-comments"}>
+              <Comments
+                handleDownload={handleDownload}
+                allowCopy={allowCopy}
+                isSubmitting={isSubmitting}
+                handleCopy={handleCopy}
+                handleCreate={handleCreate}
+                deviceInfo={deviceInfo}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

@@ -360,6 +360,7 @@
       }
     }
     .modal-content-wrapper {
+      background: #f3f3f3;
       width: 100%;
       @media (min-width: 980px) {
         margin-bottom: 0px;
@@ -379,7 +380,7 @@
     .crosscheck-children {
       width: 70%;
       height: 100%;
-      background: #e6e6e6;
+      background: #f3f3f3;
       border-radius: 15px 0px 0px 15px;
       @media (max-width: 980px) {
         width: 100%;
@@ -388,8 +389,11 @@
     }
 
     .crosscheck-comments {
+      background-color: #fff;
       width: 30%;
-      height: 100%;
+      height: calc(100% - 24px);
+      margin: auto;
+      border-radius: 16px;
       // border-left: 1px solid var(--Strokes-Stroke-A, #d6d6d6);
       padding: 0;
       @media (max-width: 980px) {
@@ -609,7 +613,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 0px 25px;
+    padding: 16px;
     .separator {
       padding: 0px;
       border: 1px solid var(--Strokes-Stroke-A, #d6d6d6);
@@ -754,7 +758,7 @@
         span {
           width: 30px;
           height: 30px;
-          background: #8B909A;
+          background: #8b909a;
           border-radius: 30px;
           display: flex;
           align-items: center;
@@ -790,6 +794,7 @@
       border-radius: 10px;
       height: 36px;
       padding: 10px 23.5px;
+      margin-bottom: 18px;
       span {
         font-weight: 600;
         font-size: 14px;
@@ -803,21 +808,20 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: 20px;
     @media (max-width: 980px) {
       display: none;
     }
 
     .titleInput {
       border: none;
-      border-bottom: 2px solid #ddd;
+      border-bottom: 1px solid #ddd;
       font-size: 18px;
-      font-weight: 500;
+      font-weight: 300;
       color: #2e2e2e;
-      padding: 12px 0;
       width: 100%;
       outline: none;
       background: transparent;
+      padding-bottom: 7px;
 
       &::placeholder {
         color: #2e2e2e;
@@ -1207,53 +1211,84 @@
   border: none;
 
   // .popoverInput {
-    input {
-      width: 100%;
-      margin-bottom: 8px;
-      background: #ffffff;
-      border-radius: 5px;
-      height: 20px;
-      box-sizing: border-box;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      &::placeholder {
-        color: #5E5E5E;
-        font-size: 9px;
-        font-weight: 300;
-      }
-    }
-  
-}
-
-.tag-popover {
-  padding: 8px 12px;
-  max-width: 300px;
-
-  .label {
-    font-size: 12px;
-    color: #888;
+  input {
+    width: 100%;
     margin-bottom: 8px;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    background: #ffffff;
+    border-radius: 5px;
+    height: 20px;
+    line-height: 20px;
+    box-sizing: border-box;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    font-size: 9px;
+    &::placeholder {
+      color: #5e5e5e;
+      font-size: 9px;
+      font-weight: 300;
+    }
   }
 }
 
+// .tag-popover {
+//   padding: 8px 12px;
+//   max-width: 300px;
+
+//   .label {
+//     font-size: 12px;
+//     color: #888;
+//     margin-bottom: 8px;
+//   }
+
+// }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .tag-chip {
-  font-size: 14px;
-  padding: 4px 10px;
-  border: 1px solid #f0a500;
-  border-radius: 8px;
+  line-height: 9px;
+  height: 100%;
+  font-size: 9px;
+  padding: 3px;
+  border: 1px solid #FFD591;
+  border-radius: 3px;
   cursor: pointer;
   user-select: none;
   background-color: #fff8e6;
-  color: #c67100;
+  color: #D46C0A;
   transition: background-color 0.2s;
+  font-weight: 400;
 
   &.selected {
-    background-color: rgba(255, 213, 145, 0.75);
+    background-color:#FFD591;
     color: #a35400;
   }
+}
+
+.crosscheck-modal-loading {
+  height: 120px;
+  width: 120px;
+  right: 100px !important;
+  position: fixed;
+  bottom: 100px;
+  border-radius: 100px;
+  background-color: #fff !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.minimize {
+  color: black;
+    position: absolute;
+    top: 0;
+    right: 20px;
+    background: white;
+    height: 20px;
+    width: 20px;
+    border-radius: 10px;
+    text-align: center;
+    border: 0.5px solid rgba(0, 0, 0, 0.1);
+    line-height: 8px;
 }
