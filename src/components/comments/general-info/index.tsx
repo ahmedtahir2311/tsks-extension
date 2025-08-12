@@ -4,8 +4,9 @@ import useDeviceInfo from "../../../hooks/use-deviceInfo";
 import Popover from "../../popover";
 import useCaptured from "../../../hooks/use-captured";
 import { reduxStore } from "../../../utils/redux-store.util";
+import DefaultUser from "../../../assets/icons/default-user";
 
-const GeneralInfo = ({ deviceInfo }) => {
+const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const {
     handleGetProjects,
     handleGetCheckTags,
@@ -15,14 +16,11 @@ const GeneralInfo = ({ deviceInfo }) => {
   const [isPublic, setIsPublic] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [searchProject, setSearchProject] = useState("");
-  console.log("searchProject", searchProject);
   const [selectedTags, setSelectedTags] = useState([]);
   const [projects, setProjects] = useState([]);
   const [checkTags, setCheckTags] = useState([]);
-  console.log("checkTags", checkTags);
   const [title, setTitle] = useState("");
   const [searchTag, setSearchTag] = useState("");
-  console.log("selectedProject", selectedProject);
   const getDomainName = (url) => {
     try {
       const { hostname } = new URL(url);
@@ -46,23 +44,16 @@ const GeneralInfo = ({ deviceInfo }) => {
     getCheckTags();
   }, []);
 
-  const handleTagClick = (tag) => {
-    if (selectedTags.some((t) => t._id === tag._id)) {
-      setSelectedTags(selectedTags.filter((t) => t._id !== tag._id));
-    } else {
-      setSelectedTags([...selectedTags, tag]);
-    }
-  };
-
   const addProject = async () => {
     const res = await handleAddProject({ name: searchProject });
-    console.log("res from add project", res);
-    setProjects([...projects, res.data?.newProject]);
+    setProjects([res.data?.newProject, ...projects]);
+    setSearchProject("");
   };
 
   const addTag = async () => {
     const res = await handleAddTag({ name: searchTag });
-    setCheckTags([...checkTags, res.data?.data]);
+    setCheckTags([res.data?.checkTag, ...checkTags]);
+    setSearchTag("");
   };
 
   const handleAddProjectToStore = (proj) => {
@@ -90,6 +81,11 @@ const GeneralInfo = ({ deviceInfo }) => {
   const handleTitleChange = (e) => {
     setTitle(e.target.value);
     reduxStore.dispatch({ type: "assignTitle", payload: e.target.value });
+  };
+
+  const handleIsPublic = (isPublic) => {
+    setIsPublic(isPublic);
+    reduxStore.dispatch({ type: "assignIsPublic", payload: isPublic });
   };
 
   return (
@@ -120,7 +116,8 @@ const GeneralInfo = ({ deviceInfo }) => {
               <input
                 type="checkbox"
                 checked={isPublic}
-                onChange={() => setIsPublic(!isPublic)}
+                // onChange={() => setIsPublic(!isPublic)}
+                onChange={() => handleIsPublic(!isPublic)}
               />
               <span className="PublicSlider PublicRound"></span>
             </label>
@@ -137,6 +134,7 @@ const GeneralInfo = ({ deviceInfo }) => {
                       type="text"
                       placeholder="Search Project"
                       onChange={(e) => setSearchProject(e.target.value)}
+                      value={searchProject}
                     />
                   </div>
                 </div>
@@ -215,6 +213,7 @@ const GeneralInfo = ({ deviceInfo }) => {
                       type="text"
                       placeholder="Search Tag"
                       onChange={(e) => setSearchTag(e.target.value)}
+                      value={searchTag}
                     />
                   </div>
                 </div>
@@ -281,13 +280,57 @@ const GeneralInfo = ({ deviceInfo }) => {
             }
           >
             <div style={{ display: "flex", gap: "4px" }}>
-              {selectedTags.length > 0
-                ? selectedTags.map((tag) => (
-                    <div className={`tag-chip`}>{tag?.name}</div>
-                  ))
-                : "+ Add Tags"}
+              {selectedTags.length > 0 ? (
+                <>
+                  {selectedTags.slice(0, 2).map((tag) => (
+                    <div className="tag-chip" key={tag._id || tag.name}>
+                      {tag?.name}
+                    </div>
+                  ))}
+                  {selectedTags.length > 2 && (
+                    <div style={{ fontSize: "8px", color: "#2A2C33" }}>
+                      + {selectedTags.length - 2} more
+                    </div>
+                  )}
+                </>
+              ) : (
+                "+ Add Tags"
+              )}
             </div>
           </Popover>
+        </div>
+        <div
+          style={{
+            marginTop: "16px",
+            borderTop: "1px solid #E0E0E0",
+            paddingTop: "16px",
+            maxHeight: "360px",
+            overflowY: "auto",
+          }}
+        >
+          {comments.map((comment, index) => (
+            <div className="comment-card" key={index}>
+              <div className={"userInfo_container"}>
+                {userDetails?.profilePicture ? (
+                  <img
+                    src={userDetails?.profilePicture}
+                    alt=""
+                    className={"logo2"}
+                  />
+                ) : (
+                  <span>
+                    <DefaultUser />
+                  </span>
+                )}
+              </div>
+              <div className="content">
+                <div className="header">
+                  <span className="name">{userDetails?.name || "User"}</span>
+                </div>
+                <p className="message">{comment}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </>

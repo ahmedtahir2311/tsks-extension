@@ -37,18 +37,15 @@ export async function getDeviceInfo() {
 }
 
 export async function getProjectsService() {
-  console.log("getProjectsService");
-
   const token = await localstorage.get("accessToken");
-  const user = await localstorage.get("user") as any;
-  console.log("user", user);
+  const user = (await localstorage.get("user")) as any;
 
   const headers = {
     "Content-Type": "application/json",
   };
   if (token) {
     headers["Authorization"] = token;
-    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+    headers["last-accessed-workspace"] = user?.lastAccessedWorkspace;
   }
   const apiUrl = "projects";
   const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
@@ -59,18 +56,15 @@ export async function getProjectsService() {
   return data;
 }
 export async function getCheckTagsService() {
-  console.log("getProjectsService");
-
   const token = await localstorage.get("accessToken");
-  const user = await localstorage.get("user") as any;
-  console.log("user", user);
+  const user = (await localstorage.get("user")) as any;
 
   const headers = {
     "Content-Type": "application/json",
   };
   if (token) {
     headers["Authorization"] = token;
-    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+    headers["last-accessed-workspace"] = user?.lastAccessedWorkspace;
   }
   const apiUrl = "check-tags";
   const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
@@ -81,19 +75,16 @@ export async function getCheckTagsService() {
   return data;
 }
 
-
 export async function createProjectService(body) {
-  console.log("createProjectService", body);
   const token = await localstorage.get("accessToken");
-  const user = await localstorage.get("user") as any;
-  console.log("user", user);
+  const user = (await localstorage.get("user")) as any;
 
   const headers = {
     "Content-Type": "application/json",
   };
   if (token) {
     headers["Authorization"] = token;
-    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+    headers["last-accessed-workspace"] = user?.lastAccessedWorkspace;
   }
   const apiUrl = "projects";
   const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
@@ -107,22 +98,28 @@ export async function createProjectService(body) {
 
 export async function createTagService(body) {
   const token = await localstorage.get("accessToken");
-  const user = await localstorage.get("user") as any;
-  console.log("user", user);
+  const user = (await localstorage.get("user")) as any;
 
   const headers = {
     "Content-Type": "application/json",
   };
   if (token) {
     headers["Authorization"] = token;
-    headers["last-accessed-workspace"] = user.lastAccessedWorkspace;
+    headers["last-accessed-workspace"] = user?.lastAccessedWorkspace;
   }
   const apiUrl = "check-tags";
   const res = await fetch(`${API_BASE_URL}/api/${apiUrl}`, {
     method: "POST",
     headers: headers,
-    body: JSON.stringify(body),
+    body: JSON.stringify(body.data),
   });
   const data = await res.json();
+  if (data?.status === 401) {
+    // logout
+    await localstorage.remove("accessToken");
+    await localstorage.remove("user");
+    await localstorage.remove("refreshToken");
+    await localstorage.remove("userSettings");
+  }
   return data;
 }

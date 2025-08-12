@@ -35,6 +35,7 @@ export const SET_DURATION = "SET_DURATION";
 export const ASSIGN_PROJECT = "ASSIGN_PROJECT";
 export const ASSIGN_TAG = "ASSIGN_TAG";
 export const ASSIGN_TITLE = "ASSIGN_TITLE";
+export const ASSIGN_IS_PUBLIC = "ASSIGN_IS_PUBLIC";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -149,10 +150,10 @@ export const updateImage = (source) => {
   };
 };
 
-export const addCommentText = (text) => {
+export const addCommentText = (texts) => {
   return {
     type: ADD_COMMENT_TEXT,
-    payload: text,
+    payload: texts,
   };
 };
 
@@ -216,8 +217,9 @@ export const assignTag = (tagIds) => {
 export const assignTitle = (title) => {
   return { type: ASSIGN_TITLE, payload: title };
 };
-
-
+export const assignIsPublic = (isPublic) => {
+  return { type: ASSIGN_IS_PUBLIC, payload: isPublic };
+};
 
 export const actionsForReact = {
   updateImage,
@@ -230,4 +232,5 @@ export const actionsForReact = {
   assignProject,
   assignTag,
   assignTitle,
+  assignIsPublic,
 };

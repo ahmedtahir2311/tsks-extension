@@ -21,6 +21,7 @@ const Comments = ({
 }) => {
   const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
+  const [comments, setComments] = useState([]);
   const [userDetails, setUserDetails] = useState<userProps>({
     _id: "",
     profilePicture: "",
@@ -36,7 +37,7 @@ const Comments = ({
       setUserDetails({
         _id: settings?.userId?._id,
         profilePicture: settings?.userId?.profilePicture,
-        name: settings?.userId?.name,
+        name: settings?.userId?.firstName + " " + settings?.userId?.lastName,
       });
     })();
   }, []);
@@ -46,12 +47,21 @@ const Comments = ({
   };
 
   const handleCreateComment = () => {
-    reduxStore.dispatch({ type: "addCommentText", payload: text });
+    reduxStore.dispatch({
+      type: "addCommentText",
+      payload: [...comments, text],
+    });
+    setComments([...comments, text]);
+    setText("");
   };
 
   return (
     <div className={"comment-main"}>
-      <GeneralInfo deviceInfo={deviceInfo} />
+      <GeneralInfo
+        deviceInfo={deviceInfo}
+        comments={comments}
+        userDetails={userDetails}
+      />
 
       {/* <div className={"modalFooter"}>
         <div className={"downloadButton"} onClick={handleDownload}>

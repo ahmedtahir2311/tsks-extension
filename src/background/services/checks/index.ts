@@ -28,8 +28,13 @@ export const createCheck = async (request, sender) => {
 
     const states: any = store.getState();
     const { captured = {}, recording = {} } = states || {};
-    console.log("captured", captured)
-    const {projectId, tagIds, title } = captured || {}
+    const {
+      projectId = null,
+      tagIds = [],
+      title = "",
+      isPublic = false,
+      comments = [],
+    } = captured || {};
     const generalInfo: any = captured.deviceInfo;
 
     const AuthorizationToken = token;
@@ -84,7 +89,9 @@ export const createCheck = async (request, sender) => {
       devtools,
       projectId,
       tagIds,
-      title
+      title,
+      isPublic,
+      comments,
     };
 
     let res = null;

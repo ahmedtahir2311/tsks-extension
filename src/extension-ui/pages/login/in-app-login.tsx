@@ -22,14 +22,15 @@ const InAppLogin = () => {
   const onSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await login({
+      const res = (await login({
         email,
         // password,
-      }) as any;
-      debugger;
+      })) as any;
 
       const accessToken = res?.headers?.authorization;
-      localStorage.set("accessToken", res.token || "");
+
+      localStorage.set("accessToken", accessToken || "");
+      localStorage.set("user", res?.data?.data || "");
       // localStorage.set("defaultStorage", res?.data?.data?.defaultStorage || "Default");
     } catch (error) {
       console.error("Error during login:", error);

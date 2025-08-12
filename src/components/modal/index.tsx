@@ -2,6 +2,7 @@ import NewCrossIcon from "../../assets/icons/new-cross-icon";
 import DownloadIcon from "../../assets/icons/download-icon";
 
 import { Comments, CustomButton } from "../../components";
+import { ReactComponent as Spinner } from "../../assets/videos/rolling.svg";
 
 const Modal = ({
   isModalOpen,
@@ -24,7 +25,7 @@ const Modal = ({
     >
       {isSubmitting ? (
         <>
-        <div>Uploading...</div>
+        <Spinner />
         <div className="minimize">
           _
         </div>

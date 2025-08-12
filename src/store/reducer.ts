@@ -35,6 +35,7 @@ import {
   ASSIGN_PROJECT,
   ASSIGN_TAG,
   ASSIGN_TITLE,
+  ASSIGN_IS_PUBLIC,
 } from "./actions";
 
 const initialState = {
@@ -82,6 +83,11 @@ const initialState = {
       text: "",
       files: [],
     },
+    comments: [],
+    isPublic: false,
+    projectId: null,
+    tagIds: [],
+    title: "",
   },
 };
 
@@ -333,10 +339,7 @@ function appReducer(state = initialState, action) {
         ...state,
         captured: {
           ...state.captured,
-          comment: {
-            files: state.captured.comment.files,
-            text: action.payload,
-          },
+          comments: action.payload,
         },
       };
 
@@ -457,6 +460,12 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         captured: { ...state.captured, title: action.payload },
+      };
+
+    case ASSIGN_IS_PUBLIC:
+      return {
+        ...state,
+        captured: { ...state.captured, isPublic: action.payload },
       };
 
     default:

@@ -15,7 +15,7 @@ import { getCurrentTabDetails } from "../../helper-functions";
 
 export const receivingRequest = async (request) => {
   const settings: any = await localStorage.get("settings");
-  const duration = settings.replayDuration || 5;
+  const duration = settings?.replayDuration || 5;
 
   store.dispatch(
     setDevtoolsNetworks({
@@ -32,7 +32,7 @@ const scriptInjection = async (request, sender) => {
 
 const consolingLogs = async (request, sender) => {
   const settings: any = await localStorage.get("settings");
-  const duration = settings.replayDuration || 5;
+  const duration = settings?.replayDuration || 5;
   const timestamp = new Date().getTime();
   store.dispatch(
     setDevtoolConsoles({
@@ -52,7 +52,7 @@ const consolingLogs = async (request, sender) => {
 export const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
   const settings: any = await localStorage.get("settings");
-  const duration = settings.replayDuration || 5;
+  const duration = settings?.replayDuration || 5;
   store.dispatch(
     setDevtoolsActions({
       tabId: sender.tab.id,
