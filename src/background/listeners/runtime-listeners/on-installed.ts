@@ -31,4 +31,6 @@ export default async function () {
   });
   await getExtensionData();
   localStorage.set("location", location);
+  const url = chrome.runtime.getURL("onboarding.html");
+  chrome.tabs.create({ url });
 }
