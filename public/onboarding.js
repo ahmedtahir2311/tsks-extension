@@ -9,14 +9,13 @@ async function moveToNextStep({
   // Permission granted, update progress
   progressFill.style.width = "50%";
 
-  
   if (isDenied) {
-      grantBtn.style.display = "block";
-      grantBtn.style.cursor = "not-allowed";
-    } else {
-        grantBtn.style.display = "none";
-    }
-    pinBtn.style.display = "block";
+    grantBtn.style.display = "block";
+    grantBtn.style.cursor = "not-allowed";
+  } else {
+    grantBtn.style.display = "none";
+  }
+  pinBtn.style.display = "block";
 
   // Handle arrows if they exist
   if (arrowLeft) arrowLeft.style.display = "none";
@@ -43,7 +42,14 @@ async function requestPermissions() {
       audio: true,
     });
 
-    moveToNextStep({ progressFill, grantBtn, pinBtn, arrowLeft, arrowRight, isDenied: false });
+    moveToNextStep({
+      progressFill,
+      grantBtn,
+      pinBtn,
+      arrowLeft,
+      arrowRight,
+      isDenied: false,
+    });
     stream.getTracks().forEach((track) => track.stop());
   } catch (error) {
     console.log("Permission denied or error:", error);
@@ -61,32 +67,38 @@ async function requestPermissions() {
   }
 }
 
-
 document.addEventListener("DOMContentLoaded", () => {
   const grantBtn = document.getElementById("grant-btn");
 
   // Auto-trigger permission request after a short delay
   setTimeout(requestPermissions, 500);
 
-  // Handle manual grant button click
   grantBtn.addEventListener("click", requestPermissions);
 
-  // Handle skip button
   const skipButton = document.getElementById("skip-button");
   const pinBtn = document.getElementById("pin-btn");
-  const closeTab = () => {
-    // Close the current tab
-    if (chrome && chrome.tabs) {
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (tabs[0]) {
-          chrome.tabs.remove(tabs[0].id);
-        }
-      });
-    } else {
-      // Fallback for when chrome APIs are not available
-      window.close();
-    }
+  const goToChromeStore = () => {
+    const storeUrl = "https://www.crosscheck.cloud";
+    window.open(storeUrl, "_self");
   };
-  skipButton.addEventListener("click", closeTab);
-  pinBtn.addEventListener("click", closeTab);
+  skipButton.addEventListener("click", goToChromeStore);
+  const continueToLastStep = () => {
+    const progressFill = document.getElementById("progress-fill");
+    const pinBtn = document.getElementById("pin-btn");
+    const arrowRight = document.getElementById("arrow-right");
+    const skipButton = document.getElementById("skip-button");
+    progressFill.style.width = "100%";
+    pinBtn.style.display = "none";
+    arrowRight.style.display = "none";
+    skipButton.innerHTML = "Complete Setup & Continue";
+    skipButton.style.background = "#E25E3E";
+    skipButton.style.color = "#fff";
+    skipButton.style.width = "300px";
+    skipButton.style.borderColor = "#E25E3E";
+
+    // Update click handler to go to Chrome Store
+    skipButton.removeEventListener("click", goToChromeStore);
+    skipButton.addEventListener("click", goToChromeStore);
+  };
+  pinBtn.addEventListener("click", continueToLastStep);
 });
