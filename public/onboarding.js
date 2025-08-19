@@ -1,17 +1,17 @@
-// Auto-trigger browser's native permission request
+// Auto-trigger browser's native permission request for both camera and microphone
 async function requestPermissions() {
-  const step1 = document.getElementById("step-1");
-  const step2 = document.getElementById("step-2");
-  const progressFill = document.getElementById("progress-fill");
   const grantBtn = document.getElementById("grant-btn");
+  const progressFill = document.getElementById("progress-fill");
   const pinBtn = document.getElementById("pin-btn");
+  const arrowLeft = document.getElementById("arrow-left");
+  const arrowRight = document.getElementById("arrow-right");
 
   try {
     // Update button to show loading state
     grantBtn.textContent = "Requesting...";
     grantBtn.disabled = true;
 
-    // This will trigger the browser's native permission popup
+    // This will trigger the browser's native permission popup for both camera and microphone
     const stream = await navigator.mediaDevices.getUserMedia({
       video: true,
       audio: true,
@@ -22,6 +22,11 @@ async function requestPermissions() {
 
     grantBtn.style.display = "none";
     pinBtn.style.display = "block";
+    
+    // Handle arrows if they exist
+    if (arrowLeft) arrowLeft.style.display = "none";
+    if (arrowRight) arrowRight.style.display = "block";
+    
     console.log("Permissions granted successfully");
 
     // Stop the stream since we only needed it for permission
@@ -31,9 +36,6 @@ async function requestPermissions() {
     grantBtn.textContent = "Permission Denied";
     grantBtn.style.background = "#dc3545";
     grantBtn.disabled = false;
-
-    // Reset step 1 to allow retry
-    step1.classList.remove("completed");
   }
 }
 
@@ -43,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const progressFill = document.getElementById("progress-fill");
 
   // Set initial progress to 0% (step 1 not completed)
-//   progressFill.style.width = "0%";
+  // progressFill.style.width = "0%";
 
   // Auto-trigger permission request after a short delay
   setTimeout(requestPermissions, 500);
@@ -54,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Handle skip button
   const skipButton = document.getElementById("skip-button");
   const pinBtn = document.getElementById("pin-btn");
-  const closeTab  = () => {
+  const closeTab = () => {
     // Close the current tab
     if (chrome && chrome.tabs) {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -66,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Fallback for when chrome APIs are not available
       window.close();
     }
-  }
+  };
   skipButton.addEventListener("click", closeTab);
   pinBtn.addEventListener("click", closeTab);
 });
