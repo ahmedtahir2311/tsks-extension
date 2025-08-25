@@ -18,6 +18,7 @@ import CamOnIcon from "../../assets/icons/cam-on-icon";
 import CamOfIcon from "../../assets/icons/cam-of-icon";
 import DrawIcon from "../../assets/icons/drawIcon";
 import AnnotationCanvas from "./annotation-canvas";
+import CrossIcon from "../../assets/icons/cross-icon";
 
 function ScreenRecording(props) {
   const {
@@ -30,6 +31,8 @@ function ScreenRecording(props) {
     showCam: showCamRedux,
     handleCam,
   } = useRecordingToolbar();
+
+  const { isTimer = false, reset = () => {} } = props;
 
   const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
   const [showCam, setShowCam] = useState(false);
@@ -78,65 +81,90 @@ function ScreenRecording(props) {
 
   return (
     <>
-      {isAnnotating && (
+      {isAnnotating && !isTimer && (
         <AnnotationCanvas onClose={() => setIsAnnotating(false)} />
       )}
       <Draggable handle=".drag-handle-cam" bounds={"body"}>
         <div
-          className={`is_recording_container-cam drag-handle-cam`}
+          className={`is_recording_container-cam drag-handle-cam `}
           style={{
             opacity: showCam && shouldShowToolbar ? 1 : 0,
             pointerEvents: showCam && shouldShowToolbar ? "all" : "none",
             cursor: "pointer",
           }}
         >
+          <div className={"cross-icon cross-icon-cam"}>
+            <CrossIcon />
+          </div>
           <UserCam />
         </div>
       </Draggable>
 
       <Draggable handle=".drag-handle" bounds={"body"}>
         <div
-          className={"is_recording_container"}
+          className={`is_recording_container  ${
+            isTimer ? "is_recording_container-timer" : ""
+          }`}
           style={{
             opacity: !shouldShowToolbar ? 0 : 1,
             pointerEvents: !shouldShowToolbar ? "none" : "all",
           }}
         >
-          <div className={"recording_icons"}>{recordingTime}</div>{" "}
-          <div className={"straightLine"}></div>{" "}
-          <div
-            className={"recording_icons"}
-            onClick={toggleAnnotation}
-            style={{ background: "transparent" }}
-          >
-            {" "}
-            <Tooltip text="Annotate">
-              {" "}
-              <DrawIcon color={isAnnotating ? "white" : "#e25e3e"} />
-            </Tooltip>{" "}
-          </div>{" "}
-          <div className={"straightLine"}></div>
+          {/* drag handle */}
           <div className={`${"recording_icons"} drag-handle ${"drag_icon"}`}>
             <DragDropIcon />
           </div>
-          <div className={"recording_icons"} onClick={handlePause}>
-            <Tooltip text={!isPaused ? "Pause" : "Resume"}>
-              {!isPaused ? <PausePurpleIcon /> : <ResumeIcon />}
-            </Tooltip>
-          </div>
+          {/* stop recording */}
           <div
             className={"recording_icons"}
             onClick={() => {
-              handleStopRecording();
-              props.reset();
+              if (isTimer) {
+                reset();
+              } else {
+                handleStopRecording();
+                reset();
+              }
             }}
           >
             <Tooltip text="Stop">
               <StopRedIcon />
             </Tooltip>
           </div>
-          <div className={"recording_icons"}>{recordingTime}</div>
+          {!isTimer && (
+            <>
+              {/*play/pause recording */}
+              <div className={"recording_icons"} onClick={handlePause}>
+                <Tooltip text={!isPaused ? "Pause" : "Resume"}>
+                  {!isPaused ? <PausePurpleIcon /> : <ResumeIcon />}
+                </Tooltip>
+              </div>
+              <div className={"recording_icons"}>{recordingTime}</div>
+              <div className={"straightLine"}></div>{" "}
+              <div
+                className={"recording_icons"}
+                onClick={toggleAnnotation}
+                style={{ background: "transparent" }}
+              >
+                {" "}
+                <Tooltip text="Annotate">
+                  {" "}
+                  <DrawIcon color={isAnnotating ? "white" : "#e25e3e"} />
+                </Tooltip>{" "}
+              </div>
+            </>
+          )}
           <div className={"straightLine"}></div>
+          <div className={"recording_icons"} onClick={handleMute}>
+            {!isMuted ? (
+              <Tooltip text="Mute">
+                <MicOnIcon isWhite={true} />{" "}
+              </Tooltip>
+            ) : (
+              <Tooltip text="Unmute">
+                <MicOffIcon />{" "}
+              </Tooltip>
+            )}
+          </div>
           <div
             className={"recording_icons"}
             onClick={showCam ? toggleVideoOff : toggleVideoOn}
@@ -148,17 +176,6 @@ function ScreenRecording(props) {
             ) : (
               <Tooltip text="Turn off Cam">
                 <CamOnIcon color={"white"} />{" "}
-              </Tooltip>
-            )}
-          </div>
-          <div className={"recording_icons"} onClick={handleMute}>
-            {!isMuted ? (
-              <Tooltip text="Mute">
-                <MicOnIcon isWhite={true} />{" "}
-              </Tooltip>
-            ) : (
-              <Tooltip text="Unmute">
-                <MicOffIcon />{" "}
               </Tooltip>
             )}
           </div>

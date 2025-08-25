@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { captureSelectedArea } from "../../common";
-import CountDown from "../../components/countdown";
 
 function ScreenshotSelection() {
   const overlayRef = useRef(null);

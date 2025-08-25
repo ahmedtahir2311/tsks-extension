@@ -1,35 +1,52 @@
-import React from 'react';
-
-const PausePurpleIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+const PausePurpleIcon = () => (
   <svg
-    width="22"
-    height="22"
-    viewBox="0 0 24 24"
-    fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    {...props}
+    width="31"
+    height="30"
+    fill="none"
+    viewBox="0 0 31 30"
   >
-    <g clipPath="url(#clip0_15891_93900)">
-      <rect width="24" height="24" rx="3" fill="#879DFF" />
-      <path
-        d="M9 5H7C6.44772 5 6 5.44772 6 6V18C6 18.5523 6.44772 19 7 19H9C9.55228 19 10 18.5523 10 18V6C10 5.44772 9.55228 5 9 5Z"
-        fill="white"
-        stroke="white"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M17 5H15C14.4477 5 14 5.44772 14 6V18C14 18.5523 14.4477 19 15 19H17C17.5523 19 18 18.5523 18 18V6C18 5.44772 17.5523 5 17 5Z"
-        fill="white"
-        stroke="white"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <g
+      stroke="#fff"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      filter="url(#filter0_i_26795_14718)"
+    >
+      <path d="M20.3 7h-2a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M12.3 7h-2a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"></path>
     </g>
     <defs>
-      <clipPath id="clip0_15891_93900">
-        <rect width="24" height="24" rx="3" fill="white" />
-      </clipPath>
+      <filter
+        id="filter0_i_26795_14718"
+        width="30"
+        height="30"
+        x="0.3"
+        y="0"
+        colorInterpolationFilters="sRGB"
+        filterUnits="userSpaceOnUse"
+      >
+        <feFlood floodOpacity="0" result="BackgroundImageFix"></feFlood>
+        <feBlend
+          in="SourceGraphic"
+          in2="BackgroundImageFix"
+          result="shape"
+        ></feBlend>
+        <feColorMatrix
+          in="SourceAlpha"
+          result="hardAlpha"
+          values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+        ></feColorMatrix>
+        <feOffset></feOffset>
+        <feGaussianBlur stdDeviation="0.5"></feGaussianBlur>
+        <feComposite
+          in2="hardAlpha"
+          k2="-1"
+          k3="1"
+          operator="arithmetic"
+        ></feComposite>
+        <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.25 0"></feColorMatrix>
+        <feBlend in2="shape" result="effect1_innerShadow_26795_14718"></feBlend>
+      </filter>
     </defs>
   </svg>
 );

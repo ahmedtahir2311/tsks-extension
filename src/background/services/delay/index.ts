@@ -1,7 +1,7 @@
 import { setDelayAndType, updateExtensionDimension, updateExtensionState } from "../../../store/actions";
 import store from "../../../store/store";
 
-let countdownValue = 3;
+let countdownValue = 30000; // TODO: change later
 let countdownInterval;
 
 export function getCountDownValue() {
@@ -19,7 +19,7 @@ export function getDimensions() {
 
 export function startCountdown(
   tabId,
-  countDownValue = 3,
+  countDownValue = 30000,
   selectionDimensions = {}
 ) {
   let countdownValue = countDownValue;

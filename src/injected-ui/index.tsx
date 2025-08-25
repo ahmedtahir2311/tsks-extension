@@ -3,7 +3,7 @@ import { ToastContainer } from "react-toastify";
 
 import ScreenRecording from "./screen-recording/screen-recording";
 import ScreenshotSelection from "./screenshot-selection";
-import DelayTimer from "./delay-timer/screen-timer";
+import CountDownTimer from "./delay-timer/screen-timer";
 import InstantReplay from "./instant-replay/instant-replay";
 import CapturedModal from "./captured-modal/captured";
 
@@ -46,6 +46,6 @@ const CONTENT_SCRIPT_UI = {
   recordingStarted: ScreenRecording,
   showInstantReplayPlayer: InstantReplay,
   saveVideo: CapturedModal,
-  startRecordingTimer: DelayTimer,
+  startRecordingTimer: CountDownTimer,
   default: () => <></>,
 };

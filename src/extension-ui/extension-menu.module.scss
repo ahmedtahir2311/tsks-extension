@@ -1,10 +1,9 @@
 .body {
   display: inline-flex;
-  padding: 20px;
   flex-direction: column;
   align-items: flex-start;
   gap: 15px;
-  width: 355px;
+  width: 375px;
   height: fit-content;
   ::-webkit-scrollbar {
     width: 0px !important;

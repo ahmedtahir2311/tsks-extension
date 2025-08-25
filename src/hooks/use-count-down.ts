@@ -6,20 +6,21 @@ const useCountDown = () => {
   const [countDown, setCountDown] = useState(-1);
   const [type, setType] = useState("screenshot");
   const [selectedArea, setSelectedArea] = useState({});
-
+  const [isTimerPaused, setIsTimerPaused] = useState(false);
+  console.log("isTimerPaused", isTimerPaused)
   useEffect(() => {
     getCurrentValue();
     getCurrentType();
 
     function listenForCountDown(request) {
-      if (request?.action === "countDownChange"){
+      if (request?.action === "countDownChange" && !isTimerPaused){
         setCountDown(request?.countdownValue);
       }
     }
 
     chrome.runtime.onMessage.addListener(listenForCountDown);
     return () => chrome.runtime.onMessage.removeListener(listenForCountDown);
-  }, []);
+  }, [isTimerPaused]);
 
   const getCurrentValue = async () => {
     const seconds: any = await getCountDownValue();
@@ -34,7 +35,7 @@ const useCountDown = () => {
     setType(type.data);
   };
 
-  return { countDown, type, selectedArea };
+  return { countDown, type, selectedArea, toggleTimer: () => setIsTimerPaused(!isTimerPaused) };
 };
 
 export default useCountDown;

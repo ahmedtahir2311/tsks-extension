@@ -12,6 +12,7 @@ import {
 import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
 import Dropdown from "../../../components/drop-down";
 import { handleStartInstantReplay } from "../../../common";
+import ArrowDownStockIcon from "../../../assets/icons/arrow-down-stock-icon";
 
 export interface SettingProps {
   token: string;
@@ -31,7 +32,8 @@ const Setting = ({
   const [linkType, setLinkType] = useState<string>(
     extensionData?.linkType || "Public"
   );
-
+  const [expandInstantReplay, setExpandInstantReplay] =
+    useState<boolean>(false);
   const handleSwitchChange = async (switchName: string, isChecked: boolean) => {
     if (!extensionData) {
       return;
@@ -109,133 +111,172 @@ const Setting = ({
   };
 
   return (
-    <form className={style.body}>
-      <div className={style.topDiv}>
-        <div className={style.img} onClick={() => navigate("/")}>
-          <BackArrowIcon />
+    <>
+      <form className={style.body}>
+        <div className={style.topDiv}>
+          <div className={style.img} onClick={() => navigate("/")}>
+            <BackArrowIcon />
+          </div>
+          <span>Settings</span>
         </div>
-        <span>Settings</span>
-      </div>
-      <div
-        style={{
-          width: "100%",
-        }}
-      >
-        <div className={style.toggleSection}>
-          <div className={style.toggleRow}>
-            <span className={style.rowSpan}>Link on creating check</span>
-            <div className={style.linkSec}>
-              {linkTypeData.map((link) => {
-                return (
-                  <span
-                    key={link.label}
-                    className={`${style.link} ${
-                      linkType === link.label ? style.active : ""
-                    }`}
-                    onClick={() => {
-                      handleLink(link.label);
-                    }}
-                  >
-                    {link.label}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-          <div className={style.toggleRow}>
-            <span className={style.rowSpan}>Open checks in new tab</span>
-            <div>
-              <Switch
-                name="openInNewTab"
-                handleSwitchChange={handleSwitchChange}
-                checked={extensionData?.openInNewTab || false}
-              />
-            </div>
-          </div>
-
-          <div className={style.toggleRow}>
-            <span className={style.rowSpan}>Dev tools recording</span>
-            <div>
-              {" "}
-              <Switch
-                name="devtoolsRecording"
-                handleSwitchChange={handleSwitchChange}
-                checked={extensionData?.devtoolsRecording || false}
-              />
-            </div>
-          </div>
-          <div className={style.toggleRow}>
-            <span className={style.rowSpan}>Show recording toolbar</span>
-            <div>
-              {" "}
-              <Switch
-                name="recordingToolbar"
-                handleSwitchChange={handleSwitchChange}
-                checked={extensionData?.recordingToolbar || false}
-              />
-            </div>
-          </div>
-          <div className={style.toggleRow}>
-            <span className={style.rowSpan}>Instant Replay</span>
-            <div>
-              {" "}
-              <Switch
-                name="instantReplay"
-                handleSwitchChange={handleSwitchChange}
-                checked={extensionData?.instantReplay || false}
-              />
-            </div>
-          </div>
-          <div className={style.toggleRow}>
-            <span className={style.rowSpan}>Instant Replay duration</span>
-            <Dropdown
-              label={`${extensionData?.replayDuration} minutes`}
-              options={options}
-              onSelect={handleSelect}
-            />
-          </div>
-        </div>
-        <div className={style.fieldDiv}>
-          <TextField
-            label={"Always enable Instant Replay"}
-            placeholder={"Enter URL to enable"}
-            className={style.textFieldClass}
-            wraperClass={style.textFieldWrapper}
-            name={"newUrl"}
-            value={newUrl}
-            onChange={(e) => setNewUrl(e.target.value)}
-            errorMessage={newUrlError && newUrlError}
-          />
-          <CustomButton
-            text={"Enable"}
-            btnClass={style.btnClassStroke}
-            handleClick={() => addUrlFunc(newUrl)}
-            type={"button"}
-          />
-        </div>
-        <div className={style.urlsDiv}>
-          {UrlArray?.map((page) => (
-            <div className={style.urlRow}>
-              <span title={page}>{page}</span>
-              <div
-                style={{ width: "18px", height: "18px", cursor: "pointer" }}
-                onClick={() => removeUrlFunc(page)}
-              >
-                <CrossIcon />
+        <div
+          style={{
+            width: "100%",
+          }}
+        >
+          <div className={style.toggleSection}>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Link on creating check</span>
+              <div className={style.linkSec}>
+                {linkTypeData.map((link) => {
+                  return (
+                    <span
+                      key={link.label}
+                      className={`${style.link} ${
+                        linkType === link.label ? style.active : ""
+                      }`}
+                      onClick={() => {
+                        handleLink(link.label);
+                      }}
+                    >
+                      {link.label}
+                    </span>
+                  );
+                })}
               </div>
             </div>
-          ))}
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Open checks in new tab</span>
+              <div>
+                <Switch
+                  name="openInNewTab"
+                  handleSwitchChange={handleSwitchChange}
+                  checked={extensionData?.openInNewTab || false}
+                />
+              </div>
+            </div>
+
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Dev tools recording</span>
+              <div>
+                {" "}
+                <Switch
+                  name="devtoolsRecording"
+                  handleSwitchChange={handleSwitchChange}
+                  checked={extensionData?.devtoolsRecording || false}
+                />
+              </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Show recording toolbar</span>
+              <div>
+                {" "}
+                <Switch
+                  name="recordingToolbar"
+                  handleSwitchChange={handleSwitchChange}
+                  checked={extensionData?.recordingToolbar || false}
+                />
+              </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Instant Replay</span>
+              <div>
+                {" "}
+                <Switch
+                  name="instantReplay"
+                  handleSwitchChange={handleSwitchChange}
+                  checked={extensionData?.instantReplay || false}
+                />
+              </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Instant Replay duration</span>
+              <Dropdown
+                label={`${extensionData?.replayDuration} minutes`}
+                options={options}
+                onSelect={handleSelect}
+              />
+            </div>
+          </div>
         </div>
-      </div>
-      {openMenu && (
+
+        {openMenu && (
+          <div
+            className={style.backdropDiv}
+            onClick={() => {
+              setOpenMenu(false);
+            }}
+          ></div>
+        )}
+      </form>
+      <div
+        style={{
+          background: "#E9E9E9",
+
+          width: "100%",
+          padding: "7px 20px 20px 20px",
+          boxSizing: "border-box",
+        }}
+      >
         <div
-          className={style.backdropDiv}
-          onClick={() => {
-            setOpenMenu(false);
+          className={style.fieldDiv}
+          style={{
+            cursor: "pointer",
+           justifyContent:"center"
           }}
-        ></div>
-      )}
-    </form>
+          onClick={() => setExpandInstantReplay(!expandInstantReplay)}
+        >
+            {expandInstantReplay ? (
+              <ArrowDownStockIcon />
+            ) : (
+              <ArrowDownStockIcon rotate={180} />
+            )}
+          <span>Enabled Instant Replay Websites</span>
+        </div>
+
+        {expandInstantReplay && (
+          <>
+            <div className={style.fieldDiv}>
+              <TextField
+                placeholder={"Enter URL to enable"}
+                className={style.textFieldClass}
+                wraperClass={style.textFieldWrapper}
+                name={"newUrl"}
+                value={newUrl}
+                onChange={(e) => setNewUrl(e.target.value)}
+                errorMessage={newUrlError && newUrlError}
+                style={{
+                  color: "#8B909A",
+                }}
+              />
+              <CustomButton
+                text={"Enable"}
+                btnClass={style.btnClassStroke}
+                handleClick={() => addUrlFunc(newUrl)}
+                type={"button"}
+              />
+            </div>
+            <div className={style.urlsDiv}>
+              {UrlArray?.map((page) => (
+                <div className={style.urlRow}>
+                  <span title={page}>{page}</span>
+                  <div
+                    style={{
+                      width: "18px",
+                      height: "18px",
+                      cursor: "pointer",
+                    }}
+                    onClick={() => removeUrlFunc(page)}
+                  >
+                    <CrossIcon />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </>
   );
 };
 

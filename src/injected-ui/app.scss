@@ -129,7 +129,7 @@
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background-color: #1f1f1f;
+    background-color: #292A2E;
     color: white;
     padding: 10px;
     z-index: 2147483647;
@@ -150,10 +150,15 @@
 
     .straightLine {
       height: 20px;
-      border-right: 1px solid white;
+      border-right: 0.5px solid white;
       // margin-left: 10px;
       display: flex;
     }
+  }
+  .is_recording_container-timer {
+    bottom: 50px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
   }
   .is_recording_container-cam {
     width: fit-content;
@@ -184,7 +189,7 @@
 
     .straightLine {
       height: 20px;
-      border-right: 1px solid white;
+      border-right: 0.5px solid white;
       // margin-left: 10px;
       display: flex;
     }
@@ -417,12 +422,23 @@
   .text-container {
     position: absolute;
     z-index: 9999999;
-    top: 40%;
+    bottom: 120px;
+    /* background-color: grey; */
+    background: #5c5c5c;
+    padding: 22px;
+    color: #fff;
+    text-align: center;
+    border-radius: 15px;
 
     span {
-      font-size: 24px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 700;
       color: #fff;
+    }
+    span {
+      font-size: 13px;
+      font-weight: 300;
+      color: #E9E9E9;
     }
   }
 

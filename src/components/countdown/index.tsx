@@ -1,7 +1,8 @@
 import useCountDown from "../../hooks/use-count-down";
+import ScreenRecording from "../../injected-ui/screen-recording/screen-recording";
 
 const CountDown = () => {
-  const { countDown, type, selectedArea = {} } = useCountDown();
+  const { countDown, type, selectedArea = {}, toggleTimer = () => {} } = useCountDown();
 
   if (countDown === -1) {
     return <></>;
@@ -56,12 +57,8 @@ const CountDown = () => {
       }
     </div>
   ) : (
+    <>
     <div className={"overlay-recorder"}>
-      {type === "video" && (
-        <div className={"text-container"}>
-          <span>Recording will be started in </span>
-        </div>
-      )}
       <div className={"timer-container"}>
         <div className={"timer-pulser"}>
           <div className={"pulse"}></div>
@@ -70,7 +67,17 @@ const CountDown = () => {
           <span className={"seconds"}>{countDown}</span>
         </div>
       </div>
+      {type === "video" && (
+        <div className={"text-container"}>
+          <div>Recording will be started in </div>
+          <span>Your microphone is currently muted.</span>
+          <br />
+          <span>Click anywhere to pause the countdown</span>
+        </div>
+      )}
     </div>
+    <ScreenRecording reset={toggleTimer} isTimer={true} />
+      </>
   );
 };
 
