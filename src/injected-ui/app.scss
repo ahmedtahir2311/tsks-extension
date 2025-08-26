@@ -158,7 +158,7 @@
   .is_recording_container-timer {
     bottom: 50px !important;
     left: 50% !important;
-    transform: translateX(-50%) !important;
+    transform: translateX(-50%);
   }
   .is_recording_container-cam {
     width: fit-content;
@@ -231,7 +231,25 @@
       min-height: 500px;
     }
   }
-
+.durationPillContainer{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+  .durationPill {
+    height: 15px;
+    font-size: 13px;
+    font-weight: 300;
+    background: #E9E9E9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding:4px 12px;
+    border-radius: 10px;
+    width: max-content;
+  }
   .duration {
     color: #2a2c33;
     text-align: center;
@@ -355,6 +373,18 @@
           transform: rotate(-90deg);
         }
       }
+      .cross-icon-cam {
+        position: absolute;
+        top: 20px;
+        height: 36px;
+        background: white;
+        right: 10px;
+        width: 36px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 20px;
+      }
     }
 
     .modal-content2 {
@@ -430,7 +460,7 @@
     text-align: center;
     border-radius: 15px;
 
-    span {
+    div {
       font-size: 18px;
       font-weight: 700;
       color: #fff;
@@ -447,13 +477,13 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 100px;
-    height: 100px;
+    width: 200px;
+    height: 200px;
     .timer-pulser {
-      width: 100px;
-      height: 100px;
+      width: 200px;
+      height: 200px;
       border-radius: 50%;
-      background-color: #ff573350; /* Adjust color as needed */
+      background: rgba(255, 255, 255, 0.2);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -465,8 +495,9 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background-color: #ff573350; /* Adjust opacity as needed */
-      animation: pulse-animation 3s infinite;
+      // background-color: #ff573350; /* Adjust opacity as needed */
+      // animation: pulse-animation 3s infinite;
+      background: none;
     }
 
     @keyframes pulse-animation {
@@ -485,19 +516,19 @@
     }
 
     .timer {
-      width: 80px;
-      height: 80px;
+      width: 170px;
+      height: 170px;
       border-radius: 50%;
-      background-color: #ff5733; /* Adjust color as needed */
+      background: linear-gradient(180deg, #FF5C35 0%, #842E19 100%);
       display: flex;
       justify-content: center;
       align-items: center;
       position: absolute;
 
       .seconds {
-        font-size: 24px;
+        font-size: 50px;
+        font-weight: 600;
         color: white;
-        font-weight: bold;
       }
     }
   }
@@ -825,6 +856,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    font-size: 11px !important;
     @media (max-width: 980px) {
       display: none;
     }
@@ -976,8 +1008,6 @@
       background-color: #808080;
 
       @media (max-width: 480px) {
-        //   position: absolute;
-        //   width: 80%;
         flex-wrap: wrap;
         gap: 10px;
         justify-content: flex-start;
@@ -1160,36 +1190,36 @@
 .videoPlayer {
   width: 100%;
   margin-right: 10px;
+  box-shadow: 0px 0px 2px 0px #00000040;
+
   .progressBar {
     width: 100%;
-    height: 30px;
-    background-color: #d9d9d9; // Lighter color for non-trimmed area
+    height: 13px;
+    background-color: #fff; // Lighter color for non-trimmed area
     position: relative;
     cursor: pointer;
     box-sizing: border-box;
-    border: 1px solid #2a2c33;
     border-radius: 5px;
 
     .playhead {
-      top: -8px;
-      width: 2px;
-      height: 46px;
+      top: 3px;
+      height: 7px;
       position: absolute;
-      left: 0;
-      background-color: #e25e3e;
+      left: 0px !important;
+      background-color: #E25E3E;
       z-index: 4;
     }
 
     .trimHandle {
       position: absolute;
       cursor: ew-resize;
-      width: 21px;
-      height: 36px;
+      width: 11px;
+      height: 37px;
       border: 1px solid #2a2c33;
-      top: -4px;
+      top: -13px;
       background: white;
       border-radius: 5px;
-      z-index: 2;
+      z-index: 9;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -1203,7 +1233,7 @@
     .trimmedArea {
       position: absolute;
       height: 100%;
-      background-color: #fff; // Grey color for trimmed area
+      background-color: #E9E9E9; 
       z-index: 1;
     }
   }

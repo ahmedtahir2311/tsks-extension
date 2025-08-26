@@ -142,7 +142,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                   style={{
                     maxHeight: "200px",
                     overflowY: "scroll",
-                    padding: "2px 8px",
+                    padding: "4px 8px",
                   }}
                 >
                   <div style={{ margin: "4px auto", color: "#8B909A" }}>
@@ -221,7 +221,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                   style={{
                     maxHeight: "200px",
                     overflowY: "scroll",
-                    padding: "2px 8px",
+                    padding: "4px 8px",
                   }}
                 >
                   <p

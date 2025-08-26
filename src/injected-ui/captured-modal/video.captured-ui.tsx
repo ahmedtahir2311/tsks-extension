@@ -4,11 +4,13 @@ import { Trimmer } from "../../components";
 
 import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";
+import { Scissors, SquarePlay } from "lucide-react";
 
 function CapturedVideo({ videoUrl }) {
   const videoRef = useRef(null);
 
   const [duration, setDuration] = useState(0);
+  console.log("toatl dur", duration);
   const [initialDuration, setInitialDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
@@ -34,6 +36,8 @@ function CapturedVideo({ videoUrl }) {
       setDuration(videoDuration);
     }
   };
+
+  console.log("videoRef", videoRef);
 
   const handleDurationChange = (event) => {
     if (event.target.duration !== Infinity) {
@@ -75,11 +79,24 @@ function CapturedVideo({ videoUrl }) {
           }}
           preload="metadata"
         >
-          <source src={`${videoUrl}#t=1.5`} type='video/mp4' />
+          <source src={`${videoUrl}#t=1.5`} type="video/mp4" />
         </video>
       </div>
       <div style={{ marginTop: "10px", padding: "0px 20px" }}>
-        <p className={"duration"}>{durationTime}</p>
+        <div className="durationPillContainer">
+          <div className="durationPill">
+            <SquarePlay size={12} />
+
+            <p className={"duration"}>{videoRef?.current?.duration}</p>
+          </div>
+          <div className="durationPill" style={{
+            background: "#FFD7D7"
+          }}>
+            <Scissors size={12} />
+
+            <p className={"duration"}>{durationTime}</p>
+          </div>
+        </div>
         <div className={"flexClass"}>
           <button onClick={togglePlayPause} className={"btnClass"}>
             {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
@@ -92,7 +109,7 @@ function CapturedVideo({ videoUrl }) {
             updateCurrentTime={(time) => {
               videoRef.current.currentTime = time;
             }}
-            type='video'
+            type="video"
           />
         </div>
       </div>

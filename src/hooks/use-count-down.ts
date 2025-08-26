@@ -17,13 +17,14 @@ const useCountDown = () => {
         setCountDown(request?.countdownValue);
       }
     }
-
+    
     chrome.runtime.onMessage.addListener(listenForCountDown);
     return () => chrome.runtime.onMessage.removeListener(listenForCountDown);
   }, [isTimerPaused]);
 
   const getCurrentValue = async () => {
     const seconds: any = await getCountDownValue();
+    console.log("seconds", seconds)
     const dimensions: any = await getDimensions();
     setSelectedArea(dimensions.data);
     setCountDown(seconds.data);

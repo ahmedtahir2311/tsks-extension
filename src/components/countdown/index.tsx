@@ -3,6 +3,7 @@ import ScreenRecording from "../../injected-ui/screen-recording/screen-recording
 
 const CountDown = () => {
   const { countDown, type, selectedArea = {}, toggleTimer = () => {} } = useCountDown();
+  const bg = `conic-gradient(tomato ${countDown}deg, #555 0)`;
 
   if (countDown === -1) {
     return <></>;
@@ -63,13 +64,15 @@ const CountDown = () => {
         <div className={"timer-pulser"}>
           <div className={"pulse"}></div>
         </div>
-        <div className={"timer"}>
+        <div className={"timer"} style={{
+          background: bg
+        }}>
           <span className={"seconds"}>{countDown}</span>
         </div>
       </div>
       {type === "video" && (
         <div className={"text-container"}>
-          <div>Recording will be started in </div>
+          <div>Your recording will start in {countDown} seconds</div>
           <span>Your microphone is currently muted.</span>
           <br />
           <span>Click anywhere to pause the countdown</span>

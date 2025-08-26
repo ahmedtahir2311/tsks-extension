@@ -5,7 +5,7 @@ let data = [];
 
 const mimeTypes = [
   // "video/webm;codecs=avc1",
-  "video/webm",
+  // "video/webm",
   "video/webm;codecs=vp8,opus",
   "video/webm;codecs=vp9,opus",
   "video/webm;codecs=vp9",
