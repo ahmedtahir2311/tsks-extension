@@ -87,11 +87,16 @@ function CapturedVideo({ videoUrl }) {
           <div className="durationPill">
             <SquarePlay size={12} />
 
-            <p className={"duration"}>{videoRef?.current?.duration}</p>
+            <p className={"duration"}>{`${parseInt(
+              videoRef?.current?.duration
+            )} seconds`}</p>
           </div>
-          <div className="durationPill" style={{
-            background: "#FFD7D7"
-          }}>
+          <div
+            className="durationPill"
+            style={{
+              background: "#FFD7D7",
+            }}
+          >
             <Scissors size={12} />
 
             <p className={"duration"}>{durationTime}</p>

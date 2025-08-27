@@ -5,6 +5,10 @@ import { CustomButton } from "..";
 import { reduxStore } from "../../utils/redux-store.util";
 import DefaultUser from "../../assets/icons/default-user";
 import localstorage from "../../utils/localstorage";
+import AttachFile from "../../assets/icons/attach-file";
+import FileInput from "../file-input";
+import NewCrossIcon from "../../assets/icons/new-cross-icon";
+import { Check, DownloadIcon, X } from "lucide-react";
 
 type userProps = {
   _id: string;
@@ -27,9 +31,27 @@ const Comments = ({
     profilePicture: "",
     name: "",
   });
-  useEffect(() => {
-    reduxStore.dispatch({ type: "addCommentFile", payload: files });
-  }, [files]);
+
+  const onFileChangeHandler = async (e) => {
+    try {
+      setFiles((pre) => [...pre, ...e.acceptedFiles]);
+      reduxStore.dispatch({
+        type: "addCommentFile",
+        payload: [...files, ...e.acceptedFiles],
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const onFileRemove = (id) => {
+    try {
+      const newFiles = files.filter((x) => x.id !== id);
+      setFiles(newFiles);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -57,18 +79,74 @@ const Comments = ({
 
   return (
     <div className={"comment-main"}>
+        <div className={"downloadButton"} onClick={handleDownload}>
+          <DownloadIcon />
+        </div>
       <GeneralInfo
         deviceInfo={deviceInfo}
         comments={comments}
         userDetails={userDetails}
       />
-
-      {/* <div className={"modalFooter"}>
-        <div className={"downloadButton"} onClick={handleDownload}>
-          <DownloadIcon />
-        </div>
-      </div> */}
       <div>
+        <div>
+          <div className={"comment-files"}>
+            {files?.map((x) => {
+              return (
+                <div key={x.id} className="comment-textWrapper">
+                  <Check size={12} color="#2A2C33" />
+                  <p className={"comment-textSm"}>{x.fileName}</p>
+                  <div
+                    className="comment-fileRemove"
+                    onClick={() => {
+                      onFileRemove(x.id);
+                    }}
+                  >
+                    <X size={12} color="#2A2C33" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <FileInput
+            multiple
+            onChangeHandler={onFileChangeHandler}
+            accept={{
+              "application/pdf": [".pdf"],
+              "application/msword": [".doc"],
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                [".docx"],
+              "application/vnd.ms-excel": [".xls"],
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                [".xlsx"],
+              "application/vnd.ms-powerpoint": [".ppt"],
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                [".pptx"],
+              "text/plain": [".txt"],
+              "text/csv": [".csv"],
+              "text/markdown": [".md"],
+              "application/rtf": [".rtf"],
+              "image/jpeg": [".jpg", ".jpeg"],
+              "image/png": [".png"],
+              "image/gif": [".gif"],
+              "image/bmp": [".bmp"],
+              "video/mp4": [".mp4"],
+              "video/quicktime": [".mov"],
+              "video/x-ms-wmv": [".wmv"],
+              "video/x-matroska": [".mkv"],
+
+              "application/*": [".rar", ".zip"],
+            }}
+          >
+            <div className={"attachment"}>
+              <AttachFile />
+              <input
+                type="text"
+                className={"input-text"}
+                placeholder="Attach file here"
+              />
+            </div>
+          </FileInput>
+        </div>
         <div className={"commentDiv"}>
           <div className={"userInfo_container"}>
             {userDetails?.profilePicture ? (

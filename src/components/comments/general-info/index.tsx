@@ -127,7 +127,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           <Popover
             content={
               <div>
-                <div style={{ background: "#F3F3F3", padding: "4px 8px" }}>
+                <div style={{ background: "#F3F3F3", padding: "4px 8px", borderTopLeftRadius: "10px", borderTopRightRadius: "10px" }}>
                   <div style={{ marginBottom: "4px" }}>+ Assign Project</div>
                   <div className="popoverInput">
                     <input
@@ -141,7 +141,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                 <div
                   style={{
                     maxHeight: "200px",
-                    overflowY: "scroll",
+                    overflowY: "auto",
                     padding: "4px 8px",
                   }}
                 >
@@ -206,7 +206,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           <Popover
             content={
               <div>
-                <div style={{ background: "#F3F3F3", padding: "4px 8px" }}>
+                <div style={{ background: "#F3F3F3", padding: "4px 8px", borderTopLeftRadius: "10px", borderTopRightRadius: "10px" }}>
                   <div style={{ marginBottom: "4px" }}>+ Assign Tags</div>
                   <div className="popoverInput">
                     <input
@@ -220,7 +220,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                 <div
                   style={{
                     maxHeight: "200px",
-                    overflowY: "scroll",
+                    overflowY: "auto",
                     padding: "4px 8px",
                   }}
                 >

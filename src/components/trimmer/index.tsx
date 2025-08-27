@@ -58,6 +58,10 @@ const Trimmer = ({
   }, [videoRef, duration, currentTime]);
 
   const onTrimUpdateHandler = () => {
+    console.log("onTrimUpdateHandler", trim)
+    console.log("playheadRef",playheadRef)
+    console.log("playheadRef",playheadRef.current.style.width)
+    console.log("position,", trim.start)
     const position = trim.start;
     playheadRef.current.style.left = `${playheadRef.current.style.width - position}%`;
     type === "video"
@@ -71,11 +75,12 @@ const Trimmer = ({
 
   const onMouseDownPlayhead = () => {
     const onMouseMove = (e) => {
+      console.log("onMouseMove", e)
       const progressBarBounds = progressBarRef.current.getBoundingClientRect();
       let position =
         ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;
       position = Math.max(0, Math.min(100, position));
-      playheadRef.current.style.left = `${position}%`;
+      // playheadRef.current.style.left = `${position}%`;
       type === "video"
         ? (videoRef.current.currentTime = (position / 100) * duration)
         : updateCurrentTime((position / 100) * duration);
