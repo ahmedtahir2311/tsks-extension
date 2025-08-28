@@ -417,9 +417,30 @@
       height: 100%;
       background: #f3f3f3;
       border-radius: 15px 0px 0px 15px;
+      position: relative;
       @media (max-width: 980px) {
         width: 100%;
         height: 70%;
+      }
+
+      .downloadButton {
+        cursor: pointer;
+        width: 36px;
+        height: 36px;
+        right: 26px;
+        top: 50px;
+        border: 1px solid #2a2c33;
+        background-color: #fff;
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 10px;
+        &:hover {
+          path {
+            stroke: #bf3f24;
+          }
+        }
       }
     }
 
@@ -747,15 +768,6 @@
         justify-content: center;
       }
 
-      .downloadButton {
-        cursor: pointer;
-        &:hover {
-          path {
-            stroke: #bf3f24;
-          }
-        }
-      }
-
       .btnClass {
         border: 2px solid #e25e3e !important;
         box-sizing: border-box;
@@ -776,7 +788,7 @@
     .commentDiv {
       display: flex;
       gap: 10px;
-      margin-top: 20px;
+      margin-top: 10px;
       position: relative;
 
       .userInfo_container {
@@ -806,8 +818,8 @@
           }
         }
         span {
-          width: 30px;
-          height: 30px;
+          width: 32px;
+          height: 32px;
           background: #8b909a;
           border-radius: 30px;
           display: flex;
@@ -840,11 +852,16 @@
         cursor: pointer;
       }
     }
+    .comment-file-input {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0px;
+    }
     .createBtn {
       border-radius: 10px;
       height: 36px;
-      padding: 10px 23.5px;
-      margin-bottom: 18px;
+      padding: 10px;
       span {
         font-weight: 600;
         font-size: 14px;
@@ -1418,13 +1435,28 @@
   justify-content: center;
   align-items: center;
 
+  .ui-expanded-cross {
+    position: absolute;
+    bottom: 75px;
+    left: 80px;
+    cursor: pointer;
+    background: black;
+    color: white;
+    height: 64px;
+    width: 64px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #292a2e;
+  }
+
   .ui-expanded-logo {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     margin-top: 20px;
-    display: block;
     p {
       font-size: 13px;
       font-weight: 600;
@@ -1461,4 +1493,5 @@
   width: 200px;
   border-radius: 32px;
   text-align: center;
+  display: block;
 }

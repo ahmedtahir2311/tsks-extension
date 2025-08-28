@@ -79,9 +79,6 @@ const Comments = ({
 
   return (
     <div className={"comment-main"}>
-        <div className={"downloadButton"} onClick={handleDownload}>
-          <DownloadIcon />
-        </div>
       <GeneralInfo
         deviceInfo={deviceInfo}
         comments={comments}
@@ -107,6 +104,41 @@ const Comments = ({
               );
             })}
           </div>
+        </div>
+        <div className={"commentDiv"}>
+          <div className={"userInfo_container"}>
+            {userDetails?.profilePicture ? (
+              <img
+                src={userDetails?.profilePicture}
+                alt=""
+                className={"logo2"}
+              />
+            ) : (
+              <span>
+                <DefaultUser />
+              </span>
+            )}
+          </div>
+
+          <textarea
+            placeholder="Add a comment"
+            onChange={textChangeHandler}
+            value={text}
+            className={"commentTextarea"}
+          />
+          <button
+            type="submit"
+            onClick={handleCreateComment}
+            disabled={isSubmitting}
+            className={"commentBtn"}
+            style={{
+              background: text ? "#e25e3e" : "#BDBDBD",
+            }}
+          >
+            Comment
+          </button>
+        </div>
+        <div className={"comment-file-input"}>
           <FileInput
             multiple
             onChangeHandler={onFileChangeHandler}
@@ -146,63 +178,27 @@ const Comments = ({
               />
             </div>
           </FileInput>
-        </div>
-        <div className={"commentDiv"}>
-          <div className={"userInfo_container"}>
-            {userDetails?.profilePicture ? (
-              <img
-                src={userDetails?.profilePicture}
-                alt=""
-                className={"logo2"}
-              />
-            ) : (
-              <span>
-                <DefaultUser />
-              </span>
-            )}
-          </div>
-
-          <textarea
-            placeholder="Add a comment"
-            onChange={textChangeHandler}
-            value={text}
-            className={"commentTextarea"}
-          />
-          <button
-            type="submit"
-            onClick={handleCreateComment}
-            disabled={isSubmitting}
-            className={"commentBtn"}
+          <div
             style={{
-              background: text ? "#e25e3e" : "#BDBDBD",
+              display: "flex",
+              alignItems: "center",
+              height: "36px",
+              borderRadius: "24px",
             }}
           >
-            Comment
-          </button>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "20px",
-            justifyContent: "flex-end",
-            margin: "20px 0px",
-            height: "36px",
-            borderRadius: "24px",
-          }}
-        >
-          <CustomButton
-            text={"Create and copy link"}
-            handleClick={(e) => {
-              handleCreate(e);
-              if (allowCopy) {
-                handleCopy(e);
-              }
-            }}
-            disabled={isSubmitting}
-            isLoading={isSubmitting}
-            btnClass={"createBtn"}
-          />
+            <CustomButton
+              text={"Create and copy link"}
+              handleClick={(e) => {
+                handleCreate(e);
+                if (allowCopy) {
+                  handleCopy(e);
+                }
+              }}
+              disabled={isSubmitting}
+              isLoading={isSubmitting}
+              btnClass={"createBtn"}
+            />
+          </div>
         </div>
       </div>
     </div>

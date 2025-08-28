@@ -28,6 +28,7 @@ const callBackgroundService = async (url, body?: {}) => {
 };
 
 const startScreenRecording = async (data) => {
+  console.log("startScreenRecording", data);
   const resp = await query.post("startScreenRecording", data);
   return resp;
 };

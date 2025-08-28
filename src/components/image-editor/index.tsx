@@ -828,7 +828,6 @@ const ImageEditor = ({ base64Image }) => {
         style={{
           background: "white",
           padding: "7px",
-          boxShadow: "rgba(0, 0, 0, 0.1) 0px 2px 12px",
           minWidth: "30px",
           borderRadius: "10px",
           width: "fit-content",
@@ -836,6 +835,7 @@ const ImageEditor = ({ base64Image }) => {
           position: "sticky",
           top: "40px",
           zIndex: 1,
+          boxShadow: "0px 4px 4px 0px #00000040",
         }}
       >
         <div

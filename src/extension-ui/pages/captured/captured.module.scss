@@ -5,6 +5,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--paddings-margins-modal-padding, 20px);
+  margin: 20px;
   .text {
     color: var(--fonts-font-a-primary, #2a2c33);
     font-feature-settings: "clig" off, "liga" off;

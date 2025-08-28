@@ -3,6 +3,7 @@ import DownloadIcon from "../../assets/icons/download-icon";
 
 import { Comments, CustomButton } from "../../components";
 import { ReactComponent as Spinner } from "../../assets/videos/rolling.svg";
+import { Download } from "lucide-react";
 
 const Modal = ({
   isModalOpen,
@@ -21,14 +22,14 @@ const Modal = ({
   return (
     // <div className={false ? "crosscheck-modal-loading" : "crosscheck-modal"}>
     <div
-      className={isSubmitting ? " crosscheck-modal-loading" : "crosscheck-modal"}
+      className={
+        isSubmitting ? " crosscheck-modal-loading" : "crosscheck-modal"
+      }
     >
       {isSubmitting ? (
         <>
-        <Spinner />
-        <div className="minimize">
-          _
-        </div>
+          <Spinner />
+          <div className="minimize">_</div>
         </>
       ) : (
         <div className={`modal-content  "modal-content2`}>
@@ -36,7 +37,13 @@ const Modal = ({
             <NewCrossIcon />
           </div>
           <div className={"modal-content-wrapper"}>
-            <div className={"crosscheck-children"}> {children}</div>
+            <div className={"crosscheck-children"}>
+              {" "}
+              <div className={"downloadButton"} onClick={handleDownload}>
+                <Download size={24} />
+              </div>
+              {children}
+            </div>
 
             <div className={"crosscheck-comments"}>
               <Comments

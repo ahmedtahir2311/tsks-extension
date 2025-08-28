@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BackArrowIcon from "../../../assets/icons/back-arrow-icon";
 import CrossIcon from "../../../assets/icons/cross-icon";
@@ -13,6 +13,8 @@ import { ExtensionSettingsTypes } from "../../../types/extension-data-types";
 import Dropdown from "../../../components/drop-down";
 import { handleStartInstantReplay } from "../../../common";
 import ArrowDownStockIcon from "../../../assets/icons/arrow-down-stock-icon";
+import { X } from "lucide-react";
+import localstorage from "../../../utils/localstorage";
 
 export interface SettingProps {
   token: string;
@@ -34,6 +36,9 @@ const Setting = ({
   );
   const [expandInstantReplay, setExpandInstantReplay] =
     useState<boolean>(false);
+
+  const [floatingIconVisible, setFloatingIconVisible] =
+    useState<boolean>(false);
   const handleSwitchChange = async (switchName: string, isChecked: boolean) => {
     if (!extensionData) {
       return;
@@ -52,6 +57,13 @@ const Setting = ({
     await updateExtensionData({ ...extensionData, linkType: value });
   };
 
+  const handleFloatingIconVisible = async (value: boolean) => {
+    if (!extensionData) {
+      return;
+    }
+    setFloatingIconVisible(value);
+    await updateExtensionData({ ...extensionData, floatingIconVisible: value });
+  };
   const handleSelect = (value: number) => {
     const updatedData = { ...extensionData, replayDuration: value };
     updateExtensionData(updatedData);
@@ -110,14 +122,22 @@ const Setting = ({
     await handleStartInstantReplay();
   };
 
+  useEffect(() => {
+    (async () => {
+      const settings: any = await localstorage.get("settings");
+      console.log("settings", settings);
+      setFloatingIconVisible(!!settings?.floatingIconVisible || false);
+    })();
+  }, []);
+
   return (
     <>
       <form className={style.body}>
         <div className={style.topDiv}>
-          <div className={style.img} onClick={() => navigate("/")}>
-            <BackArrowIcon />
-          </div>
           <span>Settings</span>
+          <div className={style.img} onClick={() => navigate("/")}>
+            <X />
+          </div>
         </div>
         <div
           style={{
@@ -140,6 +160,26 @@ const Setting = ({
                       }}
                     >
                       {link.label}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Show Floating Icon</span>
+              <div className={style.linkSec}>
+                {floatingIconVisibleOptions.map((option) => {
+                  return (
+                    <span
+                      key={option.label}
+                      className={`${style.link} ${
+                        option.value === floatingIconVisible ? style.active : ""
+                      }`}
+                      onClick={() => {
+                        handleFloatingIconVisible(option.value);
+                      }}
+                    >
+                      {option.label}
                     </span>
                   );
                 })}
@@ -214,7 +254,7 @@ const Setting = ({
           background: "#E9E9E9",
 
           width: "100%",
-          padding: "7px 20px 20px 20px",
+          padding: "20px",
           boxSizing: "border-box",
         }}
       >
@@ -222,15 +262,15 @@ const Setting = ({
           className={style.fieldDiv}
           style={{
             cursor: "pointer",
-           justifyContent:"center"
+            justifyContent: "center",
           }}
           onClick={() => setExpandInstantReplay(!expandInstantReplay)}
         >
-            {expandInstantReplay ? (
-              <ArrowDownStockIcon />
-            ) : (
-              <ArrowDownStockIcon rotate={180} />
-            )}
+          {expandInstantReplay ? (
+            <ArrowDownStockIcon />
+          ) : (
+            <ArrowDownStockIcon rotate={180} />
+          )}
           <span>Enabled Instant Replay Websites</span>
         </div>
 
@@ -293,4 +333,9 @@ const options = [
 const linkTypeData = [
   { label: "Public", value: "Public" },
   { label: "Private", value: "Private" },
+];
+
+const floatingIconVisibleOptions = [
+  { label: "Hide", value: false },
+  { label: "Show", value: true },
 ];

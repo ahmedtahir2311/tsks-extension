@@ -11,7 +11,9 @@
   .topDiv {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
+    width: 100%;
 
     .img {
       width: var(--24, 24px);
@@ -44,24 +46,28 @@
     color: #2d2d32;
     font-size: 13px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 300;
     line-height: normal;
   }
   .linkSec {
     display: flex;
     align-items: center;
+    border: 0.5px solid #d6d6d6;
+    border-radius: 5px;
 
     .link {
-      padding: 10px 20px;
       border: 1px solid #2a2c3350;
+      font-weight: 300;
+      font-size: 13px;
+      padding: 5px;
       cursor: pointer;
       &:first-child {
-        border-top-left-radius: 8px;
-        border-bottom-left-radius: 8px;
+        border-top-left-radius: 5px;
+        border-bottom-left-radius: 5px;
       }
       &:last-child {
-        border-top-right-radius: 8px;
-        border-bottom-right-radius: 8px;
+        border-top-right-radius: 5px;
+        border-bottom-right-radius: 5px;
       }
     }
 
@@ -76,6 +82,8 @@
   display: flex;
   align-items: flex-end;
   gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .textFieldClass {
@@ -92,6 +100,12 @@
     width: -webkit-fill-available !important;
     margin-top: 10px !important;
     padding: 10px 35px 10px 10px !important;
+
+    &:placeholder {
+      font-size: 13px;
+      font-weight: 300;
+      color: #8B909A;
+    }
   }
 
   label {
@@ -159,7 +173,7 @@
     color: #2d2d32;
     font-size: 13px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 300;
     line-height: normal;
     white-space: nowrap;
     overflow: hidden;

@@ -11,4 +11,5 @@ export type ExtensionSettingsTypes = {
   linkType?: string;
   devtoolsRecording?: boolean;
   recordingToolbar?: boolean;
+  floatingIconVisible?: boolean;
 };
