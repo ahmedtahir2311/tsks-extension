@@ -20,6 +20,7 @@ import DrawIcon from "../../assets/icons/drawIcon";
 import AnnotationCanvas from "./annotation-canvas";
 import CrossIcon from "../../assets/icons/cross-icon";
 import { Pen } from "lucide-react";
+import { pauseCountdown, toggleCountdown } from "../../common";
 
 function ScreenRecording(props) {
   const {
@@ -120,7 +121,7 @@ function ScreenRecording(props) {
             className={"recording_icons"}
             onClick={() => {
               if (isTimer) {
-                reset();
+                toggleCountdown()
               } else {
                 handleStopRecording();
                 reset();
@@ -128,7 +129,7 @@ function ScreenRecording(props) {
             }}
           >
             <Tooltip text="Stop">
-              <StopRedIcon />
+             {isTimer && isPaused ? <PausePurpleIcon /> : <StopRedIcon />}
             </Tooltip>
           </div>
           {!isTimer && (

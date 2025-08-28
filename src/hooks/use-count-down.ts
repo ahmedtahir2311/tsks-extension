@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getCountDownType, getCountDownValue, getDimensions } from "../common";
+import { getCountDownType, getCountDownValue, getDimensions, toggleCountdown } from "../common";
 
 const useCountDown = () => {
   const [countDown, setCountDown] = useState(-1);
@@ -13,8 +13,23 @@ const useCountDown = () => {
     getCurrentType();
 
     function listenForCountDown(request) {
-      if (request?.action === "countDownChange" && !isTimerPaused){
+      if (request?.action === "countDownChange"){
         setCountDown(request?.countdownValue);
+        if (request?.isPaused !== undefined) {
+          setIsTimerPaused(request.isPaused);
+        }
+      }
+      if (request?.action === "countDownPaused") {
+        setIsTimerPaused(true);
+        if (request?.countdownValue !== undefined) {
+          setCountDown(request.countdownValue);
+        }
+      }
+      if (request?.action === "countDownResumed") {
+        setIsTimerPaused(false);
+        if (request?.countdownValue !== undefined) {
+          setCountDown(request.countdownValue);
+        }
       }
     }
     
@@ -36,7 +51,15 @@ const useCountDown = () => {
     setType(type.data);
   };
 
-  return { countDown, type, selectedArea, toggleTimer: () => setIsTimerPaused(!isTimerPaused) };
+  const handleTogglePause = async () => {
+    try {
+      await toggleCountdown();
+    } catch (error) {
+      console.error("Failed to toggle countdown:", error);
+    }
+  };
+
+  return { countDown, type, selectedArea, isTimerPaused, toggleTimer: handleTogglePause };
 };
 
 export default useCountDown;

@@ -163,6 +163,21 @@ const createTagScript = async (body) => {
   return resp;
 };
 
+const pauseCountdown = async () => {
+  const resp = await query.get("pauseCountdown");
+  return resp;
+};
+
+const resumeCountdown = async () => {
+  const resp = await query.get("resumeCountdown");
+  return resp;
+};
+
+const toggleCountdown = async () => {
+  const resp = await query.get("toggleCountdown");
+  return resp;
+};
+
 export {
   createCheck,
   startScreenRecording,
@@ -193,4 +208,7 @@ export {
   getCheckTagsScript,
   createProjectScript,
   createTagScript,
+  pauseCountdown,
+  resumeCountdown,
+  toggleCountdown,
   };

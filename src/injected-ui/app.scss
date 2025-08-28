@@ -161,7 +161,11 @@
   .is_recording_container-timer {
     bottom: 50px !important;
     left: 50% !important;
-    transform: translateX(-50%);
+
+    transform: translateX(-50%) !important;
+    &:active {
+      transform: unset
+    }
   }
   .is_recording_container-cam {
     width: fit-content;

@@ -2,8 +2,14 @@ import useCountDown from "../../hooks/use-count-down";
 import ScreenRecording from "../../injected-ui/screen-recording/screen-recording";
 
 const CountDown = () => {
-  const { countDown, type, selectedArea = {}, toggleTimer = () => {} } = useCountDown();
-  const bg = `conic-gradient(tomato ${countDown*120}deg, #555 0)`;
+  const {
+    countDown,
+    type,
+    selectedArea = {},
+    isTimerPaused,
+    toggleTimer = () => {},
+  } = useCountDown();
+  const bg = `conic-gradient(tomato ${countDown * 120}deg, #555 0)`;
 
   if (countDown === -1) {
     return <></>;
@@ -50,8 +56,32 @@ const CountDown = () => {
             <div className={"timer-pulser"}>
               <div className={"pulse"}></div>
             </div>
-            <div className={"timer"}>
-              <span className={"seconds"}>{countDown}</span>
+            <div
+              className={"timer"}
+              style={{
+                cursor: "pointer",
+                opacity: isTimerPaused ? 0.6 : 1,
+                position: "relative",
+              }}
+              onClick={toggleTimer}
+            >
+              {isTimerPaused ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "50%",
+                    left: "50%",
+                    transform: "translate(-50%, -50%)",
+                    fontSize: "8px",
+                    color: "white",
+                    fontWeight: "bold",
+                  }}
+                >
+                  PAUSED
+                </div>
+              ) : (
+                <span className={"seconds"}>{countDown}</span>
+              )}
             </div>
           </div>
         </div>
@@ -59,28 +89,53 @@ const CountDown = () => {
     </div>
   ) : (
     <>
-    <div className={"overlay-recorder"}>
-      <div className={"timer-container"}>
-        <div className={"timer-pulser"}>
-          <div className={"pulse"}></div>
+      <div className={"overlay-recorder"}>
+        <div className={"timer-container"}>
+          <div className={"timer-pulser"}>
+            <div className={"pulse"}></div>
+          </div>
+          <div
+            className={"timer"}
+            style={{
+              background: bg,
+              cursor: "pointer",
+              opacity: isTimerPaused ? 0.6 : 1,
+            }}
+            onClick={toggleTimer}
+          >
+            {isTimerPaused ? (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -50%)",
+                  fontSize: "12px",
+                  color: "white",
+                  fontWeight: "bold",
+                }}
+              >
+                PAUSED
+              </div>
+            ) : (
+              <span className={"seconds"}>{countDown}</span>
+            )}
+          </div>
         </div>
-        <div className={"timer"} style={{
-          background: bg
-        }}>
-          <span className={"seconds"}>{countDown}</span>
-        </div>
+        {type === "video" && (
+          <div className={"text-container"}>
+           {isTimerPaused ? <div>Click Again to Resume</div> : <div>Your recording will start in {countDown} seconds</div>}
+            <span>Your microphone is currently muted.</span>
+            <br />
+            <span>
+              Click on the timer to {isTimerPaused ? "resume" : "pause"} the
+              countdown
+            </span>
+          </div>
+        )}
       </div>
-      {type === "video" && (
-        <div className={"text-container"}>
-          <div>Your recording will start in {countDown} seconds</div>
-          <span>Your microphone is currently muted.</span>
-          <br />
-          <span>Click anywhere to pause the countdown</span>
-        </div>
-      )}
-    </div>
-    <ScreenRecording reset={toggleTimer} isTimer={true} />
-      </>
+      <ScreenRecording reset={toggleTimer} isTimer={true} />
+    </>
   );
 };
 
