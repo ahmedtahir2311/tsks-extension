@@ -3,7 +3,7 @@ import ScreenRecording from "../../injected-ui/screen-recording/screen-recording
 
 const CountDown = () => {
   const { countDown, type, selectedArea = {}, toggleTimer = () => {} } = useCountDown();
-  const bg = `conic-gradient(tomato ${countDown*80}deg, #555 0)`;
+  const bg = `conic-gradient(tomato ${countDown*120}deg, #555 0)`;
 
   if (countDown === -1) {
     return <></>;

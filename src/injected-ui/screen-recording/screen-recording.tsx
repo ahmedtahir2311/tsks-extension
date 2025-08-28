@@ -19,6 +19,7 @@ import CamOfIcon from "../../assets/icons/cam-of-icon";
 import DrawIcon from "../../assets/icons/drawIcon";
 import AnnotationCanvas from "./annotation-canvas";
 import CrossIcon from "../../assets/icons/cross-icon";
+import { Pen } from "lucide-react";
 
 function ScreenRecording(props) {
   const {
@@ -148,7 +149,7 @@ function ScreenRecording(props) {
                 {" "}
                 <Tooltip text="Annotate">
                   {" "}
-                  <DrawIcon color={isAnnotating ? "white" : "#e25e3e"} />
+                  <Pen size={24} />
                 </Tooltip>{" "}
               </div>
             </>

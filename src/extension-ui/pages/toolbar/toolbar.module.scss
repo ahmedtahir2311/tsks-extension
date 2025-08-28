@@ -7,10 +7,10 @@
   gap: var(--paddings-margins-modal-padding, 20px);
   .text {
     color: var(--fonts-font-a-primary, #2a2c33);
-    font-feature-settings: 'clig' off, 'liga' off;
+    font-feature-settings: "clig" off, "liga" off;
 
     /* Desktop/Headings/H3 */
-    font-family: 'Public Sans';
+    font-family: "Public Sans";
     font-size: 15px;
     font-style: normal;
     font-weight: 600;
@@ -123,10 +123,10 @@
     background: rgba(226, 94, 62, 0.05);
     .timer {
       color: var(--Fonts-Font-D, #e25e3e);
-      font-feature-settings: 'clig' off, 'liga' off;
+      font-feature-settings: "clig" off, "liga" off;
 
       /* Desktop/Title */
-      font-family: 'Public Sans';
+      font-family: "Public Sans";
       font-size: 40px;
       font-style: normal;
       font-weight: 700;
@@ -196,7 +196,7 @@
   .div {
     gap: 20px;
     padding: 0px 0px 0px 20px;
-    background-color: #879dff33;
+    background-color: rgba(135, 157, 255, 0.2);
     border-radius: 5px;
     overflow: hidden;
     display: inline-flex;
@@ -204,17 +204,34 @@
     position: relative;
     flex: 0 0 auto;
     cursor: pointer;
+
+    svg {
+      color: rgba(135, 157, 255, 1);
+      // width: 20px;
+      // height: 20px;
+      path {
+        stroke: rgba(135, 157, 255, 1);
+      }
+    }
   }
   .div-2 {
     justify-content: center;
     gap: 10px;
     padding: 10px;
-    background-color: #f96e6e33;
+    background-color: rgba(249, 110, 110, 0.2);
     display: inline-flex;
     align-items: center;
     position: relative;
     flex: 0 0 auto;
     cursor: pointer;
+    color: "rgba(249, 110, 110, 1)";
+    font-size: 15px;
+    svg {
+      color: rgba(249, 110, 110, 1);
+      path {
+        stroke: rgba(249, 110, 110, 1);
+      }
+    }
   }
 
   .time-wrapper {

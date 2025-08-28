@@ -32,7 +32,7 @@ const CapturedUI = () => {
   if (!captureType) return null;
 
   return (
-    <div className={style.main}>
+    <div className={style.main} style={{ margin: "20px" }}>
       {captureType === "Screenshot" ? (
         <CapturedImage imageURL={captured.source} type={captured.type}  />
       ) : captureType === "Instant Replay" ? (

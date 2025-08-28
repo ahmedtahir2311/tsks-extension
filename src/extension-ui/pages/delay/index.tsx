@@ -11,7 +11,7 @@ const DelayUI = () => {
   }
 
   return (
-    <div className={style.main}>
+    <div className={style.main} style={{ margin: "20px" }}>
       <p className={style.text}>
         {type === "screenshot"
           ? "Screenshot will be Captured in"

@@ -33,7 +33,7 @@ const ToolbarUI = () => {
   };
 
   return (
-    <div className={style.main}>
+    <div className={style.main} style={{ margin: "20px" }}>
       <p className={style.text}>{isPaused ? "Paused" : "Recording..."}</p>
       <div className={style.timerDiv}>
         <p className={style.timer}>{recordingTime}</p>

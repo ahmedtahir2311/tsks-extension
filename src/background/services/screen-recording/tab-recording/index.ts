@@ -14,14 +14,14 @@ export const startScreenRecording = async (request, sender) => {
 
     store.dispatch(
       setDelayAndType({
-        value: 4, // TODO: change later
+        value: 3, // TODO: change later
         type: "video",
       })
     );
     store.dispatch(setAudioForRecording(!request.data.enableAudio));
     store.dispatch(toggleCam(request.data.showCam));
 
-    await startCountdown(initiatorTabId, 4); // TODO: change later
+    await startCountdown(initiatorTabId, 3); // TODO: change later
     await ensureOffscreenDocument(
       async () => {
         try {

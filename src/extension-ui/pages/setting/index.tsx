@@ -31,6 +31,7 @@ const Setting = ({
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [newUrl, setNewUrl] = useState<string>("");
   const [newUrlError, setNewUrlError] = useState<string>("");
+  console.log("extensionData in setting", extensionData);
   const [linkType, setLinkType] = useState<string>(
     extensionData?.linkType || "Public"
   );
@@ -254,7 +255,7 @@ const Setting = ({
           background: "#E9E9E9",
 
           width: "100%",
-          padding: "20px",
+          padding: "10px 20px",
           boxSizing: "border-box",
         }}
       >

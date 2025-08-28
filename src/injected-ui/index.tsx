@@ -24,6 +24,7 @@ import {
 // import store from "../store/store";
 import { reduxStore } from "../utils/redux-store.util";
 import localstorage from "../utils/localstorage";
+import { updateExtension } from "../api/v1/api-services";
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
@@ -38,16 +39,22 @@ export default function App() {
       const recording = await reduxStore.getStates("recording");
       const settings: any = await localstorage.get("settings");
 
-      const captureState = await reduxStore.getStates("captured");
       setSettings(settings);
       console.log("settings", settings);
       console.log("recording", recording);
       const { floatingIconVisible } = settings || {};
-      if (floatingIconVisible) {
-        setIsHidden(!floatingIconVisible);
-      }
+
+      setIsHidden(!floatingIconVisible);
     })();
   }, []);
+
+  const updateExtensionData = async (body) => {
+    try {
+      const res = await updateExtension({ ...body });
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const alwaysVisibleUIRef = useRef<HTMLDivElement>(null);
 
@@ -98,7 +105,16 @@ export default function App() {
             </div>
             {expanded && (
               <div className="ui-expanded-cross">
-                <X onClick={() => setIsHidden(true)} size={32} />
+                <X
+                  onClick={async () => {
+                    setIsHidden(true);
+                    await updateExtensionData({
+                      ...settings,
+                      floatingIconVisible: false,
+                    });
+                  }}
+                  size={32}
+                />
               </div>
             )}
             {expanded && (
