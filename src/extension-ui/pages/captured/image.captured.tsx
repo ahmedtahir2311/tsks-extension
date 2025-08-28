@@ -67,8 +67,14 @@ const CapturedImage = ({ imageURL, type }) => {
   }, [imageURL]);
 
   return (
-    <div className={style.main}>
-      <p className={style.text}>Screenshot Captured</p>
+    <div className={""}>
+      <p
+        style={{
+          marginBottom: "12px",
+        }}
+      >
+        Screenshot Captured
+      </p>
 
       <div className={style.imgWrapper}>
         <canvas
