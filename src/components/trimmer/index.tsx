@@ -17,8 +17,6 @@ const Trimmer = ({
   const { trim, handleMouseDown, onTrimUpdate } =
     useTrimHandles(progressBarRef);
 
-  console.log("trim", trim);
-
   useEffect(() => {
     duration && onTrimUpdateHandler();
   }, [trim]);
@@ -73,7 +71,6 @@ const Trimmer = ({
 
   const onMouseDownPlayhead = () => {
     const onMouseMove = (e) => {
-      console.log("onMouseMove", e);
       const progressBarBounds = progressBarRef.current.getBoundingClientRect();
       let position =
         ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;

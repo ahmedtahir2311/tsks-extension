@@ -31,7 +31,6 @@ const Setting = ({
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [newUrl, setNewUrl] = useState<string>("");
   const [newUrlError, setNewUrlError] = useState<string>("");
-  console.log("extensionData in setting", extensionData);
   const [linkType, setLinkType] = useState<string>(
     extensionData?.linkType || "Public"
   );
@@ -126,7 +125,6 @@ const Setting = ({
   useEffect(() => {
     (async () => {
       const settings: any = await localstorage.get("settings");
-      console.log("settings", settings);
       setFloatingIconVisible(!!settings?.floatingIconVisible || false);
     })();
   }, []);

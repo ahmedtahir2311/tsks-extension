@@ -10,7 +10,6 @@ function CapturedVideo({ videoUrl }) {
   const videoRef = useRef(null);
 
   const [duration, setDuration] = useState(0);
-  console.log("toatl dur", duration);
   const [initialDuration, setInitialDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
@@ -37,7 +36,6 @@ function CapturedVideo({ videoUrl }) {
     }
   };
 
-  console.log("videoRef", videoRef);
 
   const handleDurationChange = (event) => {
     if (event.target.duration !== Infinity) {

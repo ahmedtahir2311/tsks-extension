@@ -85,11 +85,10 @@ const CountDown = () => {
               background: bg,
               cursor: "pointer",
               opacity: 1,
-              // opacity: isTimerPaused ? 0.6 : 1,
             }}
             onClick={toggleTimer}
           >
-            <span className={"seconds"}>
+            <span className={"seconds"} style={{ fontSize: isTimerPaused ? 24 : 50 }}>
               {isTimerPaused ? "PAUSED" : countDown}
             </span>
           </div>

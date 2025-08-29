@@ -7,7 +7,6 @@ const useCountDown = () => {
   const [type, setType] = useState("screenshot");
   const [selectedArea, setSelectedArea] = useState({});
   const [isTimerPaused, setIsTimerPaused] = useState(false);
-  console.log("isTimerPaused", isTimerPaused)
   useEffect(() => {
     getCurrentType();
 
@@ -38,7 +37,6 @@ const useCountDown = () => {
 
   const getCurrentValue = async () => {
     const seconds: any = await getCountDownValue();
-    console.log("seconds", seconds)
     const dimensions: any = await getDimensions();
     setSelectedArea(dimensions.data);
     setCountDown(seconds.data);

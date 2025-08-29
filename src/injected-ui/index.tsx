@@ -34,14 +34,14 @@ export default function App() {
   const [isHidden, setIsHidden] = useState(false);
   const [recording, setRecording] = useState(null);
   const [settings, setSettings] = useState(null);
+  const [state, setState] = useState("not-available");
+
   useEffect(() => {
     (async () => {
       const recording = await reduxStore.getStates("recording");
       const settings: any = await localstorage.get("settings");
 
       setSettings(settings);
-      console.log("settings", settings);
-      console.log("recording", recording);
       const { floatingIconVisible } = settings || {};
 
       setIsHidden(!floatingIconVisible);
@@ -70,6 +70,26 @@ export default function App() {
       });
     }
   }, []);
+
+  useEffect(() => {
+    const getInstantReplayState = async () => {
+      const activeTabUrl: string = window.location.origin;
+
+      let newState = "not-available";
+      if (!settings?.instantReplay) {
+        newState = "disabled";
+      } else if (
+        settings?.alwaysEnableUrls
+          .map((url) => activeTabUrl.startsWith(url))
+          .includes(true)
+      ) {
+        newState = "available";
+      }
+      setState(newState);
+    };
+
+    getInstantReplayState();
+  }, [settings?.alwaysEnableUrls, settings?.instantReplay]);
 
   return (
     <>
@@ -131,15 +151,19 @@ export default function App() {
                 >
                   <ScreenRecordingIcon />
                 </div>
-                <div
-                  className="ui-expanded-2"
-                  onClick={() => {
-                    showInstantReplay();
-                    setIsHidden(true);
-                  }}
-                >
-                  <InstantReplayIcon />
-                </div>
+                {state === "available" && (
+                  <div
+                    className="ui-expanded-2"
+                    onClick={() => {
+                      if (state === "available") {
+                        showInstantReplay();
+                        setIsHidden(true);
+                      }
+                    }}
+                  >
+                    <InstantReplayIcon />
+                  </div>
+                )}
               </>
             )}
           </div>

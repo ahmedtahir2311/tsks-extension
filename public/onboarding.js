@@ -52,7 +52,6 @@ async function requestPermissions() {
     });
     stream.getTracks().forEach((track) => track.stop());
   } catch (error) {
-    console.log("Permission denied or error:", error);
     grantBtn.textContent = "Permission Denied";
     grantBtn.style.background = "#dc3545";
     grantBtn.disabled = false;
