@@ -12,6 +12,10 @@ export function getCountDownValue() {
   const delay = store.getState().delay.value;
   return delay || countdownValue;
 }
+
+export function getCurrentCountdownValue() {
+  return currentCountdownValue;
+}
 export function getCountDownType() {
   const delayType = store.getState().delay.type;
   return delayType || "screenshot";

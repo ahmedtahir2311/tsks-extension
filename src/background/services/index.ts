@@ -26,7 +26,7 @@ import {
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
 import { showInstantReplay } from "./instant-replay";
-import { getCountDownValue, getCountDownType, getDimensions, pauseCountdown, resumeCountdown, toggleCountdown } from "./delay";
+import { getCountDownValue, getCountDownType, getDimensions, pauseCountdown, resumeCountdown, toggleCountdown, getCurrentCountdownValue } from "./delay";
 import {
   setInitiatorTab,
   getDeviceInfo,
@@ -70,6 +70,7 @@ export default {
   pauseCountdown,
   resumeCountdown,
   toggleCountdown,
+  getCurrentCountdownValue,
   //instant Record
   checkForInstantRecord: checkInstantRecordOnSettingUpdate,
   getProjects: getProjectsService,

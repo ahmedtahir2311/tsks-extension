@@ -178,6 +178,11 @@ const toggleCountdown = async () => {
   return resp;
 };
 
+const getCurrentCountdownValue = async () => {
+  const resp = await query.get("getCurrentCountdownValue");
+  return resp;
+};
+
 export {
   createCheck,
   startScreenRecording,
@@ -211,4 +216,5 @@ export {
   pauseCountdown,
   resumeCountdown,
   toggleCountdown,
+  getCurrentCountdownValue,
   };

@@ -60,28 +60,13 @@ const CountDown = () => {
               className={"timer"}
               style={{
                 cursor: "pointer",
-                opacity: isTimerPaused ? 0.6 : 1,
                 position: "relative",
               }}
               onClick={toggleTimer}
             >
-              {isTimerPaused ? (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "50%",
-                    left: "50%",
-                    transform: "translate(-50%, -50%)",
-                    fontSize: "8px",
-                    color: "white",
-                    fontWeight: "bold",
-                  }}
-                >
-                  PAUSED
-                </div>
-              ) : (
-                <span className={"seconds"}>{countDown}</span>
-              )}
+              <span className={"seconds"} style={{ fontSize: isTimerPaused ? 24 : 50 }}>
+                {isTimerPaused ? "PAUSED" : countDown}
+              </span>
             </div>
           </div>
         </div>
@@ -99,32 +84,23 @@ const CountDown = () => {
             style={{
               background: bg,
               cursor: "pointer",
-              opacity: isTimerPaused ? 0.6 : 1,
+              opacity: 1,
+              // opacity: isTimerPaused ? 0.6 : 1,
             }}
             onClick={toggleTimer}
           >
-            {isTimerPaused ? (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  fontSize: "12px",
-                  color: "white",
-                  fontWeight: "bold",
-                }}
-              >
-                PAUSED
-              </div>
-            ) : (
-              <span className={"seconds"}>{countDown}</span>
-            )}
+            <span className={"seconds"}>
+              {isTimerPaused ? "PAUSED" : countDown}
+            </span>
           </div>
         </div>
         {type === "video" && (
           <div className={"text-container"}>
-           {isTimerPaused ? <div>Click Again to Resume</div> : <div>Your recording will start in {countDown} seconds</div>}
+            {isTimerPaused ? (
+              <div>Click Again to Resume</div>
+            ) : (
+              <div>Your recording will start in {countDown} seconds</div>
+            )}
             <span>Your microphone is currently muted.</span>
             <br />
             <span>

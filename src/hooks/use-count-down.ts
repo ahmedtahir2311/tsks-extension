@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getCountDownType, getCountDownValue, getDimensions, toggleCountdown } from "../common";
+import { getCountDownType, getCountDownValue, getDimensions, toggleCountdown, getCurrentCountdownValue } from "../common";
 
 const useCountDown = () => {
   const [countDown, setCountDown] = useState(-1);
@@ -9,7 +9,6 @@ const useCountDown = () => {
   const [isTimerPaused, setIsTimerPaused] = useState(false);
   console.log("isTimerPaused", isTimerPaused)
   useEffect(() => {
-    getCurrentValue();
     getCurrentType();
 
     function listenForCountDown(request) {
@@ -35,7 +34,7 @@ const useCountDown = () => {
     
     chrome.runtime.onMessage.addListener(listenForCountDown);
     return () => chrome.runtime.onMessage.removeListener(listenForCountDown);
-  }, [isTimerPaused]);
+  }, []);
 
   const getCurrentValue = async () => {
     const seconds: any = await getCountDownValue();
