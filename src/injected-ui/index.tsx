@@ -25,6 +25,7 @@ import {
 import { reduxStore } from "../utils/redux-store.util";
 import localstorage from "../utils/localstorage";
 import { updateExtension } from "../api/v1/api-services";
+import Tooltip from "../components/tooltip";
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
@@ -118,23 +119,27 @@ export default function App() {
                     setIsHidden(true);
                   }}
                 >
-                  <ScreenShot />
-                  <p>Capture Screenshot</p>
+                  <Tooltip text={"Capture Screenshot"}>
+                    <ScreenShot />
+                    <p>Capture Screenshot</p>
+                  </Tooltip>
                 </div>
               )}
             </div>
             {expanded && (
               <div className="ui-expanded-cross">
-                <X
-                  onClick={async () => {
-                    setIsHidden(true);
-                    await updateExtensionData({
-                      ...settings,
-                      floatingIconVisible: false,
-                    });
-                  }}
-                  size={32}
-                />
+                <Tooltip text={"Close"}>
+                  <X
+                    onClick={async () => {
+                      setIsHidden(true);
+                      await updateExtensionData({
+                        ...settings,
+                        floatingIconVisible: false,
+                      });
+                    }}
+                    size={32}
+                  />
+                </Tooltip>
               </div>
             )}
             {expanded && (
@@ -149,7 +154,9 @@ export default function App() {
                     setIsHidden(true);
                   }}
                 >
-                  <ScreenRecordingIcon />
+                  <Tooltip text={"Screen Recording"}>
+                    <ScreenRecordingIcon />
+                  </Tooltip>
                 </div>
                 {state === "available" && (
                   <div
@@ -161,7 +168,9 @@ export default function App() {
                       }
                     }}
                   >
-                    <InstantReplayIcon />
+                    <Tooltip text={"Instant Replay"}>
+                      <InstantReplayIcon />
+                    </Tooltip>
                   </div>
                 )}
               </>

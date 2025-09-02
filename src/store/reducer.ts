@@ -79,10 +79,7 @@ const initialState = {
       viewPortSize: "",
       networkSpeed: "",
     },
-    comment: {
-      text: "",
-      files: [],
-    },
+    files: [],
     comments: [],
     isPublic: false,
     projectId: null,
@@ -235,10 +232,8 @@ function appReducer(state = initialState, action) {
           source: action.payload.video,
           type: state.recording.mode,
           deviceInfo: action.payload.deviceInfo,
-          comment: {
-            text: "",
-            files: [],
-          },
+          comments: [],
+          files: []
         },
       };
 
@@ -251,10 +246,8 @@ function appReducer(state = initialState, action) {
           preview: action.payload.instantPreview,
           type: "instantReplay",
           deviceInfo: action.payload.deviceInfo,
-          comment: {
-            text: "",
-            files: [],
-          },
+          comments: [],
+          files: []
         },
       };
 
@@ -318,10 +311,8 @@ function appReducer(state = initialState, action) {
           source: action.payload.source,
           type: action.payload.type,
           deviceInfo: action.payload.deviceInfo,
-          comment: {
-            text: "",
-            files: [],
-          },
+          comments: [],
+          files: []
         },
       };
 
@@ -348,10 +339,11 @@ function appReducer(state = initialState, action) {
         ...state,
         captured: {
           ...state.captured,
-          comment: {
-            files: action.payload,
-            text: state.captured.comment.text,
-          },
+          // files: {
+          //   ...state.captured.files,
+          //   files: action.payload,
+          // },
+          files: action.payload,
         },
       };
 

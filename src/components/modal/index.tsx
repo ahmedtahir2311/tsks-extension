@@ -40,7 +40,7 @@ const Modal = ({
             <div className={"crosscheck-children"}>
               {" "}
               <div className={"downloadButton"} onClick={handleDownload}>
-                <Download size={24} />
+                <Download size={20} absoluteStrokeWidth={true} strokeWidth={1} />
               </div>
               {children}
             </div>

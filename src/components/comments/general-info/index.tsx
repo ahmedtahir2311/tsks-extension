@@ -19,7 +19,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const [selectedTags, setSelectedTags] = useState([]);
   const [projects, setProjects] = useState([]);
   const [checkTags, setCheckTags] = useState([]);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(null);
   const [searchTag, setSearchTag] = useState("");
   const getDomainName = (url) => {
     try {
@@ -93,7 +93,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
       <div className={"generalDiv"}>
         <input
           type="text"
-          value={title || getDomainName(deviceInfo?.url)}
+          value={title ?? getDomainName(deviceInfo?.url)}
           className="titleInput"
           onChange={handleTitleChange}
         />
@@ -110,13 +110,12 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           {deviceInfo?.url}
         </div>
         <div style={{ display: "flex" }}>
-          <div style={{ marginRight: "8px" }}>Public/Private</div>
+          <div style={{ marginRight: "20px" }}>Public/Private</div>
           <div>
             <label className="PublicSwitch">
               <input
                 type="checkbox"
                 checked={isPublic}
-                // onChange={() => setIsPublic(!isPublic)}
                 onChange={() => handleIsPublic(!isPublic)}
               />
               <span className="PublicSlider PublicRound"></span>
@@ -127,7 +126,14 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           <Popover
             content={
               <div>
-                <div style={{ background: "#F3F3F3", padding: "4px 8px", borderTopLeftRadius: "10px", borderTopRightRadius: "10px" }}>
+                <div
+                  style={{
+                    background: "#F3F3F3",
+                    padding: "4px 8px",
+                    borderTopLeftRadius: "10px",
+                    borderTopRightRadius: "10px",
+                  }}
+                >
                   <div style={{ marginBottom: "4px" }}>+ Assign Project</div>
                   <div className="popoverInput">
                     <input
@@ -206,7 +212,14 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           <Popover
             content={
               <div>
-                <div style={{ background: "#F3F3F3", padding: "4px 8px", borderTopLeftRadius: "10px", borderTopRightRadius: "10px" }}>
+                <div
+                  style={{
+                    background: "#F3F3F3",
+                    padding: "4px 8px",
+                    borderTopLeftRadius: "10px",
+                    borderTopRightRadius: "10px",
+                  }}
+                >
                   <div style={{ marginBottom: "4px" }}>+ Assign Tags</div>
                   <div className="popoverInput">
                     <input

@@ -818,7 +818,7 @@ const ImageEditor = ({ base64Image }) => {
     <div
       style={{
         position: "relative",
-        padding: "0 25px",
+        padding: "0 28px",
         overflowY: "auto",
         maxHeight: "90vh",
         height: "100%",
