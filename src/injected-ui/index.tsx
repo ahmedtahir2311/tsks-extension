@@ -115,7 +115,7 @@ export default function App() {
                   className="ui-expanded-logo"
                   onClick={() => {
                     startSelection({ delay: 0 });
-                    setIsHidden(true);
+                    // setIsHidden(true);
                   }}
                 >
                   <Tooltip
@@ -162,7 +162,7 @@ export default function App() {
                       enableAudio: false,
                       showCam: false,
                     });
-                    setIsHidden(true);
+                    // setIsHidden(true);
                   }}
                 >
                   <Tooltip
@@ -181,7 +181,7 @@ export default function App() {
                     onClick={() => {
                       if (state === "available") {
                         showInstantReplay();
-                        setIsHidden(true);
+                        // setIsHidden(true);
                       }
                     }}
                   >
