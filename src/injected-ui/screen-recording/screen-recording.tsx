@@ -144,7 +144,7 @@ function ScreenRecording(props) {
             zIndex: isTimer ? 1000000 : "auto", // Ensure camera is above overlay when timer is active
           }}
         >
-          <div className={"cross-icon cross-icon-cam"}>
+          <div className={"cross-icon cross-icon-cam"} onClick={toggleVideoOff}>
             <CrossIcon />
           </div>
           <UserCam />

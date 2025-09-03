@@ -105,6 +105,8 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
             borderRadius: "3px",
             width: "max-content",
             fontWeight: "300",
+            maxWidth: "100%",
+            overflowWrap: "anywhere",
           }}
         >
           {deviceInfo?.url}
@@ -139,7 +141,14 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                     <input
                       type="text"
                       placeholder="Search Project"
-                      onChange={(e) => setSearchProject(e.target.value)}
+                      onChange={(e) => {
+                        if (
+                          e.target.value.length <= searchProject.length ||
+                          searchProject.length < 16
+                        ) {
+                          setSearchProject(e.target.value);
+                        }
+                      }}
                       value={searchProject}
                     />
                   </div>
@@ -225,7 +234,14 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                     <input
                       type="text"
                       placeholder="Search Tag"
-                      onChange={(e) => setSearchTag(e.target.value)}
+                      onChange={(e) => {
+                        if (
+                          e.target.value.length <= searchTag.length ||
+                          searchTag.length < 16
+                        ) {
+                          setSearchTag(e.target.value);
+                        }
+                      }}
                       value={searchTag}
                     />
                   </div>
@@ -314,9 +330,9 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
         </div>
         <div
           style={{
-            marginTop: "16px",
+            marginTop: "2px",
             borderTop: "1px solid #E0E0E0",
-            paddingTop: "16px",
+            paddingTop: "2px",
             maxHeight: "360px",
             overflowY: "auto",
           }}

@@ -339,10 +339,6 @@ function appReducer(state = initialState, action) {
         ...state,
         captured: {
           ...state.captured,
-          // files: {
-          //   ...state.captured.files,
-          //   files: action.payload,
-          // },
           files: action.payload,
         },
       };

@@ -1,4 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
+// @import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap");
+
 
 #crosscheck-ext {
   pointer-events: none;
@@ -201,6 +203,18 @@
       // margin-left: 10px;
       display: flex;
     }
+    .cross-icon-cam {
+      position: absolute;
+      top: 20px;
+      height: 36px;
+      background: white;
+      right: 10px;
+      width: 36px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 20px;
+    }
   }
 
   ////recording-timer-page
@@ -380,18 +394,7 @@
           transform: rotate(-90deg);
         }
       }
-      .cross-icon-cam {
-        position: absolute;
-        top: 20px;
-        height: 36px;
-        background: white;
-        right: 10px;
-        width: 36px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        border-radius: 20px;
-      }
+      
     }
 
     .modal-content2 {
@@ -622,6 +625,7 @@
     position: relative;
     display: inline-block;
     display: flex;
+    align-items: center;
     .tooltip {
       position: absolute;
       bottom: 100%;
@@ -636,16 +640,16 @@
       white-space: nowrap;
       z-index: 1;
       pointer-events: none; /* So that the tooltip doesn't block mouse events on underlying elements */
-      &::before {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        margin-left: -4px;
-        border-width: 4px;
-        border-style: solid;
-        border-color: black transparent transparent transparent;
-      }
+      // &::before {
+      //   content: "";
+      //   position: absolute;
+      //   top: 100%;
+      //   left: 50%;
+      //   margin-left: -4px;
+      //   border-width: 4px;
+      //   border-style: solid;
+      //   border-color: black transparent transparent transparent;
+      // }
     }
   }
 
@@ -872,6 +876,7 @@
       border-radius: 10px;
       height: 36px;
       padding: 10px;
+      min-width: 174px;
       span {
         font-weight: 600;
         font-size: 14px;
@@ -1361,7 +1366,7 @@
 //comments
 .comment-card {
   display: flex;
-  padding: 8px;
+  padding: 8px 0px 8px 0px;
   background: #fff;
 
   .userInfo_container {

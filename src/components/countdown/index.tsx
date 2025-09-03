@@ -64,7 +64,10 @@ const CountDown = () => {
               }}
               onClick={toggleTimer}
             >
-              <span className={"seconds"} style={{ fontSize: isTimerPaused ? 24 : 50 }}>
+              <span
+                className={"seconds"}
+                style={{ fontSize: isTimerPaused ? 24 : 50 }}
+              >
                 {isTimerPaused ? "PAUSED" : countDown}
               </span>
             </div>
@@ -88,28 +91,38 @@ const CountDown = () => {
             }}
             onClick={toggleTimer}
           >
-            <span className={"seconds"} style={{ fontSize: isTimerPaused ? 24 : 50 }}>
+            <span
+              className={"seconds"}
+              style={{ fontSize: isTimerPaused ? 24 : 50 }}
+            >
               {isTimerPaused ? "PAUSED" : countDown}
             </span>
           </div>
         </div>
-        {type === "video" && (
-          <div className={"text-container"}>
-            {isTimerPaused ? (
-              <div>Click Again to Resume</div>
-            ) : (
-              <div>Your recording will start in {countDown} seconds</div>
-            )}
-            <span>Your microphone is currently muted.</span>
-            <br />
-            <span>
-              Click on the timer to {isTimerPaused ? "resume" : "pause"} the
-              countdown
-            </span>
-          </div>
-        )}
+
+        <div className={"text-container"}>
+          {isTimerPaused ? (
+            <div>Click Again to Resume</div>
+          ) : type === "video" ? (
+            <div>Your recording will start in {countDown} seconds</div>
+          ) : (
+            <div>Your screenshot will be captured in {countDown} seconds</div>
+          )}
+          {type === "video" && (
+            <>
+              <span>Your microphone is currently muted.</span>
+              <br />
+            </>
+          )}
+          <span>
+            Click on the timer to {isTimerPaused ? "resume" : "pause"} the
+            countdown
+          </span>
+        </div>
       </div>
-      <ScreenRecording reset={toggleTimer} isTimer={true} />
+      {type === "video" && (
+        <ScreenRecording reset={toggleTimer} isTimer={true} />
+      )}
     </>
   );
 };

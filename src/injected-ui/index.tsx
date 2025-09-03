@@ -39,7 +39,6 @@ export default function App() {
 
   useEffect(() => {
     (async () => {
-      const recording = await reduxStore.getStates("recording");
       const settings: any = await localstorage.get("settings");
 
       setSettings(settings);
@@ -119,7 +118,13 @@ export default function App() {
                     setIsHidden(true);
                   }}
                 >
-                  <Tooltip text={"Capture Screenshot"}>
+                  <Tooltip
+                    text={"Capture Screenshot"}
+                    style={{
+                      bottom: 4,
+                      left: 250,
+                    }}
+                  >
                     <ScreenShot />
                     <p>Capture Screenshot</p>
                   </Tooltip>
@@ -128,7 +133,13 @@ export default function App() {
             </div>
             {expanded && (
               <div className="ui-expanded-cross">
-                <Tooltip text={"Close"}>
+                <Tooltip
+                  text={"Close"}
+                  style={{
+                    bottom: 3,
+                    left: 80,
+                  }}
+                >
                   <X
                     onClick={async () => {
                       setIsHidden(true);
@@ -154,7 +165,13 @@ export default function App() {
                     setIsHidden(true);
                   }}
                 >
-                  <Tooltip text={"Screen Recording"}>
+                  <Tooltip
+                    text={"Screen Recording"}
+                    style={{
+                      bottom: 0,
+                      left: 110,
+                    }}
+                  >
                     <ScreenRecordingIcon />
                   </Tooltip>
                 </div>
@@ -168,7 +185,13 @@ export default function App() {
                       }
                     }}
                   >
-                    <Tooltip text={"Instant Replay"}>
+                    <Tooltip
+                      text={"Instant Replay"}
+                      style={{
+                        bottom: 0,
+                        left: 110,
+                      }}
+                    >
                       <InstantReplayIcon />
                     </Tooltip>
                   </div>

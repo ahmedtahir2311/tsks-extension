@@ -28,7 +28,8 @@ export function getDimensions() {
 export function startCountdown(
   tabId,
   countDownValue = 3, // TODO: change later
-  selectionDimensions = {}
+  selectionDimensions = {},
+  isRecording = false
 ) {
   currentCountdownValue = countDownValue; // Store the current value globally
   isPaused = false;
@@ -36,6 +37,8 @@ export function startCountdown(
   currentSelectionDimensions = selectionDimensions;
   
   store.dispatch(updateExtensionState("delay"));
+
+  // store.dispatch(updateExtensionState(isRecording ? "ScreenRecordingDelay" : "ScreenRecordingDelay"));
   store.dispatch(updateExtensionDimension(selectionDimensions));
   broadcastCountDown(currentCountdownValue, tabId, selectionDimensions, isPaused);
   clearInterval(countdownInterval);

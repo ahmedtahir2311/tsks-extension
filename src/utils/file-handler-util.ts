@@ -1,6 +1,6 @@
 import accepts from "attr-accept";
 
-///////////////////////////////////////////////////
+
 
 export const convertBase64Image = (file) => {
   if (!file) return "";

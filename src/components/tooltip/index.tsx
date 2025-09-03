@@ -5,9 +5,10 @@ import styles from "./styles.module.scss";
 interface TooltipProps {
   text: string;
   children: React.ReactNode;
+  style?: React.CSSProperties;
 }
 
-const Tooltip: React.FC<TooltipProps> = ({ text, children }) => {
+const Tooltip: React.FC<TooltipProps> = ({ text, children, style }) => {
   const [showTooltip, setShowTooltip] = useState(false);
 
   const handleMouseEnter = () => {
@@ -26,7 +27,7 @@ const Tooltip: React.FC<TooltipProps> = ({ text, children }) => {
     >
       {children}
       {showTooltip && (
-        <div className={`tooltip ${styles["tooltip"]}`}>{text}</div>
+        <div className={`tooltip ${styles["tooltip"]}`} style={{ ...style }}>{text}</div>
       )}
     </div>
   );

@@ -76,18 +76,7 @@ function ScreenshotSelection() {
             pointerEvents: "none", // Ensure this doesn't interfere with selection
           }}
         ></div>
-        {/* {pointerEvents === "none" && props.delay > 0 && (
-          <div
-            style={{
-              position: "absolute",
-              top: `${selectionDimensions.y}px`, // Adjust position to compensate for border
-              left: `calc(${selectionDimensions.x}px - 100px)`,
-              zIndex: 2,
-            }}
-          >
-            <CountDown />
-          </div>
-        )} */}
+
         {isSelectingRef.current && (
           <>
             <div

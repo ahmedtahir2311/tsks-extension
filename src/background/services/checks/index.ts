@@ -34,6 +34,7 @@ export const createCheck = async (request, sender) => {
       title = "",
       isPublic = false,
       comments = [],
+      files = [],
     } = captured || {};
     const generalInfo: any = captured.deviceInfo;
 
@@ -92,6 +93,7 @@ export const createCheck = async (request, sender) => {
       title,
       isPublic,
       comments,
+      files
     };
 
     let res = null;
