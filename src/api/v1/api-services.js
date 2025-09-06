@@ -6,6 +6,7 @@ export function login(body) {
 }
 
 export function updateExtension(body) {
+  console.log("valling api", body)
   return client.put(`/api/extension/update-extension`, body);
 }
 

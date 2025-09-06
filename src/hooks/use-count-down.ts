@@ -9,7 +9,7 @@ const useCountDown = () => {
   const [isTimerPaused, setIsTimerPaused] = useState(false);
   useEffect(() => {
     getCurrentType();
-
+    getCurrentValue();
     function listenForCountDown(request) {
       if (request?.action === "countDownChange"){
         setCountDown(request?.countdownValue);

@@ -15,6 +15,7 @@ import { handleStartInstantReplay } from "../../../common";
 import ArrowDownStockIcon from "../../../assets/icons/arrow-down-stock-icon";
 import { X } from "lucide-react";
 import localstorage from "../../../utils/localstorage";
+import useRecordingToolbar from "../../../hooks/use-recording-toolbar";
 
 export interface SettingProps {
   token: string;
@@ -37,8 +38,8 @@ const Setting = ({
   const [expandInstantReplay, setExpandInstantReplay] =
     useState<boolean>(false);
 
-  const [floatingIconVisible, setFloatingIconVisible] =
-    useState<boolean>(false);
+  const { isFloatingToolbar, handleToggleFloatingToolbar } =
+    useRecordingToolbar();
   const handleSwitchChange = async (switchName: string, isChecked: boolean) => {
     if (!extensionData) {
       return;
@@ -61,7 +62,7 @@ const Setting = ({
     if (!extensionData) {
       return;
     }
-    setFloatingIconVisible(value);
+
     await updateExtensionData({ ...extensionData, floatingIconVisible: value });
   };
   const handleSelect = (value: number) => {
@@ -122,13 +123,6 @@ const Setting = ({
     await handleStartInstantReplay();
   };
 
-  useEffect(() => {
-    (async () => {
-      const settings: any = await localstorage.get("settings");
-      setFloatingIconVisible(!!settings?.floatingIconVisible || false);
-    })();
-  }, []);
-
   return (
     <>
       <form className={style.body}>
@@ -172,10 +166,11 @@ const Setting = ({
                     <span
                       key={option.label}
                       className={`${style.link} ${
-                        option.value === floatingIconVisible ? style.active : ""
+                        option.value === isFloatingToolbar ? style.active : ""
                       }`}
                       onClick={() => {
-                        handleFloatingIconVisible(option.value);
+                        handleToggleFloatingToolbar(!!option.value);
+                        handleFloatingIconVisible(!!option.value);
                       }}
                     >
                       {option.label}

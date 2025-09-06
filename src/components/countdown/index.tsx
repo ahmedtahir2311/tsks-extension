@@ -9,6 +9,8 @@ const CountDown = () => {
     isTimerPaused,
     toggleTimer = () => {},
   } = useCountDown();
+  console.log("selectedArea", selectedArea);
+  // console.log("selectedArea xxxx", selectedArea?.x)
   const bg = `conic-gradient(tomato ${countDown * 120}deg, #555 0)`;
 
   if (countDown === -1) {
@@ -29,8 +31,33 @@ const CountDown = () => {
     );
   }
 
+  const OverLay = () => {
+    return (
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100vw",
+          height: "100vh",
+          zIndex: 0,
+          cursor: "pointer",
+          backgroundColor: "rgba(0, 0, 0, 0.4)",
+          pointerEvents: "all",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+        onClick={toggleTimer}
+      >
+
+      </div>
+    );
+  };
+
   return (selectedArea as any)?.x ? (
     <div className={"overlay"} style={{ pointerEvents: "none" }}>
+      <OverLay />
       <div
         style={{
           position: "absolute",
@@ -44,39 +71,66 @@ const CountDown = () => {
         }}
       ></div>
       {
-        <div
-          style={{
-            position: "absolute",
-            top: `${(selectedArea as any)?.y}px`, // Adjust position to compensate for border
-            left: `calc(${(selectedArea as any)?.x}px - 100px)`,
-            zIndex: 2,
-          }}
-        >
-          <div className={"timer-container"}>
-            <div className={"timer-pulser"}>
-              <div className={"pulse"}></div>
-            </div>
-            <div
-              className={"timer"}
-              style={{
-                cursor: "pointer",
-                position: "relative",
-              }}
-              onClick={toggleTimer}
-            >
-              <span
-                className={"seconds"}
-                style={{ fontSize: isTimerPaused ? 24 : 50 }}
+        <>
+          <div
+            style={{
+              position: "absolute",
+              top: `calc(${(selectedArea as any)?.y}px + ${(selectedArea as any)?.height/2}px - 50px)`, // Adjust position to compensate for border
+              left: `calc(${(selectedArea as any)?.x}px + ${(selectedArea as any)?.width}px + 20px)`,
+              zIndex: 2,
+            }}
+          >
+            <div className={"timer-container"} style={{ width: 100, height: 100 }}>
+              <div className={"timer-pulser"} style={{ width: 100, height: 100 }}>
+                <div className={"pulse"}></div>
+              </div>
+              <div
+                className={"timer"}
+                style={{
+                  background: bg,
+                  cursor: "pointer",
+                  opacity: 1,
+                  width: 80,
+                  height: 80,
+                }}
+                onClick={toggleTimer}
               >
-                {isTimerPaused ? "PAUSED" : countDown}
-              </span>
+                <span
+                  className={"seconds"}
+                  style={{ fontSize: isTimerPaused ? 14 : 50 }}
+                >
+                  {isTimerPaused ? "PAUSED" : countDown}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+          <div
+            className={"text-container"}
+            style={{
+              position: "absolute",
+              bottom: "60px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 2,
+            }}
+          >
+            {isTimerPaused ? (
+              <div>Click Again to Resume</div>
+            ) : (
+              <div>Your screenshot will be captured in {countDown} seconds</div>
+            )}
+
+            <span>
+              Click on the timer to {isTimerPaused ? "resume" : "pause"} the
+              countdown
+            </span>
+          </div>
+        </>
       }
     </div>
   ) : (
     <>
+      <OverLay />
       <div className={"overlay-recorder"}>
         <div className={"timer-container"}>
           <div className={"timer-pulser"}>

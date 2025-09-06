@@ -36,6 +36,7 @@ import {
   ASSIGN_TAG,
   ASSIGN_TITLE,
   ASSIGN_IS_PUBLIC,
+  TOGGLE_FLOATING_TOOLBAR,
 } from "./actions";
 
 const initialState = {
@@ -53,6 +54,7 @@ const initialState = {
     isPaused: false,
     isMuted: true,
     showCam: false,
+    isFloatingToolbar: true,
     startTime: null,
     pauseTimes: [],
     resumeTimes: [],
@@ -152,6 +154,17 @@ function appReducer(state = initialState, action) {
         recording: {
           ...state.recording,
           showCam: action.payload,
+        },
+      };
+
+    case TOGGLE_FLOATING_TOOLBAR:
+      console.log("toggleFloatingToolbar", action);
+      console.log("got value in reducer to be:", action.payload.data)
+      return {
+        ...state,
+        recording: {
+          ...state.recording,
+          isFloatingToolbar: action.payload.data,
         },
       };
 

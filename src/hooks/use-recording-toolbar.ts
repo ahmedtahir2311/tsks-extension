@@ -5,14 +5,18 @@ import {
   getInitialSeconds,
   stopScreenRecording,
   toggleAudioMic,
+  toggleFloatingToolbar,
   toggleRecording,
   toggleVideoCam,
 } from "../common";
+import localstorage from "../utils/localstorage";
 
 const useRecordingToolbar = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [showCam, setShowCam] = useState(false);
+  const [isFloatingToolbar, setIsFloatingToolbar] = useState(true);
+  console.log("isFloatingToolbar in hook", isFloatingToolbar)
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
@@ -20,11 +24,14 @@ const useRecordingToolbar = () => {
     getInitialRecordingSeconds();
 
     const listener = (request) => {
+
       // change actions
       if (request?.action === "toolbarChange") {
+        console.log("request", request);
         setIsMuted(request?.isMuted);
         setShowCam(request?.showCam);
         setIsPaused(request?.isPaused);
+        setIsFloatingToolbar(request?.isFloatingToolbar);
       } else if (request?.action === "recordingTime") {
         setSeconds(request?.seconds);
       }
@@ -32,6 +39,14 @@ const useRecordingToolbar = () => {
 
     chrome.runtime.onMessage.addListener(listener);
     return () => chrome.runtime.onMessage.removeListener(listener);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const settings: any = await localstorage.get("settings");
+      console.log("settings in hook", settings)
+      setIsFloatingToolbar(settings?.floatingIconVisible);
+    })();
   }, []);
 
   const handlePause = async () => {
@@ -47,6 +62,11 @@ const useRecordingToolbar = () => {
   };
   const handleCam = () => {
     toggleVideoCam();
+  };
+
+  const handleToggleFloatingToolbar = (value?: boolean) => {
+    console.log("got value inside the hook to be:", value)
+    toggleFloatingToolbar(value);
   };
 
   const getRecordingData = async () => {
@@ -76,7 +96,9 @@ const useRecordingToolbar = () => {
     handlePause,
     handleStopRecording,
     handleMute,
-    handleCam
+    handleCam,
+    isFloatingToolbar,
+    handleToggleFloatingToolbar
   };
 };
 

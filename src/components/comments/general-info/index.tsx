@@ -337,7 +337,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
             overflowY: "auto",
           }}
         >
-          {comments.map((comment, index) => (
+          {comments.map((eachComment, index) => (
             <div className="comment-card" key={index}>
               <div className={"userInfo_container"}>
                 {userDetails?.profilePicture ? (
@@ -356,7 +356,15 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                 <div className="header">
                   <span className="name">{userDetails?.name || "User"}</span>
                 </div>
-                <p className="message">{comment}</p>
+                <p className="message">{eachComment?.comment}</p>
+                <div className="files">
+                  {eachComment?.file?.map((eachFile) => (
+                    <div className="file" key={eachFile?.id}>
+                      {eachFile?.fileName}
+                    </div>
+                   
+                  ))}
+                </div>
               </div>
             </div>
           ))}

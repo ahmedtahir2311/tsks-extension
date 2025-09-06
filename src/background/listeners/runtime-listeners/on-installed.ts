@@ -6,6 +6,7 @@
 
 import localStorage from "../../../utils/localstorage";
 import { getLocation } from "../../helper-functions";
+import { setInitiatorTab } from "../../services/meta/meta.services";
 import { getExtensionData } from "../../services/settings";
 
 export default async function () {
@@ -30,7 +31,7 @@ export default async function () {
       });
   });
   await getExtensionData();
-  localStorage.set("location", location);
+  await setInitiatorTab();
   const url = chrome.runtime.getURL("onboarding.html");
   chrome.tabs.create({ url });
 }

@@ -22,6 +22,7 @@ import {
   toggleVideoCam,
   toggleRecording,
   getInitialSeconds,
+  toggleFloatingToolbarState
 } from "./screen-recording/common.recording";
 import { createCheck } from "./checks";
 import { dispatchStore, getStore } from "./store-state";
@@ -77,4 +78,5 @@ export default {
   getCheckTags: getCheckTagsService,
   createProject: createProjectService,
   createTag: createTagService,
+  toggleFloatingToolbarState: toggleFloatingToolbarState
 };

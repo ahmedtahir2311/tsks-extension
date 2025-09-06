@@ -116,6 +116,11 @@ const toggleVideoCam = async () => {
   const resp = await query.get("toggleVideoCam");
   return resp;
 };
+const toggleFloatingToolbar = async (value?: boolean) => {
+  console.log("got value inside the common to be:", value)
+  const resp = await query.post("toggleFloatingToolbarState", value );
+  return resp;
+};
 
 const createCheck = async () => {
   const resp = await query.get("createCheck");
@@ -217,4 +222,5 @@ export {
   resumeCountdown,
   toggleCountdown,
   getCurrentCountdownValue,
+  toggleFloatingToolbar
   };

@@ -20,6 +20,7 @@ import {
   startSelection,
   showInstantReplay,
 } from "../common";
+import useRecordingToolbar from "../hooks/use-recording-toolbar";
 
 // import store from "../store/store";
 import { reduxStore } from "../utils/redux-store.util";
@@ -29,24 +30,27 @@ import Tooltip from "../components/tooltip";
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
-
+  const {
+    isFloatingToolbar,
+    handleToggleFloatingToolbar,
+  } = useRecordingToolbar();
+  console.log("isFloatingToolbar", isFloatingToolbar);
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
   const [expanded, setExpanded] = useState(false);
-  const [isHidden, setIsHidden] = useState(false);
-  const [recording, setRecording] = useState(null);
   const [settings, setSettings] = useState(null);
   const [state, setState] = useState("not-available");
 
-  useEffect(() => {
-    (async () => {
-      const settings: any = await localstorage.get("settings");
+  // useEffect(() => {
+  //   (async () => {
+  //     const settings: any = await localstorage.get("settings");
 
-      setSettings(settings);
-      const { floatingIconVisible } = settings || {};
+  //     setSettings(settings);
+  //     const { floatingIconVisible } = settings || {};
 
-      setIsHidden(!floatingIconVisible);
-    })();
-  }, []);
+  //     // setIsHidden(!floatingIconVisible);
+  //     handleToggleFloatingToolbar();
+  //   })();
+  // }, [isFloatingToolbar]);
 
   const updateExtensionData = async (body) => {
     try {
@@ -95,7 +99,7 @@ export default function App() {
     <>
       <InjectedStyles />
       <div className={"crosscheck-ui rr-block"}>
-        {!isHidden && (
+        {isFloatingToolbar && (
           <div
             className={`always-visible-ui ${
               expanded ? "always-visible-ui-expanded" : ""
@@ -118,16 +122,8 @@ export default function App() {
                     // setIsHidden(true);
                   }}
                 >
-                  <Tooltip
-                    text={"Capture Screenshot"}
-                    style={{
-                      bottom: 4,
-                      left: 250,
-                    }}
-                  >
-                    <ScreenShot />
-                    <p>Capture Screenshot</p>
-                  </Tooltip>
+                  <ScreenShot />
+                  <p>Capture Screenshot</p>
                 </div>
               )}
             </div>
@@ -142,7 +138,8 @@ export default function App() {
                 >
                   <X
                     onClick={async () => {
-                      setIsHidden(true);
+                      // setIsHidden(true);
+                      handleToggleFloatingToolbar(false);
                       await updateExtensionData({
                         ...settings,
                         floatingIconVisible: false,

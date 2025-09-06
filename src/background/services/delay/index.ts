@@ -38,7 +38,6 @@ export function startCountdown(
   
   store.dispatch(updateExtensionState("delay"));
 
-  // store.dispatch(updateExtensionState(isRecording ? "ScreenRecordingDelay" : "ScreenRecordingDelay"));
   store.dispatch(updateExtensionDimension(selectionDimensions));
   broadcastCountDown(currentCountdownValue, tabId, selectionDimensions, isPaused);
   clearInterval(countdownInterval);

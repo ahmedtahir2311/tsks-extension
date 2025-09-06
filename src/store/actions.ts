@@ -36,6 +36,7 @@ export const ASSIGN_PROJECT = "ASSIGN_PROJECT";
 export const ASSIGN_TAG = "ASSIGN_TAG";
 export const ASSIGN_TITLE = "ASSIGN_TITLE";
 export const ASSIGN_IS_PUBLIC = "ASSIGN_IS_PUBLIC";
+export const TOGGLE_FLOATING_TOOLBAR = "TOGGLE_FLOATING_TOOLBAR";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -84,10 +85,19 @@ export const toggleMic = (isMuted) => ({
   type: TOGGLE_MIC,
   payload: isMuted,
 });
+
 export const toggleCam = (showCam) => {
   return {
     type: TOGGLE_CAM,
     payload: showCam,
+  };
+};
+
+export const toggleFloatingToolbar = (isFloatingToolbar) => {
+  console.log("toggleFloatingToolbar", isFloatingToolbar);
+  return {
+    type: TOGGLE_FLOATING_TOOLBAR,
+    payload: isFloatingToolbar,
   };
 };
 

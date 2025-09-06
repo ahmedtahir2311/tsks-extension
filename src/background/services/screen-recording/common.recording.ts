@@ -3,6 +3,7 @@ import {
   finishRecording,
   startTabRecording,
   toggleCam,
+  toggleFloatingToolbar,
   toggleMic,
   togglePause,
 } from "../../../store/actions";
@@ -189,6 +190,11 @@ export const toggleAudioMic = async () => {
 
 export const toggleVideoCam = async () => {
   store.dispatch(toggleCam(!store.getState().recording.showCam));
+};
+
+export const toggleFloatingToolbarState = async (value?: boolean) => {
+  console.log("got value inside the service to be:", value)
+  store.dispatch(toggleFloatingToolbar(value));
 };
 
 async function checkMicrophonePermission() {

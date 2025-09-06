@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import { useDropzone } from "react-dropzone";
-import {
+import {  
   convertBase64Image,
   fileCaseHandler,
   isFileSizeAllowed,

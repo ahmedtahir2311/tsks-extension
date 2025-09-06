@@ -16,11 +16,10 @@ import localstorage from "../../utils/localstorage";
 import UserCam from "../user-cam";
 import CamOnIcon from "../../assets/icons/cam-on-icon";
 import CamOfIcon from "../../assets/icons/cam-of-icon";
-import DrawIcon from "../../assets/icons/drawIcon";
 import AnnotationCanvas from "./annotation-canvas";
 import CrossIcon from "../../assets/icons/cross-icon";
 import { Pen } from "lucide-react";
-import { pauseCountdown, toggleCountdown } from "../../common";
+import { toggleCountdown } from "../../common";
 import useCountDown from "../../hooks/use-count-down";
 
 function ScreenRecording(props) {
@@ -85,52 +84,6 @@ function ScreenRecording(props) {
 
   return (
     <>
-      {/* Full screen overlay for timer pause/resume */}
-      {isTimer && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            zIndex: 999999,
-            cursor: "pointer",
-            backgroundColor: "transparent",
-            pointerEvents: "all",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          onClick={toggleCountdown}
-        >
-          {isTimerPaused && countDown > 0 && (
-            <div
-              style={{
-                position: "fixed",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                background: "rgba(0, 0, 0, 0.8)",
-                color: "white",
-                padding: "20px 30px",
-                borderRadius: "50%",
-                fontSize: "48px",
-                fontWeight: "bold",
-                zIndex: 1000001,
-                pointerEvents: "none",
-                width: "120px",
-                height: "120px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {countDown}
-            </div>
-          )}
-        </div>
-      )}
       {isAnnotating && !isTimer && (
         <AnnotationCanvas onClose={() => setIsAnnotating(false)} />
       )}
@@ -141,7 +94,7 @@ function ScreenRecording(props) {
             opacity: showCam && shouldShowToolbar ? 1 : 0,
             pointerEvents: showCam && shouldShowToolbar ? "all" : "none",
             cursor: "pointer",
-            zIndex: isTimer ? 1000000 : "auto", // Ensure camera is above overlay when timer is active
+            // zIndex:  "auto", // Ensure camera is above overlay when timer is active
           }}
         >
           <div className={"cross-icon cross-icon-cam"} onClick={toggleVideoOff}>
@@ -159,7 +112,7 @@ function ScreenRecording(props) {
           style={{
             opacity: !shouldShowToolbar ? 0 : 1,
             pointerEvents: !shouldShowToolbar ? "none" : "all",
-            zIndex: isTimer ? 1000000 : "auto", // Ensure toolbar is above overlay when timer is active
+            // zIndex: "auto", // Ensure toolbar is above overlay when timer is active
           }}
         >
           {/* drag handle */}
