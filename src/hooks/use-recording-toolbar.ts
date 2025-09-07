@@ -27,7 +27,6 @@ const useRecordingToolbar = () => {
 
       // change actions
       if (request?.action === "toolbarChange") {
-        console.log("request", request);
         setIsMuted(request?.isMuted);
         setShowCam(request?.showCam);
         setIsPaused(request?.isPaused);

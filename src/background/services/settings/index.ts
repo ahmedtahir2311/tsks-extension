@@ -39,10 +39,6 @@ export const getExtensionData = async () => {
         responseData?.extension?.userId?.checksDefaultStorage || "Default"
       );
       console.log("responseData?.extension?.isFloatingToolbar in settings", responseData?.extension?.floatingIconVisible)
-      // reduxStore.dispatch({
-      //   type: toggleFloatingToolbar,
-      //   payload: responseData?.extension?.floatingIconVisible,
-      // });
       store.dispatch(
         assignIsPublic(responseData?.extension?.linkType === "Public"),
       );

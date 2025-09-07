@@ -193,7 +193,6 @@ export const toggleVideoCam = async () => {
 };
 
 export const toggleFloatingToolbarState = async (value?: boolean) => {
-  console.log("got value inside the service to be:", value)
   store.dispatch(toggleFloatingToolbar(value));
 };
 

@@ -97,14 +97,12 @@ const App = () => {
   const fetchData = async (addition = false) => {
     try {
       const settings: any = await localStorage.get("settings");
-      console.log("fetching data in app wowwwwwwwwww------")
       if (addition || !settings) {
         const {
           data: { extension },
         } = await getExtensionData();
         await localStorage.set("settings", extension);
         await localStorage.set("defaultStorage", settings?.userId?.checksDefaultStorage || "Default");
-console.log("called api  in app", extension)
         setExtensionData(extension);
       } else {
         setExtensionData(settings);

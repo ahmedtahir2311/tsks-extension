@@ -25,7 +25,6 @@ const Comments = ({
 }) => {
   const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
-  console.log("files",files)
   const [comments, setComments] = useState([]);
   const [userDetails, setUserDetails] = useState<userProps>({
     _id: "",
@@ -36,10 +35,6 @@ const Comments = ({
   const onFileChangeHandler = async (e) => {
     try {
       setFiles((pre) => [...pre, ...e.acceptedFiles]);
-      // reduxStore.dispatch({
-      //   type: "addCommentFile",
-      //   payload: [...files, ...e.acceptedFiles],
-      // });
     } catch (error) {
       console.error(error);
     }

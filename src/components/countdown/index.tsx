@@ -9,9 +9,13 @@ const CountDown = () => {
     isTimerPaused,
     toggleTimer = () => {},
   } = useCountDown();
-  console.log("selectedArea", selectedArea);
-  // console.log("selectedArea xxxx", selectedArea?.x)
-  const bg = `conic-gradient(tomato ${countDown * 120}deg, #555 0)`;
+  let gradCount = null;
+  if (!countDown && !!countDown) {
+    gradCount = countDown;
+  }
+  const bg = `conic-gradient(tomato ${
+    countDown * (gradCount === 3 ? 120 : 72)
+  }deg, #555 0)`;
 
   if (countDown === -1) {
     return <></>;
@@ -49,9 +53,7 @@ const CountDown = () => {
           justifyContent: "center",
         }}
         onClick={toggleTimer}
-      >
-
-      </div>
+      ></div>
     );
   };
 
@@ -75,13 +77,23 @@ const CountDown = () => {
           <div
             style={{
               position: "absolute",
-              top: `calc(${(selectedArea as any)?.y}px + ${(selectedArea as any)?.height/2}px - 50px)`, // Adjust position to compensate for border
-              left: `calc(${(selectedArea as any)?.x}px + ${(selectedArea as any)?.width}px + 20px)`,
+              top: `calc(${(selectedArea as any)?.y}px + ${
+                (selectedArea as any)?.height / 2
+              }px - 50px)`, // Adjust position to compensate for border
+              left: `calc(${(selectedArea as any)?.x}px + ${
+                (selectedArea as any)?.width
+              }px + 20px)`,
               zIndex: 2,
             }}
           >
-            <div className={"timer-container"} style={{ width: 100, height: 100 }}>
-              <div className={"timer-pulser"} style={{ width: 100, height: 100 }}>
+            <div
+              className={"timer-container"}
+              style={{ width: 100, height: 100 }}
+            >
+              <div
+                className={"timer-pulser"}
+                style={{ width: 100, height: 100 }}
+              >
                 <div className={"pulse"}></div>
               </div>
               <div

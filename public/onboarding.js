@@ -21,7 +21,6 @@ async function moveToNextStep({
   if (arrowLeft) arrowLeft.style.display = "none";
   if (arrowRight) arrowRight.style.display = "block";
 
-  console.log("Permissions granted successfully");
 }
 
 // Auto-trigger browser's native permission request for both camera and microphone
