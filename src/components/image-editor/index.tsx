@@ -767,12 +767,12 @@ const ImageEditor = ({ base64Image }) => {
         tooltipText: "Text",
         onClick: enableTextDrawMode,
       },
-      {
-        name: "Blur",
-        icon: BlurIcon,
-        tooltipText: "Blur",
-        onClick: enableBlurMode,
-      },
+      // {
+      //   name: "Blur",
+      //   icon: BlurIcon,
+      //   tooltipText: "Blur",
+      //   onClick: enableBlurMode,
+      // },
       {
         name: "Select",
         icon: SelectIcon,
@@ -818,10 +818,12 @@ const ImageEditor = ({ base64Image }) => {
     <div
       style={{
         position: "relative",
-        padding: "0 28px",
-        overflowY: "auto",
+        overflowY: "hidden",
         maxHeight: "90vh",
         height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        padding: "40px 28px"
       }}
     >
       <div
@@ -833,7 +835,7 @@ const ImageEditor = ({ base64Image }) => {
           width: "fit-content",
           margin: "0px auto",
           position: "sticky",
-          top: "40px",
+          top: "0px",
           zIndex: 1,
           boxShadow: "0px 4px 4px 0px #00000040",
         }}
@@ -956,11 +958,11 @@ const ImageEditor = ({ base64Image }) => {
       </div>
       <canvas
         ref={canvasRef}
-        height={600}
+        height={800}
         style={{
           width: "100%",
           height: "auto",
-          marginTop: "50px",
+          marginTop: "0px",
         }}
       />
     </div>

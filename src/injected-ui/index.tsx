@@ -30,15 +30,14 @@ import Tooltip from "../components/tooltip";
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
-  const {
-    isFloatingToolbar,
-    handleToggleFloatingToolbar,
-  } = useRecordingToolbar();
+  const { isFloatingToolbar, handleToggleFloatingToolbar } =
+    useRecordingToolbar();
   console.log("isFloatingToolbar", isFloatingToolbar);
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
   const [expanded, setExpanded] = useState(false);
   const [settings, setSettings] = useState(null);
   const [state, setState] = useState("not-available");
+  const [isShow, setIsShow] = useState(false);
 
   // useEffect(() => {
   //   (async () => {
@@ -51,6 +50,28 @@ export default function App() {
   //     handleToggleFloatingToolbar();
   //   })();
   // }, [isFloatingToolbar]);
+
+  useEffect(() => {
+    // 1. get initial value
+    chrome.storage.local.get("settings", (data) => {
+      if (data.settings) {
+        setIsShow(data.settings.floatingIconVisible);
+      }
+    });
+
+    // 2. subscribe for later changes
+    const handleChange = (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      area: string
+    ) => {
+      if (area === "local" && changes.settings?.newValue) {
+        setIsShow(changes.settings.newValue.floatingIconVisible);
+      }
+    };
+
+    chrome.storage.onChanged.addListener(handleChange);
+    return () => chrome.storage.onChanged.removeListener(handleChange);
+  }, []);
 
   const updateExtensionData = async (body) => {
     try {
@@ -99,7 +120,7 @@ export default function App() {
     <>
       <InjectedStyles />
       <div className={"crosscheck-ui rr-block"}>
-        {isFloatingToolbar && (
+        {isShow && (
           <div
             className={`always-visible-ui ${
               expanded ? "always-visible-ui-expanded" : ""
@@ -139,11 +160,16 @@ export default function App() {
                   <X
                     onClick={async () => {
                       // setIsHidden(true);
-                      handleToggleFloatingToolbar(false);
-                      await updateExtensionData({
+                      // handleToggleFloatingToolbar(false);
+                      // await updateExtensionData({
+                      //   ...settings,
+                      //   floatingIconVisible: false,
+                      // });
+                      localstorage.set("settings", {
                         ...settings,
                         floatingIconVisible: false,
                       });
+                      setIsShow(false);
                     }}
                     size={32}
                   />

@@ -17,6 +17,7 @@ const CapturedUI = () => {
     handleSubmit,
     isSubmitting,
   } = useCaptured();
+  console.log("captured", captured);
 
   const onDeleteCheck = async () => {
     await discardCapture();

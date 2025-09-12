@@ -6,6 +6,7 @@ import InstantReplay from "./replay.captured-ui";
 import CapturedScreenshot from "./screenshot.captured-ui";
 import useCaptured from "../../hooks/use-captured";
 import { ReactComponent as Spinner } from "../../assets/videos/rolling.svg";
+import { useRef } from "react";
 
 function CapturedModal(props) {
   const {
@@ -31,6 +32,8 @@ function CapturedModal(props) {
     }
   };
 
+  const playingVideoRef = useRef(null);
+
   return (
     <div className={"crosscheck-modal"} style={{ position: "relative" }}>
       <Modal
@@ -43,6 +46,7 @@ function CapturedModal(props) {
         handleCopy={handleCopy}
         allowComments
         deviceInfo={captured?.deviceInfo}
+        playingVideoRef={playingVideoRef}
       >
         {!captured?.source ? (
           <div
@@ -61,11 +65,11 @@ function CapturedModal(props) {
             />
           </div>
         ) : captureType === "Recording" ? (
-          <CapturedVideo videoUrl={captured?.source} />
+          <CapturedVideo videoUrl={captured?.source} playingVideoRef={playingVideoRef} />
         ) : captureType === "Screenshot" ? (
           <CapturedScreenshot source={captured?.source} />
         ) : captureType === "Instant Replay" ? (
-          <InstantReplay events={captured?.source} />
+          <InstantReplay events={captured?.source} playingVideoRef={playingVideoRef} />
         ) : null}
       </Modal>
     </div>

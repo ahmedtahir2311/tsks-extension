@@ -2,8 +2,9 @@ import NewCrossIcon from "../../assets/icons/new-cross-icon";
 import DownloadIcon from "../../assets/icons/download-icon";
 
 import { Comments, CustomButton } from "../../components";
-import { ReactComponent as Spinner } from "../../assets/videos/rolling.svg";
+import { ReactComponent as Spinner } from "../../assets/videos/circle-fade.svg";
 import { Download } from "lucide-react";
+import { useState } from "react";
 
 const Modal = ({
   isModalOpen,
@@ -17,10 +18,12 @@ const Modal = ({
   allowComments = false,
   allowDownload = true,
   deviceInfo,
+  playingVideoRef = null,
 }) => {
+  const [hideSpinner, setHideSpinner] = useState(false);
   if (!isModalOpen) return null;
+  if(hideSpinner) return null;
   return (
-    // <div className={false ? "crosscheck-modal-loading" : "crosscheck-modal"}>
     <div
       className={
         isSubmitting ? " crosscheck-modal-loading" : "crosscheck-modal"
@@ -29,7 +32,7 @@ const Modal = ({
       {isSubmitting ? (
         <>
           <Spinner />
-          <div className="minimize">_</div>
+          <div className="minimize" onClick={() => setHideSpinner(true)}>_</div>
         </>
       ) : (
         <div className={`modal-content  "modal-content2`}>
@@ -40,7 +43,11 @@ const Modal = ({
             <div className={"crosscheck-children"}>
               {" "}
               <div className={"downloadButton"} onClick={handleDownload}>
-                <Download size={20} absoluteStrokeWidth={true} strokeWidth={1} />
+                <Download
+                  size={20}
+                  absoluteStrokeWidth={true}
+                  strokeWidth={1}
+                />
               </div>
               {children}
             </div>
@@ -53,6 +60,7 @@ const Modal = ({
                 handleCopy={handleCopy}
                 handleCreate={handleCreate}
                 deviceInfo={deviceInfo}
+                playingVideoRef={playingVideoRef}
               />
             </div>
           </div>

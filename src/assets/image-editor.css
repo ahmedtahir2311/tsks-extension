@@ -15,6 +15,10 @@
 .canvas-container {
   width: 100% !important;
   max-width: 100% !important;
+  /* margin-top: 80px; */
+  overflow: auto;
+  top: 40px;
+  max-height: 80%;
 }
 
 .canvas-container canvas {

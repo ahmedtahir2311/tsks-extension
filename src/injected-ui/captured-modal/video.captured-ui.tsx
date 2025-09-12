@@ -1,3 +1,5 @@
+// Video preview inside the modal
+
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Trimmer } from "../../components";
@@ -6,7 +8,8 @@ import PlayIcon from "../../assets/icons/play-icon";
 import PauseIcon from "../../assets/icons/pause-icon";
 import { Scissors, SquarePlay } from "lucide-react";
 
-function CapturedVideo({ videoUrl }) {
+function CapturedVideo({ videoUrl, playingVideoRef   }) {
+  console.log("videoUrl in modal", videoUrl)
   const videoRef = useRef(null);
 
   const [duration, setDuration] = useState(0);
@@ -23,6 +26,11 @@ function CapturedVideo({ videoUrl }) {
     }
   }, [videoUrl]);
 
+  useEffect(() => {
+    playingVideoRef.current = videoRef.current;
+  }, [videoRef]);
+
+
   const handleMetadataLoaded = (event) => {
     const videoDuration = event.target.duration;
     if (videoDuration === Infinity) {
@@ -35,7 +43,6 @@ function CapturedVideo({ videoUrl }) {
       setDuration(videoDuration);
     }
   };
-
 
   const handleDurationChange = (event) => {
     if (event.target.duration !== Infinity) {
@@ -80,7 +87,13 @@ function CapturedVideo({ videoUrl }) {
           <source src={`${videoUrl}#t=1.5`} type="video/mp4" />
         </video>
       </div>
-      <div style={{ marginTop: "10px", padding: "0px 20px" }}>
+      <div
+        style={{
+          padding: "0px 20px",
+          position: "relative",
+          bottom: "20px",
+        }}
+      >
         <div className="durationPillContainer">
           <div className="durationPill">
             <SquarePlay size={12} />

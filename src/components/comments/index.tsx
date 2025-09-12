@@ -22,6 +22,7 @@ const Comments = ({
   handleCopy,
   handleCreate,
   deviceInfo,
+  playingVideoRef,
 }) => {
   const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
@@ -64,12 +65,16 @@ const Comments = ({
     setText(e.target.value);
   };
 
+  console.log("playingVideoRef current time", playingVideoRef.current);
+
+  const getCurrentTime = playingVideoRef.current?.currentTime;
+  console.log("getCurrentTime", getCurrentTime);
   const handleCreateComment = () => {
     reduxStore.dispatch({
       type: "addCommentText",
-      payload: [...comments, { comment: text, file: files }],
+      payload: [...comments, { comment: text, file: files, timestamp: getCurrentTime }],
     });
-    setComments([...comments, { comment: text, file: files }]);
+    setComments([...comments, { comment: text, file: files, timestamp: getCurrentTime }]);
     setText("");
     setFiles([]);
   };
@@ -140,30 +145,8 @@ const Comments = ({
             multiple
             onChangeHandler={onFileChangeHandler}
             accept={{
-              "application/pdf": [".pdf"],
-              "application/msword": [".doc"],
-              "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                [".docx"],
-              "application/vnd.ms-excel": [".xls"],
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                [".xlsx"],
-              "application/vnd.ms-powerpoint": [".ppt"],
-              "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                [".pptx"],
-              "text/plain": [".txt"],
-              "text/csv": [".csv"],
-              "text/markdown": [".md"],
-              "application/rtf": [".rtf"],
               "image/jpeg": [".jpg", ".jpeg"],
               "image/png": [".png"],
-              "image/gif": [".gif"],
-              "image/bmp": [".bmp"],
-              "video/mp4": [".mp4"],
-              "video/quicktime": [".mov"],
-              "video/x-ms-wmv": [".wmv"],
-              "video/x-matroska": [".mkv"],
-
-              "application/*": [".rar", ".zip"],
             }}
           >
             <div className={"attachment"}>

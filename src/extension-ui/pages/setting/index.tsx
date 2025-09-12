@@ -16,6 +16,7 @@ import ArrowDownStockIcon from "../../../assets/icons/arrow-down-stock-icon";
 import { X } from "lucide-react";
 import localstorage from "../../../utils/localstorage";
 import useRecordingToolbar from "../../../hooks/use-recording-toolbar";
+import ArrowUpStockIcon from "../../../assets/icons/arrow-up-stock-icon";
 
 export interface SettingProps {
   token: string;
@@ -63,6 +64,10 @@ const Setting = ({
       return;
     }
 
+    setExtensionData((prevData: any) => ({
+      ...prevData,
+      floatingIconVisible: value,
+    }));
     await updateExtensionData({ ...extensionData, floatingIconVisible: value });
   };
   const handleSelect = (value: number) => {
@@ -162,14 +167,23 @@ const Setting = ({
               <span className={style.rowSpan}>Show Floating Icon</span>
               <div className={style.linkSec}>
                 {floatingIconVisibleOptions.map((option) => {
+                  console.log("value in setting", option.value);
+                  console.log(
+                    "isFloatingToolbar in setting",
+                    extensionData.floatingIconVisible
+                  );
+                  console.log(
+                    "option.value === isFloatingToolbar",
+                    option.value === extensionData.floatingIconVisible
+                  );
                   return (
                     <span
                       key={option.label}
                       className={`${style.link} ${
-                        option.value === isFloatingToolbar ? style.active : ""
+                        option.value === extensionData.floatingIconVisible ? style.active : ""
                       }`}
                       onClick={() => {
-                        handleToggleFloatingToolbar(!!option.value);
+                        // handleToggleFloatingToolbar(!!option.value);
                         handleFloatingIconVisible(!!option.value);
                       }}
                     >
@@ -178,6 +192,25 @@ const Setting = ({
                   );
                 })}
               </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Instant Replay</span>
+              <div>
+                {" "}
+                <Switch
+                  name="instantReplay"
+                  handleSwitchChange={handleSwitchChange}
+                  checked={extensionData?.instantReplay || false}
+                />
+              </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Instant Replay duration</span>
+              <Dropdown
+                label={`${extensionData?.replayDuration} minutes`}
+                options={options}
+                onSelect={handleSelect}
+              />
             </div>
             <div className={style.toggleRow}>
               <span className={style.rowSpan}>Open checks in new tab</span>
@@ -212,25 +245,6 @@ const Setting = ({
                 />
               </div>
             </div>
-            <div className={style.toggleRow}>
-              <span className={style.rowSpan}>Instant Replay</span>
-              <div>
-                {" "}
-                <Switch
-                  name="instantReplay"
-                  handleSwitchChange={handleSwitchChange}
-                  checked={extensionData?.instantReplay || false}
-                />
-              </div>
-            </div>
-            <div className={style.toggleRow}>
-              <span className={style.rowSpan}>Instant Replay duration</span>
-              <Dropdown
-                label={`${extensionData?.replayDuration} minutes`}
-                options={options}
-                onSelect={handleSelect}
-              />
-            </div>
           </div>
         </div>
 
@@ -260,11 +274,7 @@ const Setting = ({
           }}
           onClick={() => setExpandInstantReplay(!expandInstantReplay)}
         >
-          {expandInstantReplay ? (
-            <ArrowDownStockIcon />
-          ) : (
-            <ArrowDownStockIcon rotate={180} />
-          )}
+          {!expandInstantReplay ? <ArrowDownStockIcon /> : <ArrowUpStockIcon />}
           <span>Enabled Instant Replay Websites</span>
         </div>
 

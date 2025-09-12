@@ -1,55 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 
-import PauseIcon from "../../../assets/icons/pause-icon";
 import PlayIcon from "../../../assets/icons/play-icon";
 
 import style from "./captured.module.scss";
 
-const CapturedVideo = ({ videoURL }) => {
-  const videoRef = useRef(null);
+interface CapturedVideoProps {
+  videoURL: string;
+}
+
+const CapturedVideo = ({ videoURL }: CapturedVideoProps) => {
+  console.log("videoURL:", videoURL);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const [duration, setDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [initialDuration, setInitialDuration] = useState(0);
 
-  useEffect(() => {
-    const playPromise = videoRef.current?.play();
-
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        /* Ignore potential error */
-
-        videoRef;
-      });
-    }
-  }, [videoURL]);
-
-  const handleMetadataLoaded = (event) => {
-    const videoDuration = event.target.duration;
+  const handleMetadataLoaded = (
+    event: React.SyntheticEvent<HTMLVideoElement>
+  ) => {
+    const video = event.target as HTMLVideoElement;
+    const videoDuration = video.duration;
     if (videoDuration === Infinity) {
       // Attempt to force the browser to seek to trigger a correct duration update
       setTimeout(() => {
-        event.target.currentTime = Number.MAX_SAFE_INTEGER;
+        video.currentTime = Number.MAX_SAFE_INTEGER;
       }, 100);
     } else {
+      setInitialDuration(videoDuration);
       setDuration(videoDuration);
     }
   };
 
-  const handleDurationChange = (event) => {
-    if (event.target.duration !== Infinity) {
-      setDuration(event.target.duration);
-    }
-  };
-
-  const togglePlayPause = () => {
-    const videoEl = videoRef.current;
-
-    if (isPlaying) {
-      videoEl.pause();
-      setIsPlaying(false);
-    } else {
-      videoEl.play();
-      setIsPlaying(true);
+  const handleDurationChange = (
+    event: React.SyntheticEvent<HTMLVideoElement>
+  ) => {
+    const video = event.target as HTMLVideoElement;
+    if (video.duration !== Infinity) {
+      setInitialDuration(video.duration);
+      setDuration(video.duration);
     }
   };
 
@@ -58,23 +46,54 @@ const CapturedVideo = ({ videoURL }) => {
       <p className={style.text}>Video Recorded</p>
 
       <div className={style.videoContainer}>
-        <video
-          ref={videoRef}
-          onLoadedMetadata={handleMetadataLoaded}
-          onDurationChange={handleDurationChange}
-          onClick={togglePlayPause}
-          onEnded={() => {
-            setIsPlaying(false);
+        <div
+          className={style.previewContainer}
+          style={{
+            position: "relative",
+            cursor: "pointer",
+            borderRadius: "10px",
+            width: "350px",
+            height: "200px",
+            overflow: "hidden",
+            background: "#f1f0f0",
           }}
-          src={videoURL}
         >
-          <source src={videoURL} type="video/mp4" />
-        </video>
+          <video
+            ref={videoRef}
+            src={videoURL}
+            onLoadedMetadata={handleMetadataLoaded}
+            onDurationChange={handleDurationChange}
+            preload="metadata"
+            muted
+          >
+            <source src={videoURL} type="video/mp4" />
+          </video>
+
+          {/* <div
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              backgroundColor: "rgba(42, 44, 51, 0.8)",
+              borderRadius: "50%",
+              width: "60px",
+              height: "60px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              pointerEvents: "none",
+            }}
+          >
+            <PlayIcon />
+          </div> */}
+        </div>
+
         <p className={style.duration}>
           <div className={style.play}>
-            {isPlaying ? <PauseIcon /> : <PlayIcon />}
+            <PlayIcon />
           </div>
-          {duration.toFixed(2)}{" "}
+          {duration ? duration.toFixed(2) : "0.00"}s
         </p>
       </div>
     </div>

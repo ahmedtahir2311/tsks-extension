@@ -1,4 +1,4 @@
-const CamOnIcon: any = ({ color = "red" }) => (
+const CamOnIcon: any = ({ color = "white" }) => (
   <svg
     width="24"
     height="24"

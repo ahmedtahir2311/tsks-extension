@@ -38,11 +38,11 @@ export const getExtensionData = async () => {
         "defaultStorage",
         responseData?.extension?.userId?.checksDefaultStorage || "Default"
       );
-      console.log("responseData?.extension?.isFloatingToolbar in settings", responseData?.extension?.floatingIconVisible)
-      store.dispatch(
-        assignIsPublic(responseData?.extension?.linkType === "Public"),
-      );
-      store.dispatch(toggleFloatingToolbar(responseData?.extension?.floatingIconVisible));
+      // console.log("responseData?.extension?.isFloatingToolbar in settings", responseData?.extension?.floatingIconVisible)
+      // store.dispatch(
+      //   assignIsPublic(responseData?.extension?.linkType === "Public"),
+      // );
+      // store.dispatch(toggleFloatingToolbar(responseData?.extension?.floatingIconVisible));
       return responseData?.extension;
     } else {
       const errorMessage: any =

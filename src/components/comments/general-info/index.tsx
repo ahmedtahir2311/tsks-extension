@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import useDeviceInfo from "../../../hooks/use-deviceInfo";
 import Popover from "../../popover";
 import useCaptured from "../../../hooks/use-captured";
 import { reduxStore } from "../../../utils/redux-store.util";
 import DefaultUser from "../../../assets/icons/default-user";
+import Tooltip from "../../tooltip";
+import chromeLocalstorage from "../../../utils/localstorage";
 
 const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const {
@@ -21,6 +23,9 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const [checkTags, setCheckTags] = useState([]);
   const [title, setTitle] = useState(null);
   const [searchTag, setSearchTag] = useState("");
+  const [isUrlOverflowing, setIsUrlOverflowing] = useState(false);
+  const [settings, setSettings] = useState(null);
+  const urlRef = useRef(null);
   const getDomainName = (url) => {
     try {
       const { hostname } = new URL(url);
@@ -40,9 +45,33 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
       const res = await handleGetCheckTags();
       setCheckTags(res?.data?.data);
     };
+    const getSettings = async () => { 
+      console.log("getting settings in general-info");
+      const settings: any = (await chromeLocalstorage.get("settings")) || {};
+      console.log("settings in general-info", settings);
+      setSettings(settings);
+      setIsPublic(settings?.linkType === "Public");
+    };
+    getSettings();
     getProjects();
     getCheckTags();
   }, []);
+
+  useEffect(() => {
+    const checkOverflow = () => {
+      if (urlRef.current) {
+        const isOverflowing = urlRef.current.scrollWidth > urlRef.current.clientWidth;
+        setIsUrlOverflowing(isOverflowing);
+      }
+    };
+
+    checkOverflow();
+    window.addEventListener('resize', checkOverflow);
+
+    return () => {
+      window.removeEventListener('resize', checkOverflow);
+    };
+  }, [deviceInfo?.url]);
 
   const addProject = async () => {
     const res = await handleAddProject({ name: searchProject });
@@ -86,6 +115,11 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const handleIsPublic = (isPublic) => {
     setIsPublic(isPublic);
     reduxStore.dispatch({ type: "assignIsPublic", payload: isPublic });
+    chromeLocalstorage.set("settings", {
+      ...settings,
+      linkType: isPublic ? "Public" : "Private",
+    });
+    // linkType
   };
 
   return (
@@ -97,22 +131,53 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           className="titleInput"
           onChange={handleTitleChange}
         />
-        <div
-          style={{
-            background: "#F3F3F3",
-            padding: "3px",
-            color: "#8B909A",
-            borderRadius: "3px",
-            width: "max-content",
-            fontWeight: "300",
+        {isUrlOverflowing ? (
+          <Tooltip text={deviceInfo?.url} style={{
             maxWidth: "100%",
-            overflowWrap: "anywhere",
-          }}
-        >
-          {deviceInfo?.url}
-        </div>
+            padding: "8px",
+            marginTop: "4px",
+            whiteSpace: 'normal',
+            overflowWrap: 'break-word',
+            top: '100%',
+            height: "min-content"
+          }}>
+            <div
+              ref={urlRef}
+              style={{
+                background: "#F3F3F3",
+                padding: "3px",
+                color: "#8B909A",
+                borderRadius: "3px",
+                fontWeight: "300",
+                maxWidth: "100%",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {deviceInfo?.url}
+            </div>
+          </Tooltip>
+        ) : (
+          <div
+            ref={urlRef}
+            style={{
+              background: "#F3F3F3",
+              padding: "3px",
+              color: "#8B909A",
+              borderRadius: "3px",
+              fontWeight: "300",
+              maxWidth: "100%",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {deviceInfo?.url}
+          </div>
+        )}
         <div style={{ display: "flex" }}>
-          <div style={{ marginRight: "20px" }}>Public/Private</div>
+          <div style={{ marginRight: "20px" }}>Public</div>
           <div>
             <label className="PublicSwitch">
               <input
@@ -362,7 +427,6 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                     <div className="file" key={eachFile?.id}>
                       {eachFile?.fileName}
                     </div>
-                   
                   ))}
                 </div>
               </div>

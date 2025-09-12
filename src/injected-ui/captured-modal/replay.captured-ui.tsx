@@ -1,3 +1,5 @@
+// Instant replay video in modal
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import rrwebPlayer from "rrweb-player";
 
@@ -8,7 +10,7 @@ import PauseIcon from "../../assets/icons/pause-icon";
 import Trimmer from "../../components/trimmer";
 import { reduxStore } from "../../utils/redux-store.util";
 
-function VideoUI({ events }) {
+function VideoUI({ events, playingVideoRef }) {
   const playerRef = useRef(null);
   const rrwebPlayerInstance = useRef(null); // Holds the rrweb player instance
 
@@ -61,6 +63,10 @@ function VideoUI({ events }) {
     };
   }, [events]);
 
+  useEffect(() => {
+    playingVideoRef.current = rrwebPlayerInstance.current;
+  }, [rrwebPlayerInstance]);
+
   const onTrimming = (newDuration) => {
     setDuration(newDuration);
   };
@@ -75,7 +81,7 @@ function VideoUI({ events }) {
       <div className={"videoContainer instantVideoContainer"}>
         <div ref={playerRef} className={"rrwebPlayer"} />
       </div>
-      <div style={{ marginTop: "10px" }}>
+      <div style={{ position: "relative", bottom: "20px", padding: "0 20px" }}>
         <p className={"duration"}>{durationTime}</p>
         <div className={"flexClass"}>
           <button
@@ -96,7 +102,7 @@ function VideoUI({ events }) {
               rrwebPlayerInstance.current?.goto(time * 1000, true);
               setIsPlaying(true);
             }}
-            type='instantReplay'
+            type="instantReplay"
           />
         </div>
       </div>

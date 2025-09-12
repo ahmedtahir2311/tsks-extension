@@ -97,6 +97,7 @@ const App = () => {
   const fetchData = async (addition = false) => {
     try {
       const settings: any = await localStorage.get("settings");
+      console.log("settings in app", settings);
       if (addition || !settings) {
         const {
           data: { extension },

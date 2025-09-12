@@ -36,13 +36,13 @@ observeStore(store, selectIsPaused, (isPaused) => {
   if (initiatorTabId) handleChange({ type: "isPaused", newState: isPaused });
 });
 
-observeStore(store, selectIsFloatingToolbar, (isFloatingToolbar) => {
-  console.log("selectIsFloatingToolbar In BG observer", selectIsFloatingToolbar)
-  const initiatorTabId = store?.getState()?.initiatorTabId;
-  console.log("initiatorTabId in ", initiatorTabId) 
-  console.log("isFloatingToolbar in BE bro", isFloatingToolbar);
-  if (initiatorTabId) handleChange({ type: "isFloatingToolbar", newState: isFloatingToolbar });
-});
+// observeStore(store, selectIsFloatingToolbar, (isFloatingToolbar) => {
+//   console.log("selectIsFloatingToolbar In BG observer", selectIsFloatingToolbar)
+//   const initiatorTabId = store?.getState()?.initiatorTabId;
+//   console.log("initiatorTabId in ", initiatorTabId) 
+//   console.log("isFloatingToolbar in BE bro", isFloatingToolbar);
+//   if (initiatorTabId) handleChange({ type: "isFloatingToolbar", newState: isFloatingToolbar });
+// });
 
 const handleChange = ({ type, tabId = null, newState }) => {
   console.log("handleChange In BG", type, tabId, newState)

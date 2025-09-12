@@ -1,3 +1,5 @@
+// remove if isnt used
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import rrwebPlayer from "rrweb-player";
 
@@ -12,6 +14,7 @@ import { getGeneralInfo } from "../../utils/device-info";
 import { toast } from "react-toastify";
 
 function VideoUI(props) {
+  return null;
   const playerRef = useRef(null);
   const rrwebPlayerInstance = useRef(null); // Holds the rrweb player instance
 
