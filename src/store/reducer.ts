@@ -158,8 +158,6 @@ function appReducer(state = initialState, action) {
       };
 
     case TOGGLE_FLOATING_TOOLBAR:
-      console.log("toggleFloatingToolbar", action);
-      console.log("got value in reducer to be:", action.payload.data)
       return {
         ...state,
         recording: {

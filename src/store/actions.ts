@@ -94,7 +94,6 @@ export const toggleCam = (showCam) => {
 };
 
 export const toggleFloatingToolbar = (isFloatingToolbar) => {
-  console.log("toggleFloatingToolbar", isFloatingToolbar);
   return {
     type: TOGGLE_FLOATING_TOOLBAR,
     payload: isFloatingToolbar,

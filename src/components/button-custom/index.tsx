@@ -62,7 +62,7 @@ const Button = ({
         {text && (
           <>
             {isLoading ? (
-              <DotLoader />
+              <DotLoader dotsColor="#fff" />
             ) : (
               <span
                 className={`crosscheck-btn-title ${styles["crosscheck-btn-title"]}  ${className}`}
