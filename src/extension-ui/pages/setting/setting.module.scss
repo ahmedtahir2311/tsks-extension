@@ -29,6 +29,19 @@
       line-height: normal;
     }
   }
+  .settings {
+    padding-bottom: 7px;
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+    width: 100%;
+
+    span {
+      color: #2d2d32;
+      font-size: 15px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+  }
 }
 
 .toggleSection {
@@ -84,6 +97,10 @@
   gap: 10px;
   font-size: 13px;
   font-weight: 600;
+
+  input::placeholder {
+    color: #8b909a;
+  }
 }
 
 .textFieldClass {
@@ -104,7 +121,7 @@
     &:placeholder {
       font-size: 13px;
       font-weight: 300;
-      color: #8B909A;
+      color: #8b909a;
     }
   }
 
@@ -187,4 +204,10 @@
   inset: 0;
   background-color: transparent;
   z-index: 2;
+}
+
+.logo {
+  width: 183px;
+  height: 57px;
+  padding-bottom: 5px;
 }

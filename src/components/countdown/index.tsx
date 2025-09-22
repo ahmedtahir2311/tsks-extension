@@ -57,9 +57,83 @@ const CountDown = () => {
     );
   };
 
+  const OverlayBox = ({ area }) => {
+    if (!area) return null;
+
+    const { x, y, width, height } = area;
+
+    return (
+      <div 
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        zIndex: 0,
+        cursor: "pointer",
+        pointerEvents: "all",
+
+      }}
+      onClick={toggleTimer}
+      >
+        {/* Top */}
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: y,
+            backgroundColor: "rgba(0,0,0,0.4)",
+          }}
+          // onClick={toggleTimer}
+        />
+        {/* Left */}
+        <div
+          style={{
+            position: "fixed",
+            top: y,
+            left: 0,
+            width: x,
+            height,
+            backgroundColor: "rgba(0,0,0,0.4)",
+          }}
+          // onClick={toggleTimer}
+        />
+        {/* Right */}
+        <div
+          style={{
+            position: "fixed",
+            top: y,
+            left: x + width,
+            width: `calc(100vw - ${x + width}px)`,
+            height,
+            backgroundColor: "rgba(0,0,0,0.4)",
+          }}
+          // onClick={toggleTimer}
+        />
+        {/* Bottom */}
+        <div
+          style={{
+            position: "fixed",
+            top: y + height,
+            left: 0,
+            width: "100vw",
+            height: `calc(100vh - ${y + height}px)`,
+            backgroundColor: "rgba(0,0,0,0.4)",
+          }}
+          // onClick={toggleTimer}
+        />
+      </div>
+    );
+  };
+
   return (selectedArea as any)?.x ? (
     <div className={"overlay"} style={{ pointerEvents: "none" }}>
-      <OverLay />
+      <OverlayBox area={selectedArea} 
+      // onClick={toggleTimer} 
+      />
       <div
         style={{
           position: "absolute",
@@ -155,7 +229,7 @@ const CountDown = () => {
               cursor: "pointer",
               opacity: 1,
             }}
-            onClick={toggleTimer}
+            // onClick={toggleTimer}
           >
             <span
               className={"seconds"}

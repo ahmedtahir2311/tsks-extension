@@ -31,18 +31,13 @@ export const getExtensionData = async () => {
       }
     );
     const responseData = await res.json();
-    console.log("responseData in settings", responseData);
     if (res.ok && responseData?.extension) {
       await localStorage.set("settings", responseData?.extension);
       await localStorage.set(
         "defaultStorage",
         responseData?.extension?.userId?.checksDefaultStorage || "Default"
       );
-      // console.log("responseData?.extension?.isFloatingToolbar in settings", responseData?.extension?.floatingIconVisible)
-      // store.dispatch(
-      //   assignIsPublic(responseData?.extension?.linkType === "Public"),
-      // );
-      // store.dispatch(toggleFloatingToolbar(responseData?.extension?.floatingIconVisible));
+
       return responseData?.extension;
     } else {
       const errorMessage: any =

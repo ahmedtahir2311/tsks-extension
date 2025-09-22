@@ -117,7 +117,6 @@ const toggleVideoCam = async () => {
   return resp;
 };
 const toggleFloatingToolbar = async (value?: boolean) => {
-  console.log("got value inside the common to be:", value)
   const resp = await query.post("toggleFloatingToolbarState", value );
   return resp;
 };

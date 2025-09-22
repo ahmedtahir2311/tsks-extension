@@ -823,7 +823,8 @@ const ImageEditor = ({ base64Image }) => {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        padding: "40px 28px"
+        padding: "40px 28px",
+        boxSizing: "border-box",
       }}
     >
       <div

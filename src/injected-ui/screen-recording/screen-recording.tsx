@@ -162,7 +162,7 @@ function ScreenRecording(props) {
               </Tooltip>
             ) : (
               <Tooltip text="Unmute">
-                <MicOffIcon />{" "}
+                <MicOffIcon color="white"/>{" "}
               </Tooltip>
             )}
           </div>

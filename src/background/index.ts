@@ -9,7 +9,6 @@ const selectIsMuted = (state) => state.recording.isMuted;
 const selectIsCamOn = (state) => state.recording.showCam;
 const selectIsPaused = (state) => state.recording.isPaused;
 const selectIsFloatingToolbar = (state) => state.recording.isFloatingToolbar;
-console.log("selectIsFloatingToolbar In BG", selectIsFloatingToolbar)
 
 // Observe store and broadcast updates to the popup and content script
 observeStore(store, selectExtensionState, (extensionState) => {
@@ -36,16 +35,8 @@ observeStore(store, selectIsPaused, (isPaused) => {
   if (initiatorTabId) handleChange({ type: "isPaused", newState: isPaused });
 });
 
-// observeStore(store, selectIsFloatingToolbar, (isFloatingToolbar) => {
-//   console.log("selectIsFloatingToolbar In BG observer", selectIsFloatingToolbar)
-//   const initiatorTabId = store?.getState()?.initiatorTabId;
-//   console.log("initiatorTabId in ", initiatorTabId) 
-//   console.log("isFloatingToolbar in BE bro", isFloatingToolbar);
-//   if (initiatorTabId) handleChange({ type: "isFloatingToolbar", newState: isFloatingToolbar });
-// });
 
 const handleChange = ({ type, tabId = null, newState }) => {
-  console.log("handleChange In BG", type, tabId, newState)
   const isPaused = store.getState().recording.isPaused;
   const showCam = store.getState().recording.showCam;
   const isMuted = store.getState().recording.isMuted;
@@ -57,7 +48,6 @@ const handleChange = ({ type, tabId = null, newState }) => {
     isMuted,
     isFloatingToolbar,
   }
-  console.log("oldStates In BG", oldStates)
   switch (type) {
     case "extensionState":
       broadcast(type, newState, tabId);
@@ -72,7 +62,6 @@ const handleChange = ({ type, tabId = null, newState }) => {
       broadcast("toolbarChange", { ...oldStates, isPaused: newState });
       break;
     case "isFloatingToolbar":
-      console.log("goonna brodacast new value handleChange", newState)
       broadcast("toolbarChange", { ...oldStates, isFloatingToolbar: newState });
       break;
     // Add other cases here if needed

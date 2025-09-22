@@ -11,6 +11,7 @@ interface DropdownProps {
   options: OptionProps[];
   noOptionsHeader?: boolean;
   optionsHeader?: string;
+  displayTowardsTop?: boolean;
 }
 
 interface OptionProps {
@@ -25,6 +26,7 @@ const Dropdown = ({
   noOptionsHeader = true,
   optionsHeader = 'Select',
   label = 'Select',
+  displayTowardsTop = false,
 }: DropdownProps) => {
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [selectedDelay, setSelectedDelay] = useState<number>(
@@ -45,7 +47,7 @@ const Dropdown = ({
       <ArrowDownStockIcon />
 
       {openMenu && (
-        <div className={style.menu}>
+        <div className={`${style.menu} ${displayTowardsTop && style.menuTowardsTop}`}>
           {!noOptionsHeader && (
             <span className={style.menuTitle}>{optionsHeader}</span>
           )}

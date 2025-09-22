@@ -62,6 +62,11 @@
   }
 }
 
+.menuTowardsTop {
+  bottom: 20px !important;
+  top: unset !important;
+}
+
 .menuIsOpen {
   svg {
     rotate: 180deg;

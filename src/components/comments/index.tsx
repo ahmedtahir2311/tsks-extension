@@ -65,16 +65,19 @@ const Comments = ({
     setText(e.target.value);
   };
 
-  console.log("playingVideoRef current time", playingVideoRef.current);
-
   const getCurrentTime = playingVideoRef.current?.currentTime;
-  console.log("getCurrentTime", getCurrentTime);
   const handleCreateComment = () => {
     reduxStore.dispatch({
       type: "addCommentText",
-      payload: [...comments, { comment: text, file: files, timestamp: getCurrentTime }],
+      payload: [
+        ...comments,
+        { comment: text, file: files, timestamp: getCurrentTime },
+      ],
     });
-    setComments([...comments, { comment: text, file: files, timestamp: getCurrentTime }]);
+    setComments([
+      ...comments,
+      { comment: text, file: files, timestamp: getCurrentTime },
+    ]);
     setText("");
     setFiles([]);
   };

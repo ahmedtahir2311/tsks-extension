@@ -9,7 +9,6 @@ interface CapturedVideoProps {
 }
 
 const CapturedVideo = ({ videoURL }: CapturedVideoProps) => {
-  console.log("videoURL:", videoURL);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [duration, setDuration] = useState(0);

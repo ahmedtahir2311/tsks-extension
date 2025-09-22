@@ -9,7 +9,6 @@ import PauseIcon from "../../assets/icons/pause-icon";
 import { Scissors, SquarePlay } from "lucide-react";
 
 function CapturedVideo({ videoUrl, playingVideoRef   }) {
-  console.log("videoUrl in modal", videoUrl)
   const videoRef = useRef(null);
 
   const [duration, setDuration] = useState(0);

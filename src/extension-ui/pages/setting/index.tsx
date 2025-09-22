@@ -17,6 +17,8 @@ import { X } from "lucide-react";
 import localstorage from "../../../utils/localstorage";
 import useRecordingToolbar from "../../../hooks/use-recording-toolbar";
 import ArrowUpStockIcon from "../../../assets/icons/arrow-up-stock-icon";
+import DotLoader from "../../../components/dot-loader";
+import logo from "../../../assets/icons/cross-logo.svg";
 
 export interface SettingProps {
   token: string;
@@ -38,7 +40,7 @@ const Setting = ({
   );
   const [expandInstantReplay, setExpandInstantReplay] =
     useState<boolean>(false);
-
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const { isFloatingToolbar, handleToggleFloatingToolbar } =
     useRecordingToolbar();
   const handleSwitchChange = async (switchName: string, isChecked: boolean) => {
@@ -60,6 +62,7 @@ const Setting = ({
   };
 
   const handleFloatingIconVisible = async (value: boolean) => {
+    setIsLoading(true);
     if (!extensionData) {
       return;
     }
@@ -69,6 +72,9 @@ const Setting = ({
       floatingIconVisible: value,
     }));
     await updateExtensionData({ ...extensionData, floatingIconVisible: value });
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
   };
   const handleSelect = (value: number) => {
     const updatedData = { ...extensionData, replayDuration: value };
@@ -128,14 +134,33 @@ const Setting = ({
     await handleStartInstantReplay();
   };
 
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "300px",
+          width: "100%",
+        }}
+      >
+        <DotLoader dotsColor="#e25e3e" />
+      </div>
+    );
+  }
+
   return (
     <>
       <form className={style.body}>
         <div className={style.topDiv}>
-          <span>Settings</span>
+          <img src={logo} alt="logo" className={style.logo} />
           <div className={style.img} onClick={() => navigate("/")}>
             <X />
           </div>
+        </div>
+        <div className={style.settings}>
+          <span>Settings</span>
         </div>
         <div
           style={{
@@ -167,20 +192,22 @@ const Setting = ({
               <span className={style.rowSpan}>Show Floating Icon</span>
               <div className={style.linkSec}>
                 {floatingIconVisibleOptions.map((option) => {
-                  console.log("value in setting", option.value);
-                  console.log(
-                    "isFloatingToolbar in setting",
-                    extensionData.floatingIconVisible
-                  );
-                  console.log(
-                    "option.value === isFloatingToolbar",
-                    option.value === extensionData.floatingIconVisible
-                  );
+                  // console.log("value in setting", option.value);
+                  // console.log(
+                  //   "isFloatingToolbar in setting",
+                  //   extensionData.floatingIconVisible
+                  // );
+                  // console.log(
+                  //   "option.value === isFloatingToolbar",
+                  //   option.value === extensionData.floatingIconVisible
+                  // );
                   return (
                     <span
                       key={option.label}
                       className={`${style.link} ${
-                        option.value === extensionData.floatingIconVisible ? style.active : ""
+                        option.value === extensionData.floatingIconVisible
+                          ? style.active
+                          : ""
                       }`}
                       onClick={() => {
                         // handleToggleFloatingToolbar(!!option.value);
@@ -193,25 +220,7 @@ const Setting = ({
                 })}
               </div>
             </div>
-            <div className={style.toggleRow}>
-              <span className={style.rowSpan}>Instant Replay</span>
-              <div>
-                {" "}
-                <Switch
-                  name="instantReplay"
-                  handleSwitchChange={handleSwitchChange}
-                  checked={extensionData?.instantReplay || false}
-                />
-              </div>
-            </div>
-            <div className={style.toggleRow}>
-              <span className={style.rowSpan}>Instant Replay duration</span>
-              <Dropdown
-                label={`${extensionData?.replayDuration} minutes`}
-                options={options}
-                onSelect={handleSelect}
-              />
-            </div>
+
             <div className={style.toggleRow}>
               <span className={style.rowSpan}>Open checks in new tab</span>
               <div>
@@ -242,8 +251,29 @@ const Setting = ({
                   name="recordingToolbar"
                   handleSwitchChange={handleSwitchChange}
                   checked={extensionData?.recordingToolbar || false}
+                  disabled={isLoading}
                 />
               </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Instant Replay</span>
+              <div>
+                {" "}
+                <Switch
+                  name="instantReplay"
+                  handleSwitchChange={handleSwitchChange}
+                  checked={extensionData?.instantReplay || false}
+                />
+              </div>
+            </div>
+            <div className={style.toggleRow}>
+              <span className={style.rowSpan}>Instant Replay duration</span>
+              <Dropdown
+                label={`${extensionData?.replayDuration} minutes`}
+                options={options}
+                onSelect={handleSelect}
+                displayTowardsTop={true}
+              />
             </div>
           </div>
         </div>
