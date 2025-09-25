@@ -1,13 +1,24 @@
 import * as React from "react";
 
-const ResumeIcon = (props) => (
+const ResumeIcon = ({ backgroundColor = "transparent", ...props }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width="31"
     height="30"
     fill="none"
     viewBox="0 0 31 30"
+    {...props}
   >
+    {backgroundColor && (
+      <rect
+        width="30"
+        height="30"
+        x="0.5"
+        y="0"
+        fill={backgroundColor}
+        rx="15"
+      />
+    )}
     <g filter="url(#filter0_i_26694_13656)">
       <path
         stroke="#fff"

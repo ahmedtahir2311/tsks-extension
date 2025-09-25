@@ -22,7 +22,7 @@ const Modal = ({
 }) => {
   const [hideSpinner, setHideSpinner] = useState(false);
   if (!isModalOpen) return null;
-  if(hideSpinner) return null;
+  if (hideSpinner) return null;
   return (
     <div
       className={
@@ -32,7 +32,9 @@ const Modal = ({
       {isSubmitting ? (
         <>
           <Spinner />
-          <div className="minimize" onClick={() => setHideSpinner(true)}>_</div>
+          <div className="minimize" onClick={() => setHideSpinner(true)}>
+            _
+          </div>
         </>
       ) : (
         <div className={`modal-content  "modal-content2`}>

@@ -7,6 +7,7 @@ import { reduxStore } from "../../../utils/redux-store.util";
 import DefaultUser from "../../../assets/icons/default-user";
 import Tooltip from "../../tooltip";
 import chromeLocalstorage from "../../../utils/localstorage";
+import { ImageIcon } from "lucide-react";
 
 const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const {
@@ -39,16 +40,14 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
     const getProjects = async () => {
       const res = await handleGetProjects();
 
-      setProjects(res.data?.data?.allProjects);
+      setProjects(res?.data?.data?.allProjects);
     };
     const getCheckTags = async () => {
       const res = await handleGetCheckTags();
       setCheckTags(res?.data?.data);
     };
     const getSettings = async () => { 
-      console.log("getting settings in general-info");
       const settings: any = (await chromeLocalstorage.get("settings")) || {};
-      console.log("settings in general-info", settings);
       setSettings(settings);
       setIsPublic(settings?.linkType === "Public");
     };
@@ -59,8 +58,8 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
 
   useEffect(() => {
     const checkOverflow = () => {
-      if (urlRef.current) {
-        const isOverflowing = urlRef.current.scrollWidth > urlRef.current.clientWidth;
+      if (urlRef?.current) {
+        const isOverflowing = urlRef?.current?.scrollWidth > urlRef?.current?.clientWidth;
         setIsUrlOverflowing(isOverflowing);
       }
     };
@@ -75,7 +74,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
 
   const addProject = async () => {
     const res = await handleAddProject({ name: searchProject });
-    setProjects([res.data?.newProject, ...projects]);
+    setProjects([res?.data?.newProject, ...projects]);
     setSearchProject("");
   };
 
@@ -119,7 +118,6 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
       ...settings,
       linkType: isPublic ? "Public" : "Private",
     });
-    // linkType
   };
 
   return (
@@ -171,6 +169,10 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
+              cursor: "pointer",
+            }}
+            onClick={() => {
+              navigator.clipboard.writeText(deviceInfo?.url);
             }}
           >
             {deviceInfo?.url}
@@ -208,8 +210,8 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                       placeholder="Search Project"
                       onChange={(e) => {
                         if (
-                          e.target.value.length <= searchProject.length ||
-                          searchProject.length < 16
+                          e.target.value?.length <= searchProject?.length ||
+                          searchProject?.length < 16
                         ) {
                           setSearchProject(e.target.value);
                         }
@@ -228,7 +230,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                   <div style={{ margin: "4px auto", color: "#8B909A" }}>
                     Select an option or create one
                   </div>
-                  {projects.length > 0 ? (
+                  {projects?.length > 0 ? (
                     projects?.filter((project) =>
                       project.name.includes(searchProject)
                     ).length > 0 ? (
@@ -301,8 +303,8 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                       placeholder="Search Tag"
                       onChange={(e) => {
                         if (
-                          e.target.value.length <= searchTag.length ||
-                          searchTag.length < 16
+                          e.target.value?.length <= searchTag?.length ||
+                          searchTag?.length < 16
                         ) {
                           setSearchTag(e.target.value);
                         }
@@ -329,7 +331,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                     Select an option or create one
                   </p>
                   <div className="chips">
-                    {checkTags.length > 0 ? (
+                    {checkTags?.length > 0 ? (
                       checkTags?.filter((tag) => tag.name.includes(searchTag))
                         ?.length > 0 ? (
                         checkTags
@@ -374,16 +376,16 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
             }
           >
             <div style={{ display: "flex", gap: "4px" }}>
-              {selectedTags.length > 0 ? (
+              {selectedTags?.length > 0 ? (
                 <>
                   {selectedTags.slice(0, 2).map((tag) => (
                     <div className="tag-chip" key={tag._id || tag.name}>
                       {tag?.name}
                     </div>
                   ))}
-                  {selectedTags.length > 2 && (
+                  {selectedTags?.length > 2 && (
                     <div style={{ fontSize: "8px", color: "#2A2C33" }}>
-                      + {selectedTags.length - 2} more
+                      + {selectedTags?.length - 2} more
                     </div>
                   )}
                 </>
@@ -402,7 +404,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
             overflowY: "auto",
           }}
         >
-          {comments.map((eachComment, index) => (
+          {comments?.map((eachComment, index) => (
             <div className="comment-card" key={index}>
               <div className={"userInfo_container"}>
                 {userDetails?.profilePicture ? (
@@ -423,8 +425,9 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                 </div>
                 <p className="message">{eachComment?.comment}</p>
                 <div className="files">
-                  {eachComment?.file?.map((eachFile) => (
+                  {eachComment?.file?.map((eachFile: any) => (
                     <div className="file" key={eachFile?.id}>
+                      <ImageIcon size={12} color="#2A2C33" />
                       {eachFile?.fileName}
                     </div>
                   ))}

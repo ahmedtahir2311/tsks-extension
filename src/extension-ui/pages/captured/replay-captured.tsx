@@ -1,7 +1,4 @@
-import { useEffect, useRef, useState } from "react";
 
-import PauseIcon from "../../../assets/icons/pause-icon";
-import PlayIcon from "../../../assets/icons/play-icon";
 
 import style from "./captured.module.scss";
 

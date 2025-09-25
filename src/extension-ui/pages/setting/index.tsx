@@ -304,7 +304,11 @@ const Setting = ({
           }}
           onClick={() => setExpandInstantReplay(!expandInstantReplay)}
         >
-          {!expandInstantReplay ? <ArrowDownStockIcon /> : <ArrowUpStockIcon />}
+          {!expandInstantReplay ? (
+            <ArrowDownStockIcon size={20} />
+          ) : (
+            <ArrowUpStockIcon size={20} />
+          )}
           <span>Enabled Instant Replay Websites</span>
         </div>
 

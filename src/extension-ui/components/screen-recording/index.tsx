@@ -21,32 +21,74 @@ const Index = ({ isSelecting }) => {
   const [videoPermission, setVideoPermission] = useState(false);
   const [enableAudio, setEnableAudio] = useState(false);
   const [enableVideo, setEnableVideo] = useState(false);
+  const [permissionsLoaded, setPermissionsLoaded] = useState(false);
+
+  const checkMediaPermissions = async () => {
+    try {
+      // Check if we can access microphone by trying to get user media
+      // This is more reliable than navigator.permissions for extensions
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: true, 
+        video: false 
+      });
+      
+      console.log("audio permission granted", stream);
+      // If we get here, audio permission is granted
+      setAudioPermission(true);
+      
+      // Stop the stream immediately since we were just checking permission
+      stream.getTracks().forEach(track => track.stop());
+    } catch (error) {
+      // Permission denied or not available
+      setAudioPermission(false);
+    }
+
+    try {
+      // Check camera permission
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: true, 
+        audio: false 
+      });
+      
+      // If we get here, video permission is granted
+      setVideoPermission(true);
+      
+      // Stop the stream immediately since we were just checking permission
+      stream.getTracks().forEach(track => track.stop());
+    } catch (error) {
+      // Permission denied or not available
+      setVideoPermission(false);
+    }
+
+    setPermissionsLoaded(true);
+  };
 
   useEffect(() => {
-    navigator.permissions
-      // @ts-ignore
-      .query({ name: "microphone" })
-      .then(async function (result) {
-        if (result.state === "granted") {
+    // First try the permissions API as fallback, then use getUserMedia for actual check
+    const checkPermissions = async () => {
+      // Try permissions API first (might not work in all contexts)
+      console.log("checkPermissions inside");
+      try {
+        const audioResult = await navigator.permissions.query({ name: "microphone" as PermissionName });
+        const videoResult = await navigator.permissions.query({ name: "camera" as PermissionName });
+        console.log("audioResult", audioResult);
+        console.log("videoResult", videoResult);
+        if (audioResult.state === "granted") {
           setAudioPermission(true);
-        } else {
-          setAudioPermission(false);
         }
-      })
-      .catch((err) => {
-        console.error(err);
-      });
-
-    navigator.permissions
-      .query({ name: "camera" as PermissionName })
-      .then((result) => {
-        if (result.state === "granted") {
+        if (videoResult.state === "granted") {
           setVideoPermission(true);
-        } else {
-          setVideoPermission(false);
         }
-      })
-      .catch((err) => console.error(err));
+        
+        setPermissionsLoaded(true);
+      } catch (error) {
+        // Permissions API might not be available, fallback to getUserMedia check
+        await checkMediaPermissions();
+      }
+    };
+
+    console.log("checkPermissions");
+    checkPermissions();
   }, []);
 
   const handleTabRecording = () => {
@@ -79,18 +121,27 @@ const Index = ({ isSelecting }) => {
               cursor: "pointer",
               display: isSelecting ? "none" : "block",
             }}
-            onClick={() => {
+            onClick={async () => {
               if (!audioPermission) {
-                chrome.tabs.create({
-                  url: chrome.runtime.getURL("permissions.html"),
-                });
+                // Try to request permission directly first
+                try {
+                  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                  stream.getTracks().forEach(track => track.stop());
+                  setAudioPermission(true);
+                  setEnableAudio(true);
+                } catch (error) {
+                  // If direct request fails, redirect to permissions page
+                  chrome.tabs.create({
+                    url: chrome.runtime.getURL("permissions.html"),
+                  });
+                }
               } else {
                 setEnableAudio(!enableAudio);
               }
             }}
           >
             <Tooltip text={audioPermission && enableAudio ? "Mute" : "Unmute"}>
-              {audioPermission && enableAudio ? <MicOnIcon /> : <MicOffIcon />}
+              {audioPermission && enableAudio ? <MicOnIcon isWhite={false} /> : <MicOffIcon color="black" />}
             </Tooltip>
           </div>
           <div
@@ -99,11 +150,21 @@ const Index = ({ isSelecting }) => {
               display: isSelecting ? "none" : "block",
             }}
             role="button"
-            onClick={() => {
+            onClick={async () => {
               if (!videoPermission) {
-                chrome.tabs.create({
-                  url: chrome.runtime.getURL("videoPermission.html"),
-                });
+                // Try to request permission directly first
+                try {
+                  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                  stream.getTracks().forEach(track => track.stop());
+                  setVideoPermission(true);
+                  setEnableVideo(true);
+                  store.dispatch(toggleCam(true));
+                } catch (error) {
+                  // If direct request fails, redirect to permissions page
+                  chrome.tabs.create({
+                    url: chrome.runtime.getURL("videoPermission.html"),
+                  });
+                }
               } else {
                 setEnableVideo((prev) => !prev);
                 store.dispatch(toggleCam(!enableVideo));
@@ -118,7 +179,7 @@ const Index = ({ isSelecting }) => {
               {videoPermission && enableVideo ? (
                 <CamOnIcon color={"black"} />
               ) : (
-                <CamOfIcon />
+                <CamOfIcon color="black" />
               )}
             </Tooltip>
           </div>

@@ -19,6 +19,7 @@ function CapturedModal(props) {
     handleDownload,
     onEditImage,
   } = useCaptured();
+  const playingVideoRef = useRef(null);
 
   const closeHandler = async () => {
     discardCapture();
@@ -32,7 +33,6 @@ function CapturedModal(props) {
     }
   };
 
-  const playingVideoRef = useRef(null);
 
   return (
     <div className={"crosscheck-modal"} style={{ position: "relative" }}>
@@ -61,6 +61,7 @@ function CapturedModal(props) {
             <Spinner
               style={{
                 background: "transparent",
+                height: "200px",
               }}
             />
           </div>
