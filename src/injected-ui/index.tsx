@@ -32,7 +32,6 @@ export default function App() {
   const { uiState, reset } = useInjectedUI();
   const { isFloatingToolbar, handleToggleFloatingToolbar } =
     useRecordingToolbar();
-  console.log("isFloatingToolbar", isFloatingToolbar);
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
   const [expanded, setExpanded] = useState(false);
   const [settings, setSettings] = useState(null);
@@ -55,6 +54,7 @@ export default function App() {
     // 1. get initial value
     chrome.storage.local.get("settings", (data) => {
       if (data.settings) {
+        setSettings(data.settings); // Also set the full settings object
         setIsShow(data.settings.floatingIconVisible);
       }
     });
@@ -62,9 +62,13 @@ export default function App() {
     // 2. subscribe for later changes
     const handleChange = (
       changes: { [key: string]: chrome.storage.StorageChange },
-      area: string
+      area: string,
     ) => {
+      console.log("changes", changes);
+      console.log("area", area);
+      console.log("changes.settings.newValue", changes.settings.newValue);
       if (area === "local" && changes.settings?.newValue) {
+        setSettings(changes.settings.newValue); // Update full settings object
         setIsShow(changes.settings.newValue.floatingIconVisible);
       }
     };
@@ -75,7 +79,14 @@ export default function App() {
 
   const updateExtensionData = async (body) => {
     try {
-      const res = await updateExtension({ ...body });
+      // console.log("body", body);
+      // const res = await updateExtension({ ...body });
+      // console.log("res", res);
+      // if (res?.status === 200) {
+      //   // Update localStorage to keep it in sync with server
+      //   console.log("body", body);
+        await localstorage.set("settings", body);
+      // }
     } catch (error) {
       console.error(error);
     }
@@ -159,16 +170,16 @@ export default function App() {
                 >
                   <X
                     onClick={async () => {
-                      // setIsHidden(true);
-                      // handleToggleFloatingToolbar(false);
+                      // Update server first to keep sync
                       // await updateExtensionData({
                       //   ...settings,
                       //   floatingIconVisible: false,
                       // });
-                      localstorage.set("settings", {
-                        ...settings,
-                        floatingIconVisible: false,
-                      });
+
+                      // localstorage.set("settings", {
+                      //   ...settings,
+                      //   floatingIconVisible: false,
+                      // });
                       setIsShow(false);
                     }}
                     size={32}

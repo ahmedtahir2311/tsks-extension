@@ -44,7 +44,13 @@ const Dropdown = ({
       onClick={() => setOpenMenu(!openMenu)}
     >
       <span>{label}</span>
+      <div style={{
+        width: "16px",
+        height: "16px",
+      }}>
+
       <ArrowDownStockIcon />
+      </div>
 
       {openMenu && (
         <div className={`${style.menu} ${displayTowardsTop && style.menuTowardsTop}`}>

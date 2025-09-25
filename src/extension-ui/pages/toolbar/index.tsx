@@ -14,6 +14,8 @@ import ResumeIcon from "../../../assets/icons/resume";
 import style from "./toolbar.module.scss";
 
 import useRecordingToolbar from "../../../hooks/use-recording-toolbar";
+import ToolbarPauseIcon from "../../../assets/icons/toolbar/toolbar-pause";
+import ToolBarStop from "../../../assets/icons/toolbar/toolbar-stop";
 
 const ToolbarUI = () => {
   const navigate = useNavigate();
@@ -45,17 +47,17 @@ const ToolbarUI = () => {
             onClick={handleDeleteRecording}
           >
             <Tooltip text={"Discard"}>
-              <DelIcon />
+              <DelIcon color="black"/>
             </Tooltip>
           </div>
           <div className={style["icon-wrapper"]} onClick={handleMute}>
             {!isMuted ? (
               <Tooltip text="Mute">
-                <MicOnIcon isWhite={true} />{" "}
+                <MicOnIcon isWhite={false} strokeWidth="1.5"/>{" "}
               </Tooltip>
             ) : (
               <Tooltip text="Unmute">
-                <MicOffIcon color="white"/>{" "}
+                <MicOffIcon color="black" strokeWidth="1.5"/>{" "}
               </Tooltip>
             )}
           </div>
@@ -63,7 +65,7 @@ const ToolbarUI = () => {
         <img className={style.line} src="img/line-262.svg" alt="line" />
 
         <div className={style.div} onClick={handlePause}>
-          {!isPaused ? <PausePurpleIcon /> : <ResumeIcon />}
+          {!isPaused ? <ToolbarPauseIcon /> : <ResumeIcon />}
 
           <div
             className={style["div-2"]}
@@ -72,7 +74,7 @@ const ToolbarUI = () => {
               window.close();
             }}
           >
-            <StopRedIcon />
+            <ToolBarStop />
 
             <div className={style["time-wrapper"]}>
               <div className={style.time}>Stop Recording</div>
