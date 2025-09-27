@@ -41,9 +41,10 @@ const Setting = ({
   const [expandInstantReplay, setExpandInstantReplay] =
     useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { isFloatingToolbar, handleToggleFloatingToolbar } =
-    useRecordingToolbar();
+
   const handleSwitchChange = async (switchName: string, isChecked: boolean) => {
+    setIsLoading(true);
+
     if (!extensionData) {
       return;
     }
@@ -52,13 +53,21 @@ const Setting = ({
       [switchName]: isChecked,
     }));
     await updateExtensionData({ ...extensionData, [switchName]: isChecked });
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
   };
+
   const handleLink = async (value: string) => {
+    setIsLoading(true);
     if (!extensionData) {
       return;
     }
     setLinkType(value);
     await updateExtensionData({ ...extensionData, linkType: value });
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
   };
 
   const handleFloatingIconVisible = async (value: boolean) => {
@@ -77,8 +86,12 @@ const Setting = ({
     }, 1000);
   };
   const handleSelect = (value: number) => {
+    setIsLoading(true);
     const updatedData = { ...extensionData, replayDuration: value };
     updateExtensionData(updatedData);
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
   };
 
   const updateExtensionData = async (body) => {

@@ -1,9 +1,9 @@
-const ArrowDownStockIcon = ({ rotate, size }: { rotate?: number, size?: number }) => {
+const ArrowDownStockIcon = ({ rotate, size = 16 }: { rotate?: number, size?: number }) => {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox={`0 0 ${size} ${size}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       style={{ transform: `rotate(${rotate}deg)` }}

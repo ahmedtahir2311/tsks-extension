@@ -1,4 +1,4 @@
-const CamOnIcon: any = ({ color = "white" }) => (
+const CamOnIcon: any = ({ color = "white", strokeWidth = "1" }) => (
   <svg
     width="24"
     height="24"
@@ -12,24 +12,28 @@ const CamOnIcon: any = ({ color = "white" }) => (
         stroke={color}
         stroke-linecap="round"
         stroke-linejoin="round"
+        strokeWidth={strokeWidth}
       />
       <path
         d="M14.8728 10.8709C15.0287 10.3518 15.0411 9.80025 14.9087 9.27473C14.7763 8.74921 14.504 8.26937 14.1207 7.88621C13.7374 7.50304 13.2575 7.23086 12.732 7.09856C12.2064 6.96627 11.6548 6.97882 11.1358 7.13487M9.12982 9.12187C8.97026 9.64233 8.95531 10.1964 9.08658 10.7247C9.21786 11.253 9.49041 11.7356 9.87503 12.1209C10.2596 12.5061 10.7418 12.7794 11.2699 12.9115C11.798 13.0437 12.3521 13.0296 12.8728 12.8709L9.12982 9.12187Z"
         stroke={color}
         stroke-linecap="round"
         stroke-linejoin="round"
+        strokeWidth={strokeWidth}
       />
       <path
         d="M8.00079 16L5.90979 19.486C5.81889 19.6377 5.76984 19.8108 5.76765 19.9876C5.76547 20.1645 5.81021 20.3387 5.89733 20.4926C5.98444 20.6465 6.11081 20.7746 6.26355 20.8637C6.41629 20.9528 6.58994 20.9999 6.76679 21H17.2348C17.4116 20.9999 17.5853 20.9528 17.738 20.8637C17.8908 20.7746 18.0171 20.6465 18.1042 20.4926C18.1914 20.3387 18.2361 20.1645 18.2339 19.9876C18.2317 19.8108 18.1827 19.6377 18.0918 19.486L16.0008 16"
         stroke={color}
         stroke-linecap="round"
         stroke-linejoin="round"
+        strokeWidth={strokeWidth}
       />
       <path
         d="M3 3L21 21"
         stroke={color}
         stroke-linecap="round"
         stroke-linejoin="round"
+        strokeWidth={strokeWidth}
       />
     </g>
     <defs>

@@ -1,7 +1,7 @@
 const MicOffIcon: any = ({color = 'black', strokeWidth = '1'}) => (
   <svg
-    width="22"
-    height="22"
+    width="24"
+    height="24"
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
@@ -53,3 +53,30 @@ const MicOffIcon: any = ({color = 'black', strokeWidth = '1'}) => (
 
 export default MicOffIcon;
 
+// const MicOffIcon = ({color = 'black', strokeWidth = '1'}) => (
+//   <svg
+//     xmlns="http://www.w3.org/2000/svg"
+//     width="24"
+//     height="24"
+//     fill="none"
+//     viewBox="0 0 24 24"
+//   >
+//     <g
+//       stroke={color}
+//       strokeLinecap="round"
+//       strokeLinejoin="round"
+//       strokeWidth="1.5"
+//       clipPath="url(#clip0_25491_8333)"
+//     >
+//       <path d="m1.333 1 22 22M9.333 9v3a3 3 0 0 0 5.12 2.12m.88-4.78V4a3 3 0 0 0-5.94-.6"></path>
+//       <path d="M17.333 16.95a7 7 0 0 1-12-4.95v-2m14 0v2q0 .62-.11 1.23M12.333 19v4M8.333 23h8"></path>
+//     </g>
+//     <defs>
+//       <clipPath id="clip0_25491_8333">
+//         <path fill={color} d="M.333 0h24v24h-24z"></path>
+//       </clipPath>
+//     </defs>
+//   </svg>
+// );
+
+// export default MicOffIcon;

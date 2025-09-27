@@ -141,7 +141,7 @@ const Index = ({ isSelecting }) => {
             }}
           >
             <Tooltip text={audioPermission && enableAudio ? "Mute" : "Unmute"}>
-              {audioPermission && enableAudio ? <MicOnIcon isWhite={false} /> : <MicOffIcon color="black" />}
+              {audioPermission && enableAudio ? <MicOnIcon isWhite={false} strokeWidth="1.5" /> : <MicOffIcon color="black" strokeWidth="1.5" />}
             </Tooltip>
           </div>
           <div
@@ -177,9 +177,9 @@ const Index = ({ isSelecting }) => {
               }
             >
               {videoPermission && enableVideo ? (
-                <CamOnIcon color={"black"} />
+                <CamOnIcon color={"black"} strokeWidth="1.5" />
               ) : (
-                <CamOfIcon color="black" />
+                <CamOfIcon color="black" strokeWidth="1.5" />
               )}
             </Tooltip>
           </div>
