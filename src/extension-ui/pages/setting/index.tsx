@@ -305,7 +305,7 @@ const Setting = ({
           background: "#E9E9E9",
 
           width: "100%",
-          padding: "10px 20px",
+          padding: "6px 20px",
           boxSizing: "border-box",
         }}
       >
@@ -318,11 +318,11 @@ const Setting = ({
           onClick={() => setExpandInstantReplay(!expandInstantReplay)}
         >
           {!expandInstantReplay ? (
-            <ArrowDownStockIcon size={20} />
+            <ArrowDownStockIcon size={24} />
           ) : (
-            <ArrowUpStockIcon size={20} />
+            <ArrowUpStockIcon size={24} />
           )}
-          <span>Enabled Instant Replay Websites</span>
+          <span className={style.span}>Enabled Instant Replay Websites</span>
         </div>
 
         {expandInstantReplay && (
