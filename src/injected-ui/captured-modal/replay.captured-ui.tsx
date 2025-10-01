@@ -83,11 +83,8 @@ function VideoUI({ events, playingVideoRef }) {
         <div ref={playerRef} className={"rrwebPlayer"} />
       </div>
       <div
-        style={{
-          padding: "0px 20px",
-          position: "relative",
-          bottom: "20px",
-        }}
+
+        className="playerControls"
       >
         <div className="durationPillContainer">
           <div className="durationPill">

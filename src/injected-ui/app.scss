@@ -251,6 +251,15 @@
       height: calc(100% - 120px);
     }
   }
+  .playerControls {
+    padding: "0px 20px";
+    position: "relative";
+    bottom: "20px";
+
+    @media (max-width: 980px) {
+      position: static;
+    }
+  }
   .durationPillContainer {
     display: flex;
     align-items: center;
@@ -1082,8 +1091,8 @@
       transform: none !important;
       max-height: 100% !important;
       min-height: 380px;
-      iframe{
-        zoom: 0.5
+      iframe {
+        zoom: 0.5;
       }
     }
     height: calc(100% - 30px) !important;
