@@ -252,9 +252,9 @@
     }
   }
   .playerControls {
-    padding: "0px 20px";
-    position: "relative";
-    bottom: "20px";
+    padding: 0px 20px;
+    position: relative;
+    bottom: 20px;
 
     @media (max-width: 980px) {
       position: static;
