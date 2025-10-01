@@ -171,10 +171,10 @@ export default function App() {
                   <X
                     onClick={async () => {
                       // Update server first to keep sync
-                      // await updateExtensionData({
-                      //   ...settings,
-                      //   floatingIconVisible: false,
-                      // });
+                      await updateExtensionData({
+                        ...settings,
+                        floatingIconVisible: false,
+                      });
 
                       // localstorage.set("settings", {
                       //   ...settings,
