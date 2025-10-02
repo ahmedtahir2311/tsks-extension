@@ -2,7 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 
 import { reduxStore } from "../utils/redux-store.util";
 
-import { createCheck, getCheckTagsScript, getProjectsScript, createProjectScript, createTagScript } from "../common";
+import {
+  createCheck,
+  getCheckTagsScript,
+  getProjectsScript,
+  createProjectScript,
+  createTagScript,
+} from "../common";
 import { toast } from "react-toastify";
 
 const useCaptured = () => {
@@ -11,6 +17,7 @@ const useCaptured = () => {
     source: "",
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
 
   useEffect(() => {
     const getCapturedData = async () => {
@@ -85,6 +92,7 @@ const useCaptured = () => {
   };
 
   const handleDownload = async () => {
+    setIsDownloading(true);
     const link = document.createElement("a");
     link.href = captured?.source;
     if (captureType === "Recording") {
@@ -102,6 +110,9 @@ const useCaptured = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => {
+      setIsDownloading(false);
+    }, 1000);
   };
 
   const onEditImage = (newSource: string) => {
@@ -145,6 +156,7 @@ const useCaptured = () => {
     handleGetCheckTags,
     handleAddProject,
     handleAddTag,
+    isDownloading
   };
 };
 

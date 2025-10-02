@@ -127,6 +127,9 @@ export default function App() {
     getInstantReplayState();
   }, [settings?.alwaysEnableUrls, settings?.instantReplay]);
 
+  // Determine if we should hide the UI during recording activities
+  const shouldHideUI = uiState.ui !== "default";
+
   return (
     <>
       <InjectedStyles />
@@ -135,7 +138,7 @@ export default function App() {
           <div
             className={`always-visible-ui ${
               expanded ? "always-visible-ui-expanded" : ""
-            }`}
+            } ${shouldHideUI ? "always-visible-ui-hidden" : ""}`}
             ref={alwaysVisibleUIRef}
           >
             <div

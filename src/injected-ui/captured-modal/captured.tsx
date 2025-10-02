@@ -18,6 +18,7 @@ function CapturedModal(props) {
     handleCopy,
     handleDownload,
     onEditImage,
+    isDownloading
   } = useCaptured();
   const playingVideoRef = useRef(null);
 
@@ -47,6 +48,8 @@ function CapturedModal(props) {
         allowComments
         deviceInfo={captured?.deviceInfo}
         playingVideoRef={playingVideoRef}
+        isDownloading={isDownloading}
+        allowDownload={captureType === "Recording" || captureType === "Screenshot"}
       >
         {!captured?.source ? (
           <div

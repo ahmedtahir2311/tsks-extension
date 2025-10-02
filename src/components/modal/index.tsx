@@ -1,5 +1,4 @@
 import NewCrossIcon from "../../assets/icons/new-cross-icon";
-import DownloadIcon from "../../assets/icons/download-icon";
 
 import { Comments, CustomButton } from "../../components";
 import { ReactComponent as Spinner } from "../../assets/videos/circle-fade.svg";
@@ -19,6 +18,7 @@ const Modal = ({
   allowDownload = true,
   deviceInfo,
   playingVideoRef = null,
+  isDownloading,
 }) => {
   const [hideSpinner, setHideSpinner] = useState(false);
   if (!isModalOpen) return null;
@@ -43,14 +43,19 @@ const Modal = ({
           </div>
           <div className={"modal-content-wrapper"}>
             <div className={"crosscheck-children"}>
-              {" "}
-              <div className={"downloadButton"} onClick={handleDownload}>
-                <Download
-                  size={20}
-                  absoluteStrokeWidth={true}
-                  strokeWidth={1}
-                />
-              </div>
+              {!allowDownload ? null : isDownloading ? (
+                <div className={"downloadButton"}>
+                  <Spinner />
+                </div>
+              ) : (
+                <div className={"downloadButton"} onClick={handleDownload}>
+                  <Download
+                    size={20}
+                    absoluteStrokeWidth={true}
+                    strokeWidth={1}
+                  />
+                </div>
+              )}
               {children}
             </div>
 
