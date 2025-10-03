@@ -1,8 +1,8 @@
-const CamOnIcon: any = ({ color = "red", strokeWidth = "1" }) => (
+const CamOnIcon: any = ({ color = "red", strokeWidth = "1", size = "24" }) => (
   <svg
-    width="16"
-    height="21"
-    viewBox="0 0 16 21"
+    width={size}
+    height={size}
+    viewBox={`0 0 ${size} ${size}`}
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
   >
