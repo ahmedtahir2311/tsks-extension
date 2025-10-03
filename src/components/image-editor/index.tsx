@@ -38,8 +38,15 @@ const ImageEditor = ({ base64Image }) => {
   const arrowHeadRef = useRef(null);
   const [selectedTool, setSelectedTool] = useState(null);
   const blurredCanvasRef = useRef(null);
-  const blurredImageRef = useRef(null);
   const [canUndoState, setCanUndoState] = useState(false);
+  
+  // Blur functionality
+  const startDrawingBlur = useRef(false);
+  const blurBoxRef = useRef(null);
+  const blurOverlayRef = useRef(null);
+  const [isBlurMode, setIsBlurMode] = useState(false);
+  const originalImageRef = useRef(null); // Store the original image
+  const isApplyingPixelation = useRef(false); // Prevent multiple simultaneous applications
 
   const makeImg = async (base64Image) => {
     if (!base64Image) return;
@@ -72,6 +79,9 @@ const ImageEditor = ({ base64Image }) => {
       fabricCanvas.current.setHeight(imgHeight * scaleX);
       fabricCanvas.current.add(fabricImg);
       fabricCanvas.current.renderAll();
+      
+      // Store the original image for restoration
+      originalImageRef.current = fabricImg;
     };
   };
 
@@ -158,215 +168,6 @@ const ImageEditor = ({ base64Image }) => {
       fabricCanvas.current.renderAll();
     });
   }
-
-  // Modified blur mode function to use the new approach
-  const enableBlurMode = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-    fabricCanvas.current.defaultCursor = "crosshair";
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      const pointer = fabricCanvas.current.getPointer(event.e);
-
-      blurRef.current = new Rect({
-        left: pointer.x,
-        top: pointer.y,
-        width: 0,
-        height: 0,
-        fill: "transparent",
-        stroke: "black",
-        strokeWidth: 1,
-        strokeDashArray: [5, 5],
-        selectable: false,
-        evented: false,
-        hasControls: false,
-        lockMovementX: true,
-        lockMovementY: true,
-      });
-
-      fabricCanvas.current.add(blurRef.current);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!blurRef.current) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      const dottedBoundary = blurRef.current;
-      dottedBoundary.set({
-        width: pointer.x - dottedBoundary.left,
-        height: pointer.y - dottedBoundary.top,
-      });
-
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      if (!blurRef.current) return;
-      fabricCanvas.current.remove(blurRef.current);
-      const { left, top, width, height } = blurRef.current;
-
-      // Get the area to blur from the canvas
-      const sourceCanvas = fabricCanvas.current.toCanvasElement();
-
-      // Create a clipped version
-      const clipCanvas = document.createElement("canvas");
-      clipCanvas.width = width;
-      clipCanvas.height = height;
-      const clipCtx = clipCanvas.getContext("2d", { willReadFrequently: true });
-
-      // Draw the selected portion
-      clipCtx.drawImage(
-        sourceCanvas,
-        left,
-        top,
-        width,
-        height,
-        0,
-        0,
-        width,
-        height
-      );
-
-      // Create a blurred version
-      fabric.Image.fromURL(clipCanvas.toDataURL(), (blurredImg) => {
-        // Apply blur filter
-        const filter = new fabric.Image.filters.Blur({ blur: 0.7 });
-        blurredImg.filters.push(filter);
-        blurredImg.applyFilters();
-
-        blurredImageRef.current = blurredImg;
-        blurredImg.set({
-          left,
-          top,
-          isBlurGroup: true,
-          // id: uuidv4(),
-          hasControls: false,
-          evented: false,
-          lockMovementX: true,
-          lockMovementY: true,
-        });
-
-        fabricCanvas.current.add(blurredImg);
-        fabricCanvas.current.setActiveObject(blurredImg);
-
-        blurredImg.on("scaling", function () {});
-
-        blurredImg.on("mousedown", function () {});
-
-        // blurredImg.on("mouseup", function () {
-        //   updateBlurContent(blurredImg);
-        // });
-
-        blurredImg.on("modified", function () {});
-
-        fabricCanvas.current.renderAll();
-      });
-      onMouseUp();
-
-      blurRef.current = null;
-    });
-  };
-
-  const updateBlurContent = (blurGroup) => {
-    return;
-    if (!blurGroup) return;
-
-    const activeObj = fabricCanvas.current.getActiveObject();
-
-    fabricCanvas.current.getObjects().forEach((obj) => {
-      if (
-        obj?.id &&
-        obj?.id === activeObj?.id
-        // && obj.isBlurGroup
-      ) {
-        fabricCanvas.current.remove(obj);
-      }
-    });
-
-    // Get the current position and dimensions
-    const { left, top, width, height, scaleX, scaleY } = blurGroup;
-    const scaledWidth = width * scaleX;
-    const scaledHeight = height * scaleY;
-
-    // Remove the old blur group
-    fabricCanvas.current.remove(blurGroup);
-
-    // Get new source from current canvas state
-    const sourceCanvas = fabricCanvas.current.toCanvasElement();
-
-    // Create a clipped version for the new position
-    const clipCanvas = document.createElement("canvas");
-    clipCanvas.width = scaledWidth;
-    clipCanvas.height = scaledHeight;
-    const clipCtx = clipCanvas.getContext("2d", { willReadFrequently: true });
-
-    // Draw the selected portion at new position
-    clipCtx.drawImage(
-      sourceCanvas,
-      left,
-      top,
-      scaledWidth,
-      scaledHeight,
-      0,
-      0,
-      scaledWidth,
-      scaledHeight
-    );
-
-    // Create a new blurred version
-    fabric.Image.fromURL(clipCanvas.toDataURL(), (blurredImg) => {
-      // Apply blur filter
-      const filter = new fabric.Image.filters.Blur({ blur: 0.7 });
-      blurredImg.filters.push(filter);
-      blurredImg.applyFilters();
-
-      blurredImg.set({
-        left,
-        top,
-      });
-
-      const newBlurGroup = blurredImg;
-
-      // Save reference and add custom property
-      newBlurGroup.isBlurGroup = true;
-      // newBlurGroup.id = uuidv4();
-
-      // Add to canvas
-      fabricCanvas.current.add(blurredImg);
-      fabricCanvas.current.setActiveObject(blurredImg);
-
-      // Setup event handlers for the new group
-      blurredImg.on("moving", function (e) {
-        const activeObj = fabricCanvas.current.getActiveObject();
-
-        fabricCanvas.current.getObjects().forEach((obj) => {
-          if (
-            obj?.id &&
-            obj?.id === activeObj?.id
-            // && obj.isBlurGroup
-          ) {
-            fabricCanvas.current.remove(obj);
-          }
-        });
-      });
-
-      blurredImg.on("scaling", function () {});
-
-      blurredImg.on("mousedown", function () {});
-
-      blurredImg.on("mouseup", function () {
-        // onMouseUp();
-        updateBlurContent(blurredImg);
-        // onMouseUp();
-      });
-
-      blurredImg.on("modified", function () {});
-      onMouseUp();
-
-      fabricCanvas.current.renderAll();
-    });
-  };
 
   // Square
   const enableSqrMode = () => {
@@ -614,11 +415,418 @@ const ImageEditor = ({ base64Image }) => {
     });
   };
 
+  // Simple pixelation functionality with real-time updates
+  const enableBlurMode = () => {
+    beforeMouseDown();
+    setIsBlurMode(true);
+
+    fabricCanvas.current.on("mouse:down", (event) => {
+      startDrawingBlur.current = true;
+      const pointer = fabricCanvas.current.getPointer(event.e);
+
+      // Create a blur box with visible border during creation
+      blurBoxRef.current = new Rect({
+        left: pointer.x,
+        top: pointer.y,
+        fill: "transparent",
+        stroke: "#ff6b6b",
+        strokeWidth: 2,
+        strokeDashArray: [5, 5],
+        width: 0,
+        height: 0,
+        selectable: false,
+        hasControls: false,
+        hasBorders: false,
+        isBlurBox: true,
+      });
+
+      fabricCanvas.current.add(blurBoxRef.current);
+      fabricCanvas.current.setActiveObject(blurBoxRef.current);
+    });
+
+    fabricCanvas.current.on("mouse:move", (event) => {
+      if (!startDrawingBlur.current || !blurBoxRef.current) return;
+
+      const pointer = fabricCanvas.current.getPointer(event.e);
+      const blurBox = blurBoxRef.current;
+
+      const width = Math.abs(pointer.x - blurBox.left);
+      const height = Math.abs(pointer.y - blurBox.top);
+
+      blurBox.set({
+        width: width,
+        height: height,
+      });
+      fabricCanvas.current.renderAll();
+    });
+
+    fabricCanvas.current.on("mouse:up", () => {
+      startDrawingBlur.current = false;
+      if (blurBoxRef.current) {
+        blurBoxRef.current.set({ selectable: true });
+        blurBoxRef.current.setCoords();
+        
+        // Apply blur effect IMMEDIATELY
+        applyBlurEffect();
+        
+        // Hide the border after blur is applied
+        setTimeout(() => {
+          if (blurBoxRef.current) {
+            blurBoxRef.current.set({
+              stroke: "transparent",
+              strokeWidth: 0,
+            });
+            fabricCanvas.current.renderAll();
+          }
+        }, 200);
+        
+        // Add event listeners for real-time updates when dragging with debouncing
+        let blurTimeout;
+        const debouncedBlur = () => {
+          clearTimeout(blurTimeout);
+          blurTimeout = setTimeout(() => {
+            applyBlurEffect();
+          }, 100);
+        };
+        
+        blurBoxRef.current.on("moving", debouncedBlur);
+        blurBoxRef.current.on("modified", debouncedBlur);
+        
+        // Force render to commit changes immediately
+        fabricCanvas.current.renderAll();
+      }
+      onMouseUp();
+    });
+  };
+
+  // Restore original image before applying new pixelation
+  const restoreOriginalImage = () => {
+    if (!originalImageRef.current) return;
+    
+    const canvas = fabricCanvas.current;
+    
+    // Remove current background image
+    const currentBackgroundImg = canvas.getObjects().find(obj => 
+      obj.type === 'image' && 
+      !obj.isBlurBox && 
+      !obj.isArrow && 
+      !obj.isPixelationOverlay
+    );
+    
+    if (currentBackgroundImg) {
+      canvas.remove(currentBackgroundImg);
+    }
+    
+    // Add back the original image
+    const originalImg = originalImageRef.current;
+    canvas.add(originalImg);
+    canvas.sendToBack(originalImg);
+    canvas.renderAll();
+  };
+
+  const applyBlurEffect = () => {
+    // Prevent multiple simultaneous applications
+    if (isApplyingPixelation.current) {
+      console.log("Blur already in progress, skipping...");
+      return;
+    }
+
+    console.log("Applying blur effect...");
+    if (!blurBoxRef.current) {
+      console.log("No blur box found");
+      return;
+    }
+
+    isApplyingPixelation.current = true;
+
+    const blurBox = blurBoxRef.current;
+    const canvas = fabricCanvas.current;
+    
+    console.log("Blur box position:", blurBox.left, blurBox.top, blurBox.width, blurBox.height);
+    
+    // First restore the original image
+    restoreOriginalImage();
+    
+    // Get the original background image
+    const backgroundImg = canvas.getObjects().find(obj => 
+      obj.type === 'image' && 
+      !obj.isBlurBox && 
+      !obj.isArrow && 
+      !obj.isPixelationOverlay
+    );
+    
+    if (!backgroundImg) {
+      console.log("No background image found");
+      isApplyingPixelation.current = false;
+      return;
+    }
+
+    console.log("Found background image, applying blur...");
+
+    // Create a temporary canvas to apply blur
+    const tempCanvas = document.createElement("canvas");
+    const tempCtx = tempCanvas.getContext("2d");
+    
+    // Set canvas size to match the fabric canvas
+    tempCanvas.width = canvas.width;
+    tempCanvas.height = canvas.height;
+    
+    // Draw the original background image first
+    const img = new Image();
+    img.onload = () => {
+      // Draw the original image
+      tempCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      
+      // Create a clipping path for the blur area
+      tempCtx.save();
+      tempCtx.beginPath();
+      tempCtx.rect(blurBox.left, blurBox.top, blurBox.width, blurBox.height);
+      tempCtx.clip();
+      
+      // Apply intense blur filter to the clipped area
+      tempCtx.filter = "blur(20px)";
+      tempCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      tempCtx.restore();
+      
+      // Convert to data URL
+      const blurredDataURL = tempCanvas.toDataURL("image/png");
+      
+      // Create a new fabric image from the blurred data
+      const blurredImg = new Image();
+      blurredImg.onload = () => {
+        const fabricBlurredImg = new fabric.Image(blurredImg, {
+          left: 0,
+          top: 0,
+          selectable: false,
+          evented: false,
+          hasControls: false,
+        });
+
+        // Replace the background image in-place
+        canvas.remove(backgroundImg);
+        canvas.add(fabricBlurredImg);
+        canvas.sendToBack(fabricBlurredImg);
+        canvas.bringToFront(blurBox); // Keep blur box on top
+        
+        // Force render and mark as modified
+        canvas.renderAll();
+        canvas.fire("object:modified", { target: fabricBlurredImg });
+
+        console.log("Blur applied successfully");
+        
+        // Reset the flag
+        isApplyingPixelation.current = false;
+
+        // Update Redux store
+        const resultImage = canvas.toDataURL({
+          format: "png",
+          multiplier: 2,
+        });
+
+        reduxStore.dispatch({
+          type: "updateImage",
+          payload: resultImage,
+        });
+      };
+      blurredImg.src = blurredDataURL;
+    };
+    
+    // Get the original image data from the background image
+    const originalDataURL = backgroundImg.toDataURL({
+      format: "png",
+      multiplier: 1,
+    });
+    img.src = originalDataURL;
+  };
+
+  // Force blur effect - this will be called aggressively
+  const forceBlur = () => {
+    console.log("Force blur called");
+    if (blurBoxRef.current) {
+      applyBlurEffect();
+    }
+  };
+
+  // Pixelation effect for hiding sensitive information
+  const pixelateImage = (imageData, x, y, width, height, pixelSize = 8) => {
+    const data = imageData.data;
+    const w = imageData.width;
+    const h = imageData.height;
+    
+    for (let py = y; py < y + height; py += pixelSize) {
+      for (let px = x; px < x + width; px += pixelSize) {
+        // Get the color of the first pixel in this block
+        const pixelIndex = (py * w + px) * 4;
+        const r = data[pixelIndex];
+        const g = data[pixelIndex + 1];
+        const b = data[pixelIndex + 2];
+        const a = data[pixelIndex + 3];
+        
+        // Apply this color to all pixels in the block
+        for (let blockY = py; blockY < Math.min(py + pixelSize, y + height); blockY++) {
+          for (let blockX = px; blockX < Math.min(px + pixelSize, x + width); blockX++) {
+            const blockIndex = (blockY * w + blockX) * 4;
+            data[blockIndex] = r;
+            data[blockIndex + 1] = g;
+            data[blockIndex + 2] = b;
+            data[blockIndex + 3] = a;
+          }
+        }
+      }
+    }
+    
+    return imageData;
+  };
+
+  // Real-time pixelation application during interactions
+  const applyRealTimePixelation = () => {
+    if (!blurBoxRef.current) return;
+    
+    const blurBox = blurBoxRef.current;
+    const canvas = fabricCanvas.current;
+    
+    // Remove existing pixelation overlay
+    const existingPixelationOverlay = canvas.getObjects().find(obj => obj.isPixelationOverlay);
+    if (existingPixelationOverlay) {
+      canvas.remove(existingPixelationOverlay);
+    }
+    
+    // Get the original background image
+    const backgroundImg = canvas.getObjects().find(obj => 
+      obj.type === 'image' && 
+      !obj.isBlurBox && 
+      !obj.isArrow && 
+      !obj.isPixelationOverlay
+    );
+    
+    if (!backgroundImg) return;
+
+    // Create a temporary canvas for real-time pixelation
+    const tempCanvas = document.createElement("canvas");
+    const tempCtx = tempCanvas.getContext("2d");
+    
+    tempCanvas.width = canvas.width;
+    tempCanvas.height = canvas.height;
+    
+    const img = new Image();
+    img.onload = () => {
+      // Draw the original image
+      tempCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      
+      // Get image data for pixelation
+      const imageData = tempCtx.getImageData(0, 0, canvas.width, canvas.height);
+      
+      // Apply pixelation to the specific area
+      const pixelatedImageData = pixelateImage(
+        imageData, 
+        Math.floor(blurBox.left), 
+        Math.floor(blurBox.top), 
+        Math.floor(blurBox.width), 
+        Math.floor(blurBox.height),
+        12 // Pixel size for strong pixelation effect
+      );
+      
+      // Put the pixelated image data back
+      tempCtx.putImageData(pixelatedImageData, 0, 0);
+      
+      // Create pixelation overlay
+      const pixelatedDataURL = tempCanvas.toDataURL("image/png");
+      const pixelatedImg = new Image();
+      pixelatedImg.onload = () => {
+        const fabricPixelatedImg = new fabric.Image(pixelatedImg, {
+          left: 0,
+          top: 0,
+          selectable: false,
+          evented: false,
+          hasControls: false,
+          isPixelationOverlay: true,
+        });
+
+        canvas.add(fabricPixelatedImg);
+        canvas.sendToBack(fabricPixelatedImg);
+        canvas.bringToFront(blurBox);
+        canvas.renderAll();
+      };
+      pixelatedImg.src = pixelatedDataURL;
+    };
+    
+    const originalDataURL = backgroundImg.toDataURL({
+      format: "png",
+      multiplier: 1,
+    });
+    img.src = originalDataURL;
+  };
+
+  const removeBlurBox = () => {
+    if (blurBoxRef.current) {
+      // Remove blur box and pixelation overlay
+      const canvas = fabricCanvas.current;
+      const pixelationOverlay = canvas.getObjects().find(obj => obj.isPixelationOverlay);
+      if (pixelationOverlay) {
+        canvas.remove(pixelationOverlay);
+      }
+      canvas.remove(blurBoxRef.current);
+      blurBoxRef.current = null;
+      canvas.renderAll();
+      
+      // Update Redux store
+      const resultImage = canvas.toDataURL({
+        format: "png",
+        multiplier: 2,
+      });
+
+      reduxStore.dispatch({
+        type: "updateImage",
+        payload: resultImage,
+      });
+    }
+  };
+
+  // Add keyboard event listener for delete key
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Delete" || event.key === "Backspace") {
+        if (blurBoxRef.current && fabricCanvas.current.getActiveObject() === blurBoxRef.current) {
+          removeBlurBox();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   // Undo
   const undo = () => {
     if (fabricCanvas.current.undo) {
       fabricCanvas.current.undo();
       setCanUndoState((prev) => !prev);
+      
+      // Check if there's still a blur box after undo
+      const blurBox = fabricCanvas.current.getObjects().find(obj => obj.isBlurBox);
+      if (blurBox) {
+        blurBoxRef.current = blurBox;
+        
+        // Re-add event listeners for real-time updates with debouncing
+        let blurTimeout;
+        const debouncedBlur = () => {
+          clearTimeout(blurTimeout);
+          blurTimeout = setTimeout(() => {
+            applyBlurEffect();
+          }, 100);
+        };
+        
+        blurBox.on("moving", debouncedBlur);
+        blurBox.on("modified", debouncedBlur);
+        
+        // Apply blur immediately
+        applyBlurEffect();
+        // Force render
+        fabricCanvas.current.renderAll();
+      }
+      
       enableSelect();
     }
   };
@@ -628,26 +836,33 @@ const ImageEditor = ({ base64Image }) => {
     if (fabricCanvas.current.redo) {
       fabricCanvas.current.redo();
       setCanUndoState((prev) => !prev);
+      
+      // Check if there's a blur box after redo
+      const blurBox = fabricCanvas.current.getObjects().find(obj => obj.isBlurBox);
+      if (blurBox) {
+        blurBoxRef.current = blurBox;
+        
+        // Re-add event listeners for real-time updates with debouncing
+        let blurTimeout;
+        const debouncedBlur = () => {
+          clearTimeout(blurTimeout);
+          blurTimeout = setTimeout(() => {
+            applyBlurEffect();
+          }, 100);
+        };
+        
+        blurBox.on("moving", debouncedBlur);
+        blurBox.on("modified", debouncedBlur);
+        
+        // Apply blur immediately
+        applyBlurEffect();
+        // Force render
+        fabricCanvas.current.renderAll();
+      }
+      
       enableSelect();
     }
   };
-
-  function handleKeyDown(e) {
-    const activeObject = fabricCanvas.current.getActiveObject();
-
-    if (!activeObject) return;
-
-    // Prevent deletion if an IText object is in editing mode
-    if (activeObject.isEditing) return;
-    if (e.key === "Delete" || e.key === "Backspace") {
-      const activeObjects = fabricCanvas.current.getActiveObjects();
-      if (!activeObjects.length) return;
-
-      activeObjects.forEach((obj) => fabricCanvas.current.remove(obj));
-
-      fabricCanvas.current.discardActiveObject().renderAll();
-    }
-  }
 
   function enableSelect() {
     setSelectedTool("Select");
@@ -659,75 +874,6 @@ const ImageEditor = ({ base64Image }) => {
     });
     fabricCanvas.current.selection = true;
   }
-
-  useEffect(() => {
-    document.addEventListener("keydown", handleKeyDown);
-    fabricCanvas.current.on("object:added", function (e) {
-      const obj = e.target;
-
-      if (obj && obj.type === "image" && obj.filters?.[0]?.type === "Blur") {
-        obj.set({
-          evented: false,
-          lockMovementX: true,
-          lockMovementY: true,
-          hasControls: false,
-        });
-        return;
-        obj.on("moving", function (e) {
-          const activeObj = fabricCanvas.current.getActiveObject();
-
-          fabricCanvas.current.getObjects().forEach((obj) => {
-            if (
-              obj?.type === "image" &&
-              obj.filters?.[0]?.type === "Blur"
-              // && obj.id === activeObj?.id
-            ) {
-              fabricCanvas.current.remove(obj);
-            }
-          });
-        });
-        obj.on("moving", function (e) {
-          const activeObj = fabricCanvas.current.getActiveObject();
-
-          fabricCanvas.current.getObjects().forEach((obj) => {
-            if (
-              obj?.type === "image" &&
-              obj.filters?.[0]?.type === "Blur"
-              // && obj.id === activeObj?.id
-            ) {
-              fabricCanvas.current.remove(obj);
-            }
-          });
-        });
-
-        obj.on("mouseup", function () {
-          updateBlurContent(obj);
-        });
-      }
-    });
-
-    // fabricCanvas.current.on("selection:created", handleGroup);
-    // fabricCanvas.current.on("selection:updated", handleGroup);
-
-    function handleGroup(e) {
-      const group = e.selected && e.selected.length > 1 ? e.e.target : null;
-
-      if (!group) return;
-      group.lockMovementX = true;
-      group.lockMovementY = true;
-      let _selected = [];
-      _selected = e.selected.filter((obj) => {
-        return !obj.lockMovementX && !obj.lockMovementY;
-      });
-      e.set({
-        lockMovementX: true,
-      });
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   const toolsList = () => {
     return [
@@ -767,12 +913,12 @@ const ImageEditor = ({ base64Image }) => {
         tooltipText: "Text",
         onClick: enableTextDrawMode,
       },
-      // {
-      //   name: "Blur",
-      //   icon: BlurIcon,
-      //   tooltipText: "Blur",
-      //   onClick: enableBlurMode,
-      // },
+      {
+        name: "Blur",
+        icon: BlurIcon,
+        tooltipText: "Blur (Hide sensitive info)",
+        onClick: enableBlurMode,
+      },
       {
         name: "Select",
         icon: SelectIcon,
