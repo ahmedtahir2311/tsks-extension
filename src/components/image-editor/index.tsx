@@ -434,7 +434,7 @@ const ImageEditor = ({ base64Image }) => {
         strokeDashArray: [5, 5],
         width: 0,
         height: 0,
-        selectable: false,
+        selectable: true,
         hasControls: false,
         hasBorders: false,
         isBlurBox: true,
@@ -480,17 +480,49 @@ const ImageEditor = ({ base64Image }) => {
           }
         }, 200);
         
-        // Add event listeners for real-time updates when dragging with debouncing
-        let blurTimeout;
-        const debouncedBlur = () => {
-          clearTimeout(blurTimeout);
-          blurTimeout = setTimeout(() => {
-            applyBlurEffect();
-          }, 100);
-        };
+        // Add simple event listeners
+        blurBoxRef.current.on("moving", () => {
+          // Show border while moving
+          blurBoxRef.current.set({
+            stroke: "#ff6b6b",
+            strokeWidth: 2,
+            strokeDashArray: [5, 5],
+          });
+          fabricCanvas.current.renderAll();
+        });
         
-        blurBoxRef.current.on("moving", debouncedBlur);
-        blurBoxRef.current.on("modified", debouncedBlur);
+        blurBoxRef.current.on("modified", () => {
+          // Hide border after moving and apply blur
+          setTimeout(() => {
+            if (blurBoxRef.current) {
+              blurBoxRef.current.set({
+                stroke: "transparent",
+                strokeWidth: 0,
+              });
+              fabricCanvas.current.renderAll();
+            }
+          }, 100);
+          applyBlurEffect();
+        });
+        
+        // Show border when selected
+        blurBoxRef.current.on("selected", () => {
+          blurBoxRef.current.set({
+            stroke: "#ff6b6b",
+            strokeWidth: 2,
+            strokeDashArray: [5, 5],
+          });
+          fabricCanvas.current.renderAll();
+        });
+        
+        // Hide border when deselected
+        blurBoxRef.current.on("deselected", () => {
+          blurBoxRef.current.set({
+            stroke: "transparent",
+            strokeWidth: 0,
+          });
+          fabricCanvas.current.renderAll();
+        });
         
         // Force render to commit changes immediately
         fabricCanvas.current.renderAll();
@@ -786,7 +818,9 @@ const ImageEditor = ({ base64Image }) => {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Delete" || event.key === "Backspace") {
-        if (blurBoxRef.current && fabricCanvas.current.getActiveObject() === blurBoxRef.current) {
+        const activeObject = fabricCanvas.current.getActiveObject();
+        if (blurBoxRef.current && (activeObject === blurBoxRef.current || activeObject?.isBlurBox)) {
+          console.log("Deleting blur box...");
           removeBlurBox();
         }
       }
@@ -808,19 +842,8 @@ const ImageEditor = ({ base64Image }) => {
       const blurBox = fabricCanvas.current.getObjects().find(obj => obj.isBlurBox);
       if (blurBox) {
         blurBoxRef.current = blurBox;
-        
-        // Re-add event listeners for real-time updates with debouncing
-        let blurTimeout;
-        const debouncedBlur = () => {
-          clearTimeout(blurTimeout);
-          blurTimeout = setTimeout(() => {
-            applyBlurEffect();
-          }, 100);
-        };
-        
-        blurBox.on("moving", debouncedBlur);
-        blurBox.on("modified", debouncedBlur);
-        
+        // Make sure it's selectable
+        blurBox.set({ selectable: true });
         // Apply blur immediately
         applyBlurEffect();
         // Force render
@@ -841,19 +864,8 @@ const ImageEditor = ({ base64Image }) => {
       const blurBox = fabricCanvas.current.getObjects().find(obj => obj.isBlurBox);
       if (blurBox) {
         blurBoxRef.current = blurBox;
-        
-        // Re-add event listeners for real-time updates with debouncing
-        let blurTimeout;
-        const debouncedBlur = () => {
-          clearTimeout(blurTimeout);
-          blurTimeout = setTimeout(() => {
-            applyBlurEffect();
-          }, 100);
-        };
-        
-        blurBox.on("moving", debouncedBlur);
-        blurBox.on("modified", debouncedBlur);
-        
+        // Make sure it's selectable
+        blurBox.set({ selectable: true });
         // Apply blur immediately
         applyBlurEffect();
         // Force render
@@ -870,6 +882,10 @@ const ImageEditor = ({ base64Image }) => {
       if (obj._origSelectable !== undefined) {
         obj.selectable = obj._origSelectable;
         delete obj._origSelectable;
+      }
+      // Ensure blur boxes are always selectable
+      if (obj.isBlurBox) {
+        obj.selectable = true;
       }
     });
     fabricCanvas.current.selection = true;
