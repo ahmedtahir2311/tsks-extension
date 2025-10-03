@@ -18,7 +18,7 @@
   /* margin-top: 80px; */
   overflow: auto;
   top: 40px;
-  max-height: 80%;
+  min-height: 80%;
 }
 
 .canvas-container canvas {

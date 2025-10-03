@@ -1471,6 +1471,7 @@
   display: flex;
   padding: 8px 0px 8px 0px;
   background: #fff;
+  align-items: flex-start;
 
   .userInfo_container {
     display: flex;
@@ -1519,7 +1520,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-
+      margin-bottom: 4px;
       .name {
         font-weight: 600;
         color: #000;

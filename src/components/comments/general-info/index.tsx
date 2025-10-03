@@ -430,34 +430,37 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                   <span className="name">{userDetails?.name || "User"}</span>
                 </div>
                 <p className="message">{eachComment?.comment}</p>
-                <div className={"files"}>
-                  {eachComment?.file?.map((eachFile: any) => (
-                    <div className={"file-preview"} key={eachFile?.id}>
-                      <div className={"file-thumbnail"}>
-                        <img
-                          src={eachFile?.fileUrl}
-                          alt={eachFile?.fileName}
-                          className={"thumbnail-image"}
-                          onError={(e) => {
-                            // Fallback to icon if image fails to load
-                            const target = e.currentTarget as HTMLImageElement;
-                            const fallback =
-                              target.nextElementSibling as HTMLElement;
-                            target.style.display = "none";
-                            if (fallback) fallback.style.display = "flex";
-                          }}
-                        />
-                        <div
-                          className={styles["fallback-icon"]}
-                          style={{ display: "none" }}
-                        >
-                          <ImageIcon size={20} color="#2A2C33" />
+                {eachComment?.file?.length > 0 && (
+                  <div className={"files"}>
+                    {eachComment?.file?.map((eachFile: any) => (
+                      <div className={"file-preview"} key={eachFile?.id}>
+                        <div className={"file-thumbnail"}>
+                          <img
+                            src={eachFile?.fileUrl}
+                            alt={eachFile?.fileName}
+                            className={"thumbnail-image"}
+                            onError={(e) => {
+                              // Fallback to icon if image fails to load
+                              const target =
+                                e.currentTarget as HTMLImageElement;
+                              const fallback =
+                                target.nextElementSibling as HTMLElement;
+                              target.style.display = "none";
+                              if (fallback) fallback.style.display = "flex";
+                            }}
+                          />
+                          <div
+                            className={styles["fallback-icon"]}
+                            style={{ display: "none" }}
+                          >
+                            <ImageIcon size={20} color="#2A2C33" />
+                          </div>
                         </div>
+                        <div className={"file-name"}>{eachFile?.fileName}</div>
                       </div>
-                      <div className={"file-name"}>{eachFile?.fileName}</div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ))}
