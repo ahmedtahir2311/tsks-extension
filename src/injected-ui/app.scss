@@ -31,7 +31,6 @@
     background: #e6e7e8;
     height: 5px;
     border-radius: 8px;
-
   }
   p {
     margin: 0 !important;
@@ -1009,6 +1008,76 @@
 
     .url_tag {
       cursor: pointer !important;
+    }
+    /* Files gallery styles */
+    .files {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0;
+      margin-top: 8px;
+      flex-direction: row;
+      overflow: auto;
+
+      /* Hide scrollbar but keep functionality */
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* Internet Explorer 10+ */
+
+      &::-webkit-scrollbar {
+        display: none; /* WebKit */
+      }
+    }
+
+    .file-preview {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 50px;
+      max-width: 90px;
+    }
+
+    .file-name {
+      font-size: 10px;
+      color: #2a2c33;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .file-thumbnail {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #e0e0e0;
+      background: #f8f9fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumbnail-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+
+    .fallback-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: #f3f3f3;
     }
   }
 

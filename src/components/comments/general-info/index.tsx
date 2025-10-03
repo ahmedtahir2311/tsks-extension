@@ -47,7 +47,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
       const res = await handleGetCheckTags();
       setCheckTags(res?.data?.data);
     };
-    const getSettings = async () => { 
+    const getSettings = async () => {
       const settings: any = (await chromeLocalstorage.get("settings")) || {};
       setSettings(settings);
       setIsPublic(settings?.linkType === "Public");
@@ -60,16 +60,17 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   useEffect(() => {
     const checkOverflow = () => {
       if (urlRef?.current) {
-        const isOverflowing = urlRef?.current?.scrollWidth > urlRef?.current?.clientWidth;
+        const isOverflowing =
+          urlRef?.current?.scrollWidth > urlRef?.current?.clientWidth;
         setIsUrlOverflowing(isOverflowing);
       }
     };
 
     checkOverflow();
-    window.addEventListener('resize', checkOverflow);
+    window.addEventListener("resize", checkOverflow);
 
     return () => {
-      window.removeEventListener('resize', checkOverflow);
+      window.removeEventListener("resize", checkOverflow);
     };
   }, [deviceInfo?.url]);
 
@@ -131,15 +132,18 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           onChange={handleTitleChange}
         />
         {isUrlOverflowing ? (
-          <Tooltip text={deviceInfo?.url} style={{
-            maxWidth: "100%",
-            padding: "8px",
-            marginTop: "4px",
-            whiteSpace: 'normal',
-            overflowWrap: 'break-word',
-            top: '100%',
-            height: "min-content"
-          }}>
+          <Tooltip
+            text={deviceInfo?.url}
+            style={{
+              maxWidth: "100%",
+              padding: "8px",
+              marginTop: "4px",
+              whiteSpace: "normal",
+              overflowWrap: "break-word",
+              top: "100%",
+              height: "min-content",
+            }}
+          >
             <div
               ref={urlRef}
               style={{
@@ -403,6 +407,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
             paddingTop: "2px",
             maxHeight: "360px",
             overflowY: "auto",
+            overflowX: "hidden",
           }}
         >
           {comments?.map((eachComment, index) => (
@@ -425,27 +430,31 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                   <span className="name">{userDetails?.name || "User"}</span>
                 </div>
                 <p className="message">{eachComment?.comment}</p>
-                <div className={styles.files}>
+                <div className={"files"}>
                   {eachComment?.file?.map((eachFile: any) => (
-                    <div className={styles['file-preview']} key={eachFile?.id}>
-                      <div className={styles['file-name']}>{eachFile?.fileName}</div>
-                      <div className={styles['file-thumbnail']}>
-                        <img 
-                          src={eachFile?.url || eachFile?.src || eachFile?.path} 
+                    <div className={"file-preview"} key={eachFile?.id}>
+                      <div className={"file-thumbnail"}>
+                        <img
+                          src={eachFile?.fileUrl}
                           alt={eachFile?.fileName}
-                          className={styles['thumbnail-image']}
+                          className={"thumbnail-image"}
                           onError={(e) => {
                             // Fallback to icon if image fails to load
                             const target = e.currentTarget as HTMLImageElement;
-                            const fallback = target.nextElementSibling as HTMLElement;
-                            target.style.display = 'none';
-                            if (fallback) fallback.style.display = 'flex';
+                            const fallback =
+                              target.nextElementSibling as HTMLElement;
+                            target.style.display = "none";
+                            if (fallback) fallback.style.display = "flex";
                           }}
                         />
-                        <div className={styles['fallback-icon']} style={{ display: 'none' }}>
+                        <div
+                          className={styles["fallback-icon"]}
+                          style={{ display: "none" }}
+                        >
                           <ImageIcon size={20} color="#2A2C33" />
                         </div>
                       </div>
+                      <div className={"file-name"}>{eachFile?.fileName}</div>
                     </div>
                   ))}
                 </div>
