@@ -95,6 +95,14 @@ const ImageEditor = ({ base64Image }) => {
       // excludeFromExport: true,
     });
 
+    // Add canvas-level delete event
+    fabricCanvas.current.on("selection:created", (e) => {
+      const activeObject = e.selected[0];
+      if (activeObject && activeObject.isBlurBox) {
+        blurBoxRef.current = activeObject;
+      }
+    });
+
     makeImg(base64Image);
 
     return () => {
@@ -819,16 +827,33 @@ const ImageEditor = ({ base64Image }) => {
     const handleKeyDown = (event) => {
       if (event.key === "Delete" || event.key === "Backspace") {
         const activeObject = fabricCanvas.current.getActiveObject();
-        if (blurBoxRef.current && (activeObject === blurBoxRef.current || activeObject?.isBlurBox)) {
-          console.log("Deleting blur box...");
-          removeBlurBox();
+        console.log("Delete key pressed, active object:", activeObject);
+        
+        if (activeObject) {
+          if (activeObject.isBlurBox) {
+            console.log("Deleting blur box...");
+            removeBlurBox();
+          } else {
+            console.log("Deleting regular object...");
+            fabricCanvas.current.remove(activeObject);
+            fabricCanvas.current.renderAll();
+          }
+          event.preventDefault();
         }
       }
     };
 
+    // Add to both document and canvas
     document.addEventListener("keydown", handleKeyDown);
+    if (fabricCanvas.current) {
+      fabricCanvas.current.on("key:down", handleKeyDown);
+    }
+    
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      if (fabricCanvas.current) {
+        fabricCanvas.current.off("key:down", handleKeyDown);
+      }
     };
   }, []);
 
@@ -838,18 +863,7 @@ const ImageEditor = ({ base64Image }) => {
       fabricCanvas.current.undo();
       setCanUndoState((prev) => !prev);
       
-      // Check if there's still a blur box after undo
-      const blurBox = fabricCanvas.current.getObjects().find(obj => obj.isBlurBox);
-      if (blurBox) {
-        blurBoxRef.current = blurBox;
-        // Make sure it's selectable
-        blurBox.set({ selectable: true });
-        // Apply blur immediately
-        applyBlurEffect();
-        // Force render
-        fabricCanvas.current.renderAll();
-      }
-      
+      // Simply enable select mode - let Fabric.js handle the rest
       enableSelect();
     }
   };
@@ -860,18 +874,7 @@ const ImageEditor = ({ base64Image }) => {
       fabricCanvas.current.redo();
       setCanUndoState((prev) => !prev);
       
-      // Check if there's a blur box after redo
-      const blurBox = fabricCanvas.current.getObjects().find(obj => obj.isBlurBox);
-      if (blurBox) {
-        blurBoxRef.current = blurBox;
-        // Make sure it's selectable
-        blurBox.set({ selectable: true });
-        // Apply blur immediately
-        applyBlurEffect();
-        // Force render
-        fabricCanvas.current.renderAll();
-      }
-      
+      // Simply enable select mode - let Fabric.js handle the rest
       enableSelect();
     }
   };
