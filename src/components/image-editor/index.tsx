@@ -539,144 +539,101 @@ const ImageEditor = ({ base64Image }) => {
     });
   };
 
-  // Restore original image before applying new pixelation
-  const restoreOriginalImage = () => {
-    if (!originalImageRef.current) return;
-    
+  // Helper to get the base background image (original)
+  const getBackgroundImage = () => {
     const canvas = fabricCanvas.current;
-    
-    // Remove current background image
-    const currentBackgroundImg = canvas.getObjects().find(obj => 
-      obj.type === 'image' && 
-      !obj.isBlurBox && 
-      !obj.isArrow && 
-      !obj.isPixelationOverlay
+    return canvas.getObjects().find(
+      (obj) =>
+        obj.type === "image" &&
+        !obj.isBlurBox &&
+        !obj.isArrow &&
+        !obj.isPixelationOverlay
     );
-    
-    if (currentBackgroundImg) {
-      canvas.remove(currentBackgroundImg);
-    }
-    
-    // Add back the original image
-    const originalImg = originalImageRef.current;
-    canvas.add(originalImg);
-    canvas.sendToBack(originalImg);
-    canvas.renderAll();
   };
 
-  const applyBlurEffect = () => {
-    // Prevent multiple simultaneous applications
-    if (isApplyingPixelation.current) {
-      console.log("Blur already in progress, skipping...");
-      return;
-    }
-
-    console.log("Applying blur effect...");
-    if (!blurBoxRef.current) {
-      console.log("No blur box found");
-      return;
-    }
-
-    isApplyingPixelation.current = true;
-
-    const blurBox = blurBoxRef.current;
+  // Apply blur overlay for a specific blur box (supports multiple boxes)
+  const applyBlurEffectForBox = (blurBox) => {
     const canvas = fabricCanvas.current;
-    
-    console.log("Blur box position:", blurBox.left, blurBox.top, blurBox.width, blurBox.height);
-    
-    // First restore the original image
-    restoreOriginalImage();
-    
-    // Get the original background image
-    const backgroundImg = canvas.getObjects().find(obj => 
-      obj.type === 'image' && 
-      !obj.isBlurBox && 
-      !obj.isArrow && 
-      !obj.isPixelationOverlay
-    );
-    
-    if (!backgroundImg) {
-      console.log("No background image found");
-      isApplyingPixelation.current = false;
-      return;
-    }
+    const backgroundImg = getBackgroundImage();
+    if (!backgroundImg || !blurBox) return;
 
-    console.log("Found background image, applying blur...");
-
-    // Create a temporary canvas to apply blur
+    // Create a temporary canvas only with blurred content inside the box; rest transparent
     const tempCanvas = document.createElement("canvas");
     const tempCtx = tempCanvas.getContext("2d");
-    
-    // Set canvas size to match the fabric canvas
     tempCanvas.width = canvas.width;
     tempCanvas.height = canvas.height;
-    
-    // Draw the original background image first
+
     const img = new Image();
     img.onload = () => {
-      // Draw the original image
-      tempCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      
-      // Create a clipping path for the blur area
+      // Clear to fully transparent
+      tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+      // Clip to blur box and draw blurred image
       tempCtx.save();
       tempCtx.beginPath();
       tempCtx.rect(blurBox.left, blurBox.top, blurBox.width, blurBox.height);
       tempCtx.clip();
-      
-      // Apply intense blur filter to the clipped area
       tempCtx.filter = "blur(20px)";
       tempCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
       tempCtx.restore();
-      
-      // Convert to data URL
+
       const blurredDataURL = tempCanvas.toDataURL("image/png");
-      
-      // Create a new fabric image from the blurred data
+
       const blurredImg = new Image();
       blurredImg.onload = () => {
-        const fabricBlurredImg = new fabric.Image(blurredImg, {
+        // Remove previous overlay for this box if exists
+        if (blurBox.pixelationOverlay) {
+          canvas.remove(blurBox.pixelationOverlay);
+        }
+
+        const fabricBlurOverlay = new fabric.Image(blurredImg, {
           left: 0,
           top: 0,
           selectable: false,
           evented: false,
           hasControls: false,
+          isPixelationOverlay: true,
         });
 
-        // Replace the background image in-place
-        canvas.remove(backgroundImg);
-        canvas.add(fabricBlurredImg);
-        canvas.sendToBack(fabricBlurredImg);
-        canvas.bringToFront(blurBox); // Keep blur box on top
-        
-        // Force render and mark as modified
+        // Attach overlay to box for future updates/deletion
+        blurBox.pixelationOverlay = fabricBlurOverlay;
+
+        canvas.add(fabricBlurOverlay);
+        // Ensure background stays at back, overlays above it, and boxes above overlays
+        canvas.sendToBack(backgroundImg);
+        canvas.bringToFront(blurBox);
         canvas.renderAll();
-        canvas.fire("object:modified", { target: fabricBlurredImg });
 
-        console.log("Blur applied successfully");
-        
-        // Reset the flag
-        isApplyingPixelation.current = false;
-
-        // Update Redux store
         const resultImage = canvas.toDataURL({
           format: "png",
           multiplier: 2,
         });
-
-        reduxStore.dispatch({
-          type: "updateImage",
-          payload: resultImage,
-        });
+        reduxStore.dispatch({ type: "updateImage", payload: resultImage });
       };
       blurredImg.src = blurredDataURL;
     };
-    
-    // Get the original image data from the background image
-    const originalDataURL = backgroundImg.toDataURL({
-      format: "png",
-      multiplier: 1,
-    });
+
+    const originalDataURL = backgroundImg.toDataURL({ format: "png", multiplier: 1 });
     img.src = originalDataURL;
+  };
+
+  // Backward-compatible function; applies to currently referenced box or all boxes
+  const applyBlurEffect = () => {
+    const canvas = fabricCanvas.current;
+    if (!canvas) return;
+    // If an active blur box exists, update just that one; otherwise update all
+    const active = canvas.getActiveObject();
+    if (active && active.isBlurBox) {
+      applyBlurEffectForBox(active);
+      return;
+    }
+    if (blurBoxRef.current) {
+      applyBlurEffectForBox(blurBoxRef.current);
+      return;
+    }
+    canvas.getObjects().forEach((obj) => {
+      if (obj.isBlurBox) applyBlurEffectForBox(obj);
+    });
   };
 
   // Force blur effect - this will be called aggressively
@@ -718,108 +675,26 @@ const ImageEditor = ({ base64Image }) => {
     return imageData;
   };
 
-  // Real-time pixelation application during interactions
+  // Real-time pixelation now handled per-box via applyBlurEffectForBox; keep name for compatibility
   const applyRealTimePixelation = () => {
-    if (!blurBoxRef.current) return;
-    
-    const blurBox = blurBoxRef.current;
-    const canvas = fabricCanvas.current;
-    
-    // Remove existing pixelation overlay
-    const existingPixelationOverlay = canvas.getObjects().find(obj => obj.isPixelationOverlay);
-    if (existingPixelationOverlay) {
-      canvas.remove(existingPixelationOverlay);
-    }
-    
-    // Get the original background image
-    const backgroundImg = canvas.getObjects().find(obj => 
-      obj.type === 'image' && 
-      !obj.isBlurBox && 
-      !obj.isArrow && 
-      !obj.isPixelationOverlay
-    );
-    
-    if (!backgroundImg) return;
-
-    // Create a temporary canvas for real-time pixelation
-    const tempCanvas = document.createElement("canvas");
-    const tempCtx = tempCanvas.getContext("2d");
-    
-    tempCanvas.width = canvas.width;
-    tempCanvas.height = canvas.height;
-    
-    const img = new Image();
-    img.onload = () => {
-      // Draw the original image
-      tempCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      
-      // Get image data for pixelation
-      const imageData = tempCtx.getImageData(0, 0, canvas.width, canvas.height);
-      
-      // Apply pixelation to the specific area
-      const pixelatedImageData = pixelateImage(
-        imageData, 
-        Math.floor(blurBox.left), 
-        Math.floor(blurBox.top), 
-        Math.floor(blurBox.width), 
-        Math.floor(blurBox.height),
-        12 // Pixel size for strong pixelation effect
-      );
-      
-      // Put the pixelated image data back
-      tempCtx.putImageData(pixelatedImageData, 0, 0);
-      
-      // Create pixelation overlay
-      const pixelatedDataURL = tempCanvas.toDataURL("image/png");
-      const pixelatedImg = new Image();
-      pixelatedImg.onload = () => {
-        const fabricPixelatedImg = new fabric.Image(pixelatedImg, {
-          left: 0,
-          top: 0,
-          selectable: false,
-          evented: false,
-          hasControls: false,
-          isPixelationOverlay: true,
-        });
-
-        canvas.add(fabricPixelatedImg);
-        canvas.sendToBack(fabricPixelatedImg);
-        canvas.bringToFront(blurBox);
-        canvas.renderAll();
-      };
-      pixelatedImg.src = pixelatedDataURL;
-    };
-    
-    const originalDataURL = backgroundImg.toDataURL({
-      format: "png",
-      multiplier: 1,
-    });
-    img.src = originalDataURL;
+    if (blurBoxRef.current) applyBlurEffectForBox(blurBoxRef.current);
   };
 
-  const removeBlurBox = () => {
-    if (blurBoxRef.current) {
-      // Remove blur box and pixelation overlay
-      const canvas = fabricCanvas.current;
-      const pixelationOverlay = canvas.getObjects().find(obj => obj.isPixelationOverlay);
-      if (pixelationOverlay) {
-        canvas.remove(pixelationOverlay);
-      }
-      canvas.remove(blurBoxRef.current);
-      blurBoxRef.current = null;
-      canvas.renderAll();
-      
-      // Update Redux store
-      const resultImage = canvas.toDataURL({
-        format: "png",
-        multiplier: 2,
-      });
-
-      reduxStore.dispatch({
-        type: "updateImage",
-        payload: resultImage,
-      });
+  const removeBlurBox = (boxToRemove = null) => {
+    const canvas = fabricCanvas.current;
+    const targetBox = boxToRemove || blurBoxRef.current;
+    if (!canvas || !targetBox) return;
+    // Remove specific overlay tied to this box
+    if (targetBox.pixelationOverlay) {
+      canvas.remove(targetBox.pixelationOverlay);
+      targetBox.pixelationOverlay = null;
     }
+    canvas.remove(targetBox);
+    if (!boxToRemove) blurBoxRef.current = null;
+    canvas.renderAll();
+
+    const resultImage = canvas.toDataURL({ format: "png", multiplier: 2 });
+    reduxStore.dispatch({ type: "updateImage", payload: resultImage });
   };
 
   // Add keyboard event listener for delete key
@@ -832,7 +707,7 @@ const ImageEditor = ({ base64Image }) => {
         if (activeObject) {
           if (activeObject.isBlurBox) {
             console.log("Deleting blur box...");
-            removeBlurBox();
+            removeBlurBox(activeObject);
           } else {
             console.log("Deleting regular object...");
             fabricCanvas.current.remove(activeObject);
