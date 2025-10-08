@@ -1550,7 +1550,6 @@
 }
 
 .always-visible-ui {
-  background: white;
   bottom: 10px;
   position: fixed;
   height: 230px;
@@ -1605,39 +1604,29 @@
     align-items: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     margin-top: 10px;
+    gap: 10px;
+
+    p {
+      display: none;
+    }
 
     &:hover {
-      width: 200px;
+      width: 160px;
       border-radius: 32px;
       text-align: center;
-      display: block; // keep layout consistent so hover area doesn't collapse
+      display: flex; // keep layout consistent so hover area doesn't collapse
       align-items: center;
-      justify-content: center;
+      justify-content: start;
       cursor: pointer;
+      padding: 0 18px;
+
+      p {
+        display: block;
+        margin-left: 8px;
+      }
     }
   }
-  .ui-expanded-2 {
-    position: relative;
-    bottom: 260px;
-    background: white;
-    height: 64px;
-    width: 64px;
-    border-radius: 50%;
-    left: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    &:hover {
-      width: 200px;
-      border-radius: 32px;
-      text-align: center;
-      display: block; // keep layout consistent so hover area doesn't collapse
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-  }
+
 }
 
 .always-visible-ui-expanded {

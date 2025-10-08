@@ -26,7 +26,7 @@ import useRecordingToolbar from "../hooks/use-recording-toolbar";
 import { reduxStore } from "../utils/redux-store.util";
 import localstorage from "../utils/localstorage";
 import { updateExtension } from "../api/v1/api-services";
-import Tooltip from "../components/tooltip";
+ 
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
@@ -166,43 +166,27 @@ export default function App() {
                     startSelection({ delay: 0 });
                   }}
                 >
-                  <Tooltip
-                    text={"Capture Screenshot"}
-                    style={{
-                      bottom: 0,
-                      left: 110,
-                    }}
-                  >
-                    <ScreenShot />
-                    <p>Capture Screenshot</p>
-                  </Tooltip>
+                  <ScreenShot />
+                  <p>Capture Screenshot</p>
                 </div>
 
                 <div className="ui-expanded-cross">
-                  <Tooltip
-                    text={"Close"}
-                    style={{
-                      bottom: 3,
-                      left: 80,
-                    }}
-                  >
-                    <X
-                      onClick={async () => {
-                        // Update server first to keep sync
-                        await updateExtensionData({
-                          ...settings,
-                          floatingIconVisible: false,
-                        });
+                  <X
+                    onClick={async () => {
+                      // Update server first to keep sync
+                      await updateExtensionData({
+                        ...settings,
+                        floatingIconVisible: false,
+                      });
 
-                        // localstorage.set("settings", {
-                        //   ...settings,
-                        //   floatingIconVisible: false,
-                        // });
-                        setIsShow(false);
-                      }}
-                      size={32}
-                    />
-                  </Tooltip>
+                      // localstorage.set("settings", {
+                      //   ...settings,
+                      //   floatingIconVisible: false,
+                      // });
+                      setIsShow(false);
+                    }}
+                    size={32}
+                  />
                 </div>
 
                 <>
@@ -216,16 +200,8 @@ export default function App() {
                       // setIsHidden(true);
                     }}
                   >
-                    <Tooltip
-                      text={"Screen Recording"}
-                      style={{
-                        bottom: 0,
-                        left: 110,
-                      }}
-                    >
-                      <ScreenRecordingIcon />
-                      <p>Screen Recording</p>
-                    </Tooltip>
+                    <ScreenRecordingIcon />
+                    <p>Screen Recording</p>
                   </div>
                   {state === "available" && (
                     <div
@@ -237,16 +213,8 @@ export default function App() {
                         }
                       }}
                     >
-                      <Tooltip
-                        text={"Instant Replay"}
-                        style={{
-                          bottom: 0,
-                          left: 110,
-                        }}
-                      >
-                        <InstantReplayIcon />
-                        <p>Instant Replay</p>
-                      </Tooltip>
+                      <InstantReplayIcon />
+                      <p>Instant Replay</p>
                     </div>
                   )}
                 </>
