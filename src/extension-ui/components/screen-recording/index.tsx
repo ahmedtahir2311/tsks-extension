@@ -177,9 +177,9 @@ const Index = ({ isSelecting }) => {
               }
             >
               {videoPermission && enableVideo ? (
-                <CamOnIcon color={"black"} strokeWidth="1.5" size={"24"} />
+                <CamOnIcon color={"black"} strokeWidth="1.5"  />
               ) : (
-                <CamOfIcon color="black" strokeWidth="1.5" size={"24"} />
+                <CamOfIcon color="black" strokeWidth="1.5"  />
               )}
             </Tooltip>
           </div>

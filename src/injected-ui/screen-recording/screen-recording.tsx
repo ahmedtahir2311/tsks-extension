@@ -172,11 +172,11 @@ function ScreenRecording(props) {
           >
             {!showCam ? (
               <Tooltip text="Turn on Cam">
-                <CamOfIcon size={"24"} />
+                <CamOfIcon  />
               </Tooltip>
             ) : (
               <Tooltip text="Turn off Cam">
-                <CamOnIcon color={"white"} size={"24"} />{" "}
+                <CamOnIcon color={"white"}  />{" "}
               </Tooltip>
             )}
           </div>
