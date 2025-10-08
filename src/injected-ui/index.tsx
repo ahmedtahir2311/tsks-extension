@@ -62,7 +62,7 @@ export default function App() {
     // 2. subscribe for later changes
     const handleChange = (
       changes: { [key: string]: chrome.storage.StorageChange },
-      area: string,
+      area: string
     ) => {
       console.log("changes", changes);
       console.log("area", area);
@@ -85,7 +85,7 @@ export default function App() {
       // if (res?.status === 200) {
       //   // Update localStorage to keep it in sync with server
       //   console.log("body", body);
-        await localstorage.set("settings", body);
+      await localstorage.set("settings", body);
       // }
     } catch (error) {
       console.error(error);
@@ -99,12 +99,6 @@ export default function App() {
     document.addEventListener("click", () => {
       setExpanded(false);
     });
-    // and on hover of always-visible-ui, it should expand, use ref to get the element
-    if (alwaysVisibleUIRef.current) {
-      alwaysVisibleUIRef.current.addEventListener("mouseenter", () => {
-        setExpanded(true);
-      });
-    }
   }, []);
 
   useEffect(() => {
@@ -135,107 +129,130 @@ export default function App() {
       <InjectedStyles />
       <div className={"crosscheck-ui rr-block"}>
         {isShow && (
-          <div
-            className={`always-visible-ui ${
-              expanded ? "always-visible-ui-expanded" : ""
-            } ${shouldHideUI ? "always-visible-ui-hidden" : ""}`}
-            ref={alwaysVisibleUIRef}
-          >
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                setExpanded(true);
-              }}
-            >
-              {!expanded ? (
+          <>
+            {!expanded && (
+              <div
+                style={{
+                  height: "64px",
+                  width: "64px",
+                  borderRadius: "50%",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  cursor: "pointer",
+                  position: "fixed",
+                  backgroundColor: "white",
+                  boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
+                  zIndex: 999999,
+                  left: "20px",
+                  bottom: "20px",
+                }}
+                onMouseEnter={() => setExpanded(true)}
+              >
                 <LogoSmall />
-              ) : (
-                <div
-                  className="ui-expanded-logo"
-                  onClick={() => {
-                    startSelection({ delay: 0 });
-                    // setIsHidden(true);
-                  }}
-                >
-                  <ScreenShot />
-                  <p>Capture Screenshot</p>
-                </div>
-              )}
-            </div>
-            {expanded && (
-              <div className="ui-expanded-cross">
-                <Tooltip
-                  text={"Close"}
-                  style={{
-                    bottom: 3,
-                    left: 80,
-                  }}
-                >
-                  <X
-                    onClick={async () => {
-                      // Update server first to keep sync
-                      await updateExtensionData({
-                        ...settings,
-                        floatingIconVisible: false,
-                      });
-
-                      // localstorage.set("settings", {
-                      //   ...settings,
-                      //   floatingIconVisible: false,
-                      // });
-                      setIsShow(false);
-                    }}
-                    size={32}
-                  />
-                </Tooltip>
               </div>
             )}
             {expanded && (
-              <>
+              <div
+                className={`always-visible-ui ${
+                  expanded ? "always-visible-ui-expanded" : ""
+                } ${shouldHideUI ? "always-visible-ui-hidden" : ""}`}
+                ref={alwaysVisibleUIRef}
+                onMouseLeave={() => setExpanded(false)}
+              >
                 <div
                   className="ui-expanded-1"
                   onClick={() => {
-                    startScreenRecording({
-                      enableAudio: false,
-                      showCam: false,
-                    });
-                    // setIsHidden(true);
+                    startSelection({ delay: 0 });
                   }}
                 >
                   <Tooltip
-                    text={"Screen Recording"}
+                    text={"Capture Screenshot"}
                     style={{
                       bottom: 0,
                       left: 110,
                     }}
                   >
-                    <ScreenRecordingIcon />
+                    <ScreenShot />
+                    <p>Capture Screenshot</p>
                   </Tooltip>
                 </div>
-                {state === "available" && (
+
+                <div className="ui-expanded-cross">
+                  <Tooltip
+                    text={"Close"}
+                    style={{
+                      bottom: 3,
+                      left: 80,
+                    }}
+                  >
+                    <X
+                      onClick={async () => {
+                        // Update server first to keep sync
+                        await updateExtensionData({
+                          ...settings,
+                          floatingIconVisible: false,
+                        });
+
+                        // localstorage.set("settings", {
+                        //   ...settings,
+                        //   floatingIconVisible: false,
+                        // });
+                        setIsShow(false);
+                      }}
+                      size={32}
+                    />
+                  </Tooltip>
+                </div>
+
+                <>
                   <div
-                    className="ui-expanded-2"
+                    className="ui-expanded-1"
                     onClick={() => {
-                      if (state === "available") {
-                        showInstantReplay();
-                        // setIsHidden(true);
-                      }
+                      startScreenRecording({
+                        enableAudio: false,
+                        showCam: false,
+                      });
+                      // setIsHidden(true);
                     }}
                   >
                     <Tooltip
-                      text={"Instant Replay"}
+                      text={"Screen Recording"}
                       style={{
                         bottom: 0,
                         left: 110,
                       }}
                     >
-                      <InstantReplayIcon />
+                      <ScreenRecordingIcon />
+                      <p>Screen Recording</p>
                     </Tooltip>
                   </div>
-                )}
-              </>
+                  {state === "available" && (
+                    <div
+                      className="ui-expanded-1"
+                      onClick={() => {
+                        if (state === "available") {
+                          showInstantReplay();
+                          // setIsHidden(true);
+                        }
+                      }}
+                    >
+                      <Tooltip
+                        text={"Instant Replay"}
+                        style={{
+                          bottom: 0,
+                          left: 110,
+                        }}
+                      >
+                        <InstantReplayIcon />
+                        <p>Instant Replay</p>
+                      </Tooltip>
+                    </div>
+                  )}
+                </>
+              </div>
             )}
-          </div>
+          </>
         )}
         <PageUI {...uiState.state} reset={reset} />
 

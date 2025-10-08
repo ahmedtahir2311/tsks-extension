@@ -1553,7 +1553,7 @@
   background: white;
   bottom: 10px;
   position: fixed;
-  height: 64px;
+  height: 230px;
   width: 64px;
   border-radius: 50%;
   left: 20px;
@@ -1594,7 +1594,7 @@
   }
   .ui-expanded-1 {
     position: relative;
-    bottom: 120px;
+    bottom: 0px;
     background: white;
     height: 64px;
     width: 64px;
@@ -1604,6 +1604,17 @@
     justify-content: center;
     align-items: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    margin-top: 10px;
+
+    &:hover {
+      width: 200px;
+      border-radius: 32px;
+      text-align: center;
+      display: block; // keep layout consistent so hover area doesn't collapse
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
   }
   .ui-expanded-2 {
     position: relative;
@@ -1617,14 +1628,25 @@
     justify-content: center;
     align-items: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    &:hover {
+      width: 200px;
+      border-radius: 32px;
+      text-align: center;
+      display: block; // keep layout consistent so hover area doesn't collapse
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
   }
 }
 
 .always-visible-ui-expanded {
-  width: 200px;
+  width: 145px;
   border-radius: 32px;
   text-align: center;
-  display: block;
+  display: block; // keep layout consistent so hover area doesn't collapse
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
