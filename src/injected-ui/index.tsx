@@ -152,7 +152,7 @@ export default function App() {
                 <LogoSmall />
               </div>
             )}
-            {expanded && (
+            {/* {expanded && (
               <div
                 className={`always-visible-ui ${
                   expanded ? "always-visible-ui-expanded" : ""
@@ -219,7 +219,7 @@ export default function App() {
                   )}
                 </>
               </div>
-            )}
+            )} */}
           </>
         )}
         <PageUI {...uiState.state} reset={reset} />
