@@ -4,6 +4,14 @@ import { toast } from "react-toastify";
 
 const useInjectedUI = () => {
   const [uiState, setUiState] = useState({ ui: "default", state: {} });
+  const [isTemporarilyHidden, setIsTemporarilyHidden] = useState(false);
+
+  const temporarilyHideUI = () => {
+    setIsTemporarilyHidden(true);
+    setTimeout(() => {
+      setIsTemporarilyHidden(false);
+    }, 2000);
+  };
 
   useEffect(() => {
     getInitialExtensionState(); // this will be Automati
@@ -74,6 +82,9 @@ const useInjectedUI = () => {
         case "SHOW_TOAST":
           toast["error"]("You do not have permission for mic");
           break;
+        case "temporarilyHideUI":
+          temporarilyHideUI();
+          break;
         default:
           break;
       }
@@ -104,7 +115,7 @@ const useInjectedUI = () => {
     }
   };
 
-  return { uiState, reset };
+  return { uiState, reset, isTemporarilyHidden, temporarilyHideUI };
 };
 
 export default useInjectedUI;

@@ -861,7 +861,7 @@ const ImageEditor = ({ base64Image }) => {
       style={{
         position: "relative",
         overflowY: "hidden",
-        maxHeight: "90vh",
+        maxHeight: "86vh",
         height: "100%",
         display: "flex",
         flexDirection: "column",

@@ -24,7 +24,7 @@ import {
 import localstorage from "../utils/localstorage";
 
 export default function App() {
-  const { uiState, reset } = useInjectedUI();
+  const { uiState, reset, isTemporarilyHidden } = useInjectedUI();
 
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
   const [expanded, setExpanded] = useState(false);
@@ -95,13 +95,13 @@ export default function App() {
   }, [settings?.alwaysEnableUrls, settings?.instantReplay]);
 
   // Determine if we should hide the UI during recording activities
-  const shouldHideUI = uiState.ui !== "default";
+  const shouldHideUI = uiState.ui !== "default" || isTemporarilyHidden;
 
   return (
     <>
       <InjectedStyles />
       <div className={"crosscheck-ui rr-block"}>
-        {isShow && (
+        {isShow && !shouldHideUI&&(
           <>
             {!expanded && (
               <div

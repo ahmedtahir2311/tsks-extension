@@ -32,11 +32,21 @@ const CaptureScreenshot = ({ isSelecting }) => {
   };
 
   const handleVisibleArea = () => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.tabs.sendMessage(tabs[0].id, { action: "temporarilyHideUI" });
+      }
+    });
     captureScreenShot({ delay: selectedDelay });
     window.close();
   };
 
   const handleFullPage = () => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.tabs.sendMessage(tabs[0].id, { action: "temporarilyHideUI" });
+      }
+    });
     captureFullPageScreenshot({ delay: selectedDelay });
     window.close();
   };
