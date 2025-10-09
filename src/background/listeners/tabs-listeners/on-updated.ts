@@ -13,10 +13,6 @@ import {
 import { startDevtoolsCapture } from "../../scripts";
 
 export default async function (tabId, changeInfo, tab) {
-  console.log("on updated");
-  console.log("on updated tab", tab);
-  console.log("on updated tabId", tabId);
-  console.log("on updated changeInfo", changeInfo);
   const isNoGo = NO_GO_SITES.find((site) => tab.url.startsWith(site));
 
   if (

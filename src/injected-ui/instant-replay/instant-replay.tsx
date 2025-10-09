@@ -1,4 +1,4 @@
-// remove if isnt used
+// remove its not used.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import rrwebPlayer from "rrweb-player";

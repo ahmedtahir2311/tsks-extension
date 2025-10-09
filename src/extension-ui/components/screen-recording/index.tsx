@@ -27,17 +27,16 @@ const Index = ({ isSelecting }) => {
     try {
       // Check if we can access microphone by trying to get user media
       // This is more reliable than navigator.permissions for extensions
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        audio: true, 
-        video: false 
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: false,
       });
-      
-      console.log("audio permission granted", stream);
+
       // If we get here, audio permission is granted
       setAudioPermission(true);
-      
+
       // Stop the stream immediately since we were just checking permission
-      stream.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach((track) => track.stop());
     } catch (error) {
       // Permission denied or not available
       setAudioPermission(false);
@@ -45,16 +44,16 @@ const Index = ({ isSelecting }) => {
 
     try {
       // Check camera permission
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: true, 
-        audio: false 
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false,
       });
-      
+
       // If we get here, video permission is granted
       setVideoPermission(true);
-      
+
       // Stop the stream immediately since we were just checking permission
-      stream.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach((track) => track.stop());
     } catch (error) {
       // Permission denied or not available
       setVideoPermission(false);
@@ -67,19 +66,20 @@ const Index = ({ isSelecting }) => {
     // First try the permissions API as fallback, then use getUserMedia for actual check
     const checkPermissions = async () => {
       // Try permissions API first (might not work in all contexts)
-      console.log("checkPermissions inside");
       try {
-        const audioResult = await navigator.permissions.query({ name: "microphone" as PermissionName });
-        const videoResult = await navigator.permissions.query({ name: "camera" as PermissionName });
-        console.log("audioResult", audioResult);
-        console.log("videoResult", videoResult);
+        const audioResult = await navigator.permissions.query({
+          name: "microphone" as PermissionName,
+        });
+        const videoResult = await navigator.permissions.query({
+          name: "camera" as PermissionName,
+        });
         if (audioResult.state === "granted") {
           setAudioPermission(true);
         }
         if (videoResult.state === "granted") {
           setVideoPermission(true);
         }
-        
+
         setPermissionsLoaded(true);
       } catch (error) {
         // Permissions API might not be available, fallback to getUserMedia check
@@ -87,7 +87,6 @@ const Index = ({ isSelecting }) => {
       }
     };
 
-    console.log("checkPermissions");
     checkPermissions();
   }, []);
 
@@ -125,8 +124,10 @@ const Index = ({ isSelecting }) => {
               if (!audioPermission) {
                 // Try to request permission directly first
                 try {
-                  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                  stream.getTracks().forEach(track => track.stop());
+                  const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: true,
+                  });
+                  stream.getTracks().forEach((track) => track.stop());
                   setAudioPermission(true);
                   setEnableAudio(true);
                 } catch (error) {
@@ -141,7 +142,11 @@ const Index = ({ isSelecting }) => {
             }}
           >
             <Tooltip text={audioPermission && enableAudio ? "Mute" : "Unmute"}>
-              {audioPermission && enableAudio ? <MicOnIcon isWhite={false} strokeWidth="1.5" /> : <MicOffIcon color="black" strokeWidth="1.5" />}
+              {audioPermission && enableAudio ? (
+                <MicOnIcon isWhite={false} strokeWidth="1.5" />
+              ) : (
+                <MicOffIcon color="black" strokeWidth="1.5" />
+              )}
             </Tooltip>
           </div>
           <div
@@ -154,8 +159,10 @@ const Index = ({ isSelecting }) => {
               if (!videoPermission) {
                 // Try to request permission directly first
                 try {
-                  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                  stream.getTracks().forEach(track => track.stop());
+                  const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                  });
+                  stream.getTracks().forEach((track) => track.stop());
                   setVideoPermission(true);
                   setEnableVideo(true);
                   store.dispatch(toggleCam(true));
@@ -177,9 +184,9 @@ const Index = ({ isSelecting }) => {
               }
             >
               {videoPermission && enableVideo ? (
-                <CamOnIcon color={"black"} strokeWidth="1.5"  />
+                <CamOnIcon color={"black"} strokeWidth="1.5" />
               ) : (
-                <CamOfIcon color="black" strokeWidth="1.5"  />
+                <CamOfIcon color="black" strokeWidth="1.5" />
               )}
             </Tooltip>
           </div>

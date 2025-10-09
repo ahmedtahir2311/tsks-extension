@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import BackArrowIcon from "../../../assets/icons/back-arrow-icon";
 import CrossIcon from "../../../assets/icons/cross-icon";
 import style from "./setting.module.scss";
 import { CustomButton, Switch, TextField } from "../../../components";
@@ -14,8 +13,6 @@ import Dropdown from "../../../components/drop-down";
 import { handleStartInstantReplay } from "../../../common";
 import ArrowDownStockIcon from "../../../assets/icons/arrow-down-stock-icon";
 import { X } from "lucide-react";
-import localstorage from "../../../utils/localstorage";
-import useRecordingToolbar from "../../../hooks/use-recording-toolbar";
 import ArrowUpStockIcon from "../../../assets/icons/arrow-up-stock-icon";
 import DotLoader from "../../../components/dot-loader";
 import logo from "../../../assets/icons/cross-logo.svg";
@@ -205,15 +202,7 @@ const Setting = ({
               <span className={style.rowSpan}>Show Floating Icon</span>
               <div className={style.linkSec}>
                 {floatingIconVisibleOptions.map((option) => {
-                  // console.log("value in setting", option.value);
-                  // console.log(
-                  //   "isFloatingToolbar in setting",
-                  //   extensionData.floatingIconVisible
-                  // );
-                  // console.log(
-                  //   "option.value === isFloatingToolbar",
-                  //   option.value === extensionData.floatingIconVisible
-                  // );
+                 
                   return (
                     <span
                       key={option.label}
@@ -223,7 +212,6 @@ const Setting = ({
                           : ""
                       }`}
                       onClick={() => {
-                        // handleToggleFloatingToolbar(!!option.value);
                         handleFloatingIconVisible(!!option.value);
                       }}
                     >

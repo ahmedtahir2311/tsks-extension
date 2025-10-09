@@ -39,7 +39,7 @@ const ImageEditor = ({ base64Image }) => {
   const [selectedTool, setSelectedTool] = useState(null);
   const blurredCanvasRef = useRef(null);
   const [canUndoState, setCanUndoState] = useState(false);
-  
+
   // Blur functionality
   const startDrawingBlur = useRef(false);
   const blurBoxRef = useRef(null);
@@ -79,7 +79,7 @@ const ImageEditor = ({ base64Image }) => {
       fabricCanvas.current.setHeight(imgHeight * scaleX);
       fabricCanvas.current.add(fabricImg);
       fabricCanvas.current.renderAll();
-      
+
       // Store the original image for restoration
       originalImageRef.current = fabricImg;
     };
@@ -177,7 +177,9 @@ const ImageEditor = ({ base64Image }) => {
   <!-- Transparent hotspot guide near tip -->
   <circle cx="2" cy="26" r="2" fill="rgba(0,0,0,0)"/>
  </svg>`;
-    return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}") 0 26, crosshair`;
+    return `url("data:image/svg+xml;utf8,${encodeURIComponent(
+      svg
+    )}") 0 26, crosshair`;
   };
 
   // Draw
@@ -507,10 +509,10 @@ const ImageEditor = ({ base64Image }) => {
       if (blurBoxRef.current) {
         blurBoxRef.current.set({ selectable: true });
         blurBoxRef.current.setCoords();
-        
+
         // Apply blur effect IMMEDIATELY
         applyBlurEffect();
-        
+
         // Hide the border after blur is applied
         setTimeout(() => {
           if (blurBoxRef.current) {
@@ -521,7 +523,7 @@ const ImageEditor = ({ base64Image }) => {
             fabricCanvas.current.renderAll();
           }
         }, 200);
-        
+
         // Add simple event listeners
         blurBoxRef.current.on("moving", () => {
           // Show border while moving
@@ -532,7 +534,7 @@ const ImageEditor = ({ base64Image }) => {
           });
           fabricCanvas.current.renderAll();
         });
-        
+
         blurBoxRef.current.on("modified", () => {
           // Hide border after moving and apply blur
           setTimeout(() => {
@@ -546,7 +548,7 @@ const ImageEditor = ({ base64Image }) => {
           }, 100);
           applyBlurEffect();
         });
-        
+
         // Show border when selected
         blurBoxRef.current.on("selected", () => {
           blurBoxRef.current.set({
@@ -556,7 +558,7 @@ const ImageEditor = ({ base64Image }) => {
           });
           fabricCanvas.current.renderAll();
         });
-        
+
         // Hide border when deselected
         blurBoxRef.current.on("deselected", () => {
           blurBoxRef.current.set({
@@ -565,7 +567,7 @@ const ImageEditor = ({ base64Image }) => {
           });
           fabricCanvas.current.renderAll();
         });
-        
+
         // Force render to commit changes immediately
         fabricCanvas.current.renderAll();
       }
@@ -576,13 +578,15 @@ const ImageEditor = ({ base64Image }) => {
   // Helper to get the base background image (original)
   const getBackgroundImage = () => {
     const canvas = fabricCanvas.current;
-    return canvas.getObjects().find(
-      (obj) =>
-        obj.type === "image" &&
-        !obj.isBlurBox &&
-        !obj.isArrow &&
-        !obj.isPixelationOverlay
-    );
+    return canvas
+      .getObjects()
+      .find(
+        (obj) =>
+          obj.type === "image" &&
+          !obj.isBlurBox &&
+          !obj.isArrow &&
+          !obj.isPixelationOverlay
+      );
   };
 
   // Apply blur overlay for a specific blur box (supports multiple boxes)
@@ -647,7 +651,10 @@ const ImageEditor = ({ base64Image }) => {
       blurredImg.src = blurredDataURL;
     };
 
-    const originalDataURL = backgroundImg.toDataURL({ format: "png", multiplier: 1 });
+    const originalDataURL = backgroundImg.toDataURL({
+      format: "png",
+      multiplier: 1,
+    });
     img.src = originalDataURL;
   };
 
@@ -668,50 +675,6 @@ const ImageEditor = ({ base64Image }) => {
     canvas.getObjects().forEach((obj) => {
       if (obj.isBlurBox) applyBlurEffectForBox(obj);
     });
-  };
-
-  // Force blur effect - this will be called aggressively
-  const forceBlur = () => {
-    console.log("Force blur called");
-    if (blurBoxRef.current) {
-      applyBlurEffect();
-    }
-  };
-
-  // Pixelation effect for hiding sensitive information
-  const pixelateImage = (imageData, x, y, width, height, pixelSize = 8) => {
-    const data = imageData.data;
-    const w = imageData.width;
-    const h = imageData.height;
-    
-    for (let py = y; py < y + height; py += pixelSize) {
-      for (let px = x; px < x + width; px += pixelSize) {
-        // Get the color of the first pixel in this block
-        const pixelIndex = (py * w + px) * 4;
-        const r = data[pixelIndex];
-        const g = data[pixelIndex + 1];
-        const b = data[pixelIndex + 2];
-        const a = data[pixelIndex + 3];
-        
-        // Apply this color to all pixels in the block
-        for (let blockY = py; blockY < Math.min(py + pixelSize, y + height); blockY++) {
-          for (let blockX = px; blockX < Math.min(px + pixelSize, x + width); blockX++) {
-            const blockIndex = (blockY * w + blockX) * 4;
-            data[blockIndex] = r;
-            data[blockIndex + 1] = g;
-            data[blockIndex + 2] = b;
-            data[blockIndex + 3] = a;
-          }
-        }
-      }
-    }
-    
-    return imageData;
-  };
-
-  // Real-time pixelation now handled per-box via applyBlurEffectForBox; keep name for compatibility
-  const applyRealTimePixelation = () => {
-    if (blurBoxRef.current) applyBlurEffectForBox(blurBoxRef.current);
   };
 
   const removeBlurBox = (boxToRemove = null) => {
@@ -736,14 +699,11 @@ const ImageEditor = ({ base64Image }) => {
     const handleKeyDown = (event) => {
       if (event.key === "Delete" || event.key === "Backspace") {
         const activeObject = fabricCanvas.current.getActiveObject();
-        console.log("Delete key pressed, active object:", activeObject);
-        
+
         if (activeObject) {
           if (activeObject.isBlurBox) {
-            console.log("Deleting blur box...");
             removeBlurBox(activeObject);
           } else {
-            console.log("Deleting regular object...");
             fabricCanvas.current.remove(activeObject);
             fabricCanvas.current.renderAll();
           }
@@ -757,7 +717,7 @@ const ImageEditor = ({ base64Image }) => {
     if (fabricCanvas.current) {
       fabricCanvas.current.on("key:down", handleKeyDown);
     }
-    
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       if (fabricCanvas.current) {
@@ -771,7 +731,7 @@ const ImageEditor = ({ base64Image }) => {
     if (fabricCanvas.current.undo) {
       fabricCanvas.current.undo();
       setCanUndoState((prev) => !prev);
-      
+
       // Simply enable select mode - let Fabric.js handle the rest
       enableSelect();
     }
@@ -782,7 +742,7 @@ const ImageEditor = ({ base64Image }) => {
     if (fabricCanvas.current.redo) {
       fabricCanvas.current.redo();
       setCanUndoState((prev) => !prev);
-      
+
       // Simply enable select mode - let Fabric.js handle the rest
       enableSelect();
     }

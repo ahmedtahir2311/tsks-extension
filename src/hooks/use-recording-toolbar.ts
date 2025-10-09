@@ -16,7 +16,6 @@ const useRecordingToolbar = () => {
   const [isMuted, setIsMuted] = useState(true);
   const [showCam, setShowCam] = useState(false);
   const [isFloatingToolbar, setIsFloatingToolbar] = useState(true);
-  // console.log("isFloatingToolbar in hook", isFloatingToolbar)
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
@@ -63,7 +62,6 @@ const useRecordingToolbar = () => {
   };
 
   const handleToggleFloatingToolbar = (value?: boolean) => {
-    // console.log("got value inside the hook to be:", value)
     toggleFloatingToolbar(value);
   };
 

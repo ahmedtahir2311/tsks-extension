@@ -20,35 +20,17 @@ import {
   startSelection,
   showInstantReplay,
 } from "../common";
-import useRecordingToolbar from "../hooks/use-recording-toolbar";
 
-// import store from "../store/store";
-import { reduxStore } from "../utils/redux-store.util";
 import localstorage from "../utils/localstorage";
-import { updateExtension } from "../api/v1/api-services";
- 
 
 export default function App() {
   const { uiState, reset } = useInjectedUI();
-  const { isFloatingToolbar, handleToggleFloatingToolbar } =
-    useRecordingToolbar();
+
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
   const [expanded, setExpanded] = useState(false);
   const [settings, setSettings] = useState(null);
   const [state, setState] = useState("not-available");
   const [isShow, setIsShow] = useState(false);
-
-  // useEffect(() => {
-  //   (async () => {
-  //     const settings: any = await localstorage.get("settings");
-
-  //     setSettings(settings);
-  //     const { floatingIconVisible } = settings || {};
-
-  //     // setIsHidden(!floatingIconVisible);
-  //     handleToggleFloatingToolbar();
-  //   })();
-  // }, [isFloatingToolbar]);
 
   useEffect(() => {
     // 1. get initial value
@@ -64,9 +46,6 @@ export default function App() {
       changes: { [key: string]: chrome.storage.StorageChange },
       area: string
     ) => {
-      console.log("changes", changes);
-      console.log("area", area);
-      console.log("changes.settings.newValue", changes.settings.newValue);
       if (area === "local" && changes.settings?.newValue) {
         setSettings(changes.settings.newValue); // Update full settings object
         setIsShow(changes.settings.newValue.floatingIconVisible);
@@ -79,12 +58,6 @@ export default function App() {
 
   const updateExtensionData = async (body) => {
     try {
-      // console.log("body", body);
-      // const res = await updateExtension({ ...body });
-      // console.log("res", res);
-      // if (res?.status === 200) {
-      //   // Update localStorage to keep it in sync with server
-      //   console.log("body", body);
       await localstorage.set("settings", body);
       // }
     } catch (error) {
@@ -173,16 +146,11 @@ export default function App() {
                 <div className="ui-expanded-cross">
                   <X
                     onClick={async () => {
-                      // Update server first to keep sync
                       await updateExtensionData({
                         ...settings,
                         floatingIconVisible: false,
                       });
 
-                      // localstorage.set("settings", {
-                      //   ...settings,
-                      //   floatingIconVisible: false,
-                      // });
                       setIsShow(false);
                     }}
                     size={32}
@@ -197,7 +165,6 @@ export default function App() {
                         enableAudio: false,
                         showCam: false,
                       });
-                      // setIsHidden(true);
                     }}
                   >
                     <ScreenRecordingIcon />
@@ -208,8 +175,7 @@ export default function App() {
                       className="ui-expanded-1"
                       onClick={() => {
                         if (state === "available") {
-                          showInstantReplay();
-                          // setIsHidden(true);
+                          showInstantReplay();  
                         }
                       }}
                     >

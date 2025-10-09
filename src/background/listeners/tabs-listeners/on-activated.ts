@@ -15,8 +15,6 @@ import { startDevtoolsCapture } from "../../scripts";
 import { userActions } from "../../services/devtools";
 
 export default async function (tab) {
-  console.log("on activated");
-  console.log("on activated tab", tab);
   try {
     const activeTab = await getCurrentTabDetails(tab.tabId);
     if (!activeTab) return;

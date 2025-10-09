@@ -1,4 +1,3 @@
-import { NO_GO_SITES } from "../constants/secrets";
 import store from "../store/store";
 import localStorage from "../utils/localstorage";
 import {
@@ -418,7 +417,6 @@ export const getCurrentTabDetails = async (tabId) => {
     const currentTab = await chrome.tabs.get(tabId);
     return currentTab;
   } catch (error) {
-    // console.error("Not able to find Tab", error);
     return null;
   }
 };
