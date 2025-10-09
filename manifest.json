@@ -61,7 +61,9 @@
       "https://www.app.crosscheck.cloud/*",
       "https://www.app-dev.crosscheck.cloud/*",
       "https://dev2.crosscheck.cloud/*",
-      "https://www.dev2.crosscheck.cloud/*"
+      "https://www.dev2.crosscheck.cloud/*",
+      "https://crosscheck.cloud/*",
+      "https://www.crosscheck.cloud/*"
     ]
   }
 }
