@@ -30,12 +30,14 @@ client.interceptors.request.use(async (config) => {
 });
 
 const onError = function (error) {
-  console.error("Request Failed:", error);
+  console.error("Request Failed:", error.response);
 
   if (error?.response) {
     if (error.response?.status === 401) {
       // Logout here
-      localStorage.clear();
+      localStorage.remove("accessToken");
+      localStorage.remove("user");
+      localStorage.remove("settings");
       window.location.href = "/login";
     }
   } else if (error.request) {

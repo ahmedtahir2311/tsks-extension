@@ -65,8 +65,6 @@ export default function App() {
     }
   };
 
-  const alwaysVisibleUIRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     //Click out then close the ui
     document.addEventListener("click", () => {
@@ -101,7 +99,7 @@ export default function App() {
     <>
       <InjectedStyles />
       <div className={"crosscheck-ui rr-block"}>
-        {isShow && !shouldHideUI&&(
+        {isShow && !shouldHideUI && (
           <>
             {!expanded && (
               <div
@@ -130,7 +128,6 @@ export default function App() {
                 className={`always-visible-ui ${
                   expanded ? "always-visible-ui-expanded" : ""
                 } ${shouldHideUI ? "always-visible-ui-hidden" : ""}`}
-                ref={alwaysVisibleUIRef}
                 onMouseLeave={() => setExpanded(false)}
               >
                 <div
@@ -175,7 +172,7 @@ export default function App() {
                       className="ui-expanded-1"
                       onClick={() => {
                         if (state === "available") {
-                          showInstantReplay();  
+                          showInstantReplay();
                         }
                       }}
                     >

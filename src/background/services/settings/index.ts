@@ -40,12 +40,19 @@ export const getExtensionData = async () => {
 
       return responseData?.extension;
     } else {
+      if(responseData?.msg === "Session Expired!" || responseData?.status === 401){
+        await localStorage.remove("settings");
+        await localStorage.remove("accessToken");
+      }
       const errorMessage: any =
         Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
       console.error(errorMessage);
     }
   } catch (error) {
-    console.error(error);
+    if(error.response.data.msg === "Session Expired!"){
+      await localStorage.remove("settings");
+      await localStorage.remove("accessToken");
+    }
     return { error: error.message };
   }
 };

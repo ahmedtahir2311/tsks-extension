@@ -1,4 +1,6 @@
 .login {
+  padding: 20px;
+  padding-bottom: 35px;
   .logo {
     width: 183px;
     height: 57px;
@@ -6,7 +8,7 @@
   }
 
   h1 {
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 700;
     line-height: 21px;
     color: #2a2c33;
@@ -22,7 +24,7 @@
 
     p {
       font-size: 14px;
-      font-weight: 400;
+      font-weight: 200;
       line-height: 16px;
       color: #2a2c33;
     }
@@ -33,7 +35,7 @@
     max-width: 100px;
     height: 35px;
     padding: 10px;
-    border-radius: 5px;
+    border-radius: 10px;
     background-color: #e25e3e;
     box-shadow: none;
     font-size: 13px;
@@ -54,13 +56,13 @@
 
     p {
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 200;
       line-height: 16px;
       color: #2a2c33;
     }
 
     .btn1 {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       line-height: 16px;
       color: #e25e3e;

@@ -1,10 +1,11 @@
+// Not used anymore
+
 import { useState } from "react";
 
-import { Checkbox, CustomButton, TextField } from "../../../components";
+import { TextField } from "../../../components";
 
 import { login } from "../../../api/v1/api-services";
 
-import { CROSSCHECK_WEBSITE } from "../../../constants/secrets";
 import localStorage from "../../../utils/localstorage";
 
 import logo from "../../../assets/icons/cross-logo.svg";

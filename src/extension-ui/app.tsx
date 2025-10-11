@@ -50,7 +50,7 @@ const App = () => {
       navigateToThePage(extensionState);
     })();
 
-    const navigateToThePage = (state) => {
+    function navigateToThePage(state) {
       switch (state) {
         case "delay":
           navigate("/delay");
@@ -72,7 +72,7 @@ const App = () => {
           navigate("/");
           break;
       }
-    };
+    }
 
     const listener = (request) => {
       if (request?.action === "extensionState") {
@@ -99,20 +99,21 @@ const App = () => {
       const settings: any = await localStorage.get("settings");
       if (addition || !settings) {
         const {
-          data: { extension },
+          data: { extension, msg },
         } = await getExtensionData();
         await localStorage.set("settings", extension);
-        await localStorage.set("defaultStorage", settings?.userId?.checksDefaultStorage || "Default");
+        await localStorage.set(
+          "defaultStorage",
+          settings?.userId?.checksDefaultStorage || "Default"
+        );
         setExtensionData(extension);
       } else {
         setExtensionData(settings);
       }
     } catch (error) {
-      console.error(error);
-
-      const isTokenExpired = error.response.status
-        ? checkForTokenExpire(error.response.status)
-        : false;
+      const isTokenExpired =
+        checkForTokenExpire(error.response.status) ||
+        error.response.data.msg === "Session Expired!";
 
       if (isTokenExpired) {
         localStorage.remove("accessToken");

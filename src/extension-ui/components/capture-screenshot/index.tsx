@@ -28,7 +28,6 @@ const CaptureScreenshot = ({ isSelecting }) => {
 
   const onDelete = async () => {
     await stopScreenshotExecutionFullPage();
-    // setSelecting(false);
   };
 
   const handleVisibleArea = () => {
