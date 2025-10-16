@@ -11,7 +11,45 @@ import { record } from "rrweb";
 window.crosscheckExtensionCSLoaded = true;
 let stopFunction = null;
 
-const contentScriptPort = chrome.runtime.connect({ name: "devtools" });
+let contentScriptPort = null;
+
+function createPort() {
+  try {
+    const port = chrome.runtime.connect({ name: "devtools" });
+    // Recreate the port on disconnect (service worker restarts, etc.)
+    port.onDisconnect.addListener(() => {
+      try {
+        contentScriptPort = createPort();
+      } catch (e) {}
+    });
+    return port;
+  } catch (e) {
+    return null;
+  }
+}
+
+function ensurePort() {
+  if (!contentScriptPort) {
+    contentScriptPort = createPort();
+  }
+  return contentScriptPort;
+}
+
+function postToBackground(data) {
+  const port = ensurePort();
+  if (!port) return;
+  try {
+    port.postMessage(data);
+  } catch (err) {
+    // Retry once by recreating the port
+    try {
+      contentScriptPort = createPort();
+      contentScriptPort && contentScriptPort.postMessage(data);
+    } catch (e) {
+      // swallow to avoid breaking page
+    }
+  }
+}
 
 window.addEventListener("message", async (event) => {
   if (
@@ -20,7 +58,7 @@ window.addEventListener("message", async (event) => {
     event.data.type !== "FROM_EXTENSION"
   ) {
     try {
-      contentScriptPort.postMessage(event.data);
+      postToBackground(event.data);
     } catch (error) {}
   }
 });
