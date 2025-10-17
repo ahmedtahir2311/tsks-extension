@@ -5,11 +5,13 @@
  */
 
 import localStorage from "../../../utils/localstorage";
-import { getLocation } from "../../helper-functions";
-import { setInitiatorTab } from "../../services/meta/meta.services";
 import { getExtensionData } from "../../services/settings";
 
-export default async function () {
+export default async function (details?: chrome.runtime.InstalledDetails) {
+  // Only run onboarding flow on fresh install
+  if (details && details.reason !== "install") {
+    return;
+  }
   chrome.tabs.query({}, (tabs) => {
     tabs
       .filter(
@@ -31,6 +33,8 @@ export default async function () {
       });
   });
   await getExtensionData();
+  // Set onboarded flag and open onboarding page
+  await localStorage.set("onboarded", true);
   const url = chrome.runtime.getURL("onboarding.html");
   chrome.tabs.create({ url });
 }

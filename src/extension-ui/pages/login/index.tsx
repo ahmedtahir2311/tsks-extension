@@ -5,8 +5,10 @@ import arrow from "../../../assets/icons/arrow.svg";
 import logo from "../../../assets/icons/cross-logo.svg";
 
 import style from "./style.module.scss";
+import InAppLogin from "./in-app-login";
 
 const Login = () => {
+  return <InAppLogin />;
   return (
     <div className={style.login} style={{ width: "340px" }}>
       <img src={logo} alt="logo" className={style.logo} />
