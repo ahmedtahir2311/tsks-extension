@@ -43,7 +43,8 @@ export const createRecordingCheckBody = async ({ states, body, headers }) => {
     ...createExtraRecordingBody({ recording }),
   };
 
-  delete parsedBody.source;
+  // Don't delete source - it's needed for video upload
+  // delete parsedBody.source;
   delete parsedBody.devtools;
 
   const apiUrl = "create-recording-check";

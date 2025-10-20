@@ -64,23 +64,67 @@ export const saveVideo = async (request, sender) => {
 
 export const saveVideoForTab = async (request, sender) => {
   try {
+    console.log("🎬 [BACKGROUND] saveVideoForTab called with request:", {
+      hasData: !!request?.data,
+      dataLength: request?.data?.length,
+      dataType: typeof request?.data,
+      dataPreview: request?.data?.substring(0, 100) + "..."
+    });
+    
     if (intervalId) {
       seconds = 0;
       clearInterval(intervalId);
       intervalId = null;
+      console.log("🕐 [BACKGROUND] Cleared interval timer");
     }
+    
     const states = store.getState();
+    console.log("📊 [BACKGROUND] Current store state:", {
+      initiatorTabId: states.initiatorTabId,
+      extensionState: states.extensionState,
+      recordingState: states.recording
+    });
 
     const initiatorTabId = states.initiatorTabId;
+    console.log("🎯 [BACKGROUND] Initiator tab ID:", initiatorTabId);
 
     stopDevtoolsCapture(initiatorTabId);
+    console.log("🛑 [BACKGROUND] Stopped devtools capture");
 
     const deviceInfo = await getGeneralInfo(initiatorTabId);
+    console.log("📱 [BACKGROUND] Device info:", deviceInfo);
 
+    console.log("💾 [BACKGROUND] Dispatching finishRecording with video data...");
+    console.log("📹 [BACKGROUND] Video data details:", {
+      hasVideo: !!request?.data,
+      videoLength: request?.data?.length,
+      videoType: typeof request?.data,
+      videoStart: request?.data?.substring(0, 50),
+      videoEnd: request?.data?.substring(request?.data?.length - 50)
+    });
+    
     store.dispatch(finishRecording(request?.data, deviceInfo));
+    console.log("✅ [BACKGROUND] finishRecording dispatched successfully");
+    
+    // Verify the data was stored
+    const newState = store.getState();
+    console.log("🔍 [BACKGROUND] Store after dispatch:", {
+      capturedSource: newState.captured?.source ? "EXISTS" : "EMPTY",
+      capturedSourceLength: newState.captured?.source?.length,
+      capturedType: newState.captured?.type
+    });
+    
+    console.log("📄 [BACKGROUND] Closing offscreen document...");
     closeOffscreenDocument();
+    console.log("🎉 [BACKGROUND] saveVideoForTab completed - modal should be triggered!");
+    
   } catch (error) {
-    console.error("Error Saving Video for Tab ", error);
+    console.error("❌ [BACKGROUND] Error Saving Video for Tab:", error);
+    console.error("❌ [BACKGROUND] Error details:", {
+      message: error.message,
+      stack: error.stack,
+      request: request
+    });
   }
 };
 
@@ -105,9 +149,13 @@ export const discardVideo = async (request, sender) => {
 };
 
 export const recordingStarted = async (request, sender) => {
+  console.log("🎬 [BACKGROUND] recordingStarted called with:", request);
+  
   chrome.tabs.query(
     { active: true, currentWindow: true },
     async function (tabs) {
+      console.log("🎯 [BACKGROUND] Starting recording for tab:", request.activeTabId || tabs[0].id);
+      
       startDevtoolsCapture(
         request.mode === "currentTab" ? request.activeTabId : tabs[0].id
       );
@@ -116,7 +164,10 @@ export const recordingStarted = async (request, sender) => {
         format: "png",
       });
 
+      console.log("📸 [BACKGROUND] Captured recording preview");
+      console.log("💾 [BACKGROUND] Dispatching startTabRecording with mode:", request.mode);
       store.dispatch(startTabRecording(request.mode, recordingPreview));
+      console.log("✅ [BACKGROUND] startTabRecording dispatched");
 
       processTabsInfo(
         request.mode === "currentTab" ? request.activeTabId : tabs[0].id

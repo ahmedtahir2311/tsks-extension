@@ -27,6 +27,8 @@ export const createCheck = async (request, sender) => {
     const { devtoolsRecording: allowDevToolsRecording } = settings;
 
     const states: any = store.getState();
+    console.log("states", states.captured)
+    console.log("states", states.captured.source)
     const { captured = {}, recording = {} } = states || {};
     const {
       projectId = null,
@@ -55,7 +57,8 @@ export const createCheck = async (request, sender) => {
     const totalDuration = Math.floor(recording?.fullDuration);
 
     // const allowTrimming = totalDuration !== durationCalculated;
-    const allowTrimming = Math.abs(duration - recording?.fullDuration) > 1.5;
+    // const allowTrimming = Math.abs(duration - recording?.fullDuration) > 1.5;
+    const allowTrimming = false
 
     let devtools = {};
     if (allowDevToolsRecording) {
@@ -82,7 +85,6 @@ export const createCheck = async (request, sender) => {
       country: location,
       shouldCreatePublicLink: settings.linkType === "Public",
       type: captured?.type,
-      // source: captured?.source,
       ...(captured?.comment?.text ? { comment: captured?.comment?.text } : {}),
       ...(captured?.comment?.files?.length > 0
         ? { file: captured?.comment?.files }

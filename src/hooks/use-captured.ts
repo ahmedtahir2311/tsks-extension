@@ -22,11 +22,41 @@ const useCaptured = () => {
   useEffect(() => {
     const getCapturedData = async () => {
       const state = await reduxStore.getStates("captured");
+      console.log("🎬 [useCaptured] Getting captured data:", state);
       setCaptured({ ...state });
     };
 
     getCapturedData();
-  }, []);
+
+    // Poll for captured data changes every 500ms when modal is open
+    const pollInterval = setInterval(async () => {
+      const state = await reduxStore.getStates("captured");
+      
+      // Only log when there's a change or first time
+      if (!captured.source && state?.source) {
+        console.log("🔍 [useCaptured] First time getting captured data:", {
+          hasState: !!state,
+          hasSource: !!state?.source,
+          sourceLength: state?.source?.length,
+          sourceType: typeof state?.source,
+          sourceStart: state?.source?.substring(0, 50)
+        });
+      }
+      
+      if (state && state.source && state.source !== captured.source) {
+        console.log("🔄 [useCaptured] Captured data changed, updating:", {
+          oldSource: captured?.source?.substring(0, 50),
+          newSource: state.source.substring(0, 50),
+          newSourceLength: state.source.length
+        });
+        setCaptured({ ...state });
+      }
+    }, 500);
+
+    return () => {
+      clearInterval(pollInterval);
+    };
+  }, [captured.source]);
 
   const captureType = useMemo(
     () =>

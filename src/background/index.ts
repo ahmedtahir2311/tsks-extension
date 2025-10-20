@@ -12,13 +12,20 @@ const selectIsFloatingToolbar = (state) => state.recording.isFloatingToolbar;
 
 // Observe store and broadcast updates to the popup and content script
 observeStore(store, selectExtensionState, (extensionState) => {
+  console.log(`🔄 [BACKGROUND] Extension state changed to: ${extensionState}`);
   const initiatorTabId = store?.getState()?.initiatorTabId;
-  if (initiatorTabId)
+  console.log(`🎯 [BACKGROUND] Initiator tab ID: ${initiatorTabId}`);
+  
+  if (initiatorTabId) {
+    console.log(`📤 [BACKGROUND] Calling handleChange for extensionState: ${extensionState}`);
     handleChange({
       tabId: initiatorTabId,
       type: "extensionState",
       newState: extensionState,
     });
+  } else {
+    console.log(`⚠️ [BACKGROUND] No initiator tab ID found, not broadcasting state change`);
+  }
 });
 
 observeStore(store, selectIsMuted, (isMuted) => {
@@ -73,10 +80,18 @@ const handleChange = ({ type, tabId = null, newState }) => {
 };
 
 const broadcast = (action, state, tabId = null) => {
+  console.log(`📡 [BACKGROUND] Broadcasting ${action} with state:`, state, "to tab:", tabId);
+  
   if (tabId) {
     chrome.tabs.sendMessage(tabId, {
       action,
       state,
+    }, (response) => {
+      if (chrome.runtime.lastError) {
+        console.error(`❌ [BACKGROUND] Error sending message to tab ${tabId}:`, chrome.runtime.lastError);
+      } else {
+        console.log(`✅ [BACKGROUND] Message sent to tab ${tabId}, response:`, response);
+      }
     });
     chrome.runtime.sendMessage({
       action,
@@ -88,6 +103,12 @@ const broadcast = (action, state, tabId = null) => {
         chrome.tabs.sendMessage(tab.id, {
           action,
           ...state,
+        }, (response) => {
+          if (chrome.runtime.lastError) {
+            console.error(`❌ [BACKGROUND] Error sending message to tab ${tab.id}:`, chrome.runtime.lastError);
+          } else {
+            console.log(`✅ [BACKGROUND] Message sent to tab ${tab.id}, response:`, response);
+          }
         });
         chrome.runtime.sendMessage({
           action,

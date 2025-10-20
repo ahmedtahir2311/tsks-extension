@@ -22,6 +22,15 @@ function CapturedModal(props) {
   } = useCaptured();
   const playingVideoRef = useRef(null);
 
+  // Debug logging
+  console.log("🎬 [CapturedModal] Rendered with:", {
+    captureType,
+    captured,
+    hasSource: !!captured?.source,
+    sourceType: typeof captured?.source,
+    sourceLength: captured?.source?.length
+  });
+
   const closeHandler = async () => {
     discardCapture();
     props.reset();

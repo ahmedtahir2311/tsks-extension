@@ -52,30 +52,36 @@ const useInjectedUI = () => {
           break;
 
         case "extensionState":
+          console.log("🎯 [INJECTED-UI] Extension state changed to:", request.state);
           if (
             request.state === "currentTab" ||
             request.state === "fullScreen"
           ) {
+            console.log("🎬 [INJECTED-UI] Setting UI to recordingStarted");
             setUiState({
               ui: "recordingStarted",
               state: {},
             });
           } else if (request.state === "delay") {
+            console.log("⏰ [INJECTED-UI] Setting UI to startRecordingTimer");
             setUiState({
               ui: "startRecordingTimer",
               state: {},
             });
           } else if (request.state === "captured") {
+            console.log("🎉 [INJECTED-UI] Setting UI to saveVideo (modal should show!)");
             setUiState({
               ui: "saveVideo",
               state: {},
             });
           } else if (request.state === "selecting") {
+            console.log("📸 [INJECTED-UI] Setting UI to startSelection");
             setUiState({
               ui: "startSelection",
               state: {},
             });
           } else if (request.state === "/" || request.state === "capturing") {
+            console.log("🔄 [INJECTED-UI] Resetting UI");
             reset();
           }
           break;

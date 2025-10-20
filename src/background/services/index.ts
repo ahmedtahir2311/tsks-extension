@@ -38,6 +38,7 @@ import {
 } from "./meta/meta.services";
 import { getInitialExtensionState } from "../helper-functions";
 import { checkInstantRecordOnSettingUpdate } from "../helpers/instant-reply";
+import { saveChunk, getChunks, clearChunks, inspectStorage, testStorage, getStorageQuota, cleanupStorage } from "./storage";
 
 export default {
   captureFullPageScreenshot,
@@ -78,5 +79,13 @@ export default {
   getCheckTags: getCheckTagsService,
   createProject: createProjectService,
   createTag: createTagService,
-  toggleFloatingToolbarState: toggleFloatingToolbarState
+  toggleFloatingToolbarState: toggleFloatingToolbarState,
+  // Storage services
+  saveChunk,
+  getChunks,
+  clearChunks,
+  inspectStorage,
+  testStorage,
+  getStorageQuota,
+  cleanupStorage
 };
