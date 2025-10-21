@@ -1,7 +1,11 @@
 import store, { observeStore } from "../store/store";
 import listeners from "./listeners/index";
+import { startPeriodicCleanup } from "./services/instant-replay/cleanup";
 
 listeners();
+
+// Start periodic cleanup for instant replay events to prevent memory bloat
+startPeriodicCleanup();
 
 // Function to select parts of the state
 const selectExtensionState = (state) => state.extensionState;

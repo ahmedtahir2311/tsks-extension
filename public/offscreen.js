@@ -111,10 +111,40 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   }
   recorder.ondataavailable = (event) => {
-    return data.push(event.data);
+    if (event.data && event.data.size > 0) {
+      data.push(event.data);
+      console.log(`[Recording] Data chunk received: ${(event.data.size / 1024 / 1024).toFixed(2)} MB`);
+    }
   };
+
+  recorder.onerror = (event) => {
+    console.error('[Recording] MediaRecorder error:', event.error);
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.runtime.sendMessage({
+          action: "toaster",
+          type: "error",
+          message: `Recording failed: ${event.error?.message || 'Unknown error'}`
+        });
+      }
+    });
+  };
+
+  // Monitor track health - detect when mic/cam stop unexpectedly
+  const allTracks = [...tabStream.getTracks(), ...(micStream ? micStream.getTracks() : [])];
+  allTracks.forEach(track => {
+    track.addEventListener('ended', () => {
+      console.warn(`[Recording] Track ended unexpectedly: ${track.kind} (${track.label})`);
+      if (recorder && recorder.state === 'recording') {
+        console.error('[Recording] Track ended during recording! This will cause issues.');
+      }
+    });
+  });
+
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
+
+    console.log(`[Recording] Recording stopped. Total size: ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
 
     // Convert blob to data URL
     const reader = new FileReader();
@@ -143,7 +173,10 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     setTimeout(res, 1000);
   });
 
-  recorder.start();
+  // CRITICAL FIX: Use timeslice to periodically flush data chunks
+  // This prevents memory bloat and keeps streams healthy during long recordings
+  recorder.start(1000); // Request data every 1 second
+  console.log('[Recording] Started with 1s timeslice for long recording support');
 
   window.location.hash = "recording";
   return "";
@@ -179,9 +212,42 @@ async function startDesktopRecording(streamId, enableAudio) {
   recorder = new MediaRecorder(media, { mimeType });
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
-  recorder.ondataavailable = (event) => data.push(event.data);
+
+  recorder.ondataavailable = (event) => {
+    if (event.data && event.data.size > 0) {
+      data.push(event.data);
+      console.log(`[Desktop Recording] Data chunk received: ${(event.data.size / 1024 / 1024).toFixed(2)} MB`);
+    }
+  };
+
+  recorder.onerror = (event) => {
+    console.error('[Desktop Recording] MediaRecorder error:', event.error);
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.runtime.sendMessage({
+          action: "toaster",
+          type: "error",
+          message: `Recording failed: ${event.error?.message || 'Unknown error'}`
+        });
+      }
+    });
+  };
+
+  // Monitor track health - detect when mic/cam stop unexpectedly
+  const allTracks = [...tabStream.getTracks(), ...(micStream ? micStream.getTracks() : [])];
+  allTracks.forEach(track => {
+    track.addEventListener('ended', () => {
+      console.warn(`[Desktop Recording] Track ended unexpectedly: ${track.kind} (${track.label})`);
+      if (recorder && recorder.state === 'recording') {
+        console.error('[Desktop Recording] Track ended during recording! This will cause issues.');
+      }
+    });
+  });
+
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
+
+    console.log(`[Desktop Recording] Recording stopped. Total size: ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
 
     // Convert blob to data URL
     const reader = new FileReader();
@@ -198,12 +264,17 @@ async function startDesktopRecording(streamId, enableAudio) {
     recorder = undefined;
     data = [];
   };
+
   chrome.runtime.sendMessage({
     action: "recordingStarted",
     mode: "fullScreen",
     enableAudio: enableAudio,
   });
-  recorder.start();
+
+  // CRITICAL FIX: Use timeslice to periodically flush data chunks
+  // This prevents memory bloat and keeps streams healthy during long recordings
+  recorder.start(1000); // Request data every 1 second
+  console.log('[Desktop Recording] Started with 1s timeslice for long recording support');
 
   window.location.hash = "recording";
   return "";
