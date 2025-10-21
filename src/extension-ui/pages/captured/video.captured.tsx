@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import PlayIcon from "../../../assets/icons/play-icon";
 
@@ -67,25 +67,6 @@ const CapturedVideo = ({ videoURL }: CapturedVideoProps) => {
           >
             <source src={videoURL} type="video/mp4" />
           </video>
-
-          {/* <div
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              backgroundColor: "rgba(42, 44, 51, 0.8)",
-              borderRadius: "50%",
-              width: "60px",
-              height: "60px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              pointerEvents: "none",
-            }}
-          >
-            <PlayIcon />
-          </div> */}
         </div>
 
         <p className={style.duration}>

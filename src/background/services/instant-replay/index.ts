@@ -98,6 +98,7 @@ export const removeReplayEventsForTab = (tabId) => {
 
     const instantReplays = store.getState().instantReplays;
     if (!instantReplays[tabId]) return;
+    delete instantReplays[tabId];
 
     store.dispatch(deleteTabEvents({ tabId }));
   } catch (error) {

@@ -4,7 +4,6 @@ import { ToastContainer } from "react-toastify";
 import ScreenRecording from "./screen-recording/screen-recording";
 import ScreenshotSelection from "./screenshot-selection";
 import CountDownTimer from "./delay-timer/screen-timer";
-import InstantReplay from "./instant-replay/instant-replay";
 import CapturedModal from "./captured-modal/captured";
 
 import useInjectedUI from "./hooks/use-injected-ui";
@@ -209,7 +208,6 @@ export default function App() {
 const CONTENT_SCRIPT_UI = {
   startSelection: ScreenshotSelection,
   recordingStarted: ScreenRecording,
-  showInstantReplayPlayer: InstantReplay,
   saveVideo: CapturedModal,
   startRecordingTimer: CountDownTimer,
   default: () => <></>,

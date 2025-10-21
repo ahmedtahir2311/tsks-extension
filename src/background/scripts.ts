@@ -426,9 +426,8 @@ export const captureNetworkRequests = () => {
 
 // Add cleanup on tab close
 chrome.tabs.onRemoved.addListener((tabId) => {
-  if (tabRequests[tabId]) {
-    delete tabRequests[tabId];
-  }
+  // Clean up network requests
+  delete tabRequests[tabId];
 });
 
 /*TODOS:

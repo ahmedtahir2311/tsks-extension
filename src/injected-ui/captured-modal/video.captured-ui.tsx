@@ -13,7 +13,7 @@ function CapturedVideo({ videoUrl, playingVideoRef   }) {
 
   const [duration, setDuration] = useState(0);
   const [initialDuration, setInitialDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
 
   useEffect(() => {
     const playPromise = videoRef.current?.play();

@@ -78,10 +78,10 @@ const broadcast = (action, state, tabId = null) => {
       action,
       state,
     });
-    chrome.runtime.sendMessage({
-      action,
-      state,
-    });
+    // chrome.runtime.sendMessage({
+    //   action,
+    //   state,
+    // });
   } else {
     chrome.tabs.query({}, (tabs) => {
       tabs.forEach((tab) => {
@@ -89,10 +89,10 @@ const broadcast = (action, state, tabId = null) => {
           action,
           ...state,
         });
-        chrome.runtime.sendMessage({
-          action,
-          ...state,
-        });
+        // chrome.runtime.sendMessage({
+        //   action,
+        //   ...state,
+        // });
       });
     });
   }
