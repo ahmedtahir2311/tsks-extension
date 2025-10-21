@@ -129,16 +129,23 @@ export default function App() {
                 } ${shouldHideUI ? "always-visible-ui-hidden" : ""}`}
                 onMouseLeave={() => setExpanded(false)}
               >
-                <div
-                  className="ui-expanded-1"
-                  onClick={() => {
-                    startSelection({ delay: 0 });
-                  }}
-                >
-                  <ScreenShot />
-                  <p>Capture Screenshot</p>
-                </div>
-
+               
+                {state === "available" && (
+                  <div
+                    className="ui-expanded-1"
+                    style={{
+                      bottom: "150px",
+                    }}
+                    onClick={() => {
+                      if (state === "available") {
+                        showInstantReplay();
+                      }
+                    }}
+                  >
+                    <InstantReplayIcon />
+                    <p>Instant Replay</p>
+                  </div>
+                )}
                 <div className="ui-expanded-cross">
                   <X
                     onClick={async () => {
@@ -153,33 +160,33 @@ export default function App() {
                   />
                 </div>
 
-                <>
-                  <div
-                    className="ui-expanded-1"
-                    onClick={() => {
-                      startScreenRecording({
-                        enableAudio: false,
-                        showCam: false,
-                      });
-                    }}
-                  >
-                    <ScreenRecordingIcon />
-                    <p>Screen Recording</p>
-                  </div>
-                  {state === "available" && (
-                    <div
-                      className="ui-expanded-1"
-                      onClick={() => {
-                        if (state === "available") {
-                          showInstantReplay();
-                        }
-                      }}
-                    >
-                      <InstantReplayIcon />
-                      <p>Instant Replay</p>
-                    </div>
-                  )}
-                </>
+                <div
+                  className="ui-expanded-1"
+                  style={{
+                    bottom: "75px",
+                  }}
+                  onClick={() => {
+                    startScreenRecording({
+                      enableAudio: false,
+                      showCam: false,
+                    });
+                  }}
+                >
+                  <ScreenRecordingIcon />
+                  <p>Screen Recording</p>
+                </div>
+                <div
+                  className="ui-expanded-1"
+                  style={{
+                    bottom: "0px",
+                  }}
+                  onClick={() => {
+                    startSelection({ delay: 0 });
+                  }}
+                >
+                  <ScreenShot />
+                  <p>Capture Screenshot</p>
+                </div>
               </div>
             )}
           </>
