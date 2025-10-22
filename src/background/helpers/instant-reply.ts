@@ -85,6 +85,8 @@ const checkInstantRecordOnSettingUpdate = async () => {
   }
 };
 
+const EVENTS_PER_SECOND_ESTIMATE = 200;
+const AGGRESSIVE_TRIM_MULTIPLIER = 1.5;
 const filterOldEvents = (data: any[], duration = 5) => {
   try {
     if (!data?.length) return [];
@@ -93,10 +95,10 @@ const filterOldEvents = (data: any[], duration = 5) => {
     
     // Add event count limit to prevent unbounded growth
     // Max events based on duration: ~200 events/sec is reasonable upper bound
-    const maxEvents = duration * 60 * 200;
+    const maxEvents = duration * 60 * EVENTS_PER_SECOND_ESTIMATE;
     
     // If we're way over the limit, do aggressive trimming
-    if (data.length > maxEvents * 1.5) {
+    if (data.length > maxEvents * AGGRESSIVE_TRIM_MULTIPLIER) {
       console.warn(`[InstantReplay] Event buffer overflow: ${data.length} events. Trimming aggressively.`);
       // Keep only the most recent events
       const recentEvents = data.slice(-maxEvents);

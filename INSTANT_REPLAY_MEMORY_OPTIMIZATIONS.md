@@ -107,34 +107,6 @@ sampling: {
 - Input events: 10/keystroke → 1/field (90% reduction)
 - Mouse moves: 100/sec → ~10/sec (90% reduction)
 
-### 5. Memory Monitoring Utility ✅
-
-**File**: `src/background/services/instant-replay/monitor.ts`
-
-Developer tool to track memory usage in real-time:
-
-```typescript
-import { logMemoryStats, startMemoryMonitoring } from './background/services/instant-replay';
-
-// One-time check
-logMemoryStats();
-
-// Continuous monitoring (every 5 minutes)
-startMemoryMonitoring(5);
-```
-
-**Output Example**:
-```
-[InstantReplay Memory Monitor]
-  Total Tabs with Instant Replay: 3
-  Total Events Stored: 12,450
-  Estimated Memory Usage: ~12.16 MB
-  
-  Per-Tab Breakdown:
-    Tab 123: 8,200 events (~8.01 MB)
-    Tab 456: 3,100 events (~3.03 MB)
-    Tab 789: 1,150 events (~1.12 MB)
-```
 
 ---
 
@@ -192,13 +164,6 @@ CLEANUP_INSTANT_REPLAY_EVENTS
 
 ## Testing Recommendations
 
-### 1. Monitor Memory Usage
-
-```typescript
-// In browser console (on background page)
-import { logMemoryStats } from './background/services/instant-replay';
-logMemoryStats();
-```
 
 ### 2. Test on High-Activity Pages
 
@@ -276,12 +241,6 @@ const maxEvents = duration * 60 * 300; // 300 events/sec
 
 In `src/background/index.ts`, add:
 
-```typescript
-import { startMemoryMonitoring } from "./services/instant-replay/monitor";
-
-// Log stats every 2 minutes
-startMemoryMonitoring(2);
-```
 
 ### Check Cleanup Logs
 
@@ -353,7 +312,6 @@ The unbounded event accumulation issue **was real and has been resolved** throug
 ## Questions?
 
 For issues or improvements, check:
-- Memory monitoring: `logMemoryStats()`
 - Event counts: Check Redux DevTools → `instantReplays`
 - Cleanup logs: Background script console
 

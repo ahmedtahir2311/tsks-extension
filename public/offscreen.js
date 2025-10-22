@@ -130,17 +130,6 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     });
   };
 
-  // Monitor track health - detect when mic/cam stop unexpectedly
-  const allTracks = [...tabStream.getTracks(), ...(micStream ? micStream.getTracks() : [])];
-  allTracks.forEach(track => {
-    track.addEventListener('ended', () => {
-      console.warn(`[Recording] Track ended unexpectedly: ${track.kind} (${track.label})`);
-      if (recorder && recorder.state === 'recording') {
-        console.error('[Recording] Track ended during recording! This will cause issues.');
-      }
-    });
-  });
-
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
 
@@ -173,10 +162,8 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     setTimeout(res, 1000);
   });
 
-  // CRITICAL FIX: Use timeslice to periodically flush data chunks
   // This prevents memory bloat and keeps streams healthy during long recordings
   recorder.start(1000); // Request data every 1 second
-  console.log('[Recording] Started with 1s timeslice for long recording support');
 
   window.location.hash = "recording";
   return "";
@@ -232,17 +219,6 @@ async function startDesktopRecording(streamId, enableAudio) {
       }
     });
   };
-
-  // Monitor track health - detect when mic/cam stop unexpectedly
-  const allTracks = [...tabStream.getTracks(), ...(micStream ? micStream.getTracks() : [])];
-  allTracks.forEach(track => {
-    track.addEventListener('ended', () => {
-      console.warn(`[Desktop Recording] Track ended unexpectedly: ${track.kind} (${track.label})`);
-      if (recorder && recorder.state === 'recording') {
-        console.error('[Desktop Recording] Track ended during recording! This will cause issues.');
-      }
-    });
-  });
 
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
