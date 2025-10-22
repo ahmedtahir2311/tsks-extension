@@ -133,8 +133,6 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
 
-    console.log(`[Recording] Recording stopped. Total size: ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
-
     // Convert blob to data URL
     const reader = new FileReader();
     reader.readAsDataURL(blob);
@@ -162,7 +160,6 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     setTimeout(res, 1000);
   });
 
-  // This prevents memory bloat and keeps streams healthy during long recordings
   recorder.start(1000); // Request data every 1 second
 
   window.location.hash = "recording";
@@ -223,9 +220,6 @@ async function startDesktopRecording(streamId, enableAudio) {
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
 
-    console.log(`[Desktop Recording] Recording stopped. Total size: ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
-
-    // Convert blob to data URL
     const reader = new FileReader();
     reader.readAsDataURL(blob);
     reader.onloadend = () => {
@@ -247,10 +241,7 @@ async function startDesktopRecording(streamId, enableAudio) {
     enableAudio: enableAudio,
   });
 
-  // CRITICAL FIX: Use timeslice to periodically flush data chunks
-  // This prevents memory bloat and keeps streams healthy during long recordings
   recorder.start(1000); // Request data every 1 second
-  console.log('[Desktop Recording] Started with 1s timeslice for long recording support');
 
   window.location.hash = "recording";
   return "";

@@ -143,9 +143,9 @@ const handleReplayRecording = () => {
       mouseInteraction: {
         MouseUp: false,
         MouseDown: false,
-        Click: false,
+        Click: true,
         ContextMenu: false,
-        DblClick: false,
+        DblClick: true,
         Focus: false,
         Blur: false,
         TouchStart: false,
