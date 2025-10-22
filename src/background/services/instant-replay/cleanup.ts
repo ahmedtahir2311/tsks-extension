@@ -69,8 +69,6 @@ export const startPeriodicCleanup = () => {
     console.warn("[InstantReplay Cleanup] Already running");
     return;
   }
-
-  console.log(`[InstantReplay Cleanup] Starting periodic cleanup every ${CLEANUP_INTERVAL_MS / 1000}s`);
   
   // Run cleanup immediately on start
   performCleanup();
@@ -86,7 +84,6 @@ export const stopPeriodicCleanup = () => {
   if (cleanupInterval) {
     clearInterval(cleanupInterval);
     cleanupInterval = null;
-    console.log("[InstantReplay Cleanup] Stopped periodic cleanup");
   }
 };
 
@@ -94,7 +91,6 @@ export const stopPeriodicCleanup = () => {
  * Manually trigger a cleanup (useful for testing or on-demand cleanup)
  */
 export const triggerManualCleanup = async () => {
-  console.log("[InstantReplay Cleanup] Manual cleanup triggered");
   await performCleanup();
 };
 

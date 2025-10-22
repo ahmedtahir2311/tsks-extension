@@ -113,7 +113,6 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   recorder.ondataavailable = (event) => {
     if (event.data && event.data.size > 0) {
       data.push(event.data);
-      console.log(`[Recording] Data chunk received: ${(event.data.size / 1024 / 1024).toFixed(2)} MB`);
     }
   };
 
@@ -200,7 +199,6 @@ async function startDesktopRecording(streamId, enableAudio) {
   recorder.ondataavailable = (event) => {
     if (event.data && event.data.size > 0) {
       data.push(event.data);
-      console.log(`[Desktop Recording] Data chunk received: ${(event.data.size / 1024 / 1024).toFixed(2)} MB`);
     }
   };
 

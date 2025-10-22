@@ -99,7 +99,6 @@ const filterOldEvents = (data: any[], duration = 5) => {
     
     // If we're way over the limit, do aggressive trimming
     if (data.length > maxEvents * AGGRESSIVE_TRIM_MULTIPLIER) {
-      console.warn(`[InstantReplay] Event buffer overflow: ${data.length} events. Trimming aggressively.`);
       // Keep only the most recent events
       const recentEvents = data.slice(-maxEvents);
       return recentEvents.filter(
