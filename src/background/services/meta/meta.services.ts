@@ -114,7 +114,7 @@ export async function createTagService(body) {
     body: JSON.stringify(body.data),
   });
   const data = await res.json();
-  if (data?.status === 401) {
+  if (data?.status === 401 || data?.status === 403 || data?.status === 502) {
     // logout
     await localstorage.remove("accessToken");
     await localstorage.remove("user");

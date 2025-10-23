@@ -1,13 +1,17 @@
 // Extension File running when check modal is opened
+import { Suspense, lazy } from "react";
 import { CustomButton } from "../../../components";
-import CapturedImage from "./image.captured";
-import CapturedVideo from "./video.captured";
-import InstantPreview from "./replay-captured";
 import useCaptured from "../../../hooks/use-captured";
+
+// Lazy load heavy components
+const CapturedImage = lazy(() => import("./image.captured"));
+const CapturedVideo = lazy(() => import("./video.captured"));
+const InstantPreview = lazy(() => import("./replay-captured"));
 
 import DelIcon from "../../../assets/icons/del";
 
 import style from "./captured.module.scss";
+import DotLoader from "../../../components/dot-loader";
 
 const CapturedUI = () => {
   const {
@@ -33,13 +37,25 @@ const CapturedUI = () => {
 
   return (
     <div className={style.main} style={{ margin: "20px" }}>
-      {captureType === "Screenshot" ? (
-        <CapturedImage imageURL={captured.source} type={captured.type}  />
-      ) : captureType === "Instant Replay" ? (
-        <InstantPreview imageURL={captured?.preview} />
-      ) : (
-        <CapturedVideo videoURL={captured.source} />
-      )}
+      <Suspense fallback={ <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "300px",
+          width: "100%",
+        }}
+      >
+        <DotLoader dotsColor="#e25e3e" />
+      </div>}>
+        {captureType === "Screenshot" ? (
+          <CapturedImage imageURL={captured.source} type={captured.type}  />
+        ) : captureType === "Instant Replay" ? (
+          <InstantPreview imageURL={captured?.preview} />
+        ) : (
+          <CapturedVideo videoURL={captured.source} />
+        )}
+      </Suspense>
       <div className={style.btnWrapper}>
         <CustomButton
           text={"Delete Check"}

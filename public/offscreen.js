@@ -19,6 +19,9 @@ const videoBitsPerSecond = 2500000;
 // const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
 // const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
 
+function log(...args) {
+  chrome.runtime.sendMessage({ type: 'log', data: args });
+}
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
@@ -26,6 +29,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         startRecording(message.data, message.enableAudio, message.activeTabId);
         break;
       case "stop-recording":
+        log("inside offscreen")
         stopRecording();
         sendResponse({ status: "stopped" });
         return true;
@@ -247,13 +251,17 @@ async function startDesktopRecording(streamId, enableAudio) {
 
 async function stopRecording() {
   // Send a message to the content script
+  log("inside function gonna stop")
   recorder.stop();
-
+  log("inside function gonna stop1")
+  
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
-
+  log("inside function gonna stop2")
+  
   tabStream.getTracks().forEach((t) => t.stop());
+  log("inside function gonna stop3")
   // Update current state in URL
   window.location.hash = "";
 }
