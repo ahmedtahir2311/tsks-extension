@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "../../../constants/secrets";
 import { ModeEnum } from "../../../enums/ModeEnums.enum";
+import { reduxStore } from "../../../utils/redux-store.util";
 import { getTimestampInSeconds } from "../../helper-functions";
 
 export const defaultStorages = {
@@ -20,6 +21,32 @@ export const isDefaultStorageSelected = (defaultStorage) =>
   defaultStorage === defaultStorages.DEFAULT ||
   defaultStorage === defaultStorages.S3;
 
+  async function rebuildVideoFromChunks(allChunks) {
+    console.log("rebuilding video from chunks", allChunks)
+  
+    const binaryParts = allChunks.map((chunk, i) => {
+      console.log("chunk", chunk)
+      const base64 = chunk.split(",")[1];
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let j = 0; j < len; j++) bytes[j] = binary.charCodeAt(j);
+      console.log(`[chunk ${i}] ${len} bytes`);
+      return bytes;
+    });
+  
+    const totalLen = binaryParts.reduce((acc, arr) => acc + arr.length, 0);
+    const merged = new Uint8Array(totalLen);
+    let offset = 0;
+    for (const part of binaryParts) {
+      merged.set(part, offset);
+      offset += part.length;
+    }
+  
+    console.log("Merged byte length:", totalLen);
+    console.log("merged", merged)
+    return merged;
+  }
 const createExtraRecordingBody = ({ recording }) => {
   return {
     duration:
@@ -114,6 +141,7 @@ export const handleS3Calls = async ({
   headers,
   allowDevToolsRecording,
 }) => {
+  try{
   const { recording, captured } = states;
   const promises = [];
   if (allowDevToolsRecording) {
@@ -189,16 +217,16 @@ export const handleS3Calls = async ({
       })
     );
   }
-
-  //converting SOURCE json string to a file  in case of instant reply
-  const blobIR = new Blob([states?.captured?.source], {
-    type: "application/json",
-  });
-  const jsonFileIR = new File([blobIR], "devtools.json", {
-    type: "application/json",
-  });
-
+console.log("captured", captured)
+  
   if (captured.type === captureTypes.INSTANT_REPLAY) {
+    //converting SOURCE json string to a file  in case of instant reply
+    const blobIR = new Blob([states?.captured?.source], {
+      type: "application/json",
+    });
+    const jsonFileIR = new File([blobIR], "devtools.json", {
+      type: "application/json",
+    });
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {
         headers: {},
@@ -222,7 +250,14 @@ export const handleS3Calls = async ({
       })
     );
   } else if (captured.type === captureTypes.FULL_SCREEN || captured.type === captureTypes.CURRENT_TAB) {
-    const binaryData = decodeBase64Uri(captured.source);
+    const total = captured?.total;
+    const allChunks = [];
+    for (let i = 0; i < total; i++) {
+      const chunk = states[`videoChunks-${i}`]
+
+      if (chunk) allChunks.push(chunk);
+    }
+    const binaryData =await rebuildVideoFromChunks(allChunks);
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {
         headers: {
@@ -275,6 +310,12 @@ export const handleS3Calls = async ({
       }
     );
   }
+} catch (error) {
+  console.error("Error handling S3 calls:", error);
+}
+finally {
+  console.log("S3 calls completed");
+}
 };
 
 export const handleTrimCall = async ({

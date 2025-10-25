@@ -9,9 +9,17 @@ import allServices from '../../services/index';
 export default async function (request, sender, sendResponse) {
   try {
     let result;
-    if (allServices[request.action]) {
-      result = await allServices[request.action](request, sender);
+    // Handle both 'action' and 'type' properties for backward compatibility
+    const serviceKey = request.action || request.type;
+    
+    // Log incoming messages for debugging
+    console.log('[Service Worker] Received message:', { serviceKey, request, sender: sender?.tab?.id });
+    
+    if (allServices[serviceKey]) {
+      result = await allServices[serviceKey](request, sender);
+      console.log('[Service Worker] Service executed:', serviceKey, result);
     } else {
+      console.warn('[Service Worker] No service found for:', serviceKey);
       result = 'Irregular Event received';
     }
     sendResponse({ data: result });

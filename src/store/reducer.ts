@@ -37,6 +37,7 @@ import {
   ASSIGN_TITLE,
   ASSIGN_IS_PUBLIC,
   TOGGLE_FLOATING_TOOLBAR,
+  SAVE_CHUNK
 } from "./actions";
 
 // Additional action type for periodic cleanup
@@ -93,6 +94,7 @@ const initialState = {
     tagIds: [],
     title: "",
   },
+  videoChunks:[]
 };
 
 function appReducer(state = initialState, action) {
@@ -267,8 +269,15 @@ function appReducer(state = initialState, action) {
           type: state.recording.mode,
           deviceInfo: action.payload.deviceInfo,
           comments: [],
-          files: []
+          files: [],
+          total: action.payload.total,
         },
+      };
+
+    case SAVE_CHUNK:
+      return {
+        ...state,
+        [`videoChunks-${action.payload.index}`]: action.payload.chunk,
       };
 
     case FINISH_INSTANT_REPLAY:

@@ -38,6 +38,7 @@ import {
 } from "./meta/meta.services";
 import { getInitialExtensionState } from "../helper-functions";
 import { checkInstantRecordOnSettingUpdate } from "../helpers/instant-reply";
+import { handleLogMessage } from "./log-handler";
 
 export default {
   captureFullPageScreenshot,
@@ -78,5 +79,6 @@ export default {
   getCheckTags: getCheckTagsService,
   createProject: createProjectService,
   createTag: createTagService,
-  toggleFloatingToolbarState: toggleFloatingToolbarState
+  toggleFloatingToolbarState: toggleFloatingToolbarState,
+  log: handleLogMessage
 };

@@ -1,6 +1,7 @@
 import {
   discardRecording,
   finishRecording,
+  saveChunk,
   startTabRecording,
   toggleCam,
   toggleFloatingToolbar,
@@ -62,6 +63,35 @@ export const saveVideo = async (request, sender) => {
   );
 };
 
+// export const saveVideoForTab = async (request, sender) => {
+//   try {
+//     console.log("saveVideoForTab", request);
+//     if (intervalId) {
+//       seconds = 0;
+//       clearInterval(intervalId);
+//       intervalId = null;
+//     }
+//     const states = store.getState();
+
+//     const initiatorTabId = states.initiatorTabId;
+
+//     stopDevtoolsCapture(initiatorTabId);
+
+//     const deviceInfo = await getGeneralInfo(initiatorTabId);
+//     console.log("request.data", request.data);
+//     const blob = await fetch(request.data).then(r => r.blob());
+//     console.log("blob", blob);
+
+//     // URL.revokeObjectURL(request.data);
+//     console.log("blob", blob);
+//     store.dispatch(finishRecording(blob, deviceInfo));
+//     closeOffscreenDocument();
+//   } catch (error) {
+//     console.error("Error Saving Video for Tab ", error);
+//   }
+// };
+
+let receivedChunks = [];
 export const saveVideoForTab = async (request, sender) => {
   try {
     if (intervalId) {
@@ -76,11 +106,21 @@ export const saveVideoForTab = async (request, sender) => {
     stopDevtoolsCapture(initiatorTabId);
 
     const deviceInfo = await getGeneralInfo(initiatorTabId);
+    receivedChunks[request.index] = request.chunk;
+    if (receivedChunks.filter(Boolean).length === request.total) {
+      store.dispatch(finishRecording(request.total, deviceInfo));
 
-    store.dispatch(finishRecording(request?.data, deviceInfo));
-    closeOffscreenDocument();
+      receivedChunks.filter(Boolean).forEach((chunk, i) => {
+        store.dispatch(saveChunk(chunk, i));
+      });
+
+      receivedChunks = []; // clear
+      closeOffscreenDocument();
+    }
   } catch (error) {
     console.error("Error Saving Video for Tab ", error);
+  } finally {
+    closeOffscreenDocument();
   }
 };
 

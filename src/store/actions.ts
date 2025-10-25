@@ -37,6 +37,7 @@ export const ASSIGN_TAG = "ASSIGN_TAG";
 export const ASSIGN_TITLE = "ASSIGN_TITLE";
 export const ASSIGN_IS_PUBLIC = "ASSIGN_IS_PUBLIC";
 export const TOGGLE_FLOATING_TOOLBAR = "TOGGLE_FLOATING_TOOLBAR";
+export const SAVE_CHUNK = "SAVE_CHUNK";
 
 export const setInitiatorTabId = (id) => ({
   type: SET_INITIATOR_TAB_ID,
@@ -100,10 +101,17 @@ export const toggleFloatingToolbar = (isFloatingToolbar) => {
   };
 };
 
-export const finishRecording = (video, deviceInfo) => {
+export const finishRecording = (total, deviceInfo) => {
   return {
     type: FINISH_RECORDING,
-    payload: { video, deviceInfo },
+    payload: { total, deviceInfo },
+  };
+};
+
+export const saveChunk = (chunk, index) => {
+  return {
+    type: SAVE_CHUNK,
+    payload: { chunk, index },
   };
 };
 export const finishInstantReplay = (source, deviceInfo, instantPreview) => {
@@ -242,4 +250,5 @@ export const actionsForReact = {
   assignTag,
   assignTitle,
   assignIsPublic,
+  saveChunk
 };

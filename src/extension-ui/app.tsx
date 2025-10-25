@@ -2,13 +2,19 @@ import { useEffect, useState, Suspense, lazy } from "react";
 import { Route, Routes, useNavigate } from "react-router-dom";
 
 // Lazy load heavy pages
-const Home = lazy(() => import("./pages/home/home"));
-const Login = lazy(() => import("./pages/login"));
-const Setting = lazy(() => import("./pages/setting"));
-const DelayUI = lazy(() => import("./pages/delay"));
-const CapturedUI = lazy(() => import("./pages/captured"));
-const ToolbarUI = lazy(() => import("./pages/toolbar"));
+// const Home = lazy(() => import("./pages/home/home"));
+// const Login = lazy(() => import("./pages/login"));
+// const Setting = lazy(() => import("./pages/setting"));
+// const DelayUI = lazy(() => import("./pages/delay"));
+// const CapturedUI = lazy(() => import("./pages/captured"));
+// const ToolbarUI = lazy(() => import("./pages/toolbar"));
 
+import Home from "./pages/home/home";
+import Login from "./pages/login";
+import Setting from "./pages/setting";
+import DelayUI from "./pages/delay";
+import CapturedUI from "./pages/captured";
+import ToolbarUI from "./pages/toolbar";
 import { setAuthHeader } from "../api/axios-config";
 import { getExtensionData } from "../api/v1/api-services";
 
@@ -125,20 +131,20 @@ const App = () => {
   };
 
   return (
-    <Suspense fallback={
+    // <Suspense fallback={
 
-      <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "300px",
-        width: "100%",
-      }}
-    >
-      <DotLoader dotsColor="#e25e3e" />
-    </div>
-    }>
+    //   <div
+    //   style={{
+    //     display: "flex",
+    //     justifyContent: "center",
+    //     alignItems: "center",
+    //     height: "300px",
+    //     width: "100%",
+    //   }}
+    // >
+    //   <DotLoader dotsColor="#e25e3e" />
+    // </div>
+    // }>
       <Routes>
         {accessToken ? (
           <>
@@ -174,7 +180,7 @@ const App = () => {
           <Route path="/" element={<Login />} />
         )}
       </Routes>
-    </Suspense>
+    // </Suspense>
   );
 };
 

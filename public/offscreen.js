@@ -14,13 +14,14 @@ const mimeTypes = [
 ];
 
 const audioBitsPerSecond = 96000;
-const videoBitsPerSecond = 2500000;
+// const videoBitsPerSecond = 2500000;
+const videoBitsPerSecond = 1200000;
 
 // const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
 // const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
 
 function log(...args) {
-  chrome.runtime.sendMessage({ type: 'log', data: args });
+  chrome.runtime.sendMessage({ type: "log", data: args });
 }
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
@@ -29,7 +30,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         startRecording(message.data, message.enableAudio, message.activeTabId);
         break;
       case "stop-recording":
-        log("inside offscreen")
+        log("inside offscreen");
         stopRecording();
         sendResponse({ status: "stopped" });
         return true;
@@ -59,114 +60,169 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
 });
 
 async function startRecording(streamId, enableAudio, activeTabId) {
-  if (recorder?.state === "recording") {
-    // No action will be perfomred in this case as recording is already in progress
-    return;
-  }
-
-  tabStream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      mandatory: {
-        chromeMediaSource: "tab",
-        chromeMediaSourceId: streamId,
-      },
-    },
-    video: {
-      mandatory: {
-        chromeMediaSource: "tab",
-        chromeMediaSourceId: streamId,
-      },
-    },
-  });
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({
+    if (recorder?.state === "recording") {
+      // No action will be perfomred in this case as recording is already in progress
+      return;
+    }
+
+    tabStream = await navigator.mediaDevices.getUserMedia({
       audio: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
+        mandatory: {
+          chromeMediaSource: "tab",
+          chromeMediaSourceId: streamId,
+        },
+      },
+      video: {
+        mandatory: {
+          chromeMediaSource: "tab",
+          chromeMediaSourceId: streamId,
+        },
       },
     });
-  } catch (error) {
-    console.warn("Microphone access was not granted.");
-  }
-
-  // Combine the streams if micStream was acquired
-
-  const media = micStream
-    ? combineAudioStreams(tabStream, micStream)
-    : tabStream;
-
-  // Continue to play the captured audio to the user.
-  const output = new AudioContext();
-  const source = output.createMediaStreamSource(tabStream);
-  source.connect(output.destination);
-
-  let mimeType = mimeTypes.find((mimeType) =>
-    MediaRecorder.isTypeSupported(mimeType)
-  );
-
-  recorder = new MediaRecorder(media, {
-    mimeType,
-    audioBitsPerSecond: audioBitsPerSecond,
-    videoBitsPerSecond: videoBitsPerSecond,
-  });
-
-  if (!enableAudio) {
-    recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
-  }
-  recorder.ondataavailable = (event) => {
-    if (event.data && event.data.size > 0) {
-      data.push(event.data);
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+    } catch (error) {
+      console.warn("Microphone access was not granted.");
     }
-  };
 
-  recorder.onerror = (event) => {
-    console.error('[Recording] MediaRecorder error:', event.error);
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0]?.id) {
-        chrome.runtime.sendMessage({
-          action: "toaster",
-          type: "error",
-          message: `Recording failed: ${event.error?.message || 'Unknown error'}`
-        });
-      }
+    // Combine the streams if micStream was acquired
+
+    const media = micStream
+      ? combineAudioStreams(tabStream, micStream)
+      : tabStream;
+
+    // Continue to play the captured audio to the user.
+    const output = new AudioContext();
+    const source = output.createMediaStreamSource(tabStream);
+    source.connect(output.destination);
+
+    let mimeType = mimeTypes.find((mimeType) =>
+      MediaRecorder.isTypeSupported(mimeType)
+    );
+
+    recorder = new MediaRecorder(media, {
+      mimeType,
+      audioBitsPerSecond: audioBitsPerSecond,
+      videoBitsPerSecond: videoBitsPerSecond,
     });
-  };
 
-  recorder.onstop = () => {
-    const blob = new Blob(data, { type: "video/webm" });
+    if (!enableAudio) {
+      recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
+    }
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        data.push(event.data);
+      }
+    };
 
-    // Convert blob to data URL
-    const reader = new FileReader();
-    reader.readAsDataURL(blob);
-    reader.onloadend = () => {
-      const base64data = reader.result;
-      chrome.runtime.sendMessage({
-        action: "saveVideoForTab",
-        data: base64data,
+    recorder.onerror = (event) => {
+      log("[Recording] MediaRecorder error:", event.error);
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (tabs[0]?.id) {
+          chrome.runtime.sendMessage({
+            action: "toaster",
+            type: "error",
+            message: `Recording failed: ${
+              event.error?.message || "Unknown error"
+            }`,
+          });
+        }
       });
     };
 
-    // Clear state ready for next recording
-    recorder = undefined;
-    data = [];
-  };
+    // recorder.onstop = () => {
+    //   log("gonna call saveVideoForTab");
+    //   log("data", data);
+    //   log("data length", data.length);
+    //   const blob = new Blob(data, { type: "video/webm" });
+    //   log("blob", blob);
 
-  chrome.runtime.sendMessage({
-    action: "recordingStarted",
-    mode: "currentTab",
-    enableAudio: enableAudio,
-    activeTabId: activeTabId,
-  });
+    //   const reader = new FileReader();
+    //   reader.readAsDataURL(blob);
+    //   log("gonna call saveVideo");
+    //   log("blob size", blob.size);
+    //   reader.onloadend = () => {
+    //     const base64data = reader.result;
+    //     chrome.runtime.sendMessage({
+    //       action: "saveVideoForTab",
+    //       data: base64data,
+    //     });
+    //   };
 
-  await new Promise((res) => {
-    setTimeout(res, 1000);
-  });
+    //   // Clear state ready for next recording
+    //   recorder = undefined;
+    //   data = [];
+    // };
 
-  recorder.start(1000); // Request data every 1 second
+    recorder.onstop = async () => {
+      log("gonna call saveVideoForTab");
+      log("data", data);
+      log("data length", data.length);
+    
+      const blob = new Blob(data, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      log("url", url);
+      log("blob", blob);
+      log("blob size", blob.size);
+    
+      const CHUNK_SIZE = 5 * 1024 * 1024; // 5MB
+      const totalChunks = Math.ceil(blob.size / CHUNK_SIZE);
+      log("sending chunks", totalChunks);
+    
+      for (let i = 0; i < totalChunks; i++) {
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(start + CHUNK_SIZE, blob.size);
+        const chunkBlob = blob.slice(start, end);
+    
+        const reader = new FileReader();
+    
+        reader.onloadend = () => {
+          const base64Chunk = reader.result; // data:video/webm;base64,...
+          log("base64 chunk senidng", base64Chunk);
+          chrome.runtime.sendMessage({
+            action: "saveVideoForTab",
+            index: i,
+            total: totalChunks,
+            chunk: base64Chunk,
+            url
+          });
+          log(`sent chunk ${i + 1}/${totalChunks}`);
+        };
+    
+        reader.readAsDataURL(chunkBlob);
+        // Wait a tick to avoid flooding the channel
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    
+      recorder = undefined;
+      data = [];
+    };
 
-  window.location.hash = "recording";
-  return "";
+    chrome.runtime.sendMessage({
+      action: "recordingStarted",
+      mode: "currentTab",
+      enableAudio: enableAudio,
+      activeTabId: activeTabId,
+    });
+
+    await new Promise((res) => {
+      setTimeout(res, 1000);
+    });
+
+    recorder.start(1000); // Request data every 1 second
+
+    window.location.hash = "recording";
+    return "";
+  } catch (error) {
+    log("error in startRecording", error);
+  }
 }
 
 async function startDesktopRecording(streamId, enableAudio) {
@@ -207,13 +263,15 @@ async function startDesktopRecording(streamId, enableAudio) {
   };
 
   recorder.onerror = (event) => {
-    console.error('[Desktop Recording] MediaRecorder error:', event.error);
+    log("[Desktop Recording] MediaRecorder error:", event.error);
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs[0]?.id) {
         chrome.runtime.sendMessage({
           action: "toaster",
           type: "error",
-          message: `Recording failed: ${event.error?.message || 'Unknown error'}`
+          message: `Recording failed: ${
+            event.error?.message || "Unknown error"
+          }`,
         });
       }
     });
@@ -224,6 +282,8 @@ async function startDesktopRecording(streamId, enableAudio) {
 
     const reader = new FileReader();
     reader.readAsDataURL(blob);
+    log("gonna call saveVideo");
+    log("blob size", blob.size);
     reader.onloadend = () => {
       const base64data = reader.result;
       chrome.runtime.sendMessage({
@@ -251,17 +311,23 @@ async function startDesktopRecording(streamId, enableAudio) {
 
 async function stopRecording() {
   // Send a message to the content script
-  log("inside function gonna stop")
-  recorder.stop();
-  log("inside function gonna stop1")
-  
-  // Stopping the tracks makes sure the recording icon in the tab is removed.
-  recorder.stream.getTracks().forEach((t) => t.stop());
+  log("inside function gonna stop");
+  log("recorder", recorder);
+  log("micStream", micStream);
+  log("tabStream", tabStream);
+  if (recorder) {
+    recorder.stop();
+    log("inside function gonna stop1");
+    // Stopping the tracks makes sure the recording icon in the tab is removed.
+    recorder.stream.getTracks().forEach((t) => t.stop());
+  }
+
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
-  log("inside function gonna stop2")
-  
-  tabStream.getTracks().forEach((t) => t.stop());
-  log("inside function gonna stop3")
+  log("inside function gonna stop2");
+  if (tabStream) {
+    tabStream.getTracks().forEach((t) => t.stop());
+  }
+  log("inside function gonna stop3");
   // Update current state in URL
   window.location.hash = "";
 }

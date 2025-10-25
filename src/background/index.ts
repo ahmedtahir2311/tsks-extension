@@ -2,6 +2,9 @@ import store, { observeStore } from "../store/store";
 import listeners from "./listeners/index";
 import { startPeriodicCleanup } from "./services/instant-replay/cleanup";
 
+// Log service worker startup
+console.log('[Service Worker] Starting Crosscheck extension service worker');
+
 listeners();
 
 // Start periodic cleanup for instant replay events to prevent memory bloat
