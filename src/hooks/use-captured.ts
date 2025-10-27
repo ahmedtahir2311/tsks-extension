@@ -20,99 +20,69 @@ const useCaptured = () => {
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
 
   useEffect(() => {
+    // ============================================
+    // OLD LOGIC: Direct chunk reconstruction and blob creation
+    // This approach reads chunks from Redux, reconstructs them into a blob,
+    // and creates a URL. Commented out in favor of streaming approach.
+    // ============================================
+    
     // const getCapturedData = async () => {
-    //   console.log("[getCapturedData] start");
     //   const state = await reduxStore.getStates("captured");
-    //   console.log("[getCapturedData] captured state:", state);
-
-    //   // const videoChunks = await reduxStore.getStates("videoChunks");
-    //   // console.log("[getCapturedData] total chunks:", videoChunks?.length);
 
     //   const videoChunks = [];
     //   for (let i = 0; i < state.total; i++) {
     //     const chunk = await reduxStore.getStates(`videoChunks-${i}`);
-    //     console.log("[getCapturedData] chunk:", chunk);
-    //     videoChunks.push(chunk);
+    //     if (chunk) videoChunks.push(chunk);
     //   }
-    //   console.log("videoChunks",videoChunks)
-    //   const binaryParts = videoChunks.filter(Boolean).map((chunk, i) => {
-    //     console.log(`[chunk ${i}] size:`, chunk.length);
+
+    //   // decode each chunk to bytes
+    //   const binaryParts = videoChunks.map((chunk, i) => {
     //     const base64 = chunk.split(",")[1];
     //     const binary = atob(base64);
     //     const len = binary.length;
     //     const bytes = new Uint8Array(len);
     //     for (let j = 0; j < len; j++) bytes[j] = binary.charCodeAt(j);
-    //     console.log(`[chunk ${i}] decoded to bytes:`, len);
     //     return bytes;
     //   });
 
-    //   console.log("binaryParts",binaryParts)
-    //   let totalLength = binaryParts.reduce((acc, arr) => acc + arr.length, 0);
-    //   console.log("[getCapturedData] total byte length:", totalLength);
-
-    //   let merged = new Uint8Array(totalLength);
+    //   // merge them
+    //   const totalLength = binaryParts.reduce((acc, arr) => acc + arr.length, 0);
+    //   const merged = new Uint8Array(totalLength);
     //   let offset = 0;
-    //   for (let i = 0; i < binaryParts.length; i++) {
-    //     merged.set(binaryParts[i], offset);
-    //     offset += binaryParts[i].length;
-    //     console.log(`[merge] after chunk ${i}, offset:`, offset);
+    //   for (const bytes of binaryParts) {
+    //     merged.set(bytes, offset);
+    //     offset += bytes.length;
     //   }
 
-    //   console.log("[getCapturedData] creating Blob");
+    //   // make a blob and create object URL
     //   const blob = new Blob([merged], { type: "video/webm" });
-    //   console.log("[getCapturedData] blob:", blob);
-    //   console.log("[getCapturedData] blob size:", blob.size);
 
-    //   const fullDataUrl = URL.createObjectURL(blob);
-    //   console.log(
-    //     "[getCapturedData] data URL created:",
-    //     fullDataUrl.slice(0, 100) + "..."
-    //   );
+    //   const blobUrl = URL.createObjectURL(blob);
 
-    //   setCaptured({ ...state, source: fullDataUrl });
-    //   console.log("[getCapturedData] setCaptured complete");
+    //   setCaptured({ ...state, source: blobUrl });
     // };
 
-    const getCapturedData = async () => {
-      const state = await reduxStore.getStates("captured");
-
-      const videoChunks = [];
-      for (let i = 0; i < state.total; i++) {
-        const chunk = await reduxStore.getStates(`videoChunks-${i}`);
-        if (chunk) videoChunks.push(chunk);
+    // ============================================
+    // NEW LOGIC: Streaming approach (similar to bubble.html/bubble.js)
+    // Listen for video stream URL from service worker
+    // Instead of reconstructing chunks in UI, the service worker
+    // reconstructs them and sends the stream URL directly
+    // ============================================
+    
+    // Set up message listener for stream URL from service worker
+    const handleMessage = (request) => {
+      if (request.action === "videoStreamReady") {
+        console.log("Received video stream URL from service worker");
+        setCaptured((prev) => ({ ...prev, source: request.streamUrl }));
       }
-
-      // decode each chunk to bytes
-      const binaryParts = videoChunks.map((chunk, i) => {
-        const base64 = chunk.split(",")[1];
-        const binary = atob(base64);
-        const len = binary.length;
-        const bytes = new Uint8Array(len);
-        for (let j = 0; j < len; j++) bytes[j] = binary.charCodeAt(j);
-        return bytes;
-      });
-
-      // merge them
-      const totalLength = binaryParts.reduce((acc, arr) => acc + arr.length, 0);
-      const merged = new Uint8Array(totalLength);
-      let offset = 0;
-      for (const bytes of binaryParts) {
-        merged.set(bytes, offset);
-        offset += bytes.length;
-      }
-
-      // make a blob and create object URL
-      const blob = new Blob([merged], { type: "video/webm" });
-
-      const blobUrl = URL.createObjectURL(blob);
-
-      setCaptured({ ...state, source: blobUrl });
     };
-    try {
-      getCapturedData();
-    } catch (error) {
-      console.error("Error getting captured data:", error);
-    }
+
+    chrome.runtime.onMessage.addListener(handleMessage);
+
+    // Cleanup listener on unmount
+    return () => {
+      chrome.runtime.onMessage.removeListener(handleMessage);
+    };
   }, []);
 
   const captureType = useMemo(

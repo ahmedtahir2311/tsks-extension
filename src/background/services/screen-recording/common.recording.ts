@@ -110,8 +110,51 @@ export const saveVideoForTab = async (request, sender) => {
     if (receivedChunks.filter(Boolean).length === request.total) {
       store.dispatch(finishRecording(request.total, deviceInfo));
 
-      receivedChunks.filter(Boolean).forEach((chunk, i) => {
-        store.dispatch(saveChunk(chunk, i));
+      // ============================================
+      // OLD LOGIC: Store chunks in Redux for UI to reconstruct
+      // Commented out in favor of streaming approach
+      // ============================================
+      // receivedChunks.filter(Boolean).forEach((chunk, i) => {
+      //   store.dispatch(saveChunk(chunk, i));
+      // });
+
+      // ============================================
+      // NEW LOGIC: Reconstruct video blob and create stream URL
+      // Similar to how bubble.html/bubble.js handles video streaming
+      // ============================================
+      const allChunks = receivedChunks.filter(Boolean);
+      console.log(`[saveVideoForTab] Reconstructing video from ${allChunks.length} chunks`);
+      
+      // Decode chunks to binary
+      const binaryParts = allChunks.map((chunk) => {
+        const base64 = chunk.split(',')[1];
+        const binary = atob(base64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let j = 0; j < len; j++) bytes[j] = binary.charCodeAt(j);
+        return bytes;
+      });
+
+      // Merge chunks
+      const totalLength = binaryParts.reduce((acc, arr) => acc + arr.length, 0);
+      const merged = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const bytes of binaryParts) {
+        merged.set(bytes, offset);
+        offset += bytes.length;
+      }
+
+      // Create blob and object URL (stream URL)
+      const blob = new Blob([merged], { type: 'video/webm' });
+      const streamUrl = URL.createObjectURL(blob);
+      
+      console.log(`[saveVideoForTab] Video stream URL created: ${streamUrl.slice(0, 100)}...`);
+      
+      // Send stream URL to injected UI
+      chrome.tabs.sendMessage(initiatorTabId, {
+        action: "videoStreamReady",
+        streamUrl: streamUrl,
+        total: request.total
       });
 
       receivedChunks = []; // clear
