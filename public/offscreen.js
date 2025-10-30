@@ -29,7 +29,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         startRecording(message.data, message.enableAudio, message.activeTabId);
         break;
       case "stop-recording":
-        log("inside offscreen")
         stopRecording();
         sendResponse({ status: "stopped" });
         return true;
@@ -251,17 +250,13 @@ async function startDesktopRecording(streamId, enableAudio) {
 
 async function stopRecording() {
   // Send a message to the content script
-  log("inside function gonna stop")
   recorder.stop();
-  log("inside function gonna stop1")
   
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
-  log("inside function gonna stop2")
   
   tabStream.getTracks().forEach((t) => t.stop());
-  log("inside function gonna stop3")
   // Update current state in URL
   window.location.hash = "";
 }

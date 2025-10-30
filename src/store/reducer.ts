@@ -109,7 +109,8 @@ function appReducer(state = initialState, action) {
       
       // Only filter old events every 100 events to reduce CPU overhead
       // This batching significantly improves performance
-      const shouldCleanup = currentCount % 100 === 0;
+      const CLEANUP_BATCH_SIZE = 100;
+      const shouldCleanup = currentCount % CLEANUP_BATCH_SIZE === 0;
       
       let eventsToStore;
       if (shouldCleanup) {
