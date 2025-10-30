@@ -56,7 +56,6 @@ const getInitialSeconds = async () => {
 };
 
 const stopScreenRecording = async () => {
-  console.log("stop inside common")
   const resp = await query.get("stopScreenRecording");
   return resp;
 };

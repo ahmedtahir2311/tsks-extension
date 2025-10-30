@@ -51,7 +51,6 @@ const useRecordingToolbar = () => {
   };
 
   const handleStopRecording = () => {
-    console.log("stop inside hook")
     stopScreenRecording();
   };
 
