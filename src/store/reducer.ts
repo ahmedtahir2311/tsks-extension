@@ -39,8 +39,13 @@ import {
   TOGGLE_FLOATING_TOOLBAR,
 } from "./actions";
 
+// Additional action type for periodic cleanup
+const CLEANUP_INSTANT_REPLAY_EVENTS = "CLEANUP_INSTANT_REPLAY_EVENTS";
+
 const initialState = {
   instantReplays: {},
+  // Track event counts per tab to optimize cleanup
+  instantReplayEventCounts: {},
 
   devTools: {},
 
@@ -98,16 +103,35 @@ function appReducer(state = initialState, action) {
       };
 
     case RECORD_NEW_EVENT:
-      const updatedEvents = filterOldEvents(
-        state.instantReplays?.[action.payload.tabId],
-        action.payload.duration
-      );
+      const tabId = action.payload.tabId;
+      const currentEvents = state.instantReplays?.[tabId] || [];
+      const currentCount = state.instantReplayEventCounts?.[tabId] || 0;
+      
+      // Only filter old events every 100 events to reduce CPU overhead
+      // This batching significantly improves performance
+      const CLEANUP_BATCH_SIZE = 100;
+      const shouldCleanup = currentCount % CLEANUP_BATCH_SIZE === 0;
+      
+      let eventsToStore;
+      if (shouldCleanup) {
+        const updatedEvents = filterOldEvents(
+          currentEvents,
+          action.payload.duration
+        );
+        eventsToStore = [...updatedEvents, action.payload.event];
+      } else {
+        eventsToStore = [...currentEvents, action.payload.event];
+      }
 
       return {
         ...state,
         instantReplays: {
           ...state.instantReplays,
-          [action.payload.tabId]: [...updatedEvents, action.payload.event],
+          [tabId]: eventsToStore,
+        },
+        instantReplayEventCounts: {
+          ...state.instantReplayEventCounts,
+          [tabId]: currentCount + 1,
         },
       };
 
@@ -264,12 +288,15 @@ function appReducer(state = initialState, action) {
 
     case DELETE_TABS_EVENTS:
       const instantReplayEvents = { ...state.instantReplays };
+      const instantReplayEventCountsCopy = { ...state.instantReplayEventCounts };
 
       delete instantReplayEvents[action.payload];
+      delete instantReplayEventCountsCopy[action.payload];
 
       return {
         ...state,
         instantReplays: instantReplayEvents,
+        instantReplayEventCounts: instantReplayEventCountsCopy,
       };
 
     case SET_INSTANT_TIMES:
@@ -465,6 +492,16 @@ function appReducer(state = initialState, action) {
       return {
         ...state,
         captured: { ...state.captured, isPublic: action.payload },
+      };
+
+    case CLEANUP_INSTANT_REPLAY_EVENTS:
+      // Periodic cleanup of old events to prevent memory bloat
+      return {
+        ...state,
+        instantReplays: {
+          ...state.instantReplays,
+          [action.payload.tabId]: action.payload.events,
+        },
       };
 
     default:

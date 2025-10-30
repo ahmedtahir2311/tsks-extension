@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense, lazy } from "react";
 import { Route, Routes, useNavigate } from "react-router-dom";
 
-import Home from "./pages/home/home";
-import Login from "./pages/login";
-import Setting from "./pages/setting";
-import DelayUI from "./pages/delay";
-import CapturedUI from "./pages/captured";
-import ToolbarUI from "./pages/toolbar";
+// Lazy load heavy pages
+const Home = lazy(() => import("./pages/home/home"));
+const Login = lazy(() => import("./pages/login"));
+const Setting = lazy(() => import("./pages/setting"));
+const DelayUI = lazy(() => import("./pages/delay"));
+const CapturedUI = lazy(() => import("./pages/captured"));
+const ToolbarUI = lazy(() => import("./pages/toolbar"));
 
 import { setAuthHeader } from "../api/axios-config";
 import { getExtensionData } from "../api/v1/api-services";
@@ -14,6 +15,7 @@ import { getExtensionData } from "../api/v1/api-services";
 import { checkForTokenExpire } from "../utils/api-fallback";
 import localStorage from "../utils/localstorage";
 import { reduxStore } from "../utils/redux-store.util";
+import DotLoader from "../components/dot-loader";
 
 interface Change {
   newValue: string; // Replace 'any' with the actual type of newValue if known
@@ -123,41 +125,56 @@ const App = () => {
   };
 
   return (
-    <Routes>
-      {accessToken ? (
-        <>
-          <Route
-            path="/"
-            element={
-              <Home
-                onUrlAddition={async () => {
-                  await fetchData(true);
-                }}
-                extensionSetting={extensionData}
-              />
-            }
-          />
-          <Route
-            path="/settings"
-            element={
-              <Setting
-                token={accessToken}
-                setExtensionData={setExtensionData}
-                extensionData={extensionData}
-                fetchData={async () => {
-                  await fetchData(true);
-                }}
-              />
-            }
-          />
-          <Route path="/delay" element={<DelayUI />} />
-          <Route path="/captured" element={<CapturedUI />} />
-          <Route path="/toolbar" element={<ToolbarUI />} />
-        </>
-      ) : (
-        <Route path="/" element={<Login />} />
-      )}
-    </Routes>
+    <Suspense fallback={
+
+      <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "300px",
+        width: "100%",
+      }}
+    >
+      <DotLoader dotsColor="#e25e3e" />
+    </div>
+    }>
+      <Routes>
+        {accessToken ? (
+          <>
+            <Route
+              path="/"
+              element={
+                <Home
+                  onUrlAddition={async () => {
+                    await fetchData(true);
+                  }}
+                  extensionSetting={extensionData}
+                />
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <Setting
+                  token={accessToken}
+                  setExtensionData={setExtensionData}
+                  extensionData={extensionData}
+                  fetchData={async () => {
+                    await fetchData(true);
+                  }}
+                />
+              }
+            />
+            <Route path="/delay" element={<DelayUI />} />
+            <Route path="/captured" element={<CapturedUI />} />
+            <Route path="/toolbar" element={<ToolbarUI />} />
+          </>
+        ) : (
+          <Route path="/" element={<Login />} />
+        )}
+      </Routes>
+    </Suspense>
   );
 };
 

@@ -85,15 +85,38 @@ const checkInstantRecordOnSettingUpdate = async () => {
   }
 };
 
+const EVENTS_PER_SECOND_ESTIMATE = 200;
+const AGGRESSIVE_TRIM_MULTIPLIER = 1.5;
 const filterOldEvents = (data: any[], duration = 5) => {
   try {
     if (!data?.length) return [];
     const now = Date.now();
     const maxRecordingTime = duration * 60 * 1000;
+    
+    // Add event count limit to prevent unbounded growth
+    // Max events based on duration: ~200 events/sec is reasonable upper bound
+    const maxEvents = duration * 60 * EVENTS_PER_SECOND_ESTIMATE;
+    
+    // If we're way over the limit, do aggressive trimming
+    if (data.length > maxEvents * AGGRESSIVE_TRIM_MULTIPLIER) {
+      // Keep only the most recent events
+      const recentEvents = data.slice(-maxEvents);
+      return recentEvents.filter(
+        (event) => event?.timestamp && now - event.timestamp <= maxRecordingTime
+      );
+    }
+    
+    // Normal time-based filtering
     const updatedEvents =
       data?.filter((event) => {
-        return event?.timestamp && now - event.timestamp <= maxRecordingTime; // Hard coded 5 minutes limit
+        return event?.timestamp && now - event.timestamp <= maxRecordingTime;
       }) || [];
+    
+    // Trim to max events if still over limit
+    if (updatedEvents.length > maxEvents) {
+      return updatedEvents.slice(-maxEvents);
+    }
+    
     return updatedEvents;
   } catch (error) {
     console.error(error);

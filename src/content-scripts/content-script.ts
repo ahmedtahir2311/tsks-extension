@@ -122,16 +122,38 @@ const handleReplayRecording = () => {
         console.error("Error in Emitting Event. Refresh the Page: ", error);
       }
     },
-    // blockSelector: "crosscheck-ext",
+    // Block our extension UI from being recorded
     blockSelector: "#crosscheck-ext",
     maskInputOptions: {
       password: true,
     },
-
     recordCanvas: true,
     collectFonts: true,
-    // checkoutEveryNth: 500,
+    
+    // Memory optimization: Create a full snapshot every 30s instead of storing
+    // thousands of incremental mutations. This reduces memory usage significantly.
+    // When replaying, rrweb can jump to the nearest snapshot instead of replaying
+    // all events from the beginning.
     checkoutEveryNms: 30000,
+    
+    // Sampling configuration for better performance on high-frequency events
+    sampling: {
+      // Limit mouse movement tracking to reduce event spam
+      mousemove: true,
+      mouseInteraction: {
+        MouseUp: false,
+        MouseDown: false,
+        Click: true,
+        ContextMenu: false,
+        DblClick: true,
+        Focus: false,
+        Blur: false,
+        TouchStart: false,
+        TouchEnd: false,
+      },
+      scroll: 150, // Throttle scroll events to once per 150ms
+      input: 'last', // Only record the last input value, not every keystroke
+    },
   });
 };
 

@@ -19,6 +19,9 @@ const videoBitsPerSecond = 2500000;
 // const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
 // const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
 
+function log(...args) {
+  chrome.runtime.sendMessage({ type: 'log', data: args });
+}
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === "offscreen") {
     switch (message.type) {
@@ -111,8 +114,24 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   }
   recorder.ondataavailable = (event) => {
-    return data.push(event.data);
+    if (event.data && event.data.size > 0) {
+      data.push(event.data);
+    }
   };
+
+  recorder.onerror = (event) => {
+    console.error('[Recording] MediaRecorder error:', event.error);
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.runtime.sendMessage({
+          action: "toaster",
+          type: "error",
+          message: `Recording failed: ${event.error?.message || 'Unknown error'}`
+        });
+      }
+    });
+  };
+
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
 
@@ -143,7 +162,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     setTimeout(res, 1000);
   });
 
-  recorder.start();
+  recorder.start(1000); // Request data every 1 second
 
   window.location.hash = "recording";
   return "";
@@ -179,11 +198,29 @@ async function startDesktopRecording(streamId, enableAudio) {
   recorder = new MediaRecorder(media, { mimeType });
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
-  recorder.ondataavailable = (event) => data.push(event.data);
+
+  recorder.ondataavailable = (event) => {
+    if (event.data && event.data.size > 0) {
+      data.push(event.data);
+    }
+  };
+
+  recorder.onerror = (event) => {
+    console.error('[Desktop Recording] MediaRecorder error:', event.error);
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.runtime.sendMessage({
+          action: "toaster",
+          type: "error",
+          message: `Recording failed: ${event.error?.message || 'Unknown error'}`
+        });
+      }
+    });
+  };
+
   recorder.onstop = () => {
     const blob = new Blob(data, { type: "video/webm" });
 
-    // Convert blob to data URL
     const reader = new FileReader();
     reader.readAsDataURL(blob);
     reader.onloadend = () => {
@@ -198,12 +235,14 @@ async function startDesktopRecording(streamId, enableAudio) {
     recorder = undefined;
     data = [];
   };
+
   chrome.runtime.sendMessage({
     action: "recordingStarted",
     mode: "fullScreen",
     enableAudio: enableAudio,
   });
-  recorder.start();
+
+  recorder.start(1000); // Request data every 1 second
 
   window.location.hash = "recording";
   return "";
@@ -212,11 +251,11 @@ async function startDesktopRecording(streamId, enableAudio) {
 async function stopRecording() {
   // Send a message to the content script
   recorder.stop();
-
+  
   // Stopping the tracks makes sure the recording icon in the tab is removed.
   recorder.stream.getTracks().forEach((t) => t.stop());
   if (micStream) micStream.getTracks().forEach((t) => t.stop());
-
+  
   tabStream.getTracks().forEach((t) => t.stop());
   // Update current state in URL
   window.location.hash = "";

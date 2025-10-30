@@ -33,7 +33,7 @@ const onError = function (error) {
   console.error("Request Failed:", error.response);
 
   if (error?.response) {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 || error.response?.status === 403 || error.response?.status === 502) {
       // Logout here
       localStorage.remove("accessToken");
       localStorage.remove("user");
