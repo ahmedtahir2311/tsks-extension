@@ -172,7 +172,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
       log("blob", blob);
       log("blob size", blob.size);
     
-      const CHUNK_SIZE = 5 * 1024 * 1024; // 5MB
+      const CHUNK_SIZE = 10 * 1024 * 1024; // 10MB
       const totalChunks = Math.ceil(blob.size / CHUNK_SIZE);
       log("sending chunks", totalChunks);
     
