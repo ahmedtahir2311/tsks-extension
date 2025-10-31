@@ -1,5 +1,4 @@
-// @import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap');
 
 #crosscheck-ext {
   pointer-events: none;
@@ -11,7 +10,7 @@
 }
 
 .crosscheck-ui {
-  font-family: "Public Sans", sans-serif, monospace;
+  font-family: 'Public Sans', sans-serif, monospace;
   color: #11103d !important;
   ::-webkit-scrollbar {
     width: 5px;
@@ -62,7 +61,7 @@
   }
 
   textarea {
-    font-family: "Public Sans", sans-serif, monospace;
+    font-family: 'Public Sans', sans-serif, monospace;
     text-rendering: auto;
     color: fieldtext;
     letter-spacing: normal;
@@ -823,7 +822,7 @@
         font-size: 13px;
 
         p {
-          font-family: "Public Sans";
+          font-family: 'Public Sans';
           font-size: 18px;
           font-style: normal;
           font-weight: 300;
@@ -956,7 +955,7 @@
 
     .PublicSlider:before {
       position: absolute;
-      content: "";
+      content: '';
       height: 10px;
       width: 10px;
       left: 4px;
@@ -991,7 +990,7 @@
 
     h6 {
       color: var(--Font-A, #2d2d32);
-      font-feature-settings: "clig" off, "liga" off;
+      font-feature-settings: 'clig' off, 'liga' off;
       font-family: Public Sans;
       font-size: 15px;
       font-style: normal;
@@ -1355,7 +1354,7 @@
       }
     }
     .trimHandle::after {
-      content: "";
+      content: '';
       height: 37px;
       width: 1.5px;
       background: repeating-linear-gradient(
@@ -1480,7 +1479,7 @@
     font-size: 13px;
 
     p {
-      font-family: "Public Sans";
+      font-family: 'Public Sans';
       font-size: 18px;
       font-style: normal;
       font-weight: 300;
@@ -1627,7 +1626,6 @@
       }
     }
   }
-
 }
 
 .always-visible-ui-expanded {

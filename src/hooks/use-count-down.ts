@@ -1,36 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import { getCountDownType, getCountDownValue, getDimensions, toggleCountdown, getCurrentCountdownValue } from "../common";
+import {
+  getCountDownType,
+  getCountDownValue,
+  getDimensions,
+  toggleCountdown,
+} from '../common';
 
 const useCountDown = () => {
   const [countDown, setCountDown] = useState(-1);
-  const [type, setType] = useState("screenshot");
+  const [type, setType] = useState('screenshot');
   const [selectedArea, setSelectedArea] = useState({});
   const [isTimerPaused, setIsTimerPaused] = useState(false);
   useEffect(() => {
     getCurrentType();
     getCurrentValue();
     function listenForCountDown(request) {
-      if (request?.action === "countDownChange"){
+      if (request?.action === 'countDownChange') {
         setCountDown(request?.countdownValue);
         if (request?.isPaused !== undefined) {
           setIsTimerPaused(request.isPaused);
         }
       }
-      if (request?.action === "countDownPaused") {
+      if (request?.action === 'countDownPaused') {
         setIsTimerPaused(true);
         if (request?.countdownValue !== undefined) {
           setCountDown(request.countdownValue);
         }
       }
-      if (request?.action === "countDownResumed") {
+      if (request?.action === 'countDownResumed') {
         setIsTimerPaused(false);
         if (request?.countdownValue !== undefined) {
           setCountDown(request.countdownValue);
         }
       }
     }
-    
+
     chrome.runtime.onMessage.addListener(listenForCountDown);
     return () => chrome.runtime.onMessage.removeListener(listenForCountDown);
   }, []);
@@ -52,11 +57,17 @@ const useCountDown = () => {
     try {
       await toggleCountdown();
     } catch (error) {
-      console.error("Failed to toggle countdown:", error);
+      console.error('Failed to toggle countdown:', error);
     }
   };
 
-  return { countDown, type, selectedArea, isTimerPaused, toggleTimer: handleTogglePause };
+  return {
+    countDown,
+    type,
+    selectedArea,
+    isTimerPaused,
+    toggleTimer: handleTogglePause,
+  };
 };
 
 export default useCountDown;

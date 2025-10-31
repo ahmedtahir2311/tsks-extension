@@ -1,6 +1,6 @@
-import store, { observeStore } from "../store/store";
-import listeners from "./listeners/index";
-import { startPeriodicCleanup } from "./services/instant-replay/cleanup";
+import store, { observeStore } from '../store/store';
+import listeners from './listeners/index';
+import { startPeriodicCleanup } from './services/instant-replay/cleanup';
 
 listeners();
 
@@ -12,7 +12,6 @@ const selectExtensionState = (state) => state.extensionState;
 const selectIsMuted = (state) => state.recording.isMuted;
 const selectIsCamOn = (state) => state.recording.showCam;
 const selectIsPaused = (state) => state.recording.isPaused;
-const selectIsFloatingToolbar = (state) => state.recording.isFloatingToolbar;
 
 // Observe store and broadcast updates to the popup and content script
 observeStore(store, selectExtensionState, (extensionState) => {
@@ -20,25 +19,24 @@ observeStore(store, selectExtensionState, (extensionState) => {
   if (initiatorTabId)
     handleChange({
       tabId: initiatorTabId,
-      type: "extensionState",
+      type: 'extensionState',
       newState: extensionState,
     });
 });
 
 observeStore(store, selectIsMuted, (isMuted) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
-  if (initiatorTabId) handleChange({ type: "isMuted", newState: isMuted });
+  if (initiatorTabId) handleChange({ type: 'isMuted', newState: isMuted });
 });
 observeStore(store, selectIsCamOn, (showCam) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
-  if (initiatorTabId) handleChange({ type: "showCam", newState: showCam });
+  if (initiatorTabId) handleChange({ type: 'showCam', newState: showCam });
 });
 
 observeStore(store, selectIsPaused, (isPaused) => {
   const initiatorTabId = store?.getState()?.initiatorTabId;
-  if (initiatorTabId) handleChange({ type: "isPaused", newState: isPaused });
+  if (initiatorTabId) handleChange({ type: 'isPaused', newState: isPaused });
 });
-
 
 const handleChange = ({ type, tabId = null, newState }) => {
   const isPaused = store.getState().recording.isPaused;
@@ -51,22 +49,22 @@ const handleChange = ({ type, tabId = null, newState }) => {
     showCam,
     isMuted,
     isFloatingToolbar,
-  }
+  };
   switch (type) {
-    case "extensionState":
+    case 'extensionState':
       broadcast(type, newState, tabId);
       break;
-    case "isMuted":
-      broadcast("toolbarChange", { ...oldStates, isMuted: newState});
+    case 'isMuted':
+      broadcast('toolbarChange', { ...oldStates, isMuted: newState });
       break;
-    case "showCam":
-      broadcast("toolbarChange", { ...oldStates, showCam: newState });
+    case 'showCam':
+      broadcast('toolbarChange', { ...oldStates, showCam: newState });
       break;
-    case "isPaused":
-      broadcast("toolbarChange", { ...oldStates, isPaused: newState });
+    case 'isPaused':
+      broadcast('toolbarChange', { ...oldStates, isPaused: newState });
       break;
-    case "isFloatingToolbar":
-      broadcast("toolbarChange", { ...oldStates, isFloatingToolbar: newState });
+    case 'isFloatingToolbar':
+      broadcast('toolbarChange', { ...oldStates, isFloatingToolbar: newState });
       break;
     // Add other cases here if needed
     default:
@@ -82,10 +80,6 @@ const broadcast = (action, state, tabId = null) => {
       action,
       state,
     });
-    // chrome.runtime.sendMessage({
-    //   action,
-    //   state,
-    // });
   } else {
     chrome.tabs.query({}, (tabs) => {
       tabs.forEach((tab) => {
@@ -93,10 +87,6 @@ const broadcast = (action, state, tabId = null) => {
           action,
           ...state,
         });
-        // chrome.runtime.sendMessage({
-        //   action,
-        //   ...state,
-        // });
       });
     });
   }

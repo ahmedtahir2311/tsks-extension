@@ -1,21 +1,20 @@
-import { useEffect, useState, Suspense, lazy } from "react";
-import { Route, Routes, useNavigate } from "react-router-dom";
+import { useEffect, useState, Suspense, lazy } from 'react';
+import { Route, Routes, useNavigate } from 'react-router-dom';
 
 // Lazy load heavy pages
-const Home = lazy(() => import("./pages/home/home"));
-const Login = lazy(() => import("./pages/login"));
-const Setting = lazy(() => import("./pages/setting"));
-const DelayUI = lazy(() => import("./pages/delay"));
-const CapturedUI = lazy(() => import("./pages/captured"));
-const ToolbarUI = lazy(() => import("./pages/toolbar"));
+const Home = lazy(() => import('./pages/home/home'));
+const Login = lazy(() => import('./pages/login'));
+const Setting = lazy(() => import('./pages/setting'));
+const DelayUI = lazy(() => import('./pages/delay'));
+const CapturedUI = lazy(() => import('./pages/captured'));
+const ToolbarUI = lazy(() => import('./pages/toolbar'));
 
-import { setAuthHeader } from "../api/axios-config";
-import { getExtensionData } from "../api/v1/api-services";
+import { setAuthHeader } from '../api/axios-config';
+import { getExtensionData } from '../api/v1/api-services';
 
-import { checkForTokenExpire } from "../utils/api-fallback";
-import localStorage from "../utils/localstorage";
-import { reduxStore } from "../utils/redux-store.util";
-import DotLoader from "../components/dot-loader";
+import localStorage from '../utils/localstorage';
+import { reduxStore } from '../utils/redux-store.util';
+import DotLoader from '../components/dot-loader';
 
 interface Change {
   newValue: string; // Replace 'any' with the actual type of newValue if known
@@ -23,12 +22,12 @@ interface Change {
 
 const App = () => {
   const navigate = useNavigate();
-  const [accessToken, setAccessToken] = useState<string>("");
+  const [accessToken, setAccessToken] = useState<string>('');
   const [extensionData, setExtensionData] = useState(null);
 
   useEffect(() => {
     const handleAuth = async () => {
-      const accessToken: any = await localStorage.get("accessToken");
+      const accessToken: any = await localStorage.get('accessToken');
       if (accessToken) {
         setAccessToken(accessToken);
         setAuthHeader(accessToken);
@@ -39,7 +38,7 @@ const App = () => {
 
     const listenForTokenChanges = (changes: { [key: string]: Change }) => {
       for (let [key, { newValue }] of Object.entries(changes)) {
-        if (key === "accessToken") {
+        if (key === 'accessToken') {
           setAccessToken(newValue);
           setAuthHeader(accessToken);
         }
@@ -47,37 +46,37 @@ const App = () => {
     };
 
     (async () => {
-      const extensionState = await reduxStore.getStates("extensionState");
+      const extensionState = await reduxStore.getStates('extensionState');
 
       navigateToThePage(extensionState);
     })();
 
     function navigateToThePage(state) {
       switch (state) {
-        case "delay":
-          navigate("/delay");
+        case 'delay':
+          navigate('/delay');
           break;
-        case "currentTab":
-        case "fullScreen":
-          navigate("/toolbar");
+        case 'currentTab':
+        case 'fullScreen':
+          navigate('/toolbar');
           break;
-        case "captured":
-          navigate("/captured");
+        case 'captured':
+          navigate('/captured');
           break;
-        case "capturing":
-          navigate("/?capturing=true");
+        case 'capturing':
+          navigate('/?capturing=true');
           break;
-        case "selecting":
-          navigate("/?selecting=true");
+        case 'selecting':
+          navigate('/?selecting=true');
           break;
         default:
-          navigate("/");
+          navigate('/');
           break;
       }
     }
 
     const listener = (request) => {
-      if (request?.action === "extensionState") {
+      if (request?.action === 'extensionState') {
         navigateToThePage(request.state);
       }
     };
@@ -98,15 +97,15 @@ const App = () => {
 
   const fetchData = async (addition = false) => {
     try {
-      const settings: any = await localStorage.get("settings");
+      const settings: any = await localStorage.get('settings');
       if (addition || !settings) {
         const {
           data: { extension, msg },
         } = await getExtensionData();
-        await localStorage.set("settings", extension);
+        await localStorage.set('settings', extension);
         await localStorage.set(
-          "defaultStorage",
-          settings?.userId?.checksDefaultStorage || "Default"
+          'defaultStorage',
+          settings?.userId?.checksDefaultStorage || 'Default'
         );
         setExtensionData(extension);
       } else {
@@ -114,31 +113,32 @@ const App = () => {
       }
     } catch (error) {
       const isTokenExpired =
-        checkForTokenExpire(error.response.status) ||
-        error.response.data.msg === "Session Expired!";
+        error.response.status === 401 ||
+        error.response.data.msg === 'Session Expired!';
 
       if (isTokenExpired) {
-        localStorage.remove("accessToken");
-        setAccessToken("");
+        localStorage.remove('accessToken');
+        setAccessToken('');
       }
     }
   };
 
   return (
-    <Suspense fallback={
-
-      <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "300px",
-        width: "100%",
-      }}
+    <Suspense
+      fallback={
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: '300px',
+            width: '100%',
+          }}
+        >
+          <DotLoader dotsColor="#e25e3e" />
+        </div>
+      }
     >
-      <DotLoader dotsColor="#e25e3e" />
-    </div>
-    }>
       <Routes>
         {accessToken ? (
           <>

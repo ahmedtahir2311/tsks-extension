@@ -1,26 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ToastContainer } from "react-toastify";
+import { useEffect, useMemo, useState } from 'react';
+import { ToastContainer } from 'react-toastify';
 
-import ScreenRecording from "./screen-recording/screen-recording";
-import ScreenshotSelection from "./screenshot-selection";
-import CountDownTimer from "./delay-timer/screen-timer";
-import CapturedModal from "./captured-modal/captured";
+import ScreenRecording from './screen-recording/screen-recording';
+import ScreenshotSelection from './screenshot-selection';
+import CountDownTimer from '../components/countdown';
+import CapturedModal from './captured-modal/captured';
 
-import useInjectedUI from "./hooks/use-injected-ui";
+import useInjectedUI from './hooks/use-injected-ui';
 
-import InjectedStyles from "./styles";
-import ScreenShot from "../assets/icons/always-visible-ui/screen-shot";
-import LogoSmall from "../assets/icons/always-visible-ui/logo-small";
-import ScreenRecordingIcon from "../assets/icons/always-visible-ui/screen-recording";
-import InstantReplayIcon from "../assets/icons/always-visible-ui/instant-replay";
-import { X } from "lucide-react";
+import InjectedStyles from './styles';
+import ScreenShot from '../assets/icons/always-visible-ui/screen-shot';
+import LogoSmall from '../assets/icons/always-visible-ui/logo-small';
+import ScreenRecordingIcon from '../assets/icons/always-visible-ui/screen-recording';
+import InstantReplayIcon from '../assets/icons/always-visible-ui/instant-replay';
+import { X } from 'lucide-react';
 import {
   startScreenRecording,
   startSelection,
   showInstantReplay,
-} from "../common";
+} from '../common';
 
-import localstorage from "../utils/localstorage";
+import localstorage from '../utils/localstorage';
 
 export default function App() {
   const { uiState, reset, isTemporarilyHidden } = useInjectedUI();
@@ -28,12 +28,12 @@ export default function App() {
   const PageUI = useMemo(() => CONTENT_SCRIPT_UI[uiState.ui], [uiState.ui]);
   const [expanded, setExpanded] = useState(false);
   const [settings, setSettings] = useState(null);
-  const [state, setState] = useState("not-available");
+  const [state, setState] = useState('not-available');
   const [isShow, setIsShow] = useState(false);
 
   useEffect(() => {
     // 1. get initial value
-    chrome.storage.local.get("settings", (data) => {
+    chrome.storage.local.get('settings', (data) => {
       if (data.settings) {
         setSettings(data.settings); // Also set the full settings object
         setIsShow(data.settings.floatingIconVisible);
@@ -45,7 +45,7 @@ export default function App() {
       changes: { [key: string]: chrome.storage.StorageChange },
       area: string
     ) => {
-      if (area === "local" && changes.settings?.newValue) {
+      if (area === 'local' && changes.settings?.newValue) {
         setSettings(changes.settings.newValue); // Update full settings object
         setIsShow(changes.settings.newValue.floatingIconVisible);
       }
@@ -57,7 +57,7 @@ export default function App() {
 
   const updateExtensionData = async (body) => {
     try {
-      await localstorage.set("settings", body);
+      await localstorage.set('settings', body);
       // }
     } catch (error) {
       console.error(error);
@@ -66,7 +66,7 @@ export default function App() {
 
   useEffect(() => {
     //Click out then close the ui
-    document.addEventListener("click", () => {
+    document.addEventListener('click', () => {
       setExpanded(false);
     });
   }, []);
@@ -75,15 +75,15 @@ export default function App() {
     const getInstantReplayState = async () => {
       const activeTabUrl: string = window.location.origin;
 
-      let newState = "not-available";
+      let newState = 'not-available';
       if (!settings?.instantReplay) {
-        newState = "disabled";
+        newState = 'disabled';
       } else if (
         settings?.alwaysEnableUrls
           .map((url) => activeTabUrl.startsWith(url))
           .includes(true)
       ) {
-        newState = "available";
+        newState = 'available';
       }
       setState(newState);
     };
@@ -92,30 +92,30 @@ export default function App() {
   }, [settings?.alwaysEnableUrls, settings?.instantReplay]);
 
   // Determine if we should hide the UI during recording activities
-  const shouldHideUI = uiState.ui !== "default" || isTemporarilyHidden;
+  const shouldHideUI = uiState.ui !== 'default' || isTemporarilyHidden;
 
   return (
     <>
       <InjectedStyles />
-      <div className={"crosscheck-ui rr-block"}>
+      <div className={'crosscheck-ui rr-block'}>
         {isShow && !shouldHideUI && (
           <>
             {!expanded && (
               <div
                 style={{
-                  height: "64px",
-                  width: "64px",
-                  borderRadius: "50%",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  cursor: "pointer",
-                  position: "fixed",
-                  backgroundColor: "white",
-                  boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
+                  height: '64px',
+                  width: '64px',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  position: 'fixed',
+                  backgroundColor: 'white',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
                   zIndex: 999999,
-                  left: "20px",
-                  bottom: "20px",
+                  left: '20px',
+                  bottom: '20px',
                 }}
                 onMouseEnter={() => setExpanded(true)}
               >
@@ -125,19 +125,18 @@ export default function App() {
             {expanded && (
               <div
                 className={`always-visible-ui ${
-                  expanded ? "always-visible-ui-expanded" : ""
-                } ${shouldHideUI ? "always-visible-ui-hidden" : ""}`}
+                  expanded ? 'always-visible-ui-expanded' : ''
+                } ${shouldHideUI ? 'always-visible-ui-hidden' : ''}`}
                 onMouseLeave={() => setExpanded(false)}
               >
-               
-                {state === "available" && (
+                {state === 'available' && (
                   <div
                     className="ui-expanded-1"
                     style={{
-                      bottom: "150px",
+                      bottom: '150px',
                     }}
                     onClick={() => {
-                      if (state === "available") {
+                      if (state === 'available') {
                         showInstantReplay();
                       }
                     }}
@@ -163,7 +162,7 @@ export default function App() {
                 <div
                   className="ui-expanded-1"
                   style={{
-                    bottom: "75px",
+                    bottom: '75px',
                   }}
                   onClick={() => {
                     startScreenRecording({
@@ -178,7 +177,7 @@ export default function App() {
                 <div
                   className="ui-expanded-1"
                   style={{
-                    bottom: "0px",
+                    bottom: '0px',
                   }}
                   onClick={() => {
                     startSelection({ delay: 0 });
@@ -205,7 +204,7 @@ export default function App() {
           pauseOnHover
           theme="light"
           className="toaster"
-          style={{ zIndex: "2147483647 !important" }}
+          style={{ zIndex: '2147483647 !important' }}
         />
       </div>
     </>

@@ -1,14 +1,13 @@
 // Right Section of modal
-import { useEffect, useState } from "react";
-import GeneralInfo from "./general-info";
-import { CustomButton } from "..";
-import { reduxStore } from "../../utils/redux-store.util";
-import DefaultUser from "../../assets/icons/default-user";
-import localstorage from "../../utils/localstorage";
-import AttachFile from "../../assets/icons/attach-file";
-import FileInput from "../file-input";
-import NewCrossIcon from "../../assets/icons/new-cross-icon";
-import { Check, DownloadIcon, X } from "lucide-react";
+import { useEffect, useState } from 'react';
+import GeneralInfo from './general-info';
+import { CustomButton } from '..';
+import { reduxStore } from '../../utils/redux-store.util';
+import DefaultUser from '../../assets/icons/default-user';
+import localstorage from '../../utils/localstorage';
+import AttachFile from '../../assets/icons/attach-file';
+import FileInput from '../file-input';
+import { Check, X } from 'lucide-react';
 
 type userProps = {
   _id: string;
@@ -24,13 +23,13 @@ const Comments = ({
   deviceInfo,
   playingVideoRef,
 }) => {
-  const [text, setText] = useState("");
+  const [text, setText] = useState('');
   const [files, setFiles] = useState([]);
   const [comments, setComments] = useState([]);
   const [userDetails, setUserDetails] = useState<userProps>({
-    _id: "",
-    profilePicture: "",
-    name: "",
+    _id: '',
+    profilePicture: '',
+    name: '',
   });
 
   const onFileChangeHandler = async (e) => {
@@ -52,11 +51,11 @@ const Comments = ({
 
   useEffect(() => {
     (async () => {
-      const settings: any = await localstorage.get("settings");
+      const settings: any = await localstorage.get('settings');
       setUserDetails({
         _id: settings?.userId?._id,
         profilePicture: settings?.userId?.profilePicture,
-        name: settings?.userId?.firstName + " " + settings?.userId?.lastName,
+        name: settings?.userId?.firstName + ' ' + settings?.userId?.lastName,
       });
     })();
   }, []);
@@ -68,7 +67,7 @@ const Comments = ({
   const getCurrentTime = playingVideoRef.current?.currentTime;
   const handleCreateComment = () => {
     reduxStore.dispatch({
-      type: "addCommentText",
+      type: 'addCommentText',
       payload: [
         ...comments,
         { comment: text, file: files, timestamp: getCurrentTime },
@@ -78,12 +77,12 @@ const Comments = ({
       ...comments,
       { comment: text, file: files, timestamp: getCurrentTime },
     ]);
-    setText("");
+    setText('');
     setFiles([]);
   };
 
   return (
-    <div className={"comment-main"}>
+    <div className={'comment-main'}>
       <GeneralInfo
         deviceInfo={deviceInfo}
         comments={comments}
@@ -91,12 +90,12 @@ const Comments = ({
       />
       <div>
         <div>
-          <div className={"comment-files"}>
+          <div className={'comment-files'}>
             {files?.map((x) => {
               return (
                 <div key={x.id} className="comment-textWrapper">
                   <Check size={12} color="#2A2C33" />
-                  <p className={"comment-textSm"}>{x.fileName}</p>
+                  <p className={'comment-textSm'}>{x.fileName}</p>
                   <div
                     className="comment-fileRemove"
                     onClick={() => {
@@ -110,13 +109,13 @@ const Comments = ({
             })}
           </div>
         </div>
-        <div className={"commentDiv"}>
-          <div className={"userInfo_container"}>
+        <div className={'commentDiv'}>
+          <div className={'userInfo_container'}>
             {userDetails?.profilePicture ? (
               <img
                 src={userDetails?.profilePicture}
                 alt=""
-                className={"logo2"}
+                className={'logo2'}
               />
             ) : (
               <span>
@@ -129,48 +128,48 @@ const Comments = ({
             placeholder="Add a comment"
             onChange={textChangeHandler}
             value={text}
-            className={"commentTextarea"}
+            className={'commentTextarea'}
           />
           <button
             type="submit"
             onClick={handleCreateComment}
             disabled={isSubmitting}
-            className={"commentBtn"}
+            className={'commentBtn'}
             style={{
-              background: text ? "#e25e3e" : "#BDBDBD",
+              background: text ? '#e25e3e' : '#BDBDBD',
             }}
           >
             Comment
           </button>
         </div>
-        <div className={"comment-file-input"}>
+        <div className={'comment-file-input'}>
           <FileInput
             multiple
             onChangeHandler={onFileChangeHandler}
             accept={{
-              "image/jpeg": [".jpg", ".jpeg"],
-              "image/png": [".png"],
+              'image/jpeg': ['.jpg', '.jpeg'],
+              'image/png': ['.png'],
             }}
           >
-            <div className={"attachment"}>
+            <div className={'attachment'}>
               <AttachFile />
               <input
                 type="text"
-                className={"input-text"}
+                className={'input-text'}
                 placeholder="Attach file here"
               />
             </div>
           </FileInput>
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              height: "36px",
-              borderRadius: "24px",
+              display: 'flex',
+              alignItems: 'center',
+              height: '36px',
+              borderRadius: '24px',
             }}
           >
             <CustomButton
-              text={"Create and copy link"}
+              text={'Create and copy link'}
               handleClick={(e) => {
                 handleCreate(e);
                 if (allowCopy) {
@@ -179,7 +178,7 @@ const Comments = ({
               }}
               disabled={isSubmitting}
               isLoading={isSubmitting}
-              btnClass={"createBtn"}
+              btnClass={'createBtn'}
             />
           </div>
         </div>

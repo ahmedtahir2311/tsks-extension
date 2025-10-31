@@ -1,5 +1,4 @@
 import {
-  // addTab,
   setDevtoolsActions,
   setDevtoolConsoles,
   setDevtoolsNetworks,
@@ -7,14 +6,14 @@ import {
   updateDevtools,
   setTabInfo,
   removeSpecificDevtools,
-} from "../../../store/actions";
+} from '../../../store/actions';
 
-import store from "../../../store/store";
-import localStorage from "../../../utils/localstorage";
-import { getCurrentTabDetails } from "../../helper-functions";
+import store from '../../../store/store';
+import localStorage from '../../../utils/localstorage';
+import { getCurrentTabDetails } from '../../helper-functions';
 
 export const receivingRequest = async (request) => {
-  const settings: any = await localStorage.get("settings");
+  const settings: any = await localStorage.get('settings');
   const duration = settings?.replayDuration || 5;
 
   store.dispatch(
@@ -31,7 +30,7 @@ const scriptInjection = async (request, sender) => {
 };
 
 const consolingLogs = async (request, sender) => {
-  const settings: any = await localStorage.get("settings");
+  const settings: any = await localStorage.get('settings');
   const duration = settings?.replayDuration || 5;
   const timestamp = new Date().getTime();
   store.dispatch(
@@ -51,7 +50,7 @@ const consolingLogs = async (request, sender) => {
 
 export const userActions = async (request, sender) => {
   const timestamp = new Date().getTime();
-  const settings: any = await localStorage.get("settings");
+  const settings: any = await localStorage.get('settings');
   const duration = settings?.replayDuration || 5;
   store.dispatch(
     setDevtoolsActions({
@@ -93,8 +92,8 @@ export const processTabsInfo = async (tabId: number) => {
     if (tabId && tabId !== -1) {
       const currentTab = await getCurrentTabDetails(tabId);
       if (!currentTab) return;
-      const settings: any = await localStorage.get("settings");
-      if(!settings) return;
+      const settings: any = await localStorage.get('settings');
+      if (!settings) return;
       const state = store.getState();
       const { recording } = state || {};
       const { devtoolsRecording = false } = settings || {};
@@ -106,7 +105,7 @@ export const processTabsInfo = async (tabId: number) => {
     }
   } catch (error) {
     // More specific error handling
-    if (error.message.includes("No tab with id")) {
+    if (error.message.includes('No tab with id')) {
       console.error(`Tab with id ${tabId} not found.`);
       // Handle the case where the tab is not found, e.g., alert user, return false, etc.
     } else {
@@ -131,12 +130,12 @@ export const getSelectiveDevtools = () => {
     instantInitiatorTabId,
   } = states;
 
-  if (extensionState === "captured") {
-    if (captured.type === "currentTab") {
+  if (extensionState === 'captured') {
+    if (captured.type === 'currentTab') {
       return filterDevToolsByTime({
         [initiatorTabId]: devTools?.[initiatorTabId] || {},
       });
-    } else if (captured.type === "fullScreen") {
+    } else if (captured.type === 'fullScreen') {
       const devtoolsKeys = store.getState().recording.recordingTabIds;
       const newDevTools = devtoolsKeys.reduce((result, key) => {
         if (key in devTools) {
@@ -145,7 +144,7 @@ export const getSelectiveDevtools = () => {
         return result;
       }, {});
       return filterDevToolsByTime(newDevTools);
-    } else if (captured.type === "instantReplay") {
+    } else if (captured.type === 'instantReplay') {
       // these Devtools need to be filtered
       return filterDevToolsByTime({
         [instantInitiatorTabId]: devTools?.[instantInitiatorTabId] || {},
@@ -159,7 +158,7 @@ export const getSelectiveDevtools = () => {
 };
 
 export const clearSelectionDevtools = async () => {
-  const settings: any = await localStorage.get("settings");
+  const settings: any = await localStorage.get('settings');
 
   const states = store.getState();
 
@@ -265,7 +264,7 @@ export const removeSpecificTabDevtools = (tabId) => {
 
     const { devTools, recording } = states;
 
-    if (recording.isRecording && recording.mode === "fullScreen") return;
+    if (recording.isRecording && recording.mode === 'fullScreen') return;
 
     if (!devTools[tabId]) return;
 

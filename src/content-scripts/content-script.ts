@@ -4,8 +4,8 @@
  *
  */
 
-import "../assets/injection-main.css";
-import { record } from "rrweb";
+import '../assets/injection-main.css';
+import { record } from 'rrweb';
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
@@ -15,7 +15,7 @@ let contentScriptPort = null;
 
 function createPort() {
   try {
-    const port = chrome.runtime.connect({ name: "devtools" });
+    const port = chrome.runtime.connect({ name: 'devtools' });
     // Recreate the port on disconnect (service worker restarts, etc.)
     port.onDisconnect.addListener(() => {
       try {
@@ -51,11 +51,11 @@ function postToBackground(data) {
   }
 }
 
-window.addEventListener("message", async (event) => {
+window.addEventListener('message', async (event) => {
   if (
     event.source === window &&
     event.data.type &&
-    event.data.type !== "FROM_EXTENSION"
+    event.data.type !== 'FROM_EXTENSION'
   ) {
     try {
       postToBackground(event.data);
@@ -64,15 +64,15 @@ window.addEventListener("message", async (event) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === "startDevtoolsCapture") {
+  if (message.action === 'startDevtoolsCapture') {
     captureDevtools(message);
-  } else if (message.action === "stopDevtoolsCapture") {
+  } else if (message.action === 'stopDevtoolsCapture') {
     unCaptureDevtools(message);
-  } else if (message.action === "startInstantRecording") {
+  } else if (message.action === 'startInstantRecording') {
     handleReplayRecording();
-  } else if (message.action === "stopInstantRecording") {
+  } else if (message.action === 'stopInstantRecording') {
     handleStopReplayRecording();
-  } else if (message.action === "SHOW_TOAST") {
+  } else if (message.action === 'SHOW_TOAST') {
     handleSendNotification();
   }
 });
@@ -80,34 +80,33 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 const handleSendNotification = () => {
   window.postMessage(
     {
-      type: "FROM_EXTENSION",
-      action: "SHOW_TOAST"
+      type: 'FROM_EXTENSION',
+      action: 'SHOW_TOAST',
     },
-    "*"
+    '*'
   );
 };
 const captureDevtools = (message) => {
   window.postMessage(
     {
-      type: "FROM_EXTENSION",
+      type: 'FROM_EXTENSION',
       action: message.action,
       recordDevTools: message.recordDevTools,
     },
-    "*"
+    '*'
   );
 };
 
 const unCaptureDevtools = (message) => {
   window.postMessage(
     {
-      type: "FROM_EXTENSION",
+      type: 'FROM_EXTENSION',
       action: message.action,
       recordDevTools: message.recordDevTools,
     },
-    "*"
+    '*'
   );
 };
-let interval = null;
 
 const handleReplayRecording = () => {
   if (stopFunction) return;
@@ -115,27 +114,27 @@ const handleReplayRecording = () => {
     emit: (event) => {
       try {
         contentScriptPort.postMessage({
-          action: "recordInstantReplayEvent",
+          action: 'recordInstantReplayEvent',
           event,
         });
       } catch (error) {
-        console.error("Error in Emitting Event. Refresh the Page: ", error);
+        console.error('Error in Emitting Event. Refresh the Page: ', error);
       }
     },
     // Block our extension UI from being recorded
-    blockSelector: "#crosscheck-ext",
+    blockSelector: '#crosscheck-ext',
     maskInputOptions: {
       password: true,
     },
     recordCanvas: true,
     collectFonts: true,
-    
+
     // Memory optimization: Create a full snapshot every 30s instead of storing
     // thousands of incremental mutations. This reduces memory usage significantly.
     // When replaying, rrweb can jump to the nearest snapshot instead of replaying
     // all events from the beginning.
     checkoutEveryNms: 30000,
-    
+
     // Sampling configuration for better performance on high-frequency events
     sampling: {
       // Limit mouse movement tracking to reduce event spam

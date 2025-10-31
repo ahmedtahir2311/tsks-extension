@@ -1,16 +1,18 @@
+import { CROSSCHECK_WEBSITE } from '../../../constants/secrets';
 
-import { CROSSCHECK_WEBSITE } from "../../../constants/secrets";
+import arrow from '../../../assets/icons/arrow.svg';
+import logo from '../../../assets/icons/cross-logo.svg';
 
-import arrow from "../../../assets/icons/arrow.svg";
-import logo from "../../../assets/icons/cross-logo.svg";
-
-import style from "./style.module.scss";
-import InAppLogin from "./in-app-login";
+import style from './style.module.scss';
+import InAppLogin from './in-app-login';
+import { ModeEnum } from '../../../enums/ModeEnums.enum';
 
 const Login = () => {
-  // return <InAppLogin />;
+  if (import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT) {
+    return <InAppLogin />;
+  }
   return (
-    <div className={style.login} style={{ width: "340px" }}>
+    <div className={style.login} style={{ width: '340px' }}>
       <img src={logo} alt="logo" className={style.logo} />
 
       <h1>Signup to Crosscheck</h1>
@@ -33,7 +35,7 @@ const Login = () => {
       </div>
       <button
         className={style.btn}
-        onClick={() => window.open(CROSSCHECK_WEBSITE, "_blank")}
+        onClick={() => window.open(CROSSCHECK_WEBSITE, '_blank')}
       >
         Signup
       </button>
@@ -42,7 +44,7 @@ const Login = () => {
           Already have an account?
           <button
             className={style.btn1}
-            onClick={() => window.open(CROSSCHECK_WEBSITE, "_blank")}
+            onClick={() => window.open(CROSSCHECK_WEBSITE, '_blank')}
           >
             Login
           </button>

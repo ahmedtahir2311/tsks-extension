@@ -1,6 +1,6 @@
-import store from "../store/store";
-import localStorage from "../utils/localstorage";
-import { storeRecordingTab } from "../store/actions";
+import store from '../store/store';
+import localStorage from '../utils/localstorage';
+import { storeRecordingTab } from '../store/actions';
 
 import {
   getCurrentTabDetails,
@@ -8,16 +8,16 @@ import {
   processResponseDetails,
   shouldRecordDevTools,
   updateRequestHeaders,
-} from "./helper-functions";
-import { shouldInstantReplayRecord } from "./helpers/instant-reply";
-import { captureTypes } from "./services/checks/helpers";
+} from './helper-functions';
+import { shouldInstantReplayRecord } from './helpers/instant-reply';
+import { captureTypes } from './services/checks/helpers';
 
 let networkListeners: any = {};
 
 export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
   try {
     if (tabId && tabId !== -1) {
-      const settings: any = await localStorage.get("settings");
+      const settings: any = await localStorage.get('settings');
       if (!settings) return;
 
       const recordDevTools = settings?.devtoolsRecording;
@@ -28,12 +28,12 @@ export async function startDevtoolsCapture(tabId, isInitialRecording = false) {
       networkListeners = recordDevTools ? captureNetworkRequests() : {};
 
       chrome.tabs.sendMessage(tabId, {
-        action: "startDevtoolsCapture",
+        action: 'startDevtoolsCapture',
         recordDevTools,
       });
     }
   } catch (error) {
-    console.error("Not able to capture Devtools ", error);
+    console.error('Not able to capture Devtools ', error);
   }
 }
 
@@ -45,123 +45,20 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
 
       const isInstantReplay = await shouldInstantReplayRecord(currentTab.url);
       if (confirmed || !isInstantReplay) {
-        const settings: any = await localStorage.get("settings");
+        const settings: any = await localStorage.get('settings');
         const recordDevTools = settings?.devtoolsRecording;
         recordDevTools && removeNetworkRequestListeners(networkListeners);
 
         chrome.tabs.sendMessage(tabId, {
-          action: "stopDevtoolsCapture",
+          action: 'stopDevtoolsCapture',
           recordDevTools,
         });
       }
     }
   } catch (error) {
-    console.error("Can Not Stop Devtools", error);
+    console.error('Can Not Stop Devtools', error);
   }
 }
-
-// export const captureNetworkRequests = () => {
-//   const tabRequests = {};
-//   // References to the listeners
-//   const listeners = {
-//     onBeforeRequestListener: null,
-//     onBeforeSendHeadersListener: null,
-//     onCompletedListener: null,
-//   };
-
-//   listeners.onBeforeRequestListener = async (requestDetails) => {
-//     const { tabId } = requestDetails;
-//     if (!tabId || tabId === -1) {
-//       return false;
-//     }
-//     try {
-//       // TODO: Check when we push things in recordingTabIds
-//       const TabIds = store.getState().recording.recordingTabIds;//       const instantReplays = store.getState().instantReplays
-
-//       const recordingMood = store.getState().recording.mode
-
-//       if (shouldProccess(recordingMood, TabIds, requestDetails)) {
-//         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
-
-//         if (shouldRecord) {
-//           requestDetails.startTime = new Date().getTime();
-
-//           if (!tabRequests[tabId]) {
-//             tabRequests[tabId] = [];
-//           }
-
-//           processRequestDetails(tabRequests[tabId], requestDetails);
-//         }
-//       }
-//     } catch (error) {
-//       console.error(error);
-//     }
-//   };
-
-//   listeners.onBeforeSendHeadersListener = async (requestDetails) => {
-//     try {
-//       const TabIds = store.getState().recording.recordingTabIds;
-//       const recordingMood = store.getState().recording.mode;
-
-//       if (shouldProccess(recordingMood, TabIds, requestDetails)) {
-//         const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
-
-//         if (shouldRecord) {
-//           const { tabId } = requestDetails;
-
-//           if (tabId !== -1) {
-//             updateRequestHeaders(tabRequests[tabId], requestDetails);
-//           }
-//         }
-//       }
-//     } catch (error) {
-//       console.error(error);
-//     }
-//   };
-
-//   listeners.onCompletedListener = async (responseDetails) => {
-//     try {
-//       const TabIds = store.getState().recording.recordingTabIds;
-//       const recordingMood = store.getState().recording.mode;
-//       if (shouldProccess(recordingMood, TabIds, responseDetails)) {
-//         const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
-
-//         if (
-//           shouldRecord // it should check for initiator ID in case of
-//         ) {
-//           const { tabId } = responseDetails;
-
-//           if (tabId !== -1) {
-//             await processResponseDetails(tabRequests[tabId], responseDetails);
-//           }
-//         }
-//       }
-//     } catch (error) {
-//       console.error(error);
-//     }
-//   };
-
-//   chrome.webRequest?.onBeforeRequest.addListener(
-//     listeners.onBeforeRequestListener,
-//     { urls: ["<all_urls>"] },
-//     ["requestBody", "extraHeaders"]
-//   );
-
-//   chrome.webRequest?.onBeforeSendHeaders.addListener(
-//     listeners.onBeforeSendHeadersListener,
-//     { urls: ["<all_urls>"] },
-//     ["requestHeaders", "extraHeaders"]
-//   );
-
-//   chrome.webRequest?.onCompleted.addListener(
-//     listeners.onCompletedListener,
-//     { urls: ["<all_urls>"] },
-//     ["responseHeaders"]
-//   );
-//   return listeners;
-// };
-
-// Define the queue and processing variables
 
 const requestQueue = [];
 let processingQueue = false;
@@ -281,7 +178,7 @@ const cleanupOldRequests = async () => {
     recordingMode !== captureTypes.FULL_SCREEN &&
     recordingMode !== captureTypes.CURRENT_TAB
   ) {
-    const settings = (await localStorage.get("settings")) as any;
+    const settings = (await localStorage.get('settings')) as any;
     const replayDuration = settings?.replayDuration || 5; // Default to 5 minutes if not set which is max
     if (!replayDuration) return;
 
@@ -337,7 +234,7 @@ export const captureNetworkRequests = () => {
           // Only queue for batch processing
           requestQueue.push({
             tabId,
-            type: "requests",
+            type: 'requests',
             data: requestDetails,
           });
 
@@ -348,7 +245,7 @@ export const captureNetworkRequests = () => {
         }
       }
     } catch (error) {
-      console.error("Error in onBeforeRequestListener:", error);
+      console.error('Error in onBeforeRequestListener:', error);
     }
   };
 
@@ -367,14 +264,14 @@ export const captureNetworkRequests = () => {
             // Queue with correct type
             requestQueue.push({
               tabId,
-              type: "headers",
+              type: 'headers',
               data: requestDetails,
             });
           }
         }
       }
     } catch (error) {
-      console.error("Error in onBeforeSendHeadersListener:", error);
+      console.error('Error in onBeforeSendHeadersListener:', error);
     }
   };
 
@@ -392,33 +289,33 @@ export const captureNetworkRequests = () => {
           if (tabId !== -1) {
             requestQueue.push({
               tabId,
-              type: "responses",
+              type: 'responses',
               data: responseDetails,
             });
           }
         }
       }
     } catch (error) {
-      console.error("Error in onCompletedListener:", error);
+      console.error('Error in onCompletedListener:', error);
     }
   };
 
   chrome.webRequest?.onBeforeRequest.addListener(
     listeners.onBeforeRequestListener,
-    { urls: ["<all_urls>"] },
-    ["requestBody", "extraHeaders"]
+    { urls: ['<all_urls>'] },
+    ['requestBody', 'extraHeaders']
   );
 
   chrome.webRequest?.onBeforeSendHeaders.addListener(
     listeners.onBeforeSendHeadersListener,
-    { urls: ["<all_urls>"] },
-    ["requestHeaders", "extraHeaders"]
+    { urls: ['<all_urls>'] },
+    ['requestHeaders', 'extraHeaders']
   );
 
   chrome.webRequest?.onCompleted.addListener(
     listeners.onCompletedListener,
-    { urls: ["<all_urls>"] },
-    ["responseHeaders"]
+    { urls: ['<all_urls>'] },
+    ['responseHeaders']
   );
 
   return listeners;

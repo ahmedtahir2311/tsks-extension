@@ -1,17 +1,16 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-import Dropdown from "../../../components/drop-down";
+import Dropdown from '../../../components/drop-down';
 
 import {
   captureFullPageScreenshot,
   captureScreenShot,
   startSelection,
   stopScreenshotExecutionFullPage,
-} from "../../../common";
+} from '../../../common';
 
-import CaptureScreenshotIcon from "../../../assets/icons/capture-screenshot.svg";
-import style from "./capture-screenshot.module.scss";
-import { useSearchParams } from "react-router-dom";
+import CaptureScreenshotIcon from '../../../assets/icons/capture-screenshot.svg';
+import style from './capture-screenshot.module.scss';
 
 const CaptureScreenshot = ({ isSelecting }) => {
   const [selectedDelay, setSelectedDelay] = useState<number>(0);
@@ -33,7 +32,7 @@ const CaptureScreenshot = ({ isSelecting }) => {
   const handleVisibleArea = () => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs[0]?.id) {
-        chrome.tabs.sendMessage(tabs[0].id, { action: "temporarilyHideUI" });
+        chrome.tabs.sendMessage(tabs[0].id, { action: 'temporarilyHideUI' });
       }
     });
     captureScreenShot({ delay: selectedDelay });
@@ -43,7 +42,7 @@ const CaptureScreenshot = ({ isSelecting }) => {
   const handleFullPage = () => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs[0]?.id) {
-        chrome.tabs.sendMessage(tabs[0].id, { action: "temporarilyHideUI" });
+        chrome.tabs.sendMessage(tabs[0].id, { action: 'temporarilyHideUI' });
       }
     });
     captureFullPageScreenshot({ delay: selectedDelay });
@@ -82,8 +81,8 @@ const CaptureScreenshot = ({ isSelecting }) => {
           <button
             className={style.button}
             style={{
-              borderRight: "1px solid #2A2C33",
-              borderLeft: "1px solid #2A2C33",
+              borderRight: '1px solid #2A2C33',
+              borderLeft: '1px solid #2A2C33',
             }}
             onClick={handleVisibleArea}
           >
@@ -101,9 +100,9 @@ const CaptureScreenshot = ({ isSelecting }) => {
 export default CaptureScreenshot;
 
 const options = [
-  { label: "0 seconds", value: 0 },
-  { label: "3 seconds", value: 3 },
-  { label: "5 seconds", value: 5 },
+  { label: '0 seconds', value: 0 },
+  { label: '3 seconds', value: 3 },
+  { label: '5 seconds', value: 5 },
 ];
 
 /**

@@ -1,11 +1,11 @@
-import store from "../store/store";
-import localStorage from "../utils/localstorage";
+import store from '../store/store';
+import localStorage from '../utils/localstorage';
 import {
   shouldInstantReplayRecord,
   shouldStartInstantReplay,
-} from "./helpers/instant-reply";
-import { stopDevtoolsCapture } from "./scripts";
-import { processTabsInfo, receivingRequest } from "./services/devtools";
+} from './helpers/instant-reply';
+import { stopDevtoolsCapture } from './scripts';
+import { processTabsInfo, receivingRequest } from './services/devtools';
 
 export const processRequestDetails = (tabRequests, requestDetails) => {
   if (requestDetails.requestBody && requestDetails.requestBody.raw) {
@@ -74,11 +74,11 @@ async function registerOrUpdateContentScript(tabId) {
 
     const contentScriptDetails = {
       id: scriptId,
-      js: ["assets/crosscheck-devtools.js"],
+      js: ['assets/crosscheck-devtools.js'],
       persistAcrossSessions: false,
-      matches: ["<all_urls>"],
-      world: "MAIN",
-      runAt: "document_start",
+      matches: ['<all_urls>'],
+      world: 'MAIN',
+      runAt: 'document_start',
     };
 
     if (isScriptRegistered) {
@@ -88,7 +88,7 @@ async function registerOrUpdateContentScript(tabId) {
         //@ts-ignore
         await chrome.scripting.updateContentScripts([contentScriptDetails]);
       } else {
-        // No actoin needed
+        // No action needed
       }
     } else {
       //@ts-ignore
@@ -97,7 +97,7 @@ async function registerOrUpdateContentScript(tabId) {
       registeredScriptsCache.push(contentScriptDetails);
     }
   } catch (err) {
-    console.warn("Unexpected error", err);
+    console.warn('Unexpected error', err);
   }
 }
 
@@ -107,8 +107,8 @@ async function checkForScriptInjection(tabId) {
       target: { tabId: tabId },
       func: () => {
         return {
-          contentScript: !!window.hasOwnProperty("crosscheckExtensionCSLoaded"),
-          injectedUi: !!window.hasOwnProperty("crosscheckUIInjectedCSLoaded"),
+          contentScript: !!window.hasOwnProperty('crosscheckExtensionCSLoaded'),
+          injectedUi: !!window.hasOwnProperty('crosscheckUIInjectedCSLoaded'),
         };
       },
     });
@@ -116,16 +116,16 @@ async function checkForScriptInjection(tabId) {
     const { contentScript, injectedUi } = result?.result || {};
 
     if (contentScript && injectedUi) {
-      console.warn("Content script already injected.");
+      console.warn('Content script already injected.');
       return;
     }
 
     const scriptsToInject = [];
     if (!contentScript) {
-      scriptsToInject.push("assets/content-script.ts-loader.js");
+      scriptsToInject.push('assets/content-script.ts-loader.js');
     }
     if (!injectedUi) {
-      scriptsToInject.push("assets/injected.content-script.tsx-loader.js");
+      scriptsToInject.push('assets/injected.content-script.tsx-loader.js');
     }
 
     if (scriptsToInject.length > 0) {
@@ -135,7 +135,7 @@ async function checkForScriptInjection(tabId) {
       });
     }
   } catch (error) {
-    console.error("Error injecting content script: ", error);
+    console.error('Error injecting content script: ', error);
   }
 }
 
@@ -150,7 +150,7 @@ export async function injectContentScript(tabId: number) {
     processTabsInfo(tabId);
     shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
   } catch (error) {
-    console.error("Error injecting content script: ", error);
+    console.error('Error injecting content script: ', error);
   }
 }
 
@@ -159,7 +159,7 @@ export const removeRecordingFromTabs = async () => {
     tabs.forEach(async (tab) => {
       stopDevtoolsCapture(tab.id);
       await chrome.tabs.sendMessage(tab.id, {
-        action: "reset",
+        action: 'reset',
         data: {},
       });
     });
@@ -172,53 +172,53 @@ export const getGeneralInfo = async (tabId) => {
     func: () => {
       function getOSVersion() {
         const userAgent = navigator.userAgent;
-        let osVersion = "";
-        if (userAgent.includes("Windows NT")) {
-          osVersion = "Windows OS";
-        } else if (userAgent.includes("Mac OS X")) {
-          osVersion = "Mac OS";
-        } else if (userAgent.includes("Linux")) {
-          osVersion = "Linux OS";
+        let osVersion = '';
+        if (userAgent.includes('Windows NT')) {
+          osVersion = 'Windows OS';
+        } else if (userAgent.includes('Mac OS X')) {
+          osVersion = 'Mac OS';
+        } else if (userAgent.includes('Linux')) {
+          osVersion = 'Linux OS';
         } else {
-          osVersion = "Unknown OS";
+          osVersion = 'Unknown OS';
         }
-        return osVersion.replace(/_/g, ".");
+        return osVersion.replace(/_/g, '.');
       }
 
       function getBrowserInfo() {
         const userAgent = navigator.userAgent;
         let browserName = navigator.appName;
-        let fullVersion = "";
+        let fullVersion = '';
 
-        if (userAgent.includes("OPR/")) {
-          browserName = "Opera";
-          fullVersion = userAgent.split("OPR/")[1].split(" ")[0];
-        } else if (userAgent.includes("Edg/")) {
-          browserName = "Microsoft Edge";
-          fullVersion = userAgent.split("Edg/")[1].split(" ")[0];
-        } else if (userAgent.includes("Chrome")) {
-          browserName = "Chrome";
-          fullVersion = userAgent.split("Chrome/")[1].split(" ")[0];
+        if (userAgent.includes('OPR/')) {
+          browserName = 'Opera';
+          fullVersion = userAgent.split('OPR/')[1].split(' ')[0];
+        } else if (userAgent.includes('Edg/')) {
+          browserName = 'Microsoft Edge';
+          fullVersion = userAgent.split('Edg/')[1].split(' ')[0];
+        } else if (userAgent.includes('Chrome')) {
+          browserName = 'Chrome';
+          fullVersion = userAgent.split('Chrome/')[1].split(' ')[0];
         } else if (
-          userAgent.includes("Safari") &&
-          !userAgent.includes("Chrome")
+          userAgent.includes('Safari') &&
+          !userAgent.includes('Chrome')
         ) {
-          browserName = "Safari";
-          fullVersion = userAgent.split("Version/")[1].split(" ")[0];
-        } else if (userAgent.includes("Firefox")) {
-          browserName = "Firefox";
-          fullVersion = userAgent.split("Firefox/")[1].split(" ")[0];
-        } else if (userAgent.includes("MSIE")) {
-          browserName = "Internet Explorer";
-          fullVersion = userAgent.split("MSIE ")[1].split(";")[0];
-        } else if (userAgent.includes("Trident")) {
-          browserName = "Internet Explorer";
-          fullVersion = userAgent.split("rv:")[1].split(")")[0];
+          browserName = 'Safari';
+          fullVersion = userAgent.split('Version/')[1].split(' ')[0];
+        } else if (userAgent.includes('Firefox')) {
+          browserName = 'Firefox';
+          fullVersion = userAgent.split('Firefox/')[1].split(' ')[0];
+        } else if (userAgent.includes('MSIE')) {
+          browserName = 'Internet Explorer';
+          fullVersion = userAgent.split('MSIE ')[1].split(';')[0];
+        } else if (userAgent.includes('Trident')) {
+          browserName = 'Internet Explorer';
+          fullVersion = userAgent.split('rv:')[1].split(')')[0];
         } else {
-          fullVersion = "unknown";
+          fullVersion = 'unknown';
         }
 
-        if (fullVersion == "unknown" || fullVersion == "") {
+        if (fullVersion == 'unknown' || fullVersion == '') {
           fullVersion = navigator.appVersion;
         }
 
@@ -226,17 +226,17 @@ export const getGeneralInfo = async (tabId) => {
       }
 
       function getInternetSpeedCategory() {
-        if (navigator && "connection" in navigator) {
+        if (navigator && 'connection' in navigator) {
           const { downlink, effectiveType }: any = navigator.connection;
-          let connectionSpeed = "";
+          let connectionSpeed = '';
           if (downlink <= 0 || !downlink) {
-            connectionSpeed = "No Internet";
+            connectionSpeed = 'No Internet';
           } else if (downlink <= 10) {
-            connectionSpeed = "Slow";
+            connectionSpeed = 'Slow';
           } else if (downlink >= 10 && downlink <= 100) {
-            connectionSpeed = "Medium";
+            connectionSpeed = 'Medium';
           } else if (downlink >= 100) {
-            connectionSpeed = "Fast";
+            connectionSpeed = 'Fast';
           }
           return `${connectionSpeed} (${effectiveType})`;
         } else {
@@ -273,12 +273,12 @@ export const getGeneralInfo = async (tabId) => {
 export const getLocation = async () => {
   return new Promise((resolve, reject) => {
     try {
-      localStorage.get("location").then((location) => {
-        if (typeof location !== "string") {
-          fetch("http://ip-api.com/json")
+      localStorage.get('location').then((location) => {
+        if (typeof location !== 'string') {
+          fetch('http://ip-api.com/json')
             .then((response) => {
               if (!response.ok) {
-                reject("Error fetching location details");
+                reject('Error fetching location details');
               }
               return response.json();
             })
@@ -288,7 +288,7 @@ export const getLocation = async () => {
               if (city && country) {
                 location = `${city}, ${country}`;
               }
-              localStorage.set("location", location).then(() => {
+              localStorage.set('location', location).then(() => {
                 resolve(location);
                 return;
               });
@@ -312,30 +312,30 @@ export const getInitialExtensionState = async () => {
     const res = await chrome.tabs.query(queryInfo);
     const currentTab = res[0]?.id;
     if (!currentTab) {
-      return "";
+      return '';
     }
     const states = store.getState();
     const { recording, extensionState, initiatorTabId } = states;
 
     switch (extensionState) {
-      case "currentTab":
+      case 'currentTab':
         if (recording.isRecording && initiatorTabId === currentTab) {
           return extensionState;
         } else {
-          return "";
+          return '';
         }
-      case "fullScreen":
+      case 'fullScreen':
         if (recording.isRecording) {
           return extensionState;
         } else {
-          return "";
+          return '';
         }
       default:
-        return "";
+        return '';
     }
   } catch (error) {
-    console.warn("No active Tab", error);
-    return "";
+    console.warn('No active Tab', error);
+    return '';
   }
 };
 
@@ -349,7 +349,7 @@ export const shouldRecordDevTools = async (tabId) => {
 
       if (!currentTab) return false;
 
-      const settings: any = await localStorage.get("settings");
+      const settings: any = await localStorage.get('settings');
       const state = store.getState();
 
       const { devtoolsRecording } = settings || {};
@@ -363,11 +363,11 @@ export const shouldRecordDevTools = async (tabId) => {
       // case 2 if Devtools recording is on && recording is on
       if (recording.isRecording) {
         if (
-          recording.mode === "currentTab" &&
+          recording.mode === 'currentTab' &&
           initiatorTabId === currentTab.id
         ) {
           return true;
-        } else if (recording.mode === "fullScreen") {
+        } else if (recording.mode === 'fullScreen') {
           // TODO: it should check  (TabIds.includes(tabId))
           return true;
         }

@@ -1,28 +1,25 @@
-import { discardRecording } from "../../../store/actions";
-import store from "../../../store/store";
-import localStorage from "../../../utils/localstorage";
-import { getLocation } from "../../helper-functions";
-import { clearSelectionDevtools, getSelectiveDevtools } from "../devtools";
+import { discardRecording } from '../../../store/actions';
+import store from '../../../store/store';
+import localStorage from '../../../utils/localstorage';
+import { getLocation } from '../../helper-functions';
+import { clearSelectionDevtools, getSelectiveDevtools } from '../devtools';
 import {
   captureTypes,
   createInstantReplayBody,
   createRecordingCheckBody,
   createScreenshotCheckBody,
-  defaultStorages,
   handleS3Calls,
   handleTrimCall,
-  isDefaultStorageSelected,
-} from "./helpers";
+} from './helpers';
 
 export const createCheck = async (request, sender) => {
   try {
     const location = await getLocation();
 
     // Get local storage data
-    const settings: any = (await localStorage.get("settings")) || {};
-    const defaultstorage = defaultStorages.DEFAULT;
+    const settings: any = (await localStorage.get('settings')) || {};
 
-    const token = await localStorage.get("accessToken");
+    const token = await localStorage.get('accessToken');
 
     const { devtoolsRecording: allowDevToolsRecording } = settings;
 
@@ -31,7 +28,7 @@ export const createCheck = async (request, sender) => {
     const {
       projectId = null,
       tagIds = [],
-      title = "",
+      title = '',
       isPublic = false,
       comments = [],
       files = [],
@@ -40,10 +37,10 @@ export const createCheck = async (request, sender) => {
 
     const AuthorizationToken = token;
     const headers = {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
     if (token) {
-      headers["Authorization"] = AuthorizationToken;
+      headers['Authorization'] = AuthorizationToken;
     }
 
     const endStartDiff = (recording?.endTime - recording?.startTime) / 1000;
@@ -51,10 +48,7 @@ export const createCheck = async (request, sender) => {
     const trimmedVideoEndTime = recording?.trimEnd || endStartDiff || 100;
     const trimmedTimeDiff = trimmedVideoEndTime - trimmedVideoStartTime;
     const duration = recording?.duration || trimmedTimeDiff; // Both Duration and trimmedTimeDiff will always be equal
-    const durationCalculated = Math.floor(duration);
-    const totalDuration = Math.floor(recording?.fullDuration);
 
-    // const allowTrimming = totalDuration !== durationCalculated;
     const allowTrimming = Math.abs(duration - recording?.fullDuration) > 1.5;
 
     let devtools = {};
@@ -80,7 +74,7 @@ export const createCheck = async (request, sender) => {
       viewPortSize: generalInfo?.viewPortSize,
       networkSpeed: generalInfo?.networkSpeed,
       country: location,
-      shouldCreatePublicLink: settings.linkType === "Public",
+      shouldCreatePublicLink: settings.linkType === 'Public',
       type: captured?.type,
       // source: captured?.source,
       ...(captured?.comment?.text ? { comment: captured?.comment?.text } : {}),
@@ -93,7 +87,7 @@ export const createCheck = async (request, sender) => {
       title,
       isPublic,
       comments,
-      files
+      files,
     };
 
     let res = null;
@@ -179,7 +173,7 @@ export const createCheck = async (request, sender) => {
             .writeText(link)
             .then(function () {})
             .catch(function (error) {
-              console.error("Error copying text to clipboard: ", error);
+              console.error('Error copying text to clipboard: ', error);
             });
         },
         args: [responseData?.link],
@@ -190,7 +184,7 @@ export const createCheck = async (request, sender) => {
       return { msg: `${responseData?.msg} and link copy to Clipboard` };
     } else {
       const errorMessage =
-        Object?.values(responseData?.error || {})?.[0] || "Network Error"; // Extract the error message
+        Object?.values(responseData?.error || {})?.[0] || 'Network Error'; // Extract the error message
       return { error: errorMessage };
     }
   } catch (error) {

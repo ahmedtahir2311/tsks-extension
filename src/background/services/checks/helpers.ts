@@ -1,24 +1,20 @@
-import { API_BASE_URL } from "../../../constants/secrets";
-import { ModeEnum } from "../../../enums/ModeEnums.enum";
-import { getTimestampInSeconds } from "../../helper-functions";
+import { API_BASE_URL } from '../../../constants/secrets';
+import { ModeEnum } from '../../../enums/ModeEnums.enum';
+import { getTimestampInSeconds } from '../../helper-functions';
 
 export const defaultStorages = {
-  GOOGLE_DRIVE: "Google Drive",
-  S3: "S3",
-  DEFAULT: "Default",
+  GOOGLE_DRIVE: 'Google Drive',
+  S3: 'S3',
+  DEFAULT: 'Default',
 };
 export const captureTypes = {
-  CURRENT_TAB: "currentTab",
-  FULL_SCREEN: "fullScreen",
-  INSTANT_REPLAY: "instantReplay",
-  VISIBLE_SCREENSHOT: "visibleScreenshot",
-  SELECTED_AREA_SCREENSHOT: "selectedAreaScreenshot",
-  FULL_PAGE_SCREENSHOT: "fullPageScreenshot",
+  CURRENT_TAB: 'currentTab',
+  FULL_SCREEN: 'fullScreen',
+  INSTANT_REPLAY: 'instantReplay',
+  VISIBLE_SCREENSHOT: 'visibleScreenshot',
+  SELECTED_AREA_SCREENSHOT: 'selectedAreaScreenshot',
+  FULL_PAGE_SCREENSHOT: 'fullPageScreenshot',
 };
-
-export const isDefaultStorageSelected = (defaultStorage) =>
-  defaultStorage === defaultStorages.DEFAULT ||
-  defaultStorage === defaultStorages.S3;
 
 const createExtraRecordingBody = ({ recording }) => {
   return {
@@ -46,10 +42,10 @@ export const createRecordingCheckBody = async ({ states, body, headers }) => {
   delete parsedBody.source;
   delete parsedBody.devtools;
 
-  const apiUrl = "create-recording-check";
+  const apiUrl = 'create-recording-check';
 
   const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
-    method: "POST",
+    method: 'POST',
     body: JSON.stringify(parsedBody),
     headers: headers,
   });
@@ -84,13 +80,13 @@ export const createInstantReplayBody = async ({ states, body, headers }) => {
     replayPreview: captured.preview,
   };
 
-  const apiUrl = "create-replay-check";
+  const apiUrl = 'create-replay-check';
 
   delete parsedBody.source;
   delete parsedBody.devtools;
 
   const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
-    method: "POST",
+    method: 'POST',
     body: JSON.stringify(parsedBody),
     headers: headers,
   });
@@ -98,9 +94,9 @@ export const createInstantReplayBody = async ({ states, body, headers }) => {
 };
 
 export const createScreenshotCheckBody = async ({ body, headers }) => {
-  const apiUrl = "create-screenshot-check";
+  const apiUrl = 'create-screenshot-check';
   const res = await fetch(`${API_BASE_URL}/api/checks/${apiUrl}`, {
-    method: "POST",
+    method: 'POST',
     body: JSON.stringify(body),
     headers: headers,
   });
@@ -177,14 +173,14 @@ export const handleS3Calls = async ({
     );
     //converting json string to a file
     const devtoolsJson = JSON.stringify(devtoolsData);
-    const blob = new Blob([devtoolsJson], { type: "application/json" });
-    const jsonFile = new File([blob], "devtools.json", {
-      type: "application/json",
+    const blob = new Blob([devtoolsJson], { type: 'application/json' });
+    const jsonFile = new File([blob], 'devtools.json', {
+      type: 'application/json',
     });
 
     promises.push(
       fetch(`${responseData?.devtoolsSignedUrl}`, {
-        method: "PUT",
+        method: 'PUT',
         body: jsonFile,
       })
     );
@@ -192,17 +188,17 @@ export const handleS3Calls = async ({
 
   //converting SOURCE json string to a file  in case of instant reply
   const blobIR = new Blob([states?.captured?.source], {
-    type: "application/json",
+    type: 'application/json',
   });
-  const jsonFileIR = new File([blobIR], "devtools.json", {
-    type: "application/json",
+  const jsonFileIR = new File([blobIR], 'devtools.json', {
+    type: 'application/json',
   });
 
   if (captured.type === captureTypes.INSTANT_REPLAY) {
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {
         headers: {},
-        method: "PUT",
+        method: 'PUT',
         body: jsonFileIR,
       })
     );
@@ -215,20 +211,23 @@ export const handleS3Calls = async ({
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {
         headers: {
-          "Content-Type": "image/png",
+          'Content-Type': 'image/png',
         },
-        method: "PUT",
+        method: 'PUT',
         body: binaryData,
       })
     );
-  } else if (captured.type === captureTypes.FULL_SCREEN || captured.type === captureTypes.CURRENT_TAB) {
+  } else if (
+    captured.type === captureTypes.FULL_SCREEN ||
+    captured.type === captureTypes.CURRENT_TAB
+  ) {
     const binaryData = decodeBase64Uri(captured.source);
     promises.push(
       fetch(`${responseData?.sourceSignedUrl}`, {
         headers: {
-          "Content-Type": "video/mp4",
+          'Content-Type': 'video/mp4',
         },
-        method: "PUT",
+        method: 'PUT',
         body: binaryData,
       })
     );
@@ -244,10 +243,10 @@ export const handleS3Calls = async ({
     const base64ImageData = decodeBase64Uri(captured.preview);
     promises.push(
       fetch(`${responseData?.thumbnailSignedUrl}`, {
-        method: "PUT",
+        method: 'PUT',
         body: base64ImageData,
         headers: {
-          "Content-Type": "image/png",
+          'Content-Type': 'image/png',
         },
       })
     );
@@ -258,23 +257,19 @@ export const handleS3Calls = async ({
   );
 
   const updateBody = {
-    source: responseData?.sourceSignedUrl?.split("?")[0],
-    thumbnail: responseData?.thumbnailSignedUrl?.split("?")[0],
-    devtools: responseData?.devtoolsSignedUrl?.split("?")[0],
+    source: responseData?.sourceSignedUrl?.split('?')[0],
+    thumbnail: responseData?.thumbnailSignedUrl?.split('?')[0],
+    devtools: responseData?.devtoolsSignedUrl?.split('?')[0],
   };
 
-  const callUpdateCheck = true;
-
-  if (callUpdateCheck) {
-    await fetch(
-      `${API_BASE_URL}/api/checks/update-check-links/${responseData?.checkId}`,
-      {
-        method: "PUT",
-        body: JSON.stringify(updateBody),
-        headers: headers,
-      }
-    );
-  }
+  await fetch(
+    `${API_BASE_URL}/api/checks/update-check-links/${responseData?.checkId}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(updateBody),
+      headers: headers,
+    }
+  );
 };
 
 export const handleTrimCall = async ({
@@ -293,18 +288,18 @@ export const handleTrimCall = async ({
 
   const trimUrl =
     import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT
-      ? "https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/dev-trim"
-      : "https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/trim-prod";
+      ? 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/dev-trim'
+      : 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/trim-prod';
 
   await fetch(trimUrl, {
-    method: "POST",
+    method: 'POST',
     headers: headers,
     body: requestBody,
   });
 };
 
 function decodeBase64Uri(base64Uri) {
-  const base64 = base64Uri.split(",")[1];
+  const base64 = base64Uri.split(',')[1];
   const binaryString = atob(base64);
   const len = binaryString.length;
   const bytes = new Uint8Array(len);
@@ -313,13 +308,3 @@ function decodeBase64Uri(base64Uri) {
   }
   return bytes;
 }
-
-export const base64ToUrl = (base64) => {
-  const byteCharacters = atob(base64.split(",")[1]); // Decode Base64
-  const byteNumbers = new Array(byteCharacters.length)
-    .fill(0)
-    .map((_, i) => byteCharacters.charCodeAt(i));
-  const byteArray = new Uint8Array(byteNumbers);
-  const blob = new Blob([byteArray], { type: "image/png" }); // Change type if needed
-  return URL.createObjectURL(blob);
-};
