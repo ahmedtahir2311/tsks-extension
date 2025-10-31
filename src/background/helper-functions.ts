@@ -34,7 +34,11 @@ export const updateRequestHeaders = (tabRequests, requestDetails) => {
   const indexToUpdate = tabRequests?.findIndex(
     (x) => x.requestId === requestDetails.requestId
   );
-  if (indexToUpdate && indexToUpdate !== -1 && tabRequests[indexToUpdate]) {
+  if (
+    indexToUpdate !== -1 &&
+    indexToUpdate !== undefined &&
+    tabRequests[indexToUpdate]
+  ) {
     tabRequests[indexToUpdate].requestHeaders = requestDetails.requestHeaders;
   }
 };
@@ -57,6 +61,9 @@ export const processResponseDetails = async (tabRequests, responseDetails) => {
   }
 };
 let registeredScriptsCache = null;
+
+// Track tabs currently being injected to prevent race conditions
+const injectingTabs = new Set();
 
 async function fetchAndCacheRegisteredScripts() {
   registeredScriptsCache = await chrome.scripting.getRegisteredContentScripts();
@@ -143,6 +150,16 @@ export async function injectContentScript(tabId: number) {
   if (!tabId) {
     return;
   }
+
+  // Check if already injecting to prevent race conditions
+  if (injectingTabs.has(tabId)) {
+    console.log('Content script injection already in progress for tab', tabId);
+    return;
+  }
+
+  // Mark as currently injecting
+  injectingTabs.add(tabId);
+
   try {
     await checkForScriptInjection(tabId);
     // // Attempt to execute a small script to check if your content script is loaded
@@ -151,6 +168,9 @@ export async function injectContentScript(tabId: number) {
     shouldStartInstantReplay(tabId); //           this should check for starting Instant Record
   } catch (error) {
     console.error('Error injecting content script: ', error);
+  } finally {
+    // Always remove the lock, even if there was an error
+    injectingTabs.delete(tabId);
   }
 }
 

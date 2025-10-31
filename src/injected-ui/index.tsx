@@ -65,10 +65,12 @@ export default function App() {
   };
 
   useEffect(() => {
-    //Click out then close the ui
-    document.addEventListener('click', () => {
+    const handleClick = () => {
       setExpanded(false);
-    });
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
   }, []);
 
   useEffect(() => {

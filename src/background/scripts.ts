@@ -62,9 +62,38 @@ export async function stopDevtoolsCapture(tabId, confirmed = false) {
 
 const requestQueue = [];
 let processingQueue = false;
-const BATCH_SIZE = 40; // Process 20 requests at a time
+const BATCH_SIZE = 40; // Process 40 requests at a time
 const PROCESSING_INTERVAL = 800; // Process every 800ms
 const tabRequests = {};
+
+// Cache for shouldRecordDevTools to prevent redundant async calls on every network request
+const devToolsRecordingCache = new Map();
+const CACHE_TTL = 2000; // 2 seconds cache
+
+const shouldRecordDevToolsCached = async (tabId) => {
+  const now = Date.now();
+
+  // Check if we have a cached result
+  if (devToolsRecordingCache.has(tabId)) {
+    const cached = devToolsRecordingCache.get(tabId);
+
+    // If cache is still valid (less than 2 seconds old)
+    if (now - cached.timestamp < CACHE_TTL) {
+      return cached.shouldRecord;
+    }
+  }
+
+  // Cache expired or doesn't exist, do the real check
+  const shouldRecord = await shouldRecordDevTools(tabId);
+
+  // Store in cache with timestamp
+  devToolsRecordingCache.set(tabId, {
+    shouldRecord,
+    timestamp: now,
+  });
+
+  return shouldRecord;
+};
 
 const shouldProcess = (recordingMood, TabIds, requestDetails) => {
   const { tabId } = requestDetails;
@@ -168,8 +197,17 @@ const processRequestQueue = async () => {
   }
 };
 
-// Start the processing interval
-setInterval(processRequestQueue, PROCESSING_INTERVAL);
+// Use Chrome Alarms API instead of setInterval for service worker compatibility
+// Service workers can be terminated, but alarms persist and will wake up the worker
+chrome.alarms.create('processRequestQueue', {
+  periodInMinutes: PROCESSING_INTERVAL / 60000, // Convert ms to minutes (800ms = 0.0133 minutes)
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === 'processRequestQueue') {
+    processRequestQueue();
+  }
+});
 
 // Cleanup mechanism for request data
 const cleanupOldRequests = async () => {
@@ -204,8 +242,16 @@ const cleanupOldRequests = async () => {
   }
 };
 
-// Run cleanup periodically
-setInterval(cleanupOldRequests, 30 * 1000); // Run every 30 seconds
+// Run cleanup periodically using chrome.alarms for service worker compatibility
+chrome.alarms.create('cleanupOldRequests', {
+  periodInMinutes: 0.5, // 30 seconds = 0.5 minutes
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === 'cleanupOldRequests') {
+    cleanupOldRequests();
+  }
+});
 
 export const captureNetworkRequests = () => {
   const listeners = {
@@ -226,7 +272,9 @@ export const captureNetworkRequests = () => {
       const recordingMood = state.recording.mode;
 
       if (shouldProcess(recordingMood, TabIds, requestDetails)) {
-        const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+        const shouldRecord = await shouldRecordDevToolsCached(
+          requestDetails.tabId
+        );
 
         if (shouldRecord) {
           requestDetails.startTime = new Date().getTime();
@@ -256,7 +304,9 @@ export const captureNetworkRequests = () => {
       const recordingMood = state.recording.mode;
 
       if (shouldProcess(recordingMood, TabIds, requestDetails)) {
-        const shouldRecord = await shouldRecordDevTools(requestDetails.tabId);
+        const shouldRecord = await shouldRecordDevToolsCached(
+          requestDetails.tabId
+        );
 
         if (shouldRecord) {
           const { tabId } = requestDetails;
@@ -282,7 +332,9 @@ export const captureNetworkRequests = () => {
       const recordingMood = state.recording.mode;
 
       if (shouldProcess(recordingMood, TabIds, responseDetails)) {
-        const shouldRecord = await shouldRecordDevTools(responseDetails.tabId);
+        const shouldRecord = await shouldRecordDevToolsCached(
+          responseDetails.tabId
+        );
 
         if (shouldRecord) {
           const { tabId } = responseDetails;
@@ -325,6 +377,8 @@ export const captureNetworkRequests = () => {
 chrome.tabs.onRemoved.addListener((tabId) => {
   // Clean up network requests
   delete tabRequests[tabId];
+  // Clean up recording cache
+  devToolsRecordingCache.delete(tabId);
 });
 
 /*TODOS:

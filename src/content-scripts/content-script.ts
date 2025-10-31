@@ -15,13 +15,24 @@ let contentScriptPort = null;
 
 function createPort() {
   try {
+    // Clean up old port if exists
+    if (contentScriptPort) {
+      contentScriptPort.disconnect();
+    }
+
     const port = chrome.runtime.connect({ name: 'devtools' });
-    // Recreate the port on disconnect (service worker restarts, etc.)
+
+    let isReconnecting = false;
     port.onDisconnect.addListener(() => {
-      try {
+      if (isReconnecting) return;
+      isReconnecting = true;
+
+      setTimeout(() => {
         contentScriptPort = createPort();
-      } catch (e) {}
+        isReconnecting = false;
+      }, 100);
     });
+
     return port;
   } catch (e) {
     return null;
@@ -113,12 +124,22 @@ const handleReplayRecording = () => {
   stopFunction = record({
     emit: (event) => {
       try {
-        contentScriptPort.postMessage({
+        // Check if port exists before posting
+        const port = ensurePort();
+        if (!port) {
+          console.warn('Port not available for instant replay');
+          return;
+        }
+        port.postMessage({
           action: 'recordInstantReplayEvent',
           event,
         });
       } catch (error) {
         console.error('Error in Emitting Event. Refresh the Page: ', error);
+        if (stopFunction) {
+          stopFunction();
+          stopFunction = null;
+        }
       }
     },
     // Block our extension UI from being recorded

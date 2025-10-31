@@ -76,16 +76,22 @@ const handleChange = ({ type, tabId = null, newState }) => {
 
 const broadcast = (action, state, tabId = null) => {
   if (tabId) {
-    chrome.tabs.sendMessage(tabId, {
-      action,
-      state,
+    chrome.tabs.sendMessage(tabId, { action, state }, (response) => {
+      if (chrome.runtime.lastError) {
+        console.warn(
+          'Failed to send message:',
+          chrome.runtime.lastError.message
+        );
+      }
     });
   } else {
     chrome.tabs.query({}, (tabs) => {
       tabs.forEach((tab) => {
-        chrome.tabs.sendMessage(tab.id, {
-          action,
-          ...state,
+        chrome.tabs.sendMessage(tab.id, { action, ...state }, (response) => {
+          if (chrome.runtime.lastError) {
+            // Silently ignore if tab is closed or doesn't have content script
+            return;
+          }
         });
       });
     });

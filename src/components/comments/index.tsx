@@ -64,8 +64,8 @@ const Comments = ({
     setText(e.target.value);
   };
 
-  const getCurrentTime = playingVideoRef.current?.currentTime;
   const handleCreateComment = () => {
+    const getCurrentTime = playingVideoRef.current?.currentTime;
     reduxStore.dispatch({
       type: 'addCommentText',
       payload: [

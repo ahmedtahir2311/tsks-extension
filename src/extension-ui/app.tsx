@@ -83,17 +83,11 @@ const App = () => {
 
     chrome.storage.onChanged.addListener(listenForTokenChanges);
     chrome.runtime.onMessage.addListener(listener);
-    () => {
+    return () => {
       chrome.storage.onChanged.removeListener(listenForTokenChanges);
       chrome.runtime.onMessage.removeListener(listener);
     };
   }, []);
-
-  useEffect(() => {
-    if (accessToken) {
-      fetchData();
-    }
-  }, [accessToken]);
 
   const fetchData = async (addition = false) => {
     try {
@@ -122,6 +116,12 @@ const App = () => {
       }
     }
   };
+
+  useEffect(() => {
+    if (accessToken) {
+      fetchData();
+    }
+  }, [accessToken, fetchData]);
 
   return (
     <Suspense
