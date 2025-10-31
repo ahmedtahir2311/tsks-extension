@@ -3,6 +3,7 @@ import store from '../../../store/store';
 import localStorage from '../../../utils/localstorage';
 import { getLocation } from '../../helper-functions';
 import { clearSelectionDevtools, getSelectiveDevtools } from '../devtools';
+import { ensureOffscreenDocument } from '../../helpers/off-screen';
 import {
   captureTypes,
   createInstantReplayBody,
@@ -166,18 +167,26 @@ export const createCheck = async (request, sender) => {
       await clearSelectionDevtools();
       store.dispatch(discardRecording());
 
-      chrome.scripting.executeScript({
-        target: { tabId: sender.tab?.id || states.initiatorTabId },
-        func: (link) => {
-          navigator.clipboard
-            .writeText(link)
-            .then(function () {})
-            .catch(function (error) {
-              console.error('Error copying text to clipboard: ', error);
-            });
+      ensureOffscreenDocument(
+        () => {
+          chrome.runtime.sendMessage(
+            {
+              target: 'offscreen',
+              type: 'copy-to-clipboard',
+              data: responseData?.link,
+            },
+            (response) => {
+              if (response?.msg) {
+                console.log(response.msg);
+              }
+            }
+          );
         },
-        args: [responseData?.link],
-      });
+        {
+          reasons: ['CLIPBOARD'],
+          justification: 'Copy check link to clipboard after creation',
+        }
+      );
 
       if (settings?.openInNewTab)
         chrome.tabs.create({ url: responseData?.link, active: false });

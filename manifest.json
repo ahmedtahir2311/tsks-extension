@@ -23,7 +23,8 @@
     "scripting",
     "offscreen",
     "activeTab",
-    "alarms"
+    "alarms",
+    "clipboardWrite"
   ],
   "background": {
     "service_worker": "src/background/index.ts",
