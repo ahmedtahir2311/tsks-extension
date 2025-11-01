@@ -1,14 +1,14 @@
 // Video preview inside the modal
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { Trimmer } from "../../components";
+import { Trimmer } from '../components';
 
-import PlayIcon from "../../assets/icons/play-icon";
-import PauseIcon from "../../assets/icons/pause-icon";
-import { Scissors, SquarePlay } from "lucide-react";
+import PlayIcon from '../assets/icons/play-icon';
+import PauseIcon from '../assets/icons/pause-icon';
+import { Scissors, SquarePlay } from 'lucide-react';
 
-function CapturedVideo({ videoUrl, playingVideoRef   }) {
+function CapturedVideo({ videoUrl, playingVideoRef }) {
   const videoRef = useRef(null);
 
   const [duration, setDuration] = useState(0);
@@ -28,7 +28,6 @@ function CapturedVideo({ videoUrl, playingVideoRef   }) {
   useEffect(() => {
     playingVideoRef.current = videoRef.current;
   }, [videoRef]);
-
 
   const handleMetadataLoaded = (event) => {
     const videoDuration = event.target.duration;
@@ -72,7 +71,7 @@ function CapturedVideo({ videoUrl, playingVideoRef   }) {
 
   return (
     <>
-      <div className={"videoContainer"}>
+      <div className={'videoContainer'}>
         <video
           ref={videoRef}
           onLoadedMetadata={handleMetadataLoaded}
@@ -81,6 +80,11 @@ function CapturedVideo({ videoUrl, playingVideoRef   }) {
           onEnded={() => {
             setIsPlaying(false);
           }}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
           preload="metadata"
         >
           <source src={`${videoUrl}#t=1.5`} type="video/mp4" />
@@ -88,32 +92,32 @@ function CapturedVideo({ videoUrl, playingVideoRef   }) {
       </div>
       <div
         style={{
-          padding: "0px 20px",
-          position: "relative",
-          bottom: "20px",
+          padding: '0px 20px',
+          position: 'relative',
+          bottom: '20px',
         }}
       >
         <div className="durationPillContainer">
           <div className="durationPill">
             <SquarePlay size={12} />
 
-            <p className={"duration"}>{`${parseInt(
+            <p className={'duration'}>{`${parseInt(
               videoRef?.current?.duration
             )} seconds`}</p>
           </div>
           <div
             className="durationPill"
             style={{
-              background: "#FFD7D7",
+              background: '#FFD7D7',
             }}
           >
             <Scissors size={12} />
 
-            <p className={"duration"}>{durationTime}</p>
+            <p className={'duration'}>{durationTime}</p>
           </div>
         </div>
-        <div className={"flexClass"}>
-          <button onClick={togglePlayPause} className={"btnClass"}>
+        <div className={'flexClass'}>
+          <button onClick={togglePlayPause} className={'btnClass'}>
             {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
           </button>
           <Trimmer

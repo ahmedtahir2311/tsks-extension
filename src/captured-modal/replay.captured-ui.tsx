@@ -1,15 +1,15 @@
 // Instant replay video in modal
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import rrwebPlayer from "rrweb-player";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import rrwebPlayer from 'rrweb-player';
 
-import "../../assets/extension-main.css";
-import PlayIcon from "../../assets/icons/play-icon";
-import PauseIcon from "../../assets/icons/pause-icon";
+import '../assets/extension-main.css';
+import PlayIcon from '../assets/icons/play-icon';
+import PauseIcon from '../assets/icons/pause-icon';
 
-import Trimmer from "../../components/trimmer";
-import { reduxStore } from "../../utils/redux-store.util";
-import { Scissors, SquarePlay } from "lucide-react";
+import Trimmer from '../components/trimmer';
+import { reduxStore } from '../utils/redux-store.util';
+import { Scissors, SquarePlay } from 'lucide-react';
 
 function VideoUI({ events, playingVideoRef }) {
   const playerRef = useRef(null);
@@ -44,7 +44,7 @@ function VideoUI({ events, playingVideoRef }) {
       };
 
       rrwebPlayerInstance.current.addEventListener(
-        "ui-update-current-time",
+        'ui-update-current-time',
         handleTimeUpdate
       );
 
@@ -52,7 +52,7 @@ function VideoUI({ events, playingVideoRef }) {
       setDuration(metaData.totalTime / 1000);
       setInitialDuration(metaData.totalTime / 1000);
       reduxStore.dispatch({
-        type: "instantStartEndTime",
+        type: 'instantStartEndTime',
         payload: { startTime: metaData.startTime, endTime: metaData.endTime },
       });
     }
@@ -79,14 +79,14 @@ function VideoUI({ events, playingVideoRef }) {
 
   return (
     <>
-      <div className={"videoContainer instantVideoContainer"}>
-        <div ref={playerRef} className={"rrwebPlayer"} />
+      <div className={'videoContainer instantVideoContainer'}>
+        <div ref={playerRef} className={'rrwebPlayer'} />
       </div>
       <div
         style={{
-          padding: "0px 20px",
-          position: "relative",
-          bottom: "20px",
+          padding: '0px 20px',
+          position: 'relative',
+          bottom: '20px',
         }}
         className="playerControls"
       >
@@ -94,28 +94,28 @@ function VideoUI({ events, playingVideoRef }) {
           <div className="durationPill">
             <SquarePlay size={12} />
 
-            <p className={"duration"}>{`${parseFloat(
+            <p className={'duration'}>{`${parseFloat(
               initialDuration.toString()
             ).toFixed(1)} seconds`}</p>
           </div>
           <div
             className="durationPill"
             style={{
-              background: "#FFD7D7",
+              background: '#FFD7D7',
             }}
           >
             <Scissors size={12} />
 
-            <p className={"duration"}>{durationTime}</p>
+            <p className={'duration'}>{durationTime}</p>
           </div>
         </div>
-        <div className={"flexClass"}>
+        <div className={'flexClass'}>
           <button
             onClick={() => {
               rrwebPlayerInstance.current.toggle();
               setIsPlaying(!isPlaying);
             }}
-            className={"btnClass"}
+            className={'btnClass'}
           >
             {Boolean(isPlaying) ? <PauseIcon /> : <PlayIcon />}
           </button>

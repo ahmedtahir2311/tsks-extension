@@ -4,7 +4,6 @@ import { ToastContainer } from 'react-toastify';
 import ScreenRecording from './screen-recording/screen-recording';
 import ScreenshotSelection from './screenshot-selection';
 import CountDownTimer from '../components/countdown';
-import CapturedModal from './captured-modal/captured';
 
 import useInjectedUI from './hooks/use-injected-ui';
 
@@ -21,6 +20,7 @@ import {
 } from '../common';
 
 import localstorage from '../utils/localstorage';
+import Modal from '../components/modal';
 
 export default function App() {
   const { uiState, reset, isTemporarilyHidden } = useInjectedUI();
@@ -212,6 +212,34 @@ export default function App() {
     </>
   );
 }
+
+const extensionId = chrome.runtime.id;
+const capturedModalIframeSrc = `chrome-extension://${extensionId}/captured.html`;
+
+const CapturedModal = () => {
+  const [isModalOpen, setIsModalOpen] = useState(true);
+  const closeHandler = () => {
+    setIsModalOpen(false);
+  };
+  return (
+    <div className={'crosscheck-ui'}>
+      <Modal isModalOpen={isModalOpen} handleClose={closeHandler}>
+        <iframe
+          src={capturedModalIframeSrc}
+          title="Captured Modal"
+          style={{
+            width: '100%',
+            height: '80vh',
+            border: 'none',
+            borderRadius: '16px',
+            display: 'block',
+            overflow: 'hidden',
+          }}
+        />
+      </Modal>
+    </div>
+  );
+};
 
 const CONTENT_SCRIPT_UI = {
   startSelection: ScreenshotSelection,
