@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
-import useTrimHandles from "./use-trim-handle";
-import { reduxStore } from "../../utils/redux-store.util";
+import useTrimHandles from './use-trim-handle';
+import { reduxStore } from '../../utils/redux-store.util';
 
 const Trimmer = ({
   duration,
@@ -24,7 +24,7 @@ const Trimmer = ({
   useEffect(() => {
     if (duration) {
       onTrimUpdate(duration);
-      reduxStore.dispatch({ type: "setDuration", payload: { duration } });
+      reduxStore.dispatch({ type: 'setDuration', payload: { duration } });
     }
   }, [duration]);
 
@@ -33,24 +33,24 @@ const Trimmer = ({
     const handleTimeUpdate = () => {
       if (!videoRef.current) return;
       let progress =
-        ((type === "video" ? videoRef.current.currentTime : currentTime) /
+        ((type === 'video' ? videoRef.current.currentTime : currentTime) /
           duration) *
         100;
       progress = Math.max(0, Math.min(100, progress));
       playheadRef.current.style.width = `${progress}%`;
     };
 
-    if (type === "video") {
-      videoRef.current.addEventListener("timeupdate", handleTimeUpdate);
-    } else {
+    if (type === 'video' && videoRef.current) {
+      videoRef.current.addEventListener('timeupdate', handleTimeUpdate);
+    } else if (videoRef.current) {
       videoRef.current?.addEventListener(
-        "ui-update-progress",
+        'ui-update-progress',
         handleTimeUpdate
       );
     }
     return () => {
-      if (type === "video") {
-        videoRef?.current?.removeEventListener("timeupdate", handleTimeUpdate);
+      if (type === 'video') {
+        videoRef?.current?.removeEventListener('timeupdate', handleTimeUpdate);
       }
     };
   }, [videoRef, duration, currentTime]);
@@ -60,9 +60,11 @@ const Trimmer = ({
     playheadRef.current.style.left = `${
       playheadRef.current.style.width - position
     }%`;
-    type === "video"
-      ? (videoRef.current.currentTime = (position / 100) * duration)
-      : updateCurrentTime((position / 100) * duration);
+    if (type === 'video' && videoRef.current) {
+      videoRef.current.currentTime = (position / 100) * duration;
+    } else {
+      updateCurrentTime((position / 100) * duration);
+    }
     secondsUpdateInUIHandler(
       (((trim.end || 100) - (position || 0)) * duration) / 100
     );
@@ -76,24 +78,26 @@ const Trimmer = ({
         ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;
       position = Math.max(0, Math.min(100, position));
       // playheadRef.current.style.left = `${position}%`;
-      type === "video"
-        ? (videoRef.current.currentTime = (position / 100) * duration)
-        : updateCurrentTime((position / 100) * duration);
+      if (type === 'video' && videoRef.current) {
+        videoRef.current.currentTime = (position / 100) * duration;
+      } else {
+        updateCurrentTime((position / 100) * duration);
+      }
     };
 
     const onMouseUp = () => {
-      document?.removeEventListener("mousemove", onMouseMove);
-      document?.removeEventListener("mouseup", onMouseUp);
+      document?.removeEventListener('mousemove', onMouseMove);
+      document?.removeEventListener('mouseup', onMouseUp);
     };
 
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
   };
 
   return (
-    <div className={"videoPlayer"}>
+    <div className={'videoPlayer'}>
       <div
-        className={"progressBar"}
+        className={'progressBar'}
         ref={progressBarRef}
         onClick={(event) => {
           const progressBarBounds =
@@ -102,29 +106,31 @@ const Trimmer = ({
             ((event.clientX - progressBarBounds.left) /
               progressBarBounds.width) *
             100;
-          type === "video"
-            ? (videoRef.current.currentTime = (position / 100) * duration)
-            : updateCurrentTime((position / 100) * duration);
+          if (type === 'video' && videoRef.current) {
+            videoRef.current.currentTime = (position / 100) * duration;
+          } else {
+            updateCurrentTime((position / 100) * duration);
+          }
         }}
       >
         <div
-          className={"trimmedArea"}
+          className={'trimmedArea'}
           style={{ left: `${trim.start}%`, width: `${trim.end - trim.start}%` }}
         ></div>
         <div
-          className={"playhead"}
+          className={'playhead'}
           ref={playheadRef}
           onMouseDown={onMouseDownPlayhead}
         ></div>
         <div
-          className={`${"trimHandle"} ${"startHandle"}`}
+          className={`${'trimHandle'} ${'startHandle'}`}
           style={{ left: `calc(${trim.start}% - 10px )` }}
-          onMouseDown={handleMouseDown("start")}
+          onMouseDown={handleMouseDown('start')}
         ></div>
         <div
-          className={`${"trimHandle"} ${"endHandle"}`}
+          className={`${'trimHandle'} ${'endHandle'}`}
           style={{ right: `calc(${100 - trim.end}% - 12px)` }}
-          onMouseDown={handleMouseDown("end")}
+          onMouseDown={handleMouseDown('end')}
         ></div>
       </div>
     </div>

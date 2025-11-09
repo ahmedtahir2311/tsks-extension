@@ -1,7 +1,12 @@
 let recorder;
 let micStream;
 let tabStream;
-let data = [];
+
+// IndexedDB configuration
+const DB_NAME = 'VideoRecordingDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'videoChunks';
+let db;
 
 const mimeTypes = [
   // "video/webm;codecs=avc1",
@@ -19,9 +24,141 @@ const videoBitsPerSecond = 2500000;
 // const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
 // const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
 
+// Initialize IndexedDB
+async function initDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      db = request.result;
+      resolve(db);
+    };
+
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+  });
+}
+
+// Get next chunk ID from database
+async function getNextChunkId() {
+  return new Promise((resolve, reject) => {
+    if (!db) {
+      reject(new Error('Database not initialized'));
+      return;
+    }
+
+    const transaction = db.transaction([STORE_NAME], 'readonly');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.getAllKeys();
+
+    request.onsuccess = () => {
+      const keys = request.result;
+      const nextId = keys.length > 0 ? Math.max(...keys) + 1 : 0;
+      resolve(nextId);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+// Store a chunk in IndexedDB
+async function storeChunk(chunk) {
+  return new Promise(async (resolve, reject) => {
+    if (!db) {
+      reject(new Error('Database not initialized'));
+      return;
+    }
+
+    try {
+      const nextId = await getNextChunkId();
+      const transaction = db.transaction([STORE_NAME], 'readwrite');
+      const store = transaction.objectStore(STORE_NAME);
+
+      const request = store.add({
+        id: nextId,
+        data: chunk,
+        timestamp: Date.now(),
+      });
+
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+// Retrieve all chunks from IndexedDB
+async function getAllChunks() {
+  return new Promise((resolve, reject) => {
+    if (!db) {
+      reject(new Error('Database not initialized'));
+      return;
+    }
+
+    const transaction = db.transaction([STORE_NAME], 'readonly');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.getAll();
+
+    request.onsuccess = () => {
+      // Sort by id to maintain order
+      const chunks = request.result
+        .sort((a, b) => a.id - b.id)
+        .map((item) => item.data);
+      resolve(chunks);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+// Clear all chunks from IndexedDB
+async function clearChunks() {
+  return new Promise((resolve, reject) => {
+    if (!db) {
+      reject(new Error('Database not initialized'));
+      return;
+    }
+
+    const transaction = db.transaction([STORE_NAME], 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.clear();
+
+    request.onsuccess = () => {
+      resolve();
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
 function log(...args) {
   chrome.runtime.sendMessage({ type: 'log', data: args });
 }
+
+// Initialize IndexedDB when offscreen loads
+let dbInitPromise = null;
+function ensureDBInitialized() {
+  if (!dbInitPromise) {
+    dbInitPromise = initDB()
+      .then(() => {
+        console.log('IndexedDB initialized successfully');
+        return true;
+      })
+      .catch((error) => {
+        console.error('Failed to initialize IndexedDB:', error);
+        dbInitPromise = null; // Reset so it can be retried
+        throw error;
+      });
+  }
+  return dbInitPromise;
+}
+
+// Initialize immediately
+ensureDBInitialized();
+
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.target === 'offscreen') {
     switch (message.type) {
@@ -57,6 +194,36 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
             sendResponse({ msg: 'Failed to copy', error: error.message });
           });
         return true;
+      case 'get-video-blob':
+        getAllChunks()
+          .then((chunks) => {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            // Convert blob to base64 for transfer
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              sendResponse({ status: 'success', data: reader.result });
+            };
+            reader.onerror = (error) => {
+              sendResponse({ status: 'error', error: error.message });
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch((error) => {
+            console.error('Failed to get video from IndexedDB:', error);
+            sendResponse({ status: 'error', error: error.message });
+          });
+        return true;
+      case 'clear-indexeddb':
+        clearChunks()
+          .then(() => {
+            console.log('IndexedDB cleared successfully');
+            sendResponse({ status: 'cleared' });
+          })
+          .catch((error) => {
+            console.error('Failed to clear IndexedDB:', error);
+            sendResponse({ status: 'error', error: error.message });
+          });
+        return true;
       default:
         return true;
     }
@@ -67,6 +234,27 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   if (recorder?.state === 'recording') {
     // No action will be perfomred in this case as recording is already in progress
     return;
+  }
+
+  // Ensure DB is initialized before starting
+  try {
+    await ensureDBInitialized();
+  } catch (error) {
+    console.error('Failed to initialize IndexedDB:', error);
+    chrome.runtime.sendMessage({
+      action: 'toaster',
+      type: 'error',
+      message: 'Failed to initialize database for recording',
+    });
+    return;
+  }
+
+  // Clear IndexedDB before starting new recording
+  try {
+    await clearChunks();
+    console.log('IndexedDB cleared before starting tab recording');
+  } catch (error) {
+    console.error('Failed to clear IndexedDB before recording:', error);
   }
 
   tabStream = await navigator.mediaDevices.getUserMedia({
@@ -119,9 +307,19 @@ async function startRecording(streamId, enableAudio, activeTabId) {
   if (!enableAudio) {
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
   }
-  recorder.ondataavailable = (event) => {
+  recorder.ondataavailable = async (event) => {
     if (event.data && event.data.size > 0) {
-      data.push(event.data);
+      try {
+        await storeChunk(event.data);
+      } catch (error) {
+        console.error('Failed to store chunk in IndexedDB:', error);
+        // Notify user of storage failure
+        chrome.runtime.sendMessage({
+          action: 'toaster',
+          type: 'error',
+          message: 'Failed to save recording data',
+        });
+      }
     }
   };
 
@@ -140,23 +338,13 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     });
   };
 
-  recorder.onstop = () => {
-    const blob = new Blob(data, { type: 'video/webm' });
-
-    // Convert blob to data URL
-    const reader = new FileReader();
-    reader.readAsDataURL(blob);
-    reader.onloadend = () => {
-      const base64data = reader.result;
-      chrome.runtime.sendMessage({
-        action: 'saveVideoForTab',
-        data: base64data,
-      });
-    };
-
+  recorder.onstop = async () => {
+    chrome.runtime.sendMessage({
+      action: 'saveVideoForTab',
+      data: null,
+    });
     // Clear state ready for next recording
     recorder = undefined;
-    data = [];
   };
 
   chrome.runtime.sendMessage({
@@ -170,7 +358,7 @@ async function startRecording(streamId, enableAudio, activeTabId) {
     setTimeout(res, 1000);
   });
 
-  recorder.start(1000); // Request data every 1 second
+  recorder.start(3000); // Request data every 1 second
 
   window.location.hash = 'recording';
   return '';
@@ -180,6 +368,27 @@ async function startDesktopRecording(streamId, enableAudio) {
   if (recorder?.state === 'recording') {
     // No action will be perfomred in this case as recording is already in progress
     return;
+  }
+
+  // Ensure DB is initialized before starting
+  try {
+    await ensureDBInitialized();
+  } catch (error) {
+    console.error('Failed to initialize IndexedDB:', error);
+    chrome.runtime.sendMessage({
+      action: 'toaster',
+      type: 'error',
+      message: 'Failed to initialize database for recording',
+    });
+    return;
+  }
+
+  // Clear IndexedDB before starting new recording
+  try {
+    await clearChunks();
+    console.log('IndexedDB cleared before starting full screen recording');
+  } catch (error) {
+    console.error('Failed to clear IndexedDB before recording:', error);
   }
 
   let mimeType = mimeTypes.find((mimeType) =>
@@ -203,13 +412,27 @@ async function startDesktopRecording(streamId, enableAudio) {
     : tabStream;
 
   // Start recording.
-  recorder = new MediaRecorder(media, { mimeType });
+  recorder = new MediaRecorder(media, {
+    mimeType,
+    audioBitsPerSecond: audioBitsPerSecond,
+    videoBitsPerSecond: videoBitsPerSecond,
+  });
   if (!enableAudio)
     recorder.stream.getAudioTracks().forEach((t) => (t.enabled = false));
 
-  recorder.ondataavailable = (event) => {
+  recorder.ondataavailable = async (event) => {
     if (event.data && event.data.size > 0) {
-      data.push(event.data);
+      try {
+        await storeChunk(event.data);
+      } catch (error) {
+        console.error('Failed to store chunk in IndexedDB:', error);
+        // Notify user of storage failure
+        chrome.runtime.sendMessage({
+          action: 'toaster',
+          type: 'error',
+          message: 'Failed to save recording data',
+        });
+      }
     }
   };
 
@@ -228,22 +451,13 @@ async function startDesktopRecording(streamId, enableAudio) {
     });
   };
 
-  recorder.onstop = () => {
-    const blob = new Blob(data, { type: 'video/webm' });
-
-    const reader = new FileReader();
-    reader.readAsDataURL(blob);
-    reader.onloadend = () => {
-      const base64data = reader.result;
-      chrome.runtime.sendMessage({
-        action: 'saveVideo',
-        data: base64data,
-      });
-    };
-
+  recorder.onstop = async () => {
+    chrome.runtime.sendMessage({
+      action: 'saveVideo',
+      data: null,
+    });
     // Clear state ready for next recording
     recorder = undefined;
-    data = [];
   };
 
   chrome.runtime.sendMessage({
@@ -252,7 +466,7 @@ async function startDesktopRecording(streamId, enableAudio) {
     enableAudio: enableAudio,
   });
 
-  recorder.start(1000); // Request data every 1 second
+  recorder.start(3000); // Request data every 1 second
 
   window.location.hash = 'recording';
   return '';
@@ -272,7 +486,14 @@ async function stopRecording() {
 }
 
 async function discardRecording() {
-  recorder.onstop = () => {
+  recorder.onstop = async () => {
+    // Clear IndexedDB chunks when discarding
+    try {
+      await clearChunks();
+    } catch (error) {
+      console.error('Failed to clear chunks on discard:', error);
+    }
+
     chrome.runtime.sendMessage({
       action: 'discardVideo',
     });

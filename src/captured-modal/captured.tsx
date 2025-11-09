@@ -55,28 +55,8 @@ function CapturedModal(props) {
               <Download size={20} absoluteStrokeWidth={true} strokeWidth={1} />
             </div>
           )}
-          {!captured?.source ? (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: '100%',
-                background: 'transparent',
-              }}
-            >
-              <Spinner
-                style={{
-                  background: 'transparent',
-                  height: '200px',
-                }}
-              />
-            </div>
-          ) : captureType === 'Recording' ? (
-            <CapturedVideo
-              videoUrl={captured?.source}
-              playingVideoRef={playingVideoRef}
-            />
+          {captureType === 'Recording' ? (
+            <CapturedVideo playingVideoRef={playingVideoRef} />
           ) : captureType === 'Screenshot' ? (
             <CapturedScreenshot source={captured?.source} />
           ) : captureType === 'Instant Replay' ? (
