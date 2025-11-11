@@ -13,52 +13,139 @@ let stopFunction = null;
 
 let contentScriptPort = null;
 
+// Reconnection state management
+let isReconnecting = false;
+let reconnectAttempts = 0;
+let reconnectTimeout = null;
+const MAX_RECONNECT_ATTEMPTS = 10;
+const BASE_DELAY = 100;
+const MAX_DELAY = 5000;
+
+function getReconnectDelay() {
+  // Exponential backoff: 100ms, 200ms, 400ms, 800ms, 1600ms, 3200ms, 5000ms (capped)
+  const delay = Math.min(
+    BASE_DELAY * Math.pow(2, reconnectAttempts),
+    MAX_DELAY
+  );
+  return delay;
+}
+
 function createPort() {
   try {
     // Clean up old port if exists
     if (contentScriptPort) {
-      contentScriptPort.disconnect();
+      try {
+        contentScriptPort.disconnect();
+      } catch (e) {
+        // Port may already be disconnected
+      }
+      contentScriptPort = null;
     }
 
     const port = chrome.runtime.connect({ name: 'devtools' });
 
-    let isReconnecting = false;
-    port.onDisconnect.addListener(() => {
-      if (isReconnecting) return;
-      isReconnecting = true;
+    // Reset reconnection state on successful connection
+    reconnectAttempts = 0;
+    isReconnecting = false;
 
-      setTimeout(() => {
-        contentScriptPort = createPort();
+    port.onDisconnect.addListener(() => {
+      // Validate we're not already reconnecting
+      if (isReconnecting) {
+        return;
+      }
+
+      // Check if we've exceeded max attempts
+      if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+        console.warn(
+          '[Crosscheck] Max reconnection attempts reached. Please reload the page.'
+        );
         isReconnecting = false;
-      }, 100);
+        return;
+      }
+
+      isReconnecting = true;
+      contentScriptPort = null;
+
+      // Clear any existing reconnection timeout
+      if (reconnectTimeout) {
+        clearTimeout(reconnectTimeout);
+      }
+
+      const delay = getReconnectDelay();
+      reconnectAttempts++;
+
+      reconnectTimeout = setTimeout(() => {
+        try {
+          contentScriptPort = createPort();
+
+          // Validate the port was created successfully
+          if (contentScriptPort) {
+            isReconnecting = false;
+            reconnectTimeout = null;
+          } else {
+            // Failed to create port, will retry on next attempt
+            isReconnecting = false;
+          }
+        } catch (e) {
+          console.error('[Crosscheck] Error reconnecting port:', e);
+          isReconnecting = false;
+        }
+      }, delay);
     });
 
     return port;
   } catch (e) {
+    console.error('[Crosscheck] Error creating port:', e);
     return null;
   }
 }
 
 function ensurePort() {
-  if (!contentScriptPort) {
+  // Don't create a new port if we're already in the process of reconnecting
+  if (isReconnecting) {
+    return null;
+  }
+
+  // Validate existing port is still connected
+  if (contentScriptPort) {
+    try {
+      // Test if port is still alive by checking if we can access its name
+      const isAlive = contentScriptPort.name !== undefined;
+      if (isAlive) {
+        return contentScriptPort;
+      }
+    } catch (e) {
+      // Port is disconnected, clear it
+      contentScriptPort = null;
+    }
+  }
+
+  // Create new port if needed and not reconnecting
+  if (!contentScriptPort && !isReconnecting) {
     contentScriptPort = createPort();
   }
+
   return contentScriptPort;
 }
 
 function postToBackground(data) {
   const port = ensurePort();
-  if (!port) return;
+  if (!port) {
+    // Port is not available (likely reconnecting), message will be lost
+    // This is acceptable for non-critical messages
+    return;
+  }
+
   try {
     port.postMessage(data);
   } catch (err) {
-    // Retry once by recreating the port
-    try {
-      contentScriptPort = createPort();
-      contentScriptPort && contentScriptPort.postMessage(data);
-    } catch (e) {
-      // swallow to avoid breaking page
-    }
+    // Port disconnected, let the reconnection mechanism handle it
+    // Don't try to recreate the port here to avoid race conditions
+    console.warn(
+      '[Crosscheck] Failed to post message, port disconnected:',
+      err
+    );
+    contentScriptPort = null;
   }
 }
 

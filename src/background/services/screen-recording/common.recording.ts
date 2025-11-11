@@ -17,49 +17,7 @@ import { closeOffscreenDocument } from '../../helpers/off-screen';
 import { startDevtoolsCapture, stopDevtoolsCapture } from '../../scripts';
 import { processTabsInfo } from '../devtools';
 import { setInitiatorTab } from '../meta/meta.services';
-
-// IndexedDB configuration for clearing
-const DB_NAME = 'VideoRecordingDB';
-const DB_VERSION = 1;
-const STORE_NAME = 'videoChunks';
-
-// Initialize IndexedDB
-const initDB = async () => {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-    request.onupgradeneeded = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-      }
-    };
-  });
-};
-
-// Clear video chunks from IndexedDB
-const clearVideoChunks = async () => {
-  const db = await initDB();
-  return new Promise<void>((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.clear();
-    request.onsuccess = () => {
-      console.log('IndexedDB video chunks cleared');
-      resolve();
-    };
-    request.onerror = () => reject(request.error);
-
-    // Close connection when transaction completes
-    transaction.oncomplete = () => {
-      db.close();
-    };
-    transaction.onerror = () => {
-      db.close();
-    };
-  });
-};
+import { indexedDBService } from '../indexeddb';
 
 let seconds = 0;
 let intervalId;
@@ -146,7 +104,7 @@ export const discardVideo = async (request, sender) => {
 
   // Clear IndexedDB directly without reopening offscreen
   try {
-    await clearVideoChunks();
+    await indexedDBService.clearChunks();
     console.log('IndexedDB cleared on discard');
   } catch (error) {
     console.error('Error clearing IndexedDB on discard:', error);

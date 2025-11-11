@@ -20,6 +20,7 @@ export default defineConfig({
         ),
         'captured-modal': resolve(__dirname, 'src/captured-modal/index.tsx'),
         'captured': resolve(__dirname, 'captured.html'),
+        'offscreen': resolve(__dirname, 'src/offscreen/offscreen.ts'),
       },
       output: {
         entryFileNames: 'assets/[name].js',

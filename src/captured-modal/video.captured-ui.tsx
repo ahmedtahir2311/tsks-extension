@@ -8,11 +8,7 @@ import DotLoader from '../components/dot-loader';
 import PlayIcon from '../assets/icons/play-icon';
 import PauseIcon from '../assets/icons/pause-icon';
 import { Scissors, SquarePlay } from 'lucide-react';
-
-const DB_NAME = 'VideoRecordingDB';
-const DB_VERSION = 1;
-const STORE_NAME = 'videoChunks';
-let db;
+import { indexedDBService } from '../background/services/indexeddb';
 
 function CapturedVideo({ playingVideoRef }) {
   const videoRef = useRef(null);
@@ -31,15 +27,15 @@ function CapturedVideo({ playingVideoRef }) {
       setError(null);
 
       try {
-        const chunks = await getAllChunks();
+        const chunks = await indexedDBService.getAllChunks();
         console.log('chunks', chunks);
 
-        if (!chunks || (chunks as BlobPart[])?.length === 0) {
+        if (!chunks || chunks.length === 0) {
           throw new Error('No video chunks found in IndexedDB');
         }
 
         // Create Blob directly - NO base64 conversion!
-        const blob = new Blob(chunks as BlobPart[], { type: 'video/webm' });
+        const blob = new Blob(chunks, { type: 'video/webm' });
 
         // Create object URL - this is INSTANT
         const blobUrl = URL.createObjectURL(blob);
@@ -245,60 +241,4 @@ function formatTime(seconds) {
   const remainingSeconds = seconds % 60;
   if (minutes === 0) return `${remainingSeconds.toFixed(1)} seconds`;
   return `${minutes} minutes ${remainingSeconds.toFixed(1)} seconds`;
-}
-
-// Initialize IndexedDB
-async function initDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      db = request.result;
-      resolve(db);
-    };
-
-    request.onupgradeneeded = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-      }
-    };
-  });
-}
-
-async function getAllChunks() {
-  return new Promise((resolve, reject) => {
-    initDB().then(() => {
-      if (!db) {
-        console.log('db not initialized');
-        reject(new Error('Database not initialized'));
-        return;
-      }
-      console.log('db', db);
-
-      const transaction = db.transaction([STORE_NAME], 'readonly');
-      const store = transaction.objectStore(STORE_NAME);
-      const request = store.getAll();
-
-      request.onsuccess = () => {
-        // Sort by id to maintain order
-        const chunks = request.result
-          .sort((a, b) => a.id - b.id)
-          .map((item) => item.data);
-        resolve(chunks);
-      };
-      request.onerror = () => reject(request.error);
-
-      // Close connection when transaction completes
-      transaction.oncomplete = () => {
-        db?.close();
-        db = null;
-      };
-      transaction.onerror = () => {
-        db?.close();
-        db = null;
-      };
-    });
-  });
 }

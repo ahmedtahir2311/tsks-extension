@@ -1,6 +1,7 @@
 import { API_BASE_URL } from '../../../constants/secrets';
 import { ModeEnum } from '../../../enums/ModeEnums.enum';
 import { getTimestampInSeconds } from '../../helper-functions';
+import { indexedDBService } from '../indexeddb';
 
 export const defaultStorages = {
   GOOGLE_DRIVE: 'Google Drive',
@@ -14,112 +15,6 @@ export const captureTypes = {
   VISIBLE_SCREENSHOT: 'visibleScreenshot',
   SELECTED_AREA_SCREENSHOT: 'selectedAreaScreenshot',
   FULL_PAGE_SCREENSHOT: 'fullPageScreenshot',
-};
-
-// IndexedDB configuration
-const DB_NAME = 'VideoRecordingDB';
-const DB_VERSION = 1;
-const STORE_NAME = 'videoChunks';
-
-// Initialize IndexedDB - always returns a fresh connection for service worker resilience
-const initDB = async (): Promise<IDBDatabase> => {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      resolve(request.result);
-    };
-
-    request.onupgradeneeded = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-      }
-    };
-  });
-};
-
-// Get all video chunks from IndexedDB
-const getAllChunks = async () => {
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.getAll();
-
-    request.onsuccess = () => {
-      // Sort by id to maintain order
-      const chunks = request.result
-        .sort((a, b) => a.id - b.id)
-        .map((item) => item.data);
-      resolve(chunks);
-    };
-    request.onerror = () => reject(request.error);
-
-    // Close connection when transaction completes
-    transaction.oncomplete = () => {
-      db.close();
-    };
-    transaction.onerror = () => {
-      db.close();
-    };
-  });
-};
-
-// Clear all chunks from IndexedDB
-const clearVideoChunks = async () => {
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.clear();
-
-    request.onsuccess = () => {
-      console.log('IndexedDB video chunks cleared');
-      resolve(true);
-    };
-    request.onerror = () => reject(request.error);
-
-    // Close connection when transaction completes
-    transaction.oncomplete = () => {
-      db.close();
-    };
-    transaction.onerror = () => {
-      db.close();
-    };
-  });
-};
-
-// Get video from IndexedDB as base64 data URI
-const getVideoFromIndexedDB = async () => {
-  const chunks = await getAllChunks();
-
-  if (!chunks || (chunks as BlobPart[])?.length === 0) {
-    throw new Error('No video chunks found in IndexedDB');
-  }
-
-  const blob = new Blob(chunks as BlobPart[], { type: 'video/webm' });
-
-  if (blob.size === 0) {
-    throw new Error('Video blob is empty');
-  }
-
-  // Convert blob to base64 data URI
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (!reader.result) {
-        reject(new Error('Failed to convert blob to data URI'));
-        return;
-      }
-      resolve(reader.result);
-    };
-    reader.onerror = (error) => {
-      reject(error);
-    };
-    reader.readAsDataURL(blob);
-  });
 };
 
 const createExtraRecordingBody = ({ recording }) => {
@@ -329,7 +224,7 @@ export const handleS3Calls = async ({
   ) {
     // Get video from IndexedDB instead of captured.source
     try {
-      const videoDataUri = await getVideoFromIndexedDB();
+      const videoDataUri = await indexedDBService.getVideoAsDataUri();
       const binaryData = decodeBase64Uri(videoDataUri);
       promises.push(
         fetch(`${responseData?.sourceSignedUrl}`, {
@@ -394,7 +289,7 @@ export const handleS3Calls = async ({
     captured.type === captureTypes.FULL_SCREEN
   ) {
     try {
-      await clearVideoChunks();
+      await indexedDBService.clearChunks();
       console.log('IndexedDB cleared after S3 upload');
     } catch (error) {
       console.error('Failed to clear IndexedDB:', error);
