@@ -9,6 +9,6 @@ import '../assets/image-editor.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <CapturedModal reset={() => {}} />
+    <CapturedModal />
   </React.StrictMode>
 );

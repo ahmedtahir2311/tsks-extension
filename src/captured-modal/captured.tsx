@@ -14,7 +14,7 @@ import '../assets/captured-modal.css';
 import '../assets/extension-main.css';
 import '../assets/image-editor.css';
 
-function CapturedModal(props) {
+function CapturedModal() {
   const {
     captureType,
     captured,
@@ -27,10 +27,7 @@ function CapturedModal(props) {
   const playingVideoRef = useRef(null);
 
   const onSubmit = async () => {
-    const res: any = await handleSubmit();
-    if (res) {
-      props.reset();
-    }
+    await handleSubmit();
   };
 
   const allowDownload =
@@ -38,13 +35,7 @@ function CapturedModal(props) {
 
   return (
     <div className="crosscheck-ui">
-      <div
-        className="modal-content-wrapper"
-        style={{
-          display: 'flex',
-          justifyContent: 'space-around',
-        }}
-      >
+      <div className="modal-content-wrapper" style={{ height: '100vh' }}>
         <div className="crosscheck-children">
           {!allowDownload ? null : isDownloading ? (
             <div className={'downloadButton'}>

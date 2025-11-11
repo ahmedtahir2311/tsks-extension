@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
 
-import { reduxStore } from "../utils/redux-store.util";
+import { reduxStore } from '../utils/redux-store.util';
 
 import {
   createCheck,
@@ -8,42 +8,50 @@ import {
   getProjectsScript,
   createProjectScript,
   createTagScript,
-} from "../common";
-import { toast } from "react-toastify";
+} from '../common';
+import { toast } from 'react-toastify';
 
 const useCaptured = () => {
   const [captured, setCaptured] = useState<any>({
-    type: "",
-    source: "",
+    type: '',
+    source: '',
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
 
   useEffect(() => {
     const getCapturedData = async () => {
-      const state = await reduxStore.getStates("captured");
+      const state = await reduxStore.getStates('captured');
       setCaptured({ ...state });
     };
 
     getCapturedData();
   }, []);
 
-  const captureType = useMemo(
-    () =>
+  const captureType = useMemo(() => {
+    if (!captured.type) {
+      return null;
+    }
+
+    if (
       [
-        "visibleScreenshot",
-        "fullPageScreenshot",
-        "selectedAreaScreenshot",
+        'visibleScreenshot',
+        'fullPageScreenshot',
+        'selectedAreaScreenshot',
       ].includes(captured.type)
-        ? "Screenshot"
-        : captured.type === "instantReplay"
-        ? "Instant Replay"
-        : "Recording",
-    [captured.type]
-  );
+    ) {
+      return 'Screenshot';
+    }
+
+    if (captured.type === 'instantReplay') {
+      return 'Instant Replay';
+    }
+
+    return 'Recording';
+  }, [captured.type]);
 
   const discardCapture = async () => {
-    await reduxStore.dispatch({ type: "discardRecording" });
+    await reduxStore.dispatch({ type: 'discardRecording' });
   };
 
   const handleSubmit = async () => {
@@ -64,7 +72,7 @@ const useCaptured = () => {
         return false;
       }
     } catch (error) {
-      console.error("Submit error:", error);
+      console.error('Submit error:', error);
       toast.error(error?.message);
       return false;
     }
@@ -72,7 +80,7 @@ const useCaptured = () => {
   };
 
   const handleCopy = async () => {
-    if (captureType === "Screenshot") {
+    if (captureType === 'Screenshot') {
       if (!navigator.clipboard || !window.ClipboardItem) {
         return;
       }
@@ -86,25 +94,25 @@ const useCaptured = () => {
           }),
         ]);
       } catch (error) {
-        console.error("Failed to copy image:", error);
+        console.error('Failed to copy image:', error);
       }
     }
   };
 
   const handleDownload = async () => {
     setIsDownloading(true);
-    const link = document.createElement("a");
+    const link = document.createElement('a');
     link.href = captured?.source;
-    if (captureType === "Recording") {
-      link.download = "downloaded_video.mp4";
-    } else if (captureType === "Screenshot") {
-      const captured = await reduxStore.getStates("captured");
+    if (captureType === 'Recording') {
+      link.download = 'downloaded_video.mp4';
+    } else if (captureType === 'Screenshot') {
+      const captured = await reduxStore.getStates('captured');
       const { source } = captured || {};
       if (source) {
         link.href = source;
       }
 
-      link.download = "downloaded_screenshot.png";
+      link.download = 'downloaded_screenshot.png';
     }
 
     document.body.appendChild(link);
@@ -117,7 +125,7 @@ const useCaptured = () => {
 
   const onEditImage = (newSource: string) => {
     reduxStore.dispatch({
-      type: "updateImage",
+      type: 'updateImage',
       payload: newSource,
     });
 
@@ -156,7 +164,7 @@ const useCaptured = () => {
     handleGetCheckTags,
     handleAddProject,
     handleAddTag,
-    isDownloading
+    isDownloading,
   };
 };
 

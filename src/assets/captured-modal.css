@@ -427,7 +427,7 @@
   }
 }
 
-.crosscheck-ui .crosscheck-modal .modal-content-wrapper {
+.crosscheck-ui .modal-content-wrapper {
   background: #f3f3f3;
   width: 100%;
   border-radius: 16px;
@@ -437,13 +437,13 @@
 }
 
 @media (min-width: 980px) {
-  .crosscheck-ui .crosscheck-modal .modal-content-wrapper {
+  .crosscheck-ui .modal-content-wrapper {
     margin-bottom: 0px;
   }
 }
 
 @media (max-width: 980px) {
-  .crosscheck-ui .crosscheck-modal .modal-content-wrapper {
+  .crosscheck-ui .modal-content-wrapper {
     flex-direction: column;
     gap: 0px;
     height: 95vh;
@@ -451,7 +451,7 @@
   }
 }
 
-.crosscheck-ui .crosscheck-modal .crosscheck-children {
+.crosscheck-ui .crosscheck-children {
   width: 70%;
   height: 100%;
   background: #f3f3f3;
@@ -460,20 +460,20 @@
 }
 
 @media (max-width: 980px) {
-  .crosscheck-ui .crosscheck-modal .crosscheck-children {
+  .crosscheck-ui .crosscheck-children {
     width: 100%;
     height: 60%;
   }
 }
 
 @media (max-width: 540px) {
-  .crosscheck-ui .crosscheck-modal .crosscheck-children {
+  .crosscheck-ui .crosscheck-children {
     width: 100%;
     height: unset;
   }
 }
 
-.crosscheck-ui .crosscheck-modal .crosscheck-children .downloadButton {
+.crosscheck-ui .crosscheck-children .downloadButton {
   cursor: pointer;
   width: 38px;
   height: 36px;
@@ -489,22 +489,18 @@
   z-index: 9;
 }
 
-.crosscheck-ui
-  .crosscheck-modal
-  .crosscheck-children
-  .downloadButton:hover
-  path {
+.crosscheck-ui .crosscheck-children .downloadButton:hover path {
   stroke: #bf3f24;
 }
 
 @media (max-width: 653px) {
-  .crosscheck-ui .crosscheck-modal .crosscheck-children .downloadButton {
+  .crosscheck-ui .crosscheck-children .downloadButton {
     right: 36px;
     top: 90px;
   }
 }
 
-.crosscheck-ui .crosscheck-modal .crosscheck-comments {
+.crosscheck-ui .crosscheck-comments {
   background-color: #fff;
   width: 30%;
   height: calc(100% - 24px);
@@ -515,7 +511,7 @@
 }
 
 @media (max-width: 980px) {
-  .crosscheck-ui .crosscheck-modal .crosscheck-comments {
+  .crosscheck-ui .crosscheck-comments {
     overflow: auto;
     width: 95% !important;
     border-left: none;
