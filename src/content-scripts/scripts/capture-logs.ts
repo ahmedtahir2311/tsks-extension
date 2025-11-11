@@ -1,5 +1,3 @@
-import { stringify } from "flatted";
-
 const OriginalConsoleLog = window.console.log;
 const OriginalConsoleError = window.console.error;
 const OriginalConsoleWarn = window.console.warn;
@@ -20,11 +18,11 @@ function sendLog(type, args) {
   postMessage(
     {
       type,
-      action: "consolingLogs",
+      action: 'consolingLogs',
       args: clonedArgs,
       tabURL,
     },
-    "*"
+    '*'
   );
 }
 
@@ -37,56 +35,56 @@ export function restoreConsole() {
   window.console.info = OriginalConsoleInfo;
 
   // Catch unhandled promise rejections
-  window.removeEventListener("unhandledrejection", handleUnhandledError);
-  window.removeEventListener("error", handleError);
+  window.removeEventListener('unhandledrejection', handleUnhandledError);
+  window.removeEventListener('error', handleError);
   window.onerror = null;
 }
 
 export function startCapturingLogs() {
   window.console.log = function (...args) {
     OriginalConsoleLog(...args);
-    sendLog("logs", args);
+    sendLog('logs', args);
   };
 
   window.console.error = function (...args) {
     OriginalConsoleError(...args);
-    sendLog("errors", args);
+    sendLog('errors', args);
   };
 
   window.console.warn = function (...args) {
     OriginalConsoleWarn(...args);
-    sendLog("warns", args);
+    sendLog('warns', args);
   };
 
   window.console.assert = function (...args) {
     OriginalConsoleAssert(...args);
-    sendLog("asserts", args);
+    sendLog('asserts', args);
   };
 
   window.console.trace = function (...args) {
     OriginalConsoleTrace(...args);
-    sendLog("traces", args);
+    sendLog('traces', args);
   };
 
   window.console.info = function (...args) {
     OriginalConsoleInfo(...args);
-    sendLog("infos", args);
+    sendLog('infos', args);
   };
 
   window.onerror = function (...args) {
-    sendLog("onErrors", args);
+    sendLog('onErrors', args);
   };
 
-  window.addEventListener("error", handleError);
+  window.addEventListener('error', handleError);
 
   // Catch unhandled promise rejections
-  window.addEventListener("unhandledrejection", handleUnhandledError);
+  window.addEventListener('unhandledrejection', handleUnhandledError);
 }
 
 function handleError(...args) {
-  sendLog("jsError", args);
+  sendLog('jsError', args);
 }
 
 function handleUnhandledError(...args) {
-  sendLog("unhandledPromiseRejection", args);
+  sendLog('unhandledPromiseRejection', args);
 }

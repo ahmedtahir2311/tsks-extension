@@ -20,7 +20,6 @@
     "axios": "^1.6.2",
     "fabric": "^5.5.1",
     "fabric-history": "^2.0.0",
-    "flatted": "^3.3.1",
     "lucide-react": "^0.542.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
