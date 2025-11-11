@@ -4,7 +4,6 @@
  *
  */
 
-import '../assets/injection-main.css';
 import { record } from 'rrweb';
 
 //@ts-ignore
