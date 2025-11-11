@@ -21,11 +21,7 @@ style.textContent = `
     `;
 rootElement.appendChild(style);
 
-createRoot(rootElement).render(
-  <React.StrictMode>
-    <InjectedApp />
-  </React.StrictMode>
-);
+createRoot(rootElement).render(<InjectedApp />);
 
 // @ts-ignore
 window.crosscheckUIInjectedCSLoaded = true;

@@ -83,7 +83,7 @@ export const createCheck = async (request, sender) => {
       ...(captured?.comment?.files?.length > 0
         ? { file: captured?.comment?.files }
         : {}),
-      devtools,
+      ...(Object.keys(devtools).length > 0 ? { devtools } : {}),
       projectId,
       tagIds,
       title,

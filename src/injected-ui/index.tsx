@@ -192,7 +192,7 @@ export default function App() {
             )}
           </>
         )}
-        <PageUI {...uiState.state} reset={reset} />
+        <PageUI {...uiState.state} reset={reset} settings={settings} />
 
         <ToastContainer
           position="top-right"

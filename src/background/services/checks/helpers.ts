@@ -270,8 +270,12 @@ export const handleS3Calls = async ({
 
   const updateBody = {
     source: responseData?.sourceSignedUrl?.split('?')?.[0] || null,
-    thumbnail: responseData?.thumbnailSignedUrl?.split('?')?.[0] || null,
-    devtools: responseData?.devtoolsSignedUrl?.split('?')?.[0] || null,
+    ...(responseData?.thumbnailSignedUrl
+      ? { thumbnail: responseData.thumbnailSignedUrl.split('?')?.[0] }
+      : {}),
+    ...(responseData?.devtoolsSignedUrl
+      ? { devtools: responseData.devtoolsSignedUrl.split('?')?.[0] }
+      : {}),
   };
 
   await fetch(

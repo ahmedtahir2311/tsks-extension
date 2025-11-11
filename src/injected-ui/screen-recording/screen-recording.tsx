@@ -11,7 +11,6 @@ import MicOnIcon from '../../assets/icons/mic-icon';
 import Tooltip from '../../components/tooltip';
 
 import useRecordingToolbar from '../../hooks/use-recording-toolbar';
-import localstorage from '../../utils/localstorage';
 import UserCam from '../user-cam';
 import CamOnIcon from '../../assets/icons/cam-on-icon';
 import CamOfIcon from '../../assets/icons/cam-of-icon';
@@ -31,47 +30,79 @@ function ScreenRecording(props) {
     handleCam,
   } = useRecordingToolbar();
 
-  const { isTimer = false, reset = () => {} } = props;
+  const { isTimer = false, reset = () => {}, settings } = props;
 
-  const [shouldShowToolbar, setShouldShowToolbar] = useState(false);
   const [showCam, setShowCam] = useState(false);
   const [isAnnotating, setIsAnnotating] = useState(false);
 
-  useEffect(() => {
-    localstorage.get('settings').then((settings: any) => {
-      setShouldShowToolbar(settings?.recordingToolbar);
-    });
-  }, []);
+  const shouldShowToolbar = settings?.recordingToolbar ?? false;
 
   useEffect(() => {
     const camStatus = showCamRedux ? 'turn-on-cam' : 'turn-off-cam';
     setTimeout(() => {
-      chrome.runtime.sendMessage({ target: 'bubble', type: camStatus });
-      setShowCam(showCamRedux);
+      try {
+        chrome.runtime.sendMessage(
+          { target: 'bubble', type: camStatus },
+          (response) => {
+            if (chrome.runtime.lastError) {
+              console.warn(
+                'Extension context invalidated:',
+                chrome.runtime.lastError
+              );
+              return;
+            }
+            setShowCam(showCamRedux);
+          }
+        );
+      } catch (error) {
+        console.warn('Extension context invalidated');
+      }
     }, 800);
   }, [showCamRedux]);
 
   const toggleVideoOn = () => {
-    chrome.runtime.sendMessage(
-      { target: 'bubble', type: 'turn-on-cam' },
-      (response) => {
-        if (response) {
-          setShowCam((prev) => !prev);
-          handleCam();
+    try {
+      chrome.runtime.sendMessage(
+        { target: 'bubble', type: 'turn-on-cam' },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            console.warn(
+              'Extension context invalidated:',
+              chrome.runtime.lastError
+            );
+            return;
+          }
+          if (response) {
+            setShowCam((prev) => !prev);
+            handleCam();
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.warn('Extension context invalidated');
+    }
   };
   const toggleVideoOff = () => {
-    chrome.runtime.sendMessage(
-      { target: 'bubble', type: 'turn-off-cam' },
-      (response) => {
-        if (response) {
-          setShowCam((prev) => !prev);
-          handleCam();
+    try {
+      chrome.runtime.sendMessage(
+        { target: 'bubble', type: 'turn-off-cam' },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            console.warn(
+              'Extension context invalidated:',
+              chrome.runtime.lastError
+            );
+            return;
+          }
+          if (response) {
+            setShowCam((prev) => !prev);
+            handleCam();
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.warn('Extension context invalidated');
+    }
   };
 
   const toggleAnnotation = () => {
