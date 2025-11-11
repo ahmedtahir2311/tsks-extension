@@ -5,8 +5,6 @@ let micStream: MediaStream | undefined;
 let tabStream: MediaStream | undefined;
 
 const mimeTypes = [
-  // "video/webm;codecs=avc1",
-  // "video/webm",
   'video/webm;codecs=vp8,opus',
   'video/webm;codecs=vp9,opus',
   'video/webm;codecs=vp9',
@@ -16,9 +14,6 @@ const mimeTypes = [
 
 const audioBitsPerSecond = 96000;
 const videoBitsPerSecond = 2500000;
-
-// const audioBitsPerSecond = 32000;  // 32 kbps (low but understandable)
-// const videoBitsPerSecond = 500000; // 500 kbps (low but viewable)
 
 // Initialize IndexedDB when offscreen loads
 indexedDBService.initializePersistent().catch((error) => {
@@ -89,7 +84,11 @@ chrome.runtime.onMessage.addListener(async (message, _sender, sendResponse) => {
   }
 });
 
-async function startRecording(streamId: string, enableAudio: boolean, activeTabId: number) {
+async function startRecording(
+  streamId: string,
+  enableAudio: boolean,
+  activeTabId: number
+) {
   if (recorder?.state === 'recording') {
     // No action will be performed in this case as recording is already in progress
     return;
@@ -296,7 +295,10 @@ async function startDesktopRecording(_streamId: string, enableAudio: boolean) {
   };
 
   recorder.onerror = (event: Event) => {
-    console.error('[Desktop Recording] MediaRecorder error:', (event as any).error);
+    console.error(
+      '[Desktop Recording] MediaRecorder error:',
+      (event as any).error
+    );
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs[0]?.id) {
         chrome.runtime.sendMessage({
@@ -387,7 +389,10 @@ async function togglePauseRecording() {
   }
 }
 
-function combineAudioStreams(tabStream: MediaStream, micStream: MediaStream): MediaStream {
+function combineAudioStreams(
+  tabStream: MediaStream,
+  micStream: MediaStream
+): MediaStream {
   const context = new AudioContext();
   const destination = context.createMediaStreamDestination();
 

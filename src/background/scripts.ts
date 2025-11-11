@@ -64,6 +64,7 @@ const requestQueue = [];
 let processingQueue = false;
 const BATCH_SIZE = 40; // Process 40 requests at a time
 const PROCESSING_INTERVAL = 800; // Process every 800ms
+const MIN_ALARM_PERIOD_MINUTES = 1; // Chrome's minimum for periodic alarms (60 seconds)
 const tabRequests = {};
 
 // Cache for shouldRecordDevTools to prevent redundant async calls on every network request
@@ -152,6 +153,17 @@ const batchProcessResponses = async (tabId, responses) => {
   }
 };
 
+// Helper to trigger processing with debouncing
+let processingTimeout: ReturnType<typeof setTimeout> | null = null;
+const scheduleProcessing = () => {
+  if (processingTimeout) return; // Already scheduled
+
+  processingTimeout = setTimeout(() => {
+    processingTimeout = null;
+    processRequestQueue();
+  }, PROCESSING_INTERVAL);
+};
+
 // Function to process the queue
 const processRequestQueue = async () => {
   if (processingQueue || requestQueue.length === 0) return;
@@ -192,15 +204,17 @@ const processRequestQueue = async () => {
 
     // If there are more items, schedule another processing
     if (requestQueue.length > 0) {
-      setTimeout(processRequestQueue, 0);
+      scheduleProcessing();
     }
   }
 };
 
 // Use Chrome Alarms API instead of setInterval for service worker compatibility
 // Service workers can be terminated, but alarms persist and will wake up the worker
+// Note: Chrome requires minimum 1 minute for periodic alarms, so we use alarms as a fallback
+// and scheduleProcessing() for immediate processing every 800ms when items are added
 chrome.alarms.create('processRequestQueue', {
-  periodInMinutes: PROCESSING_INTERVAL / 60000, // Convert ms to minutes (800ms = 0.0133 minutes)
+  periodInMinutes: MIN_ALARM_PERIOD_MINUTES, // Minimum 1 minute required by Chrome
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -244,7 +258,7 @@ const cleanupOldRequests = async () => {
 
 // Run cleanup periodically using chrome.alarms for service worker compatibility
 chrome.alarms.create('cleanupOldRequests', {
-  periodInMinutes: 0.5, // 30 seconds = 0.5 minutes
+  periodInMinutes: MIN_ALARM_PERIOD_MINUTES, // Minimum 1 minute required by Chrome
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -290,6 +304,9 @@ export const captureNetworkRequests = () => {
           if (!tabRequests[tabId]) {
             tabRequests[tabId] = [];
           }
+
+          // Schedule immediate processing
+          scheduleProcessing();
         }
       }
     } catch (error) {
@@ -317,6 +334,9 @@ export const captureNetworkRequests = () => {
               type: 'headers',
               data: requestDetails,
             });
+
+            // Schedule immediate processing
+            scheduleProcessing();
           }
         }
       }
@@ -344,6 +364,9 @@ export const captureNetworkRequests = () => {
               type: 'responses',
               data: responseDetails,
             });
+
+            // Schedule immediate processing
+            scheduleProcessing();
           }
         }
       }

@@ -21,7 +21,6 @@ const BASE_DELAY = 100;
 const MAX_DELAY = 5000;
 
 function getReconnectDelay() {
-  // Exponential backoff: 100ms, 200ms, 400ms, 800ms, 1600ms, 3200ms, 5000ms (capped)
   const delay = Math.min(
     BASE_DELAY * Math.pow(2, reconnectAttempts),
     MAX_DELAY
@@ -31,29 +30,23 @@ function getReconnectDelay() {
 
 function createPort() {
   try {
-    // Clean up old port if exists
     if (contentScriptPort) {
       try {
         contentScriptPort.disconnect();
-      } catch (e) {
-        // Port may already be disconnected
-      }
+      } catch (e) {}
       contentScriptPort = null;
     }
 
     const port = chrome.runtime.connect({ name: 'devtools' });
 
-    // Reset reconnection state on successful connection
     reconnectAttempts = 0;
     isReconnecting = false;
 
     port.onDisconnect.addListener(() => {
-      // Validate we're not already reconnecting
       if (isReconnecting) {
         return;
       }
 
-      // Check if we've exceeded max attempts
       if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
         console.warn(
           '[Crosscheck] Max reconnection attempts reached. Please reload the page.'
@@ -65,7 +58,6 @@ function createPort() {
       isReconnecting = true;
       contentScriptPort = null;
 
-      // Clear any existing reconnection timeout
       if (reconnectTimeout) {
         clearTimeout(reconnectTimeout);
       }
@@ -77,12 +69,10 @@ function createPort() {
         try {
           contentScriptPort = createPort();
 
-          // Validate the port was created successfully
           if (contentScriptPort) {
             isReconnecting = false;
             reconnectTimeout = null;
           } else {
-            // Failed to create port, will retry on next attempt
             isReconnecting = false;
           }
         } catch (e) {
@@ -100,26 +90,21 @@ function createPort() {
 }
 
 function ensurePort() {
-  // Don't create a new port if we're already in the process of reconnecting
   if (isReconnecting) {
     return null;
   }
 
-  // Validate existing port is still connected
   if (contentScriptPort) {
     try {
-      // Test if port is still alive by checking if we can access its name
       const isAlive = contentScriptPort.name !== undefined;
       if (isAlive) {
         return contentScriptPort;
       }
     } catch (e) {
-      // Port is disconnected, clear it
       contentScriptPort = null;
     }
   }
 
-  // Create new port if needed and not reconnecting
   if (!contentScriptPort && !isReconnecting) {
     contentScriptPort = createPort();
   }
@@ -130,20 +115,12 @@ function ensurePort() {
 function postToBackground(data) {
   const port = ensurePort();
   if (!port) {
-    // Port is not available (likely reconnecting), message will be lost
-    // This is acceptable for non-critical messages
     return;
   }
 
   try {
     port.postMessage(data);
   } catch (err) {
-    // Port disconnected, let the reconnection mechanism handle it
-    // Don't try to recreate the port here to avoid race conditions
-    console.warn(
-      '[Crosscheck] Failed to post message, port disconnected:',
-      err
-    );
     contentScriptPort = null;
   }
 }
@@ -160,7 +137,7 @@ window.addEventListener('message', async (event) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message) => {
   if (message.action === 'startDevtoolsCapture') {
     captureDevtools(message);
   } else if (message.action === 'stopDevtoolsCapture') {
@@ -210,7 +187,6 @@ const handleReplayRecording = () => {
   stopFunction = record({
     emit: (event) => {
       try {
-        // Check if port exists before posting
         const port = ensurePort();
         if (!port) {
           console.warn('Port not available for instant replay');
@@ -228,7 +204,6 @@ const handleReplayRecording = () => {
         }
       }
     },
-    // Block our extension UI from being recorded
     blockSelector: '#crosscheck-ext',
     maskInputOptions: {
       password: true,
@@ -236,15 +211,8 @@ const handleReplayRecording = () => {
     recordCanvas: true,
     collectFonts: true,
 
-    // Memory optimization: Create a full snapshot every 30s instead of storing
-    // thousands of incremental mutations. This reduces memory usage significantly.
-    // When replaying, rrweb can jump to the nearest snapshot instead of replaying
-    // all events from the beginning.
     checkoutEveryNms: 30000,
-
-    // Sampling configuration for better performance on high-frequency events
     sampling: {
-      // Limit mouse movement tracking to reduce event spam
       mousemove: true,
       mouseInteraction: {
         MouseUp: false,
@@ -257,8 +225,8 @@ const handleReplayRecording = () => {
         TouchStart: false,
         TouchEnd: false,
       },
-      scroll: 150, // Throttle scroll events to once per 150ms
-      input: 'last', // Only record the last input value, not every keystroke
+      scroll: 150,
+      input: 'last',
     },
   });
 };
