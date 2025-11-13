@@ -121,6 +121,9 @@ export const recordingStarted = async (request, sender) => {
         request.mode === 'currentTab' ? request.activeTabId : tabs[0].id
       );
 
+      // Add a small delay before capturing thumbnail to ensure timer overlay is hidden
+      await new Promise((resolve) => setTimeout(resolve, 200));
+
       const recordingPreview = await chrome.tabs.captureVisibleTab({
         format: 'png',
       });

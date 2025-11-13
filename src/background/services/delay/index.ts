@@ -1,5 +1,9 @@
-import { setDelayAndType, updateExtensionDimension, updateExtensionState } from "../../../store/actions";
-import store from "../../../store/store";
+import {
+  setDelayAndType,
+  updateExtensionDimension,
+  updateExtensionState,
+} from '../../../store/actions';
+import store from '../../../store/store';
 
 let countdownValue = 3; // TODO: change later
 let countdownInterval;
@@ -18,7 +22,7 @@ export function getCurrentCountdownValue() {
 }
 export function getCountDownType() {
   const delayType = store.getState().delay.type;
-  return delayType || "screenshot";
+  return delayType || 'screenshot';
 }
 export function getDimensions() {
   const dimensions = store.getState()?.dimensions;
@@ -35,11 +39,16 @@ export function startCountdown(
   isPaused = false;
   currentTabId = tabId;
   currentSelectionDimensions = selectionDimensions;
-  
-  store.dispatch(updateExtensionState("delay"));
+
+  store.dispatch(updateExtensionState('delay'));
 
   store.dispatch(updateExtensionDimension(selectionDimensions));
-  broadcastCountDown(currentCountdownValue, tabId, selectionDimensions, isPaused);
+  broadcastCountDown(
+    currentCountdownValue,
+    tabId,
+    selectionDimensions,
+    isPaused
+  );
   clearInterval(countdownInterval);
 
   return new Promise((resolve) => {
@@ -47,9 +56,16 @@ export function startCountdown(
       if (!isPaused) {
         currentCountdownValue--;
         if (currentCountdownValue > 0) {
-          broadcastCountDown(currentCountdownValue, tabId, selectionDimensions, isPaused);
+          broadcastCountDown(
+            currentCountdownValue,
+            tabId,
+            selectionDimensions,
+            isPaused
+          );
         } else {
           clearInterval(countdownInterval);
+          broadcastCountDown(0, tabId, selectionDimensions, isPaused);
+
           store.dispatch(setDelayAndType({ value: 0 }));
           resolve(1); // Resolve the promise when countdown reaches zero
         }
@@ -59,15 +75,20 @@ export function startCountdown(
   });
 }
 
-const broadcastCountDown = (countdownValue, tabId, selectionDimensions, isPaused = false) => {
+const broadcastCountDown = (
+  countdownValue,
+  tabId,
+  selectionDimensions,
+  isPaused = false
+) => {
   chrome.tabs.sendMessage(tabId, {
-    action: "countDownChange",
+    action: 'countDownChange',
     countdownValue,
     selectionDimensions,
     isPaused,
   });
   chrome.runtime.sendMessage({
-    action: "countDownChange",
+    action: 'countDownChange',
     countdownValue,
     selectionDimensions,
     isPaused,
@@ -78,13 +99,13 @@ export function pauseCountdown() {
   isPaused = true;
   if (currentTabId) {
     chrome.tabs.sendMessage(currentTabId, {
-      action: "countDownPaused",
+      action: 'countDownPaused',
       isPaused: true,
       countdownValue: currentCountdownValue, // Include current countdown value
       selectionDimensions: currentSelectionDimensions,
     });
     chrome.runtime.sendMessage({
-      action: "countDownPaused", 
+      action: 'countDownPaused',
       isPaused: true,
       countdownValue: currentCountdownValue, // Include current countdown value
       selectionDimensions: currentSelectionDimensions,
@@ -97,13 +118,13 @@ export function resumeCountdown() {
   isPaused = false;
   if (currentTabId) {
     chrome.tabs.sendMessage(currentTabId, {
-      action: "countDownResumed",
+      action: 'countDownResumed',
       isPaused: false,
       countdownValue: currentCountdownValue, // Include current countdown value
       selectionDimensions: currentSelectionDimensions,
     });
     chrome.runtime.sendMessage({
-      action: "countDownResumed",
+      action: 'countDownResumed',
       isPaused: false,
       countdownValue: currentCountdownValue, // Include current countdown value
       selectionDimensions: currentSelectionDimensions,
