@@ -31,7 +31,7 @@ function CapturedVideo({ playingVideoRef }) {
         console.log('chunks', chunks);
 
         if (!chunks || chunks.length === 0) {
-          throw new Error('No video chunks found in IndexedDB');
+          throw new Error('No video Found');
         }
 
         // Create Blob directly - NO base64 conversion!
