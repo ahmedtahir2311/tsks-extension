@@ -1,14 +1,13 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from 'react';
 
-import useDeviceInfo from "../../../hooks/use-deviceInfo";
-import Popover from "../../popover";
-import useCaptured from "../../../hooks/use-captured";
-import { reduxStore } from "../../../utils/redux-store.util";
-import DefaultUser from "../../../assets/icons/default-user";
-import Tooltip from "../../tooltip";
-import chromeLocalstorage from "../../../utils/localstorage";
-import { ImageIcon } from "lucide-react";
-import styles from "./general.module.scss";
+import Popover from '../../popover';
+import useCaptured from '../../../hooks/use-captured';
+import { reduxStore } from '../../../utils/redux-store.util';
+import DefaultUser from '../../../assets/icons/default-user';
+import Tooltip from '../../tooltip';
+import chromeLocalstorage from '../../../utils/localstorage';
+import { ImageIcon } from 'lucide-react';
+import styles from './general.module.scss';
 
 const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const {
@@ -19,12 +18,12 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   } = useCaptured();
   const [isPublic, setIsPublic] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
-  const [searchProject, setSearchProject] = useState("");
+  const [searchProject, setSearchProject] = useState('');
   const [selectedTags, setSelectedTags] = useState([]);
   const [projects, setProjects] = useState([]);
   const [checkTags, setCheckTags] = useState([]);
   const [title, setTitle] = useState(null);
-  const [searchTag, setSearchTag] = useState("");
+  const [searchTag, setSearchTag] = useState('');
   const [isUrlOverflowing, setIsUrlOverflowing] = useState(false);
   const [settings, setSettings] = useState(null);
   const urlRef = useRef(null);
@@ -33,7 +32,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
       const { hostname } = new URL(url);
       return hostname;
     } catch {
-      return "";
+      return '';
     }
   };
 
@@ -48,9 +47,9 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
       setCheckTags(res?.data?.data);
     };
     const getSettings = async () => {
-      const settings: any = (await chromeLocalstorage.get("settings")) || {};
+      const settings: any = (await chromeLocalstorage.get('settings')) || {};
       setSettings(settings);
-      setIsPublic(settings?.linkType === "Public");
+      setIsPublic(settings?.linkType === 'Public');
     };
     getSettings();
     getProjects();
@@ -67,28 +66,28 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
     };
 
     checkOverflow();
-    window.addEventListener("resize", checkOverflow);
+    window.addEventListener('resize', checkOverflow);
 
     return () => {
-      window.removeEventListener("resize", checkOverflow);
+      window.removeEventListener('resize', checkOverflow);
     };
   }, [deviceInfo?.url]);
 
   const addProject = async () => {
     const res = await handleAddProject({ name: searchProject });
     setProjects([res?.data?.newProject, ...projects]);
-    setSearchProject("");
+    setSearchProject('');
   };
 
   const addTag = async () => {
     const res = await handleAddTag({ name: searchTag });
     setCheckTags([res.data?.checkTag, ...checkTags]);
-    setSearchTag("");
+    setSearchTag('');
   };
 
   const handleAddProjectToStore = (proj) => {
     setSelectedProject(proj);
-    reduxStore.dispatch({ type: "assignProject", payload: proj._id });
+    reduxStore.dispatch({ type: 'assignProject', payload: proj._id });
   };
 
   const handleAddTagToStore = (tag) => {
@@ -96,13 +95,13 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
       const finalTags = selectedTags.filter((t) => t._id !== tag._id);
       setSelectedTags(finalTags);
       const tagIds = finalTags.map((t) => t._id);
-      reduxStore.dispatch({ type: "assignTag", payload: tagIds });
+      reduxStore.dispatch({ type: 'assignTag', payload: tagIds });
     } else {
       setSelectedTags([...selectedTags, tag]);
       const tagIds = [...selectedTags, tag].map((t) => t._id);
 
       reduxStore.dispatch({
-        type: "assignTag",
+        type: 'assignTag',
         payload: tagIds,
       });
     }
@@ -110,21 +109,21 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
 
   const handleTitleChange = (e) => {
     setTitle(e.target.value);
-    reduxStore.dispatch({ type: "assignTitle", payload: e.target.value });
+    reduxStore.dispatch({ type: 'assignTitle', payload: e.target.value });
   };
 
   const handleIsPublic = (isPublic) => {
     setIsPublic(isPublic);
-    reduxStore.dispatch({ type: "assignIsPublic", payload: isPublic });
-    chromeLocalstorage.set("settings", {
+    reduxStore.dispatch({ type: 'assignIsPublic', payload: isPublic });
+    chromeLocalstorage.set('settings', {
       ...settings,
-      linkType: isPublic ? "Public" : "Private",
+      linkType: isPublic ? 'Public' : 'Private',
     });
   };
 
   return (
     <>
-      <div className={"generalDiv"}>
+      <div className={'generalDiv'}>
         <input
           type="text"
           value={title ?? getDomainName(deviceInfo?.url)}
@@ -135,27 +134,27 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           <Tooltip
             text={deviceInfo?.url}
             style={{
-              maxWidth: "100%",
-              padding: "8px",
-              marginTop: "4px",
-              whiteSpace: "normal",
-              overflowWrap: "break-word",
-              top: "100%",
-              height: "min-content",
+              maxWidth: '100%',
+              padding: '8px',
+              marginTop: '4px',
+              whiteSpace: 'normal',
+              overflowWrap: 'break-word',
+              top: '100%',
+              height: 'min-content',
             }}
           >
             <div
               ref={urlRef}
               style={{
-                background: "#F3F3F3",
-                padding: "3px",
-                color: "#8B909A",
-                borderRadius: "3px",
-                fontWeight: "300",
-                maxWidth: "100%",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                background: '#F3F3F3',
+                padding: '3px',
+                color: '#8B909A',
+                borderRadius: '3px',
+                fontWeight: '300',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
               {deviceInfo?.url}
@@ -165,16 +164,16 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
           <div
             ref={urlRef}
             style={{
-              background: "#F3F3F3",
-              padding: "3px",
-              color: "#8B909A",
-              borderRadius: "3px",
-              fontWeight: "300",
-              maxWidth: "100%",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              cursor: "pointer",
+              background: '#F3F3F3',
+              padding: '3px',
+              color: '#8B909A',
+              borderRadius: '3px',
+              fontWeight: '300',
+              maxWidth: '100%',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              cursor: 'pointer',
             }}
             onClick={() => {
               navigator.clipboard.writeText(deviceInfo?.url);
@@ -183,8 +182,8 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
             {deviceInfo?.url}
           </div>
         )}
-        <div style={{ display: "flex" }}>
-          <div style={{ marginRight: "20px" }}>Public</div>
+        <div style={{ display: 'flex' }}>
+          <div style={{ marginRight: '20px' }}>Public</div>
           <div>
             <label className="PublicSwitch">
               <input
@@ -202,13 +201,13 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
               <div>
                 <div
                   style={{
-                    background: "#F3F3F3",
-                    padding: "4px 8px",
-                    borderTopLeftRadius: "10px",
-                    borderTopRightRadius: "10px",
+                    background: '#F3F3F3',
+                    padding: '4px 8px',
+                    borderTopLeftRadius: '10px',
+                    borderTopRightRadius: '10px',
                   }}
                 >
-                  <div style={{ marginBottom: "4px" }}>+ Assign Project</div>
+                  <div style={{ marginBottom: '4px' }}>+ Assign Project</div>
                   <div className="popoverInput">
                     <input
                       type="text"
@@ -227,12 +226,12 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                 </div>
                 <div
                   style={{
-                    maxHeight: "200px",
-                    overflowY: "auto",
-                    padding: "4px 8px",
+                    maxHeight: '200px',
+                    overflowY: 'auto',
+                    padding: '4px 8px',
                   }}
                 >
-                  <div style={{ margin: "4px auto", color: "#8B909A" }}>
+                  <div style={{ margin: '4px auto', color: '#8B909A' }}>
                     Select an option or create one
                   </div>
                   {projects?.length > 0 ? (
@@ -250,19 +249,19 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter") {
+                              if (e.key === 'Enter') {
                                 handleAddProjectToStore(project);
                               }
                             }}
                           >
                             <div
                               style={{
-                                borderBottom: "1px solid #E0E0E0",
-                                padding: "7px",
-                                fontSize: "11px",
-                                cursor: "pointer",
-                                display: "flex",
-                                justifyContent: "space-between",
+                                borderBottom: '1px solid #E0E0E0',
+                                padding: '7px',
+                                fontSize: '11px',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                justifyContent: 'space-between',
                               }}
                             >
                               {project?.name}
@@ -285,7 +284,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
             <div>
               {selectedProject
                 ? `Project > ${selectedProject?.name}`
-                : "+ Assign Project"}
+                : '+ Assign Project'}
             </div>
           </Popover>
         </div>
@@ -295,13 +294,13 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
               <div>
                 <div
                   style={{
-                    background: "#F3F3F3",
-                    padding: "4px 8px",
-                    borderTopLeftRadius: "10px",
-                    borderTopRightRadius: "10px",
+                    background: '#F3F3F3',
+                    padding: '4px 8px',
+                    borderTopLeftRadius: '10px',
+                    borderTopRightRadius: '10px',
                   }}
                 >
-                  <div style={{ marginBottom: "4px" }}>+ Assign Tags</div>
+                  <div style={{ marginBottom: '4px' }}>+ Assign Tags</div>
                   <div className="popoverInput">
                     <input
                       type="text"
@@ -320,17 +319,17 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                 </div>
                 <div
                   style={{
-                    maxHeight: "200px",
-                    overflowY: "auto",
-                    padding: "4px 8px",
+                    maxHeight: '200px',
+                    overflowY: 'auto',
+                    padding: '4px 8px',
                   }}
                 >
                   <p
                     style={{
-                      fontSize: "8px",
-                      color: "#8B909A",
-                      fontWeight: "300",
-                      marginBottom: "8px",
+                      fontSize: '8px',
+                      color: '#8B909A',
+                      fontWeight: '300',
+                      marginBottom: '8px',
                     }}
                   >
                     Select an option or create one
@@ -349,7 +348,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                               <div
                                 key={tag._id}
                                 className={`tag-chip ${
-                                  isSelected ? "selected" : ""
+                                  isSelected ? 'selected' : ''
                                 }`}
                                 onClick={() => handleAddTagToStore(tag)}
                                 role="button"
@@ -363,12 +362,12 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                         <div
                           onClick={addTag}
                           style={{
-                            display: "flex",
-                            gap: "4px",
-                            margin: "4px 0px",
+                            display: 'flex',
+                            gap: '4px',
+                            margin: '4px 0px',
                           }}
                         >
-                          <div>{"Add "}</div>
+                          <div>{'Add '}</div>
                           <div className={`tag-chip`}>{searchTag}</div>
                         </div>
                       )
@@ -380,7 +379,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
               </div>
             }
           >
-            <div style={{ display: "flex", gap: "4px" }}>
+            <div style={{ display: 'flex', gap: '4px' }}>
               {selectedTags?.length > 0 ? (
                 <>
                   {selectedTags.slice(0, 2).map((tag) => (
@@ -389,35 +388,35 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                     </div>
                   ))}
                   {selectedTags?.length > 2 && (
-                    <div style={{ fontSize: "8px", color: "#2A2C33" }}>
+                    <div style={{ fontSize: '8px', color: '#2A2C33' }}>
                       + {selectedTags?.length - 2} more
                     </div>
                   )}
                 </>
               ) : (
-                "+ Add Tags"
+                '+ Add Tags'
               )}
             </div>
           </Popover>
         </div>
         <div
           style={{
-            marginTop: "2px",
-            borderTop: "1px solid #E0E0E0",
-            paddingTop: "2px",
-            maxHeight: "360px",
-            overflowY: "auto",
-            overflowX: "hidden",
+            marginTop: '2px',
+            borderTop: '1px solid #E0E0E0',
+            paddingTop: '2px',
+            maxHeight: '360px',
+            overflowY: 'auto',
+            overflowX: 'hidden',
           }}
         >
           {comments?.map((eachComment, index) => (
             <div className="comment-card" key={index}>
-              <div className={"userInfo_container"}>
+              <div className={'userInfo_container'}>
                 {userDetails?.profilePicture ? (
                   <img
                     src={userDetails?.profilePicture}
                     alt=""
-                    className={"logo2"}
+                    className={'logo2'}
                   />
                 ) : (
                   <span>
@@ -427,36 +426,36 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
               </div>
               <div className="content">
                 <div className="header">
-                  <span className="name">{userDetails?.name || "User"}</span>
+                  <span className="name">{userDetails?.name || 'User'}</span>
                 </div>
                 <p className="message">{eachComment?.comment}</p>
                 {eachComment?.file?.length > 0 && (
-                  <div className={"files"}>
+                  <div className={'files'}>
                     {eachComment?.file?.map((eachFile: any) => (
-                      <div className={"file-preview"} key={eachFile?.id}>
-                        <div className={"file-thumbnail"}>
+                      <div className={'file-preview'} key={eachFile?.id}>
+                        <div className={'file-thumbnail'}>
                           <img
                             src={eachFile?.fileUrl}
                             alt={eachFile?.fileName}
-                            className={"thumbnail-image"}
+                            className={'thumbnail-image'}
                             onError={(e) => {
                               // Fallback to icon if image fails to load
                               const target =
                                 e.currentTarget as HTMLImageElement;
                               const fallback =
                                 target.nextElementSibling as HTMLElement;
-                              target.style.display = "none";
-                              if (fallback) fallback.style.display = "flex";
+                              target.style.display = 'none';
+                              if (fallback) fallback.style.display = 'flex';
                             }}
                           />
                           <div
-                            className={styles["fallback-icon"]}
-                            style={{ display: "none" }}
+                            className={styles['fallback-icon']}
+                            style={{ display: 'none' }}
                           >
                             <ImageIcon size={20} color="#2A2C33" />
                           </div>
                         </div>
-                        <div className={"file-name"}>{eachFile?.fileName}</div>
+                        <div className={'file-name'}>{eachFile?.fileName}</div>
                       </div>
                     ))}
                   </div>
