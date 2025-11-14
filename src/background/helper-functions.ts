@@ -151,6 +151,17 @@ export async function injectContentScript(tabId: number) {
     return;
   }
 
+  // Check if the tab is an extension page - skip injection for extension pages
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.url && tab.url.startsWith('chrome-extension://')) {
+      return; // Skip injection for extension pages
+    }
+  } catch (error) {
+    // If we can't get tab info, skip injection
+    return;
+  }
+
   // Check if already injecting to prevent race conditions
   if (injectingTabs.has(tabId)) {
     console.log('Content script injection already in progress for tab', tabId);

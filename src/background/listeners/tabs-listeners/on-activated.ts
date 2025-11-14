@@ -5,19 +5,25 @@
  *
  */
 
-import { NO_GO_SITES } from "../../../constants/secrets";
-import store from "../../../store/store";
+import { NO_GO_SITES } from '../../../constants/secrets';
+import store from '../../../store/store';
 import {
   getCurrentTabDetails,
   injectContentScript,
-} from "../../helper-functions";
-import { startDevtoolsCapture } from "../../scripts";
-import { userActions } from "../../services/devtools";
+} from '../../helper-functions';
+import { startDevtoolsCapture } from '../../scripts';
+import { userActions } from '../../services/devtools';
 
 export default async function (tab) {
   try {
     const activeTab = await getCurrentTabDetails(tab.tabId);
     if (!activeTab) return;
+
+    // Skip extension pages
+    if (activeTab.url && activeTab.url.startsWith('chrome-extension://')) {
+      return;
+    }
+
     const isNoGo = NO_GO_SITES.find((site) => activeTab.url.startsWith(site));
 
     if (activeTab.url && !isNoGo) {
@@ -26,12 +32,12 @@ export default async function (tab) {
 
     if (store.getState().recording.isRecording) {
       if (
-        store.getState().recording.mode === "fullScreen" &&
+        store.getState().recording.mode === 'fullScreen' &&
         // todo: check would be made to see if instant replay is on and user has added the website in URL
-        !(isNoGo || activeTab.url === "")
+        !(isNoGo || activeTab.url === '')
       ) {
         chrome.tabs.sendMessage(activeTab.id, {
-          action: "onActivateTab",
+          action: 'onActivateTab',
         });
 
         !store.getState().recording.isPaused &&
@@ -41,12 +47,12 @@ export default async function (tab) {
           {
             details: {
               // @ts-ignore
-              event: "tabSwitch",
-              tagName: "",
+              event: 'tabSwitch',
+              tagName: '',
               // @ts-ignore
-              id: "",
+              id: '',
               // @ts-ignore
-              classNames: "",
+              classNames: '',
               switchedTo: activeTab.url,
               tabTitle: activeTab.title,
             },
@@ -56,6 +62,6 @@ export default async function (tab) {
       }
     }
   } catch (error) {
-    console.error("Not able perform action on Activated", error);
+    console.error('Not able perform action on Activated', error);
   }
 }
