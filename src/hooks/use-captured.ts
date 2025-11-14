@@ -10,6 +10,7 @@ import {
   createTagScript,
 } from '../common';
 import { toast } from 'react-toastify';
+import { indexedDBService } from '../background/services/indexeddb';
 
 const useCaptured = () => {
   const [captured, setCaptured] = useState<any>({
@@ -102,9 +103,33 @@ const useCaptured = () => {
   const handleDownload = async () => {
     setIsDownloading(true);
     const link = document.createElement('a');
-    link.href = captured?.source;
+
     if (captureType === 'Recording') {
-      link.download = 'downloaded_video.mp4';
+      try {
+        const chunks = await indexedDBService.getAllChunks();
+
+        if (!chunks || chunks.length === 0) {
+          throw new Error('No video chunks found in IndexedDB');
+        }
+        const blob = new Blob(chunks, { type: 'video/mp4' });
+        const blobUrl = URL.createObjectURL(blob);
+
+        link.href = blobUrl;
+        link.download = 'downloaded_video.mp4';
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => {
+          URL.revokeObjectURL(blobUrl);
+          setIsDownloading(false);
+        }, 100);
+      } catch (error) {
+        console.error('Failed to download video:', error);
+        toast.error('Failed to download video');
+        setIsDownloading(false);
+      }
     } else if (captureType === 'Screenshot') {
       const captured = await reduxStore.getStates('captured');
       const { source } = captured || {};
@@ -113,14 +138,13 @@ const useCaptured = () => {
       }
 
       link.download = 'downloaded_screenshot.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => {
+        setIsDownloading(false);
+      }, 1000);
     }
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => {
-      setIsDownloading(false);
-    }, 1000);
   };
 
   const onEditImage = (newSource: string) => {
