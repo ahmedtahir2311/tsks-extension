@@ -31,7 +31,7 @@
     "type": "module"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self' https://app.crosscheck.cloud; object-src 'self'; media-src 'self' blob: data:; img-src 'self' blob: data: https://files.crosscheck.cloud https://app.crosscheck.cloud; frame-src 'self' https://app.crosscheck.cloud;"
+    "extension_pages": "script-src 'self'; object-src 'self'; media-src 'self' blob: data:; img-src 'self' blob: data: https://files.crosscheck.cloud https://app.crosscheck.cloud; frame-src 'self' https://app.crosscheck.cloud;"
   },
   "web_accessible_resources": [
     {
