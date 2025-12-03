@@ -19,7 +19,7 @@ function CapturedVideo({ playingVideoRef }) {
 
   const [duration, setDuration] = useState(0);
   const [initialDuration, setInitialDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchVideo = async () => {

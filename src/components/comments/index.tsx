@@ -177,7 +177,7 @@ const Comments = ({
                 }
               }}
               disabled={isSubmitting}
-              isLoading={isSubmitting}
+              // isLoading={isSubmitting}
               btnClass={'createBtn'}
             />
           </div>

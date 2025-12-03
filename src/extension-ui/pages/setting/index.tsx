@@ -16,6 +16,8 @@ import { X } from "lucide-react";
 import ArrowUpStockIcon from "../../../assets/icons/arrow-up-stock-icon";
 import DotLoader from "../../../components/dot-loader";
 import logo from "../../../assets/icons/cross-logo.svg";
+import rollingLoader from "../../../assets/videos/rolling.svg";
+
 
 export interface SettingProps {
   token: string;
@@ -38,6 +40,8 @@ const Setting = ({
   const [expandInstantReplay, setExpandInstantReplay] =
     useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isEnableLoading, setIsEnableLoading] = useState(false);
+
 
   const handleSwitchChange = async (switchName: string, isChecked: boolean) => {
     setIsLoading(true);
@@ -105,6 +109,7 @@ const Setting = ({
 
   const addUrlFunc = async (body: string) => {
     try {
+      setIsEnableLoading(true);
       const url = { newUrl: body };
       const res = await addUrl(url);
       if (res?.status === 200) {
@@ -116,6 +121,8 @@ const Setting = ({
     } catch (error) {
       console.error(error);
       setNewUrlError(error?.response?.data?.msg);
+    } finally{
+        setIsEnableLoading(false);
     }
   };
 
@@ -325,17 +332,29 @@ const Setting = ({
                 onChange={(e) => setNewUrl(e.target.value)}
                 errorMessage={newUrlError && newUrlError}
                 style={{
-                  color: "#8B909A",
+                  color: "black",
                 }}
               />
-              <CustomButton
-                text={"Enable"}
-                btnClass={style.btnClassStroke}
-                handleClick={() => addUrlFunc(newUrl)}
-                type={"button"}
-              />
+<CustomButton
+  text={!isEnableLoading ? "Enablle" : ""} // hide text when loading
+  btnClass={style.btnClassStroke}
+  handleClick={() => !isEnableLoading && addUrlFunc(newUrl)}
+  type="button"
+  startCompo={
+    isEnableLoading && (
+      <img
+       src={rollingLoader}
+        alt="loading"
+        style={{ width: 18, height: 18 }}
+      />
+    )
+  }
+/>
+
+
             </div>
             <div className={style.urlsDiv}>
+              
               {UrlArray?.map((page) => (
                 <div className={style.urlRow}>
                   <span title={page}>{page}</span>

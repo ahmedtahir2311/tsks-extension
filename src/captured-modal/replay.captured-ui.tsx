@@ -33,7 +33,8 @@ function VideoUI({ events, playingVideoRef }) {
           UNSAFE_replayCanvas: true,
         },
       });
-
+      
+      rrwebPlayerInstance.current.goto(0, true);
       const handleTimeUpdate = (time) => {
         setCurrentTime(time.payload / 1000);
         const totalTime = rrwebPlayerInstance.current.getMetaData().totalTime;

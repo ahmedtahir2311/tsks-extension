@@ -26,6 +26,8 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
   const [searchTag, setSearchTag] = useState('');
   const [isUrlOverflowing, setIsUrlOverflowing] = useState(false);
   const [settings, setSettings] = useState(null);
+  const [isProjectsLoading, setIsProjectsLoading] = useState(true);
+  const [isTagsLoading, setIsTagsLoading] = useState(true);
   const urlRef = useRef(null);
   const getDomainName = (url) => {
     try {
@@ -38,13 +40,28 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
 
   useEffect(() => {
     const getProjects = async () => {
-      const res = await handleGetProjects();
-
-      setProjects(res?.data?.data?.allProjects);
+      try {
+        setIsProjectsLoading(true);
+        const res = await handleGetProjects();
+        setProjects(res?.data?.data?.allProjects || []);
+      } catch (error) {
+        console.error('Error fetching projects:', error);
+        setProjects([]);
+      } finally {
+        setIsProjectsLoading(false);
+      }
     };
     const getCheckTags = async () => {
-      const res = await handleGetCheckTags();
-      setCheckTags(res?.data?.data);
+           try {
+        setIsTagsLoading(true);
+        const res = await handleGetCheckTags();
+        setCheckTags(res?.data?.data || []);
+      } catch (error) {
+        console.error('Error fetching tags:', error);
+        setCheckTags([]);
+      } finally {
+        setIsTagsLoading(false);
+      }
     };
     const getSettings = async () => {
       const settings: any = (await chromeLocalstorage.get('settings')) || {};
@@ -234,7 +251,9 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                   <div style={{ margin: '4px auto', color: '#8B909A' }}>
                     Select an option or create one
                   </div>
-                  {projects?.length > 0 ? (
+                 {isProjectsLoading ? (
+                    <div>Loading</div>
+                  ) : projects?.length > 0 ? (
                     projects?.filter((project) =>
                       project.name.includes(searchProject)
                     ).length > 0 ? (
@@ -275,7 +294,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                       <div onClick={addProject}>Add {searchProject}</div>
                     )
                   ) : (
-                    <div>Loading</div>
+                   <div>No record found</div>
                   )}
                 </div>
               </div>
@@ -335,7 +354,9 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                     Select an option or create one
                   </p>
                   <div className="chips">
-                    {checkTags?.length > 0 ? (
+                    {isTagsLoading ? (
+                      <div>loading</div>
+                    ) : checkTags?.length > 0 ? (
                       checkTags?.filter((tag) => tag.name.includes(searchTag))
                         ?.length > 0 ? (
                         checkTags
@@ -347,9 +368,8 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                             return (
                               <div
                                 key={tag._id}
-                                className={`tag-chip ${
-                                  isSelected ? 'selected' : ''
-                                }`}
+                                className={`tag-chip ${isSelected ? 'selected' : ''
+                                  }`}
                                 onClick={() => handleAddTagToStore(tag)}
                                 role="button"
                                 tabIndex={0}
@@ -372,7 +392,7 @@ const GeneralInfo = ({ deviceInfo, comments, userDetails }) => {
                         </div>
                       )
                     ) : (
-                      <div>loading</div>
+                       <div>No record found</div>
                     )}
                   </div>
                 </div>

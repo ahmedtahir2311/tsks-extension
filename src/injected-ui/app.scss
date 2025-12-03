@@ -1438,15 +1438,19 @@
 .crosscheck-modal-loading {
   height: 120px;
   width: 120px;
-  right: 100px !important;
+  // right: 100px !important;
+  right: 20px !important;
   position: fixed;
-  bottom: 100px;
+  // bottom: 100px;
+  bottom: 20px;
   border-radius: 100px;
   background-color: #fff !important;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(0, 0, 0, 0.1);
+  z-index: 999999;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .minimize {

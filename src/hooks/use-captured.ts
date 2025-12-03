@@ -11,6 +11,7 @@ import {
 } from '../common';
 import { toast } from 'react-toastify';
 import { indexedDBService } from '../background/services/indexeddb';
+import localstorage from '../utils/localstorage';
 
 const useCaptured = () => {
   const [captured, setCaptured] = useState<any>({
@@ -29,6 +30,10 @@ const useCaptured = () => {
     getCapturedData();
   }, []);
 
+    useEffect(() => {
+    chrome.storage.local.set({ isSubmitting });
+  }, [isSubmitting]);
+  
   const captureType = useMemo(() => {
     if (!captured.type) {
       return null;
