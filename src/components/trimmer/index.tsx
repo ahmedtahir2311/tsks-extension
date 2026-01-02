@@ -28,7 +28,6 @@ const Trimmer = ({
     }
   }, [duration]);
 
-  // Update playhead position based on video currentTime
   useEffect(() => {
     const handleTimeUpdate = () => {
       if (!videoRef.current) return;
@@ -72,12 +71,20 @@ const Trimmer = ({
   };
 
   const onMouseDownPlayhead = () => {
+    let wasPlaying = false;
+    
+    if (type === 'video' && videoRef.current) {
+      wasPlaying = !videoRef.current.paused;
+      if (wasPlaying) {
+        videoRef.current.pause();
+      }
+    }
+    
     const onMouseMove = (e) => {
       const progressBarBounds = progressBarRef.current.getBoundingClientRect();
       let position =
         ((e.clientX - progressBarBounds.left) / progressBarBounds.width) * 100;
       position = Math.max(0, Math.min(100, position));
-      // playheadRef.current.style.left = `${position}%`;
       if (type === 'video' && videoRef.current) {
         videoRef.current.currentTime = (position / 100) * duration;
       } else {
@@ -85,7 +92,14 @@ const Trimmer = ({
       }
     };
 
-    const onMouseUp = () => {
+    const onMouseUp = async () => {
+      if (type === 'video' && videoRef.current && wasPlaying) {
+        try {
+          await videoRef.current.play();
+        } catch (err) {
+          console.warn('Could not resume playback:', err);
+        }
+      }
       document?.removeEventListener('mousemove', onMouseMove);
       document?.removeEventListener('mouseup', onMouseUp);
     };
@@ -99,7 +113,7 @@ const Trimmer = ({
       <div
         className={'progressBar'}
         ref={progressBarRef}
-        onClick={(event) => {
+        onClick={async (event) => {
           const progressBarBounds =
             progressBarRef.current.getBoundingClientRect();
           const position =
@@ -107,7 +121,15 @@ const Trimmer = ({
               progressBarBounds.width) *
             100;
           if (type === 'video' && videoRef.current) {
+            const wasPlaying = !videoRef.current.paused;
             videoRef.current.currentTime = (position / 100) * duration;
+            if (wasPlaying) {
+              try {
+                await videoRef.current.play();
+              } catch (err) {
+                console.warn('Could not resume playback:', err);
+              }
+            }
           } else {
             updateCurrentTime((position / 100) * duration);
           }

@@ -19,7 +19,7 @@ function CapturedVideo({ playingVideoRef }) {
 
   const [duration, setDuration] = useState(0);
   const [initialDuration, setInitialDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchVideo = async () => {
@@ -34,10 +34,7 @@ function CapturedVideo({ playingVideoRef }) {
           throw new Error('No video Found');
         }
 
-        // Create Blob directly - NO base64 conversion!
         const blob = new Blob(chunks, { type: 'video/webm' });
-
-        // Create object URL - this is INSTANT
         const blobUrl = URL.createObjectURL(blob);
         console.log('blobUrl', blobUrl);
 
@@ -52,7 +49,6 @@ function CapturedVideo({ playingVideoRef }) {
     };
     fetchVideo();
 
-    // Cleanup: Revoke object URL when component unmounts
     return () => {
       if (blobUrlRef.current) {
         URL.revokeObjectURL(blobUrlRef.current);
@@ -62,31 +58,27 @@ function CapturedVideo({ playingVideoRef }) {
   }, []);
 
   useEffect(() => {
-    if (!isLoading && videoUrl) {
-      const playPromise = videoRef.current?.play();
-
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          /* Ignore potential error */
-        });
-      }
-    }
-  }, [videoUrl, isLoading]);
-
-  useEffect(() => {
     playingVideoRef.current = videoRef.current;
   }, [videoRef]);
 
   const handleMetadataLoaded = (event) => {
     const videoDuration = event.target.duration;
     if (videoDuration === Infinity) {
-      // Attempt to force the browser to seek to trigger a correct duration update
       setTimeout(() => {
         event.target.currentTime = Number.MAX_SAFE_INTEGER;
       }, 100);
     } else {
       setInitialDuration(videoDuration);
       setDuration(videoDuration);
+      
+      event.target.currentTime = 0;
+      
+      const playPromise = event.target.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((error) => {
+          console.warn('Auto-play was prevented:', error);
+        });
+      }
     }
   };
 
@@ -94,17 +86,27 @@ function CapturedVideo({ playingVideoRef }) {
     if (event.target.duration !== Infinity) {
       setInitialDuration(event.target.duration);
       setDuration(event.target.duration);
+      
+      event.target.currentTime = 0;
+      
+      const playPromise = event.target.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((error) => {
+          console.warn('Auto-play was prevented:', error);
+        });
+      }
     }
   };
 
   const togglePlayPause = () => {
     const videoEl = videoRef.current;
     if (videoEl.paused) {
+      if (videoEl.currentTime >= videoEl.duration - 0.1) {
+        videoEl.currentTime = 0;
+      }
       videoEl.play();
-      setIsPlaying(true);
     } else {
       videoEl.pause();
-      setIsPlaying(false);
     }
   };
 
@@ -172,6 +174,12 @@ function CapturedVideo({ playingVideoRef }) {
             onLoadedMetadata={handleMetadataLoaded}
             onDurationChange={handleDurationChange}
             onClick={togglePlayPause}
+            onPlay={() => {
+              setIsPlaying(true);
+            }}
+            onPause={() => {
+              setIsPlaying(false);
+            }}
             onEnded={() => {
               setIsPlaying(false);
             }}

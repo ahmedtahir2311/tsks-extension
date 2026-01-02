@@ -23,7 +23,6 @@ function VideoUI({ events, playingVideoRef }) {
 
   useEffect(() => {
     if (playerRef.current && !rrwebPlayerInstance.current) {
-      // Parse events and log any image-related data for debugging
       const parsedEvents = JSON.parse(events);
       
       rrwebPlayerInstance.current = new rrwebPlayer({
@@ -37,7 +36,6 @@ function VideoUI({ events, playingVideoRef }) {
           skipInactive: false,
           triggerFocus: false,
           insertStyleRules: [
-            // Allow all image sources in the replayer iframe
             'img { display: block !important; }',
           ],
         },
@@ -52,10 +50,21 @@ function VideoUI({ events, playingVideoRef }) {
         }
       };
 
+      const handleStart = () => {
+        setIsPlaying(true);
+      };
+
+      const handlePause = () => {
+        setIsPlaying(false);
+      };
+
       rrwebPlayerInstance.current.addEventListener(
         'ui-update-current-time',
         handleTimeUpdate
       );
+      
+      rrwebPlayerInstance.current.addEventListener('start', handleStart);
+      rrwebPlayerInstance.current.addEventListener('pause', handlePause);
 
       const metaData = rrwebPlayerInstance.current.getMetaData();
       setDuration(metaData.totalTime / 1000);
@@ -121,8 +130,11 @@ function VideoUI({ events, playingVideoRef }) {
         <div className={'flexClass'}>
           <button
             onClick={() => {
-              rrwebPlayerInstance.current.toggle();
-              setIsPlaying(!isPlaying);
+              if (isPlaying) {
+                rrwebPlayerInstance.current.pause();
+              } else {
+                rrwebPlayerInstance.current.play();
+              }
             }}
             className={'btnClass'}
           >
@@ -134,8 +146,13 @@ function VideoUI({ events, playingVideoRef }) {
             onTrimUpdate={onTrimming}
             currentTime={currentTime}
             updateCurrentTime={(time) => {
-              rrwebPlayerInstance.current?.goto(time * 1000, true);
-              setIsPlaying(true);
+              const wasPlaying = isPlaying;
+              rrwebPlayerInstance.current?.goto(time * 1000, false);
+              if (wasPlaying) {
+                setTimeout(() => {
+                  rrwebPlayerInstance.current?.play();
+                }, 50);
+              }
             }}
             type="instantReplay"
           />
