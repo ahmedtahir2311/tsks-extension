@@ -325,7 +325,7 @@ const Setting = ({
                 onChange={(e) => setNewUrl(e.target.value)}
                 errorMessage={newUrlError && newUrlError}
                 style={{
-                  color: "#8B909A",
+                  color: "#2D2D32",
                 }}
               />
               <CustomButton
