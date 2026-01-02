@@ -9,6 +9,7 @@ import { record } from 'rrweb';
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
 let stopFunction = null;
+let imageObserver = null;
 
 let contentScriptPort = null;
 
@@ -184,6 +185,42 @@ const unCaptureDevtools = (message) => {
 
 const handleReplayRecording = () => {
   if (stopFunction) return;
+  
+  // Helper function to configure image CORS
+  const configureImageCORS = (img) => {
+    if (img.crossOrigin !== 'anonymous' && !img.complete) {
+      try {
+        img.crossOrigin = 'anonymous';
+      } catch (e) {
+        // Ignore errors
+      }
+    }
+  };
+  
+  // Pre-configure existing images
+  const images = document.querySelectorAll('img');
+  images.forEach(configureImageCORS);
+  
+  // Watch for new images being added to the DOM
+  imageObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeName === 'IMG') {
+          configureImageCORS(node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const element = node as Element;
+          const imgs = element.querySelectorAll('img');
+          imgs.forEach(configureImageCORS);
+        }
+      });
+    });
+  });
+  
+  imageObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+  
   stopFunction = record({
     emit: (event) => {
       try {
@@ -210,7 +247,17 @@ const handleReplayRecording = () => {
     },
     recordCanvas: true,
     collectFonts: true,
-
+    inlineImages: true,
+    inlineStylesheet: true,
+    recordCrossOriginIframes: false,
+    dataURLOptions: {
+      type: 'image/webp',
+      quality: 0.6,
+    },
+    errorHandler: (error) => {
+      console.warn('rrweb recording error:', error);
+      return true; // Continue recording despite errors
+    },
     checkoutEveryNms: 30000,
     sampling: {
       mousemove: true,
@@ -233,6 +280,12 @@ const handleReplayRecording = () => {
 
 const handleStopReplayRecording = () => {
   if (!stopFunction) return;
+
+  // Stop the mutation observer
+  if (imageObserver) {
+    imageObserver.disconnect();
+    imageObserver = null;
+  }
 
   // clearInterval(interval);
   stopFunction && stopFunction();

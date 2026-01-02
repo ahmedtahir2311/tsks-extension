@@ -23,14 +23,23 @@ function VideoUI({ events, playingVideoRef }) {
 
   useEffect(() => {
     if (playerRef.current && !rrwebPlayerInstance.current) {
+      // Parse events and log any image-related data for debugging
+      const parsedEvents = JSON.parse(events);
+      
       rrwebPlayerInstance.current = new rrwebPlayer({
         target: playerRef.current, // customizable root element
         props: {
-          events: JSON.parse(events),
+          events: parsedEvents,
           showController: false,
           mouseTail: false,
           autoPlay: false,
           UNSAFE_replayCanvas: true,
+          skipInactive: false,
+          triggerFocus: false,
+          insertStyleRules: [
+            // Allow all image sources in the replayer iframe
+            'img { display: block !important; }',
+          ],
         },
       });
 
