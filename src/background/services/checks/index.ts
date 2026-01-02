@@ -1,7 +1,7 @@
 import { discardRecording } from '../../../store/actions';
 import store from '../../../store/store';
 import localStorage from '../../../utils/localstorage';
-import { getLocation } from '../../helper-functions';
+import { getLocation, removeRecordingFromTabs } from '../../helper-functions';
 import { clearSelectionDevtools, getSelectiveDevtools } from '../devtools';
 import { ensureOffscreenDocument } from '../../helpers/off-screen';
 import {
@@ -167,6 +167,7 @@ export const createCheck = async (request, sender) => {
     if (res.ok) {
       await clearSelectionDevtools();
       store.dispatch(discardRecording());
+      await removeRecordingFromTabs();
 
       // Clear IndexedDB directly for video recordings (trimming & instant replay cases)
       if (
