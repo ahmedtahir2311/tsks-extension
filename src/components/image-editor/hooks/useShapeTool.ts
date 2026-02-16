@@ -48,7 +48,12 @@ export function useShapeTool(
         const width = Math.abs(pointer.x - originRef.current.x);
         const height = Math.abs(pointer.y - originRef.current.y);
 
-        shapeRef.current.set({ width, height });
+        shapeRef.current.set({
+          left: Math.min(pointer.x, originRef.current.x),
+          top: Math.min(pointer.y, originRef.current.y),
+          width,
+          height,
+        });
         canvas.renderAll();
       });
 

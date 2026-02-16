@@ -13,6 +13,7 @@ export function useCanvasManager(
   const disposedRef = useRef(false);
   // Store the original wrapper element before Fabric rewraps the canvas
   const wrapperRef = useRef<HTMLElement | null>(null);
+  const onImageLoadedRef = useRef<(() => void) | null>(null);
 
   // Initialize canvas
   useEffect(() => {
@@ -72,6 +73,8 @@ export function useCanvasManager(
 
       canvas.add(fabricImg);
       canvas.renderAll();
+
+      onImageLoadedRef.current?.();
     };
 
     imgElement.onerror = () => {
@@ -163,5 +166,6 @@ export function useCanvasManager(
     beforeToolActivate,
     afterToolAction,
     enableSelect,
+    onImageLoadedRef,
   };
 }

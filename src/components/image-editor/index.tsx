@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Rect, Circle, Line, Path } from "fabric";
+import { useState, useEffect, useRef } from "react";
+import { Rect, Circle, Line, Path, Triangle } from "fabric";
 
 import ColorPicker from "../color-picker";
 import IconButton from "./icon-button";
@@ -41,24 +41,24 @@ const ImageEditor = ({ base64Image }: { base64Image: string }) => {
     beforeToolActivate,
     afterToolAction,
     enableSelect,
+    onImageLoadedRef,
   } = useCanvasManager(base64Image, setSelectedTool);
+
+  // Ref indirection: lets useCanvasHistory call blur reapply without circular deps
+  const reapplyBlurRef = useRef<(() => void) | null>(null);
 
   // History (undo/redo)
   const { saveSnapshot, undo, redo, canUndo, canRedo } = useCanvasHistory(
     fabricCanvas,
-    enableSelect
+    enableSelect,
+    exportImage,
+    reapplyBlurRef
   );
 
-  // Save initial snapshot once canvas is ready
+  // Save initial snapshot once canvas image has actually loaded
   useEffect(() => {
-    // Small delay to ensure image has loaded
-    const timer = setTimeout(() => {
-      if (fabricCanvas.current) {
-        saveSnapshot();
-      }
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [base64Image]);
+    onImageLoadedRef.current = () => saveSnapshot();
+  }, [base64Image, saveSnapshot, onImageLoadedRef]);
 
   // Tool hooks
   const drawTool = useDrawTool(fabricCanvas, exportImage, saveSnapshot);
@@ -78,7 +78,8 @@ const ImageEditor = ({ base64Image }: { base64Image: string }) => {
     fabricCanvas,
     beforeToolActivate,
     afterToolAction,
-    saveSnapshot
+    saveSnapshot,
+    exportImage
   );
   const blurTool = useBlurTool(
     fabricCanvas,
@@ -87,22 +88,10 @@ const ImageEditor = ({ base64Image }: { base64Image: string }) => {
     exportImage,
     saveSnapshot
   );
+  reapplyBlurRef.current = blurTool.reapplyAllBlurEffects;
 
   // Delete handler
   useDeleteHandler(fabricCanvas, blurTool.removeBlurBox, exportImage, saveSnapshot);
-
-  // Track blur box selection at canvas level
-  useEffect(() => {
-    const canvas = fabricCanvas.current;
-    if (!canvas) return;
-
-    canvas.on("selection:created", (e: any) => {
-      const activeObject = e.selected?.[0];
-      if (activeObject?.isBlurBox) {
-        blurTool.blurBoxRef.current = activeObject;
-      }
-    });
-  }, [fabricCanvas.current]);
 
   const toolsList = [
     {
@@ -220,7 +209,11 @@ const ImageEditor = ({ base64Image }: { base64Image: string }) => {
 
       if (obj.isArrow) {
         for (const o of obj.getObjects()) {
-          o.set({ stroke: clr, fill: clr });
+          if (o instanceof Triangle) {
+            o.set({ fill: clr, stroke: clr });
+          } else {
+            o.set({ stroke: clr });
+          }
         }
       }
     });

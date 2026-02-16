@@ -34,6 +34,8 @@ export function useDrawTool(
       const canvas = fabricCanvas.current;
       if (!canvas) return;
 
+      canvas.off("path:created");
+
       const brush = new PencilBrush(canvas);
       brush.color = color;
       brush.width = 2;

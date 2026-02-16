@@ -1,5 +1,5 @@
 // src/components/image-editor/hooks/useBlurTool.ts
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect } from "react";
 import { Rect, FabricImage } from "fabric";
 import type { Canvas, FabricObject, TPointerEventInfo } from "fabric";
 
@@ -12,6 +12,8 @@ export function useBlurTool(
 ) {
   const isDrawing = useRef(false);
   const blurBoxRef = useRef<any>(null);
+  const originRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const bgDataUrlCacheRef = useRef<string | null>(null);
 
   // Find the background image (first non-custom image object)
   const getBackgroundImage = useCallback(() => {
@@ -44,13 +46,15 @@ export function useBlurTool(
       img.onload = () => {
         tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
 
+        const bounds = blurBox.getBoundingRect();
+
         tempCtx.save();
         tempCtx.beginPath();
         tempCtx.rect(
-          blurBox.left,
-          blurBox.top,
-          blurBox.width,
-          blurBox.height
+          bounds.left,
+          bounds.top,
+          bounds.width,
+          bounds.height
         );
         tempCtx.clip();
         tempCtx.filter = "blur(20px)";
@@ -89,11 +93,13 @@ export function useBlurTool(
         blurredImg.src = blurredDataURL;
       };
 
-      const originalDataURL = (backgroundImg as FabricObject).toDataURL({
-        format: "png",
-        multiplier: 1,
-      });
-      img.src = originalDataURL;
+      if (!bgDataUrlCacheRef.current) {
+        bgDataUrlCacheRef.current = (backgroundImg as FabricObject).toDataURL({
+          format: "png",
+          multiplier: 1,
+        });
+      }
+      img.src = bgDataUrlCacheRef.current;
     },
     [fabricCanvas, getBackgroundImage, exportImage]
   );
@@ -143,6 +149,7 @@ export function useBlurTool(
     canvas.on("mouse:down", (event: TPointerEventInfo) => {
       isDrawing.current = true;
       const pointer = event.scenePoint;
+      originRef.current = { x: pointer.x, y: pointer.y };
 
       blurBoxRef.current = new Rect({
         left: pointer.x,
@@ -170,10 +177,15 @@ export function useBlurTool(
       const pointer = event.scenePoint;
       const blurBox = blurBoxRef.current;
 
-      const width = Math.abs(pointer.x - blurBox.left);
-      const height = Math.abs(pointer.y - blurBox.top);
+      const width = Math.abs(pointer.x - originRef.current.x);
+      const height = Math.abs(pointer.y - originRef.current.y);
 
-      blurBox.set({ width, height });
+      blurBox.set({
+        left: Math.min(pointer.x, originRef.current.x),
+        top: Math.min(pointer.y, originRef.current.y),
+        width,
+        height,
+      });
       canvas.renderAll();
     });
 
@@ -240,5 +252,31 @@ export function useBlurTool(
     saveSnapshot,
   ]);
 
-  return { activate, removeBlurBox, blurBoxRef };
+  // Track blur box selection at canvas level
+  useEffect(() => {
+    const canvas = fabricCanvas.current;
+    if (!canvas) return;
+
+    const handler = (e: any) => {
+      const activeObject = e.selected?.[0];
+      if (activeObject?.isBlurBox) {
+        blurBoxRef.current = activeObject;
+      }
+    };
+
+    canvas.on("selection:created", handler);
+    return () => {
+      canvas.off("selection:created", handler);
+    };
+  }, [fabricCanvas.current]);
+
+  const reapplyAllBlurEffects = useCallback(() => {
+    const canvas = fabricCanvas.current;
+    if (!canvas) return;
+    canvas.getObjects().forEach((obj: any) => {
+      if (obj.isBlurBox) applyBlurEffectForBox(obj);
+    });
+  }, [fabricCanvas, applyBlurEffectForBox]);
+
+  return { activate, removeBlurBox, blurBoxRef, reapplyAllBlurEffects };
 }

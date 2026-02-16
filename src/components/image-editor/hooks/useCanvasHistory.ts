@@ -8,7 +8,9 @@ const MAX_HISTORY = 30;
 
 export function useCanvasHistory(
   fabricCanvas: React.MutableRefObject<Canvas | null>,
-  enableSelect: () => void
+  enableSelect: () => void,
+  exportImage: () => void,
+  reapplyBlurRef?: React.MutableRefObject<(() => void) | null>
 ): CanvasHistory {
   const undoStack = useRef<string[]>([]);
   const redoStack = useRef<string[]>([]);
@@ -47,9 +49,18 @@ export function useCanvasHistory(
       // Restore previous state
       const previous = undoStack.current[undoStack.current.length - 1];
       await canvas.loadFromJSON(previous);
+
+      // Remove stale pixelation overlays (refs are lost after loadFromJSON)
+      const staleOverlays = canvas.getObjects().filter((obj: any) => obj.isPixelationOverlay);
+      staleOverlays.forEach((obj) => canvas.remove(obj));
+
       canvas.renderAll();
 
+      // Reapply blur effects for blur boxes that survived the restore
+      reapplyBlurRef?.current?.();
+
       enableSelect();
+      exportImage();
     } catch (err) {
       console.error("[ImageEditor] Undo failed:", err);
     } finally {
@@ -57,7 +68,7 @@ export function useCanvasHistory(
       setCanUndo(undoStack.current.length > 1);
       setCanRedo(redoStack.current.length > 0);
     }
-  }, [fabricCanvas, enableSelect]);
+  }, [fabricCanvas, enableSelect, exportImage, reapplyBlurRef]);
 
   const redo = useCallback(async () => {
     const canvas = fabricCanvas.current;
@@ -71,9 +82,18 @@ export function useCanvasHistory(
 
       // Restore that state
       await canvas.loadFromJSON(next);
+
+      // Remove stale pixelation overlays (refs are lost after loadFromJSON)
+      const staleOverlays = canvas.getObjects().filter((obj: any) => obj.isPixelationOverlay);
+      staleOverlays.forEach((obj) => canvas.remove(obj));
+
       canvas.renderAll();
 
+      // Reapply blur effects for blur boxes that survived the restore
+      reapplyBlurRef?.current?.();
+
       enableSelect();
+      exportImage();
     } catch (err) {
       console.error("[ImageEditor] Redo failed:", err);
     } finally {
@@ -81,7 +101,7 @@ export function useCanvasHistory(
       setCanUndo(undoStack.current.length > 1);
       setCanRedo(redoStack.current.length > 0);
     }
-  }, [fabricCanvas, enableSelect]);
+  }, [fabricCanvas, enableSelect, exportImage, reapplyBlurRef]);
 
   return { saveSnapshot, undo, redo, canUndo, canRedo };
 }

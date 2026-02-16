@@ -7,7 +7,8 @@ export function useTextTool(
   fabricCanvas: React.MutableRefObject<Canvas | null>,
   beforeToolActivate: () => void,
   afterToolAction: () => void,
-  saveSnapshot: () => void
+  saveSnapshot: () => void,
+  exportImage: () => void
 ) {
   const activate = useCallback(
     (color: string) => {
@@ -33,11 +34,18 @@ export function useTextTool(
         canvas.setActiveObject(text);
         text.enterEditing();
 
+        text.on("editing:exited", () => {
+          if (!text.text || text.text.trim() === "") {
+            canvas.remove(text);
+          }
+          exportImage();
+          saveSnapshot();
+        });
+
         afterToolAction();
-        saveSnapshot();
       });
     },
-    [fabricCanvas, beforeToolActivate, afterToolAction, saveSnapshot]
+    [fabricCanvas, beforeToolActivate, afterToolAction, saveSnapshot, exportImage]
   );
 
   return { activate };

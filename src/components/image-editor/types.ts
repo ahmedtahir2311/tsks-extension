@@ -20,6 +20,7 @@ export interface CanvasManager {
   beforeToolActivate: () => void;
   afterToolAction: (chooseSelect?: boolean) => void;
   enableSelect: () => void;
+  onImageLoadedRef: React.MutableRefObject<(() => void) | null>;
 }
 
 export interface CanvasHistory {

@@ -17,6 +17,7 @@ export function useDeleteHandler(
 
       const activeObject = canvas.getActiveObject() as any;
       if (!activeObject) return;
+      if (activeObject.isEditing) return;
 
       if (activeObject.isBlurBox) {
         removeBlurBox(activeObject);
