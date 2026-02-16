@@ -15,7 +15,6 @@
     "injected-ui": "vite --mode=injected-ui"
   },
   "dependencies": {
-    "@rrweb/packer": "2.0.0-alpha.20",
     "@rrweb/record": "2.0.0-alpha.20",
     "attr-accept": "^2.2.2",
     "autoprefixer": "^10.4.16",
