@@ -1,3 +1,5 @@
+import { pack } from '@rrweb/packer';
+
 export const RECORD_NEW_EVENT = 'RECORD_NEW_EVENT';
 
 export const DEVTOOL_CONSOLES = 'DEVTOOL_CONSOLES';
@@ -105,9 +107,10 @@ export const finishRecording = (video, deviceInfo) => {
   };
 };
 export const finishInstantReplay = (source, deviceInfo, instantPreview) => {
+  const packedSource = source.map((event) => pack(event));
   return {
     type: FINISH_INSTANT_REPLAY,
-    payload: { source: JSON.stringify(source), deviceInfo, instantPreview },
+    payload: { source: JSON.stringify(packedSource), deviceInfo, instantPreview },
   };
 };
 export const discardRecording = () => {

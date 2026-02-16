@@ -5,7 +5,6 @@
  */
 
 import { record } from '@rrweb/record';
-import { pack } from '@rrweb/packer';
 
 //@ts-ignore
 window.crosscheckExtensionCSLoaded = true;
@@ -229,7 +228,6 @@ const handleReplayRecording = () => {
       scroll: 150,
       input: 'last',
     },
-    packFn: pack,
   });
 };
 
