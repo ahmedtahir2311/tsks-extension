@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import rrwebPlayer from 'rrweb-player';
+import { unpack } from '@rrweb/packer';
 
 import '../assets/extension-main.css';
 import PlayIcon from '../assets/icons/play-icon';
@@ -31,6 +32,7 @@ function VideoUI({ events, playingVideoRef }) {
           mouseTail: false,
           autoPlay: false,
           UNSAFE_replayCanvas: true,
+          unpackFn: unpack,
         },
       });
       
