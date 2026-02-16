@@ -37,7 +37,9 @@ function ScreenRecording(props) {
   const shouldShowToolbar = settings?.recordingToolbar ?? false;
 
   const { dragRef: toolbarRef, style: toolbarDragStyle } = useDrag({
-    initialPosition: { bottom: 20, right: 20 },
+    initialPosition: isTimer
+      ? { bottom: 50, right: Math.floor(window.innerWidth / 2 - 80) }
+      : { bottom: 20, right: 20 },
     handleSelector: '.drag-handle',
   });
 

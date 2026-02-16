@@ -911,14 +911,7 @@
 }
 
 .crosscheck-ui .is_recording_container-timer {
-  bottom: 50px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
   z-index: 999999999999;
-}
-
-.crosscheck-ui .is_recording_container-timer:active {
-  transform: unset;
 }
 
 .crosscheck-ui .is_recording_container-cam {
