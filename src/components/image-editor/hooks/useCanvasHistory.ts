@@ -20,7 +20,7 @@ export function useCanvasHistory(
     const canvas = fabricCanvas.current;
     if (!canvas || isRestoring.current) return;
 
-    const json = JSON.stringify(canvas.toJSON([...CUSTOM_PROPERTIES]));
+    const json = JSON.stringify(canvas.toObject([...CUSTOM_PROPERTIES]));
     undoStack.current.push(json);
 
     // Cap the stack size

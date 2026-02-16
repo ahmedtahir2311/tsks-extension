@@ -1,12 +1,12 @@
 // src/components/image-editor/hooks/useCanvasManager.ts
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, type Dispatch, type SetStateAction } from "react";
 import { Canvas, FabricImage } from "fabric";
 import { reduxStore } from "../../../utils/redux-store.util";
-import type { CanvasManager } from "../types";
+import type { CanvasManager, ToolName } from "../types";
 
 export function useCanvasManager(
   base64Image: string,
-  setSelectedTool: (tool: string | null) => void
+  setSelectedTool: Dispatch<SetStateAction<ToolName>>
 ): CanvasManager {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fabricCanvas = useRef<Canvas | null>(null);
