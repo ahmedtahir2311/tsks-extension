@@ -23,7 +23,7 @@ const MAX_DELAY = 5000;
 function getReconnectDelay() {
   const delay = Math.min(
     BASE_DELAY * Math.pow(2, reconnectAttempts),
-    MAX_DELAY
+    MAX_DELAY,
   );
   return delay;
 }
@@ -49,7 +49,7 @@ function createPort() {
 
       if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
         console.warn(
-          '[Crosscheck] Max reconnection attempts reached. Please reload the page.'
+          '[Crosscheck] Max reconnection attempts reached. Please reload the page.',
         );
         isReconnecting = false;
         return;
@@ -157,7 +157,7 @@ const handleSendNotification = () => {
       type: 'FROM_EXTENSION',
       action: 'SHOW_TOAST',
     },
-    '*'
+    '*',
   );
 };
 const captureDevtools = (message) => {
@@ -167,7 +167,7 @@ const captureDevtools = (message) => {
       action: message.action,
       recordDevTools: message.recordDevTools,
     },
-    '*'
+    '*',
   );
 };
 
@@ -178,7 +178,7 @@ const unCaptureDevtools = (message) => {
       action: message.action,
       recordDevTools: message.recordDevTools,
     },
-    '*'
+    '*',
   );
 };
 
@@ -210,6 +210,7 @@ const handleReplayRecording = () => {
     },
     recordCanvas: true,
     collectFonts: true,
+    inlineImages: true,
 
     checkoutEveryNms: 30000,
     sampling: {
