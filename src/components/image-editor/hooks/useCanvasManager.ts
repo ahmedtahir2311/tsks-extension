@@ -59,8 +59,10 @@ export function useCanvasManager(
         hasControls: false,
       });
 
-      canvas.width = containerWidth;
-      canvas.height = imgElement.height * scaleX;
+      canvas.setDimensions({
+        width: containerWidth,
+        height: imgElement.height * scaleX,
+      });
       canvas.add(fabricImg);
       canvas.renderAll();
     };
