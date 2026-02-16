@@ -319,7 +319,7 @@ export const handleTrimCall = async ({
 
   const trimUrl =
     import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT
-      ? 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/trim-prod'
+      ? 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/dev-trim'
       : 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/trim-prod';
 
   await fetch(trimUrl, {
