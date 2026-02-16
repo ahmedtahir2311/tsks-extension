@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { fabric } from "fabric";
-import "fabric-history";
+import { useState, useEffect } from "react";
+import { Rect, Circle, Line, Path } from "fabric";
 
 import ColorPicker from "../color-picker";
 import IconButton from "./icon-button";
@@ -14,846 +13,221 @@ import AddTextIcon from "../../assets/icons/textIcon";
 import UndoIcon from "../../assets/icons/undoIcon";
 import CircleIcon from "../../assets/icons/circleIcon";
 import BlurIcon from "../../assets/icons/blur-icon";
-import { reduxStore } from "../../utils/redux-store.util";
 import SelectIcon from "../../assets/icons/select-icon";
 import { getToolStyle } from "./utils";
 
-const { Canvas, PencilBrush, Rect, Circle, IText } = fabric;
+import {
+  useCanvasManager,
+  useCanvasHistory,
+  useDrawTool,
+  useShapeTool,
+  useLineTool,
+  useTextTool,
+  useBlurTool,
+  useDeleteHandler,
+} from "./hooks";
+import type { ToolName } from "./types";
 
-const ImageEditor = ({ base64Image }) => {
-  const canvasRef = useRef(null);
-  const fabricCanvas = useRef(null);
+const ImageEditor = ({ base64Image }: { base64Image: string }) => {
   const [selectedColor, setSelectedColor] = useState("#E61B1B");
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const [selectedTool, setSelectedTool] = useState<ToolName>(null);
 
-  const startDrawingCircle = useRef(false);
-  const circleRef = useRef(null);
-  const startDrawingLine = useRef(false);
-  const lineRef = useRef(null);
-  const startDrawing = useRef(false);
-  const rectRef = useRef(null);
-  const blurRef = useRef(null);
-  const startDrawingArrow = useRef(false);
-  const arrowRef = useRef(null);
-  const arrowHeadRef = useRef(null);
-  const [selectedTool, setSelectedTool] = useState(null);
-  const blurredCanvasRef = useRef(null);
-  const [canUndoState, setCanUndoState] = useState(false);
+  // Core canvas manager
+  const {
+    canvasRef,
+    fabricCanvas,
+    exportImage,
+    beforeToolActivate,
+    afterToolAction,
+    enableSelect,
+  } = useCanvasManager(base64Image, setSelectedTool);
 
-  // Blur functionality
-  const startDrawingBlur = useRef(false);
-  const blurBoxRef = useRef(null);
-  const blurOverlayRef = useRef(null);
-  const [isBlurMode, setIsBlurMode] = useState(false);
-  const originalImageRef = useRef(null); // Store the original image
-  const isApplyingPixelation = useRef(false); // Prevent multiple simultaneous applications
+  // History (undo/redo)
+  const { saveSnapshot, undo, redo, canUndo, canRedo } = useCanvasHistory(
+    fabricCanvas,
+    enableSelect
+  );
 
-  const makeImg = async (base64Image) => {
-    if (!base64Image) return;
-
-    const imgElement = new Image();
-    imgElement.src = base64Image;
-    imgElement.crossOrigin = "anonymous"; // Needed for some images
-    const containerWidth = canvasRef.current.parentElement.clientWidth - 50;
-
-    imgElement.onload = () => {
-      const imgWidth = imgElement.width;
-
-      const imgHeight = imgElement.height;
-
-      // Scale width to fit canvas, maintain original height
-      const scaleX = containerWidth / imgWidth;
-
-      const fabricImg = new fabric.Image(imgElement, {
-        left: 0,
-        top: 0,
-        scaleX,
-        scaleY: scaleX,
-
-        selectable: false,
-        evented: false,
-        hasControls: false,
-      });
-
-      fabricCanvas.current.setWidth(containerWidth);
-      fabricCanvas.current.setHeight(imgHeight * scaleX);
-      fabricCanvas.current.add(fabricImg);
-      fabricCanvas.current.renderAll();
-
-      // Store the original image for restoration
-      originalImageRef.current = fabricImg;
-    };
-  };
-
+  // Save initial snapshot once canvas is ready
   useEffect(() => {
-    if (!canvasRef.current) return;
-    const containerWidth = canvasRef.current.parentElement.clientWidth - 50; // Subtract padding
-
-    fabricCanvas.current = new Canvas(canvasRef.current, {
-      selection: true,
-      width: containerWidth,
-      // excludeFromExport: true,
-    });
-
-    // Add canvas-level delete event
-    fabricCanvas.current.on("selection:created", (e) => {
-      const activeObject = e.selected[0];
-      if (activeObject && activeObject.isBlurBox) {
-        blurBoxRef.current = activeObject;
+    // Small delay to ensure image has loaded
+    const timer = setTimeout(() => {
+      if (fabricCanvas.current) {
+        saveSnapshot();
       }
-    });
-
-    makeImg(base64Image);
-
-    return () => {
-      fabricCanvas.current.dispose();
-      if (blurredCanvasRef.current) {
-        blurredCanvasRef.current.dispose();
-      }
-    };
+    }, 500);
+    return () => clearTimeout(timer);
   }, [base64Image]);
 
-  const beforeMouseDown = () => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-    fabricCanvas.current.forEachObject((obj) => {
-      obj._origSelectable = obj.selectable;
-      obj.selectable = false;
-    });
-    fabricCanvas.current.renderAll();
-  };
-
-  const onMouseUp = (chooseSelect: boolean = true) => {
-    fabricCanvas.current.off("mouse:down");
-    fabricCanvas.current.off("mouse:move");
-    fabricCanvas.current.off("mouse:up");
-
-    fabricCanvas.current.selection = true;
-    fabricCanvas.current.defaultCursor = "default";
-    fabricCanvas.current.hoverCursor = "default";
-
-    fabricCanvas.current.forEachObject((obj) => {
-      if (obj._origSelectable !== undefined) {
-        obj.selectable = obj._origSelectable;
-        delete obj._origSelectable;
-      }
-    });
-    fabricCanvas.current.renderAll();
-
-    const resultImage = fabricCanvas.current.toDataURL({
-      format: "png",
-      multiplier: 2,
-    });
-
-    reduxStore.dispatch({
-      type: "updateImage",
-      payload: resultImage,
-    });
-    if (chooseSelect) {
-      setSelectedTool("Select");
-    }
-  };
-
-  // Build a pencil cursor with a white halo for contrast on any background
-  const getPencilCursor = (color = "#333") => {
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
-  <g transform="translate(2,2)">
-    <!-- White halo -->
-    <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
-      <path d="M3 21l3.5-.9L20.6 6a1.5 1.5 0 0 0 0-2.1l-.5-.5a1.5 1.5 0 0 0-2.1 0L3.9 17.5 3 21z"/>
-      <path d="M14.5 5.5l3 3"/>
-    </g>
-    <!-- Inner colored stroke -->
-    <g fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 21l3.5-.9L20.6 6a1.5 1.5 0 0 0 0-2.1l-.5-.5a1.5 1.5 0 0 0-2.1 0L3.9 17.5 3 21z"/>
-      <path d="M14.5 5.5l3 3"/>
-    </g>
-    <!-- Tip dot with halo for visibility -->
-    <circle cx="4" cy="20" r="2.6" fill="#fff" opacity="0.95"/>
-    <circle cx="4" cy="20" r="1.5" fill="${color}"/>
-  </g>
-  <!-- Transparent hotspot guide near tip -->
-  <circle cx="2" cy="26" r="2" fill="rgba(0,0,0,0)"/>
- </svg>`;
-    return `url("data:image/svg+xml;utf8,${encodeURIComponent(
-      svg
-    )}") 0 26, crosshair`;
-  };
-
-  // Draw
-  function enableDrawing(clr = selectedColor) {
-    const brush = new PencilBrush(fabricCanvas.current);
-    brush.color = clr;
-    brush.width = 2;
-    fabricCanvas.current.freeDrawingBrush = brush;
-    fabricCanvas.current.freeDrawingBrush.color = clr; // Default color
-    fabricCanvas.current.freeDrawingBrush.width = 2; // Brush thickness
-    fabricCanvas.current.isDrawingMode = true;
-    // Set a pencil-like cursor while in drawing mode
-    try {
-      fabricCanvas.current.freeDrawingCursor = getPencilCursor(clr);
-      fabricCanvas.current.hoverCursor = "none"; // let freeDrawingCursor show while hovering
-      fabricCanvas.current.defaultCursor = "none";
-    } catch (e) {
-      // Fallback
-      fabricCanvas.current.freeDrawingCursor = "crosshair";
-    }
-    fabricCanvas.current.on("path:created", () => {
-      reduxStore.dispatch({
-        type: "updateImage",
-        payload: fabricCanvas.current.toDataURL({
-          format: "png",
-          multiplier: 2,
-        }),
-      });
-
-      fabricCanvas.current.renderAll();
-    });
-  }
-
-  // Square
-  const enableSqrMode = () => {
-    beforeMouseDown();
-    fabricCanvas.current.on("mouse:down", (event) => {
-      fabricCanvas.current.selection = true;
-
-      startDrawing.current = true;
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      fabricCanvas.current.defaultCursor = "crosshair";
-      fabricCanvas.current.hoverCursor = "crosshair";
-
-      rectRef.current = new Rect({
-        left: pointer.x,
-        top: pointer.y,
-        fill: "transparent",
-        stroke: selectedColor,
-        strokeWidth: 2,
-        width: 0,
-        height: 0,
-        selectable: false,
-      });
-
-      fabricCanvas.current.add(rectRef.current);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!startDrawing.current || !rectRef.current) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      const rect = rectRef.current;
-
-      // rect.set({
-      //   width: pointer.x - rect.left,
-      //   height: pointer.y - rect.top,
-      // });
-
-      // Calculate width and handle right-to-left drawing
-      const width = Math.abs(pointer.x - rect.left);
-      const left = width < 0 ? pointer.x : rect.left;
-
-      // Calculate height and handle bottom-to-top drawing
-      const height = Math.abs(pointer.y - rect.top);
-      const top = height < 0 ? pointer.y : rect.top;
-
-      rect.set({
-        left: rect.left,
-        top: rect.top,
-        width: width,
-        height: height,
-      });
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      fabricCanvas.current.defaultCursor = "default"; // Reset cursor
-      startDrawing.current = false;
-      if (rectRef.current) {
-        rectRef.current.set({ selectable: true });
-        rectRef.current.setCoords();
-      }
-      onMouseUp();
-    });
-  };
-
-  // Circle
-  const enableCircleDrawMode = () => {
-    beforeMouseDown();
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      startDrawingCircle.current = true;
-      const pointer = fabricCanvas.current.getPointer(event.e);
-
-      circleRef.current = new Circle({
-        left: pointer.x,
-        top: pointer.y,
-        fill: "transparent",
-        stroke: selectedColor,
-        strokeWidth: 2,
-        radius: 0, // Start with 0 radius
-        originX: "center",
-        originY: "center",
-        selectable: false,
-      });
-
-      fabricCanvas.current.add(circleRef.current);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!startDrawingCircle.current || !circleRef.current) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      const radius = Math.sqrt(
-        Math.pow(pointer.x - circleRef.current.left, 2) +
-          Math.pow(pointer.y - circleRef.current.top, 2)
-      );
-
-      circleRef.current.set({ radius });
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      startDrawingCircle.current = false;
-      fabricCanvas.current.defaultCursor = "default";
-      if (circleRef.current)
-        circleRef.current.set({ selectable: true, selected: true });
-
-      onMouseUp();
-    });
-  };
-
-  // Line
-  const enableLineDrawMode = () => {
-    beforeMouseDown();
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      startDrawingLine.current = true;
-      const pointer = fabricCanvas.current.getPointer(event.e);
-
-      lineRef.current = new fabric.Line(
-        [pointer.x, pointer.y, pointer.x, pointer.y],
-        {
-          stroke: selectedColor,
-          strokeWidth: 2,
-          selectable: false,
-        }
-      );
-
-      fabricCanvas.current.add(lineRef.current);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!startDrawingLine.current || !lineRef.current) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      lineRef.current.set({ x2: pointer.x, y2: pointer.y });
-
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      startDrawingLine.current = false;
-      fabricCanvas.current.defaultCursor = "default"; // Reset cursor
-      if (lineRef.current) lineRef.current.set({ selectable: true });
-      onMouseUp();
-    });
-  };
-
-  // Arrow
-  const enableArrowDrawMode = () => {
-    beforeMouseDown();
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      startDrawingArrow.current = true;
-      const pointer = fabricCanvas.current.getPointer(event.e);
-
-      arrowRef.current = new fabric.Line(
-        [pointer.x, pointer.y, pointer.x, pointer.y],
-        {
-          stroke: selectedColor,
-          strokeWidth: 2,
-          selectable: false,
-          evented: false,
-        }
-      );
-
-      arrowHeadRef.current = new fabric.Triangle({
-        width: 14,
-        height: 14,
-        fill: selectedColor,
-        originX: "center",
-        originY: "center",
-        selectable: false,
-        evented: false,
-      });
-
-      fabricCanvas.current.add(arrowRef.current, arrowHeadRef.current);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!startDrawingArrow.current || !arrowRef.current) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-
-      // Update line end position
-      arrowRef.current.set({ x2: pointer.x, y2: pointer.y });
-
-      // Calculate angle
-      const dx = pointer.x - arrowRef.current.x1;
-      const dy = pointer.y - arrowRef.current.y1;
-      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-
-      // Position arrowhead at the end of the line
-      arrowHeadRef.current.set({
-        left: pointer.x,
-        top: pointer.y,
-        angle: angle + 90,
-      });
-
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      startDrawingArrow.current = false;
-
-      // Group arrow with head
-      const group = new fabric.Group([arrowRef.current, arrowHeadRef.current], {
-        selectable: true,
-        isArrow: true,
-      });
-
-      fabricCanvas.current.add(group);
-      fabricCanvas.current.remove(arrowRef.current);
-      fabricCanvas.current.remove(arrowHeadRef.current);
-
-      onMouseUp();
-
-      arrowRef.current = null;
-      arrowHeadRef.current = null;
-
-      fabricCanvas.current.renderAll();
-    });
-  };
-
-  // Text
-  const enableTextDrawMode = () => {
-    beforeMouseDown();
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      const pointer = fabricCanvas.current.getPointer(event.e);
-
-      const text = new IText("", {
-        left: pointer.x,
-        top: pointer.y,
-        fill: selectedColor,
-        fontSize: 22,
-        fontWeight: "bold",
-        editable: true,
-      });
-
-      fabricCanvas.current.add(text).setActiveObject(text);
-      text.enterEditing(); // Make it immediately editable
-
-      onMouseUp();
-    });
-  };
-
-  // Simple pixelation functionality with real-time updates
-  const enableBlurMode = () => {
-    beforeMouseDown();
-    setIsBlurMode(true);
-
-    fabricCanvas.current.on("mouse:down", (event) => {
-      startDrawingBlur.current = true;
-      const pointer = fabricCanvas.current.getPointer(event.e);
-
-      // Create a blur box with visible border during creation
-      blurBoxRef.current = new Rect({
-        left: pointer.x,
-        top: pointer.y,
-        fill: "transparent",
-        stroke: "#ff6b6b",
-        strokeWidth: 2,
-        strokeDashArray: [5, 5],
-        width: 0,
-        height: 0,
-        selectable: true,
-        hasControls: false,
-        hasBorders: false,
-        isBlurBox: true,
-      });
-
-      fabricCanvas.current.add(blurBoxRef.current);
-      fabricCanvas.current.setActiveObject(blurBoxRef.current);
-    });
-
-    fabricCanvas.current.on("mouse:move", (event) => {
-      if (!startDrawingBlur.current || !blurBoxRef.current) return;
-
-      const pointer = fabricCanvas.current.getPointer(event.e);
-      const blurBox = blurBoxRef.current;
-
-      const width = Math.abs(pointer.x - blurBox.left);
-      const height = Math.abs(pointer.y - blurBox.top);
-
-      blurBox.set({
-        width: width,
-        height: height,
-      });
-      fabricCanvas.current.renderAll();
-    });
-
-    fabricCanvas.current.on("mouse:up", () => {
-      startDrawingBlur.current = false;
-      if (blurBoxRef.current) {
-        blurBoxRef.current.set({ selectable: true });
-        blurBoxRef.current.setCoords();
-
-        // Apply blur effect IMMEDIATELY
-        applyBlurEffect();
-
-        // Hide the border after blur is applied
-        setTimeout(() => {
-          if (blurBoxRef.current) {
-            blurBoxRef.current.set({
-              stroke: "transparent",
-              strokeWidth: 0,
-            });
-            fabricCanvas.current.renderAll();
-          }
-        }, 200);
-
-        // Add simple event listeners
-        blurBoxRef.current.on("moving", () => {
-          // Show border while moving
-          blurBoxRef.current.set({
-            stroke: "#ff6b6b",
-            strokeWidth: 2,
-            strokeDashArray: [5, 5],
-          });
-          fabricCanvas.current.renderAll();
-        });
-
-        blurBoxRef.current.on("modified", () => {
-          // Hide border after moving and apply blur
-          setTimeout(() => {
-            if (blurBoxRef.current) {
-              blurBoxRef.current.set({
-                stroke: "transparent",
-                strokeWidth: 0,
-              });
-              fabricCanvas.current.renderAll();
-            }
-          }, 100);
-          applyBlurEffect();
-        });
-
-        // Show border when selected
-        blurBoxRef.current.on("selected", () => {
-          blurBoxRef.current.set({
-            stroke: "#ff6b6b",
-            strokeWidth: 2,
-            strokeDashArray: [5, 5],
-          });
-          fabricCanvas.current.renderAll();
-        });
-
-        // Hide border when deselected
-        blurBoxRef.current.on("deselected", () => {
-          blurBoxRef.current.set({
-            stroke: "transparent",
-            strokeWidth: 0,
-          });
-          fabricCanvas.current.renderAll();
-        });
-
-        // Force render to commit changes immediately
-        fabricCanvas.current.renderAll();
-      }
-      onMouseUp();
-    });
-  };
-
-  // Helper to get the base background image (original)
-  const getBackgroundImage = () => {
-    const canvas = fabricCanvas.current;
-    return canvas
-      .getObjects()
-      .find(
-        (obj) =>
-          obj.type === "image" &&
-          !obj.isBlurBox &&
-          !obj.isArrow &&
-          !obj.isPixelationOverlay
-      );
-  };
-
-  // Apply blur overlay for a specific blur box (supports multiple boxes)
-  const applyBlurEffectForBox = (blurBox) => {
-    const canvas = fabricCanvas.current;
-    const backgroundImg = getBackgroundImage();
-    if (!backgroundImg || !blurBox) return;
-
-    // Create a temporary canvas only with blurred content inside the box; rest transparent
-    const tempCanvas = document.createElement("canvas");
-    const tempCtx = tempCanvas.getContext("2d");
-    tempCanvas.width = canvas.width;
-    tempCanvas.height = canvas.height;
-
-    const img = new Image();
-    img.onload = () => {
-      // Clear to fully transparent
-      tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
-
-      // Clip to blur box and draw blurred image
-      tempCtx.save();
-      tempCtx.beginPath();
-      tempCtx.rect(blurBox.left, blurBox.top, blurBox.width, blurBox.height);
-      tempCtx.clip();
-      tempCtx.filter = "blur(20px)";
-      tempCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      tempCtx.restore();
-
-      const blurredDataURL = tempCanvas.toDataURL("image/png");
-
-      const blurredImg = new Image();
-      blurredImg.onload = () => {
-        // Remove previous overlay for this box if exists
-        if (blurBox.pixelationOverlay) {
-          canvas.remove(blurBox.pixelationOverlay);
-        }
-
-        const fabricBlurOverlay = new fabric.Image(blurredImg, {
-          left: 0,
-          top: 0,
-          selectable: false,
-          evented: false,
-          hasControls: false,
-          isPixelationOverlay: true,
-        });
-
-        // Attach overlay to box for future updates/deletion
-        blurBox.pixelationOverlay = fabricBlurOverlay;
-
-        canvas.add(fabricBlurOverlay);
-        // Ensure background stays at back, overlays above it, and boxes above overlays
-        canvas.sendToBack(backgroundImg);
-        canvas.bringToFront(blurBox);
-        canvas.renderAll();
-
-        const resultImage = canvas.toDataURL({
-          format: "png",
-          multiplier: 2,
-        });
-        reduxStore.dispatch({ type: "updateImage", payload: resultImage });
-      };
-      blurredImg.src = blurredDataURL;
-    };
-
-    const originalDataURL = backgroundImg.toDataURL({
-      format: "png",
-      multiplier: 1,
-    });
-    img.src = originalDataURL;
-  };
-
-  // Backward-compatible function; applies to currently referenced box or all boxes
-  const applyBlurEffect = () => {
+  // Tool hooks
+  const drawTool = useDrawTool(fabricCanvas, exportImage, saveSnapshot);
+  const shapeTool = useShapeTool(
+    fabricCanvas,
+    beforeToolActivate,
+    afterToolAction,
+    saveSnapshot
+  );
+  const lineTool = useLineTool(
+    fabricCanvas,
+    beforeToolActivate,
+    afterToolAction,
+    saveSnapshot
+  );
+  const textTool = useTextTool(
+    fabricCanvas,
+    beforeToolActivate,
+    afterToolAction,
+    saveSnapshot
+  );
+  const blurTool = useBlurTool(
+    fabricCanvas,
+    beforeToolActivate,
+    afterToolAction,
+    exportImage,
+    saveSnapshot
+  );
+
+  // Delete handler
+  useDeleteHandler(fabricCanvas, blurTool.removeBlurBox, exportImage, saveSnapshot);
+
+  // Track blur box selection at canvas level
+  useEffect(() => {
     const canvas = fabricCanvas.current;
     if (!canvas) return;
-    // If an active blur box exists, update just that one; otherwise update all
-    const active = canvas.getActiveObject();
-    if (active && active.isBlurBox) {
-      applyBlurEffectForBox(active);
-      return;
-    }
-    if (blurBoxRef.current) {
-      applyBlurEffectForBox(blurBoxRef.current);
-      return;
-    }
-    canvas.getObjects().forEach((obj) => {
-      if (obj.isBlurBox) applyBlurEffectForBox(obj);
-    });
-  };
 
-  const removeBlurBox = (boxToRemove = null) => {
+    canvas.on("selection:created", (e: any) => {
+      const activeObject = e.selected?.[0];
+      if (activeObject?.isBlurBox) {
+        blurTool.blurBoxRef.current = activeObject;
+      }
+    });
+  }, [fabricCanvas.current]);
+
+  const toolsList = [
+    {
+      name: "Draw" as ToolName,
+      icon: DrawIcon,
+      tooltipText: "Draw",
+      onClick: () => drawTool.activate(selectedColor),
+    },
+    {
+      name: "Rectangle" as ToolName,
+      icon: RectangleIcon,
+      tooltipText: "Rectangle",
+      onClick: () => shapeTool.activateRect(selectedColor),
+    },
+    {
+      name: "Circle" as ToolName,
+      icon: CircleIcon,
+      tooltipText: "Circle",
+      onClick: () => shapeTool.activateCircle(selectedColor),
+    },
+    {
+      name: "Arrow" as ToolName,
+      icon: ArrowIcon,
+      tooltipText: "Arrow",
+      onClick: () => lineTool.activateArrow(selectedColor),
+    },
+    {
+      name: "Line" as ToolName,
+      icon: LineIcon,
+      tooltipText: "Line",
+      onClick: () => lineTool.activateLine(selectedColor),
+    },
+    {
+      name: "Text" as ToolName,
+      icon: AddTextIcon,
+      tooltipText: "Text",
+      onClick: () => textTool.activate(selectedColor),
+    },
+    {
+      name: "Blur" as ToolName,
+      icon: BlurIcon,
+      tooltipText: "Blur (Hide sensitive info)",
+      onClick: () => blurTool.activate(),
+    },
+    {
+      name: "Select" as ToolName,
+      icon: SelectIcon,
+      tooltipText: "Select",
+      onClick: () => enableSelect(),
+    },
+    {
+      name: "Undo" as ToolName,
+      icon: UndoIcon,
+      tooltipText: "Undo",
+      onClick: () => undo(),
+      disabled: !canUndo,
+    },
+    {
+      name: "Redo" as ToolName,
+      icon: RedoIcon,
+      tooltipText: "Redo",
+      onClick: () => redo(),
+      disabled: !canRedo,
+    },
+  ];
+
+  const onIconClick = (tool: (typeof toolsList)[number]) => {
     const canvas = fabricCanvas.current;
-    const targetBox = boxToRemove || blurBoxRef.current;
-    if (!canvas || !targetBox) return;
-    // Remove specific overlay tied to this box
-    if (targetBox.pixelationOverlay) {
-      canvas.remove(targetBox.pixelationOverlay);
-      targetBox.pixelationOverlay = null;
-    }
-    canvas.remove(targetBox);
-    if (!boxToRemove) blurBoxRef.current = null;
-    canvas.renderAll();
+    if (!canvas) return;
 
-    const resultImage = canvas.toDataURL({ format: "png", multiplier: 2 });
-    reduxStore.dispatch({ type: "updateImage", payload: resultImage });
-  };
-
-  // Add keyboard event listener for delete key
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Delete" || event.key === "Backspace") {
-        const activeObject = fabricCanvas.current.getActiveObject();
-
-        if (activeObject) {
-          if (activeObject.isBlurBox) {
-            removeBlurBox(activeObject);
-          } else {
-            fabricCanvas.current.remove(activeObject);
-            fabricCanvas.current.renderAll();
-          }
-          event.preventDefault();
-        }
-      }
-    };
-
-    // Add to both document and canvas
-    document.addEventListener("keydown", handleKeyDown);
-    if (fabricCanvas.current) {
-      fabricCanvas.current.on("key:down", handleKeyDown);
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      if (fabricCanvas.current) {
-        fabricCanvas.current.off("key:down", handleKeyDown);
-      }
-    };
-  }, []);
-
-  // Undo
-  const undo = () => {
-    if (fabricCanvas.current.undo) {
-      fabricCanvas.current.undo();
-      setCanUndoState((prev) => !prev);
-
-      // Simply enable select mode - let Fabric.js handle the rest
-      enableSelect();
-    }
-  };
-
-  // Redo
-  const redo = () => {
-    if (fabricCanvas.current.redo) {
-      fabricCanvas.current.redo();
-      setCanUndoState((prev) => !prev);
-
-      // Simply enable select mode - let Fabric.js handle the rest
-      enableSelect();
-    }
-  };
-
-  function enableSelect() {
-    setSelectedTool("Select");
-    fabricCanvas.current.forEachObject((obj) => {
-      if (obj._origSelectable !== undefined) {
-        obj.selectable = obj._origSelectable;
-        delete obj._origSelectable;
-      }
-      // Ensure blur boxes are always selectable
-      if (obj.isBlurBox) {
-        obj.selectable = true;
-      }
-    });
-    fabricCanvas.current.selection = true;
-    // Restore default cursors when not drawing
-    fabricCanvas.current.defaultCursor = "default";
-    fabricCanvas.current.hoverCursor = "default";
-    fabricCanvas.current.freeDrawingCursor = "crosshair";
-  }
-
-  const toolsList = () => {
-    return [
-      {
-        name: "Draw",
-        icon: DrawIcon,
-        tooltipText: "Draw",
-        onClick: enableDrawing,
-      },
-      {
-        name: "Rectangle",
-        icon: RectangleIcon,
-        tooltipText: "Rectangle",
-        onClick: enableSqrMode,
-      },
-      {
-        name: "Circle",
-        icon: CircleIcon,
-        tooltipText: "Circle",
-        onClick: enableCircleDrawMode,
-      },
-      {
-        name: "Arrow",
-        icon: ArrowIcon,
-        tooltipText: "Arrow",
-        onClick: enableArrowDrawMode,
-      },
-      {
-        name: "Line",
-        icon: LineIcon,
-        tooltipText: "Line",
-        onClick: enableLineDrawMode,
-      },
-      {
-        name: "Text",
-        icon: AddTextIcon,
-        tooltipText: "Text",
-        onClick: enableTextDrawMode,
-      },
-      {
-        name: "Blur",
-        icon: BlurIcon,
-        tooltipText: "Blur (Hide sensitive info)",
-        onClick: enableBlurMode,
-      },
-      {
-        name: "Select",
-        icon: SelectIcon,
-        tooltipText: "Select",
-        onClick: enableSelect,
-      },
-      {
-        name: "Undo",
-        icon: UndoIcon,
-        tooltipText: "Undo",
-        onClick: undo,
-        disabled: !fabricCanvas?.current?.canUndo(),
-      },
-      {
-        name: "Redo",
-        icon: RedoIcon,
-        tooltipText: "Redo",
-        onClick: redo,
-        disabled: !fabricCanvas?.current?.canRedo(),
-      },
-    ];
-  };
-
-  const onIconClick = (tool) => {
     setSelectedTool(tool.name);
 
     if (tool.name !== "Draw") {
-      fabricCanvas.current.isDrawingMode = false;
-      // Reset cursor when leaving draw
-      fabricCanvas.current.defaultCursor = "default";
-      fabricCanvas.current.hoverCursor = "default";
-      fabricCanvas.current.freeDrawingCursor = "crosshair";
+      canvas.isDrawingMode = false;
+      canvas.defaultCursor = "default";
+      canvas.hoverCursor = "default";
+      canvas.freeDrawingCursor = "crosshair";
     }
 
     if (tool.name !== "Select") {
-      fabricCanvas.current.selection = false; // Disable selection globally
+      canvas.selection = false;
     } else {
-      fabricCanvas.current.selection = true;
+      canvas.selection = true;
       setSelectedTool("Select");
     }
 
     tool.onClick();
     setShowColorPicker(false);
+  };
+
+  const handleColorChange = (clr: string) => {
+    setSelectedColor(clr);
+    if (selectedTool === "Draw") {
+      drawTool.activate(clr);
+    }
+    setShowColorPicker(false);
+
+    const canvas = fabricCanvas.current;
+    if (!canvas) return;
+
+    const activeObjects = canvas.getActiveObjects();
+    activeObjects.forEach((obj: any) => {
+      if (
+        obj instanceof Rect ||
+        obj instanceof Circle ||
+        obj instanceof Line ||
+        obj instanceof Path
+      ) {
+        obj.set({ stroke: clr });
+      }
+
+      if (obj.fill && obj.fill !== "transparent") {
+        obj.set({ fill: clr });
+      }
+
+      if (obj.isArrow) {
+        for (const o of obj.getObjects()) {
+          o.set({ stroke: clr, fill: clr });
+        }
+      }
+    });
+
+    exportImage();
+    saveSnapshot();
+    canvas.renderAll();
   };
 
   return (
@@ -906,9 +280,7 @@ const ImageEditor = ({ base64Image }) => {
               padding: "8px",
               minWidth: "30px",
             }}
-            onClick={() => {
-              setShowColorPicker(!showColorPicker);
-            }}
+            onClick={() => setShowColorPicker(!showColorPicker)}
           >
             <circle cx="12" cy="12" r="12" fill={selectedColor} />
           </svg>
@@ -920,16 +292,14 @@ const ImageEditor = ({ base64Image }) => {
               padding: "8px 0px",
             }}
           />
-          {toolsList().map((tool) => (
+          {toolsList.map((tool) => (
             <IconButton
               key={tool.name}
-              onClick={() => {
-                onIconClick(tool);
-              }}
+              onClick={() => onIconClick(tool)}
               Icon={tool.icon}
               style={{ ...getToolStyle(selectedTool, tool.name) }}
               tooltip={tool.tooltipText}
-              disabled={tool?.disabled}
+              disabled={tool.disabled}
             />
           ))}
         </div>
@@ -948,53 +318,7 @@ const ImageEditor = ({ base64Image }) => {
           >
             <ColorPicker
               selectedColor={selectedColor}
-              onClick={(clr) => {
-                setSelectedColor(clr);
-                if (selectedTool === "Draw") {
-                  enableDrawing(clr);
-                }
-                setShowColorPicker(false);
-                const activeObjects = fabricCanvas.current.getActiveObjects();
-
-                activeObjects.forEach((obj) => {
-                  if (
-                    obj instanceof fabric.Rect ||
-                    obj instanceof fabric.Circle ||
-                    obj instanceof fabric.Line ||
-                    obj instanceof fabric.Path
-                  ) {
-                    obj.set({
-                      stroke: clr,
-                    });
-                  }
-
-                  if (obj.fill && obj.fill !== "transparent") {
-                    obj.set({
-                      fill: clr,
-                    });
-                  }
-
-                  if (obj?.isArrow) {
-                    for (const o of obj._objects) {
-                      o.set({
-                        stroke: clr,
-                        fill: clr,
-                      });
-                    }
-                  }
-
-                  const resultImage = fabricCanvas.current.toDataURL({
-                    format: "png",
-                    multiplier: 2,
-                  });
-
-                  reduxStore.dispatch({
-                    type: "updateImage",
-                    payload: resultImage,
-                  });
-                  fabricCanvas.current.renderAll();
-                });
-              }}
+              onClick={handleColorChange}
             />
           </div>
         )}
