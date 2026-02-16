@@ -10,7 +10,7 @@ import localStorage from '../../../utils/localstorage';
 // Cleanup interval: every 30 seconds
 const CLEANUP_INTERVAL_MS = 30 * 1000;
 
-let cleanupInterval: NodeJS.Timeout | null = null;
+let cleanupInterval: ReturnType<typeof setInterval> | null = null;
 
 /**
  * Performs cleanup of old instant replay events across all tabs

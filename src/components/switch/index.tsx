@@ -1,6 +1,5 @@
 // Switch.js
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import style from "./switch.module.scss";
 
 export interface SwitchProps {
@@ -65,20 +64,6 @@ const Switch = ({
       )}
     </div>
   );
-};
-
-Switch.propTypes = {
-  label: PropTypes.string,
-  title: PropTypes.string,
-  name: PropTypes.string,
-  className: PropTypes.string,
-  handleClick: PropTypes.func,
-  switchContainer: PropTypes.string,
-  errorMessage: PropTypes.string,
-  handleSwitchChange: PropTypes.func,
-  id: PropTypes.string,
-  disabled: PropTypes.bool,
-  defaultChecked: PropTypes.bool,
 };
 
 export default Switch;
