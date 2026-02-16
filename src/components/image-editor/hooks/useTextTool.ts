@@ -21,6 +21,8 @@ export function useTextTool(
         const text = new IText("", {
           left: pointer.x,
           top: pointer.y,
+          originX: "left",
+          originY: "top",
           fill: color,
           fontSize: 22,
           fontWeight: "bold",

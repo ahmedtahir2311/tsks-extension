@@ -29,6 +29,8 @@ export function useShapeTool(
         shapeRef.current = new Rect({
           left: pointer.x,
           top: pointer.y,
+          originX: "left",
+          originY: "top",
           fill: "transparent",
           stroke: color,
           strokeWidth: 2,

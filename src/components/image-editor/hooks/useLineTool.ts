@@ -28,6 +28,8 @@ export function useLineTool(
           {
             stroke: color,
             strokeWidth: 2,
+            originX: "left",
+            originY: "top",
             selectable: false,
           }
         );
@@ -67,6 +69,8 @@ export function useLineTool(
           {
             stroke: color,
             strokeWidth: 2,
+            originX: "left",
+            originY: "top",
             selectable: false,
             evented: false,
           }

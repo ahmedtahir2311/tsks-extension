@@ -69,6 +69,8 @@ export function useBlurTool(
           const fabricBlurOverlay = new FabricImage(blurredImg, {
             left: 0,
             top: 0,
+            originX: "left",
+            originY: "top",
             selectable: false,
             evented: false,
             hasControls: false,
@@ -145,6 +147,8 @@ export function useBlurTool(
       blurBoxRef.current = new Rect({
         left: pointer.x,
         top: pointer.y,
+        originX: "left",
+        originY: "top",
         fill: "transparent",
         stroke: "#ff6b6b",
         strokeWidth: 2,

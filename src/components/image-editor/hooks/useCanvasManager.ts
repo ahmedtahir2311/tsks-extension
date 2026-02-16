@@ -11,13 +11,17 @@ export function useCanvasManager(
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fabricCanvas = useRef<Canvas | null>(null);
   const disposedRef = useRef(false);
+  // Store the original wrapper element before Fabric rewraps the canvas
+  const wrapperRef = useRef<HTMLElement | null>(null);
 
   // Initialize canvas
   useEffect(() => {
     if (!canvasRef.current) return;
     disposedRef.current = false;
-    const containerWidth =
-      canvasRef.current.parentElement!.clientWidth - 50;
+
+    const wrapperDiv = canvasRef.current.parentElement!;
+    wrapperRef.current = wrapperDiv;
+    const containerWidth = wrapperDiv.clientWidth - 50;
 
     fabricCanvas.current = new Canvas(canvasRef.current, {
       selection: true,
@@ -37,8 +41,8 @@ export function useCanvasManager(
     if (!base64 || !fabricCanvas.current || disposedRef.current) return;
 
     const canvas = fabricCanvas.current;
-    const containerWidth =
-      canvasRef.current!.parentElement!.clientWidth - 50;
+    const parent = wrapperRef.current ?? canvasRef.current?.parentElement;
+    const containerWidth = (parent?.clientWidth ?? 800) - 50;
 
     const imgElement = new Image();
     imgElement.crossOrigin = "anonymous";
@@ -52,6 +56,8 @@ export function useCanvasManager(
       const fabricImg = new FabricImage(imgElement, {
         left: 0,
         top: 0,
+        originX: "left",
+        originY: "top",
         scaleX,
         scaleY: scaleX,
         selectable: false,
@@ -63,6 +69,7 @@ export function useCanvasManager(
         width: containerWidth,
         height: imgElement.height * scaleX,
       });
+
       canvas.add(fabricImg);
       canvas.renderAll();
     };

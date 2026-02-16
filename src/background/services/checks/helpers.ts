@@ -130,7 +130,7 @@ export const handleS3Calls = async ({
               recording.trimEnd ||
                 (recording.endTime - recording.startTime) / 1000 ||
                 100, ////trim end time
-              recording.duration
+              recording.duration,
             ),
           })),
           actions: data?.actions?.map((action) => ({
@@ -145,7 +145,7 @@ export const handleS3Calls = async ({
               recording.trimEnd ||
                 (recording.endTime - recording.startTime) / 1000 ||
                 100, ////trim end time
-              recording.duration
+              recording.duration,
             ),
           })),
           consoles: data?.consoles?.map((console) => ({
@@ -160,7 +160,7 @@ export const handleS3Calls = async ({
               recording.trimEnd ||
                 (recording.endTime - recording.startTime) / 1000 ||
                 100, ////trim end time
-              recording.duration
+              recording.duration,
             ),
           })),
           tabInfo: data?.tabInfo?.map((tab) => ({
@@ -170,7 +170,7 @@ export const handleS3Calls = async ({
 
         return acc;
       },
-      {}
+      {},
     );
     //converting json string to a file
     const devtoolsJson = JSON.stringify(devtoolsData);
@@ -183,7 +183,7 @@ export const handleS3Calls = async ({
       fetch(`${responseData?.devtoolsSignedUrl}`, {
         method: 'PUT',
         body: jsonFile,
-      })
+      }),
     );
   }
 
@@ -201,7 +201,7 @@ export const handleS3Calls = async ({
         headers: {},
         method: 'PUT',
         body: jsonFileIR,
-      })
+      }),
     );
   } else if (
     captured.type === captureTypes.VISIBLE_SCREENSHOT ||
@@ -216,7 +216,7 @@ export const handleS3Calls = async ({
         },
         method: 'PUT',
         body: binaryData,
-      })
+      }),
     );
   } else if (
     captured.type === captureTypes.FULL_SCREEN ||
@@ -233,14 +233,14 @@ export const handleS3Calls = async ({
           },
           method: 'PUT',
           body: binaryData,
-        })
+        }),
       );
     } catch (error) {
       console.error('Failed to get video from IndexedDB:', error);
       throw new Error(
         `Failed to upload video: ${
           error instanceof Error ? error.message : 'Unknown error'
-        }`
+        }`,
       );
     }
   }
@@ -260,13 +260,12 @@ export const handleS3Calls = async ({
         headers: {
           'Content-Type': 'image/png',
         },
-      })
+      }),
     );
   }
 
-  const [devResponse, sourceResponse, thumbnailResponse] = await Promise.all(
-    promises
-  );
+  const [devResponse, sourceResponse, thumbnailResponse] =
+    await Promise.all(promises);
 
   const updateBody = {
     source: responseData?.sourceSignedUrl?.split('?')?.[0] || null,
@@ -284,7 +283,7 @@ export const handleS3Calls = async ({
       method: 'PUT',
       body: JSON.stringify(updateBody),
       headers: headers,
-    }
+    },
   );
 
   // Clear IndexedDB after successful upload for video recordings
@@ -308,16 +307,19 @@ export const handleTrimCall = async ({
   headers,
   recording,
 }) => {
+  const videoDataUri = await indexedDBService.getVideoAsDataUri();
+
   const requestBody = JSON.stringify({
     ...body,
     ...createExtraRecordingBody({ recording }),
+    source: videoDataUri,
     jwtToken: AuthorizationToken,
     checkId: responseData?.checkId,
   });
 
   const trimUrl =
     import.meta.env.MODE === ModeEnum.UNDER_DEVELOPMENT
-      ? 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/dev-trim'
+      ? 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/trim-prod'
       : 'https://us-central1-handy-diorama-423813-e7.cloudfunctions.net/trim-prod';
 
   await fetch(trimUrl, {

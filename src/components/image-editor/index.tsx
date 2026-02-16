@@ -326,11 +326,7 @@ const ImageEditor = ({ base64Image }: { base64Image: string }) => {
       <canvas
         ref={canvasRef}
         height={800}
-        style={{
-          width: "100%",
-          height: "auto",
-          marginTop: "0px",
-        }}
+        style={{ width: "100%", height: "auto", marginTop: "0px" }}
       />
     </div>
   );

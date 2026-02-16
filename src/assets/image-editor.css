@@ -13,17 +13,12 @@
 }
 
 .canvas-container {
-  width: 100% !important;
-  max-width: 100% !important;
-  /* margin-top: 80px; */
-  overflow: auto;
-  top: 40px;
-  min-height: 80%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .canvas-container canvas {
-  width: 100% !important;
-  height: auto !important;
+  max-width: 100%;
 }
 
 #crosscheck-image-editor .tui-image-editor-controls,
