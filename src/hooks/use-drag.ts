@@ -31,6 +31,7 @@ export default function useDrag(options: UseDragOptions): UseDragReturn {
   const draggingRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const [pos, setPos] = useState<Position>({ left: 0, top: 0 });
+  const [initialized, setInitialized] = useState(false);
   const initializedRef = useRef(false);
 
   // Compute initial left/top from the bottom/right or bottom/left spec
@@ -64,6 +65,7 @@ export default function useDrag(options: UseDragOptions): UseDragReturn {
         const initial = computeInitialPosition();
         posRef.current = initial;
         setPos(initial);
+        setInitialized(true);
         observer.disconnect();
       }
     });
@@ -164,9 +166,10 @@ export default function useDrag(options: UseDragOptions): UseDragReturn {
     position: 'fixed',
     left: `${pos.left}px`,
     top: `${pos.top}px`,
-    // Remove bottom/right so position is fully controlled by left/top
     bottom: 'auto',
     right: 'auto',
+    // Hide until initial position is computed to prevent flash at (0,0)
+    ...(initialized ? {} : { visibility: 'hidden' as const }),
   };
 
   return { dragRef, style };
