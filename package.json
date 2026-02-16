@@ -15,6 +15,8 @@
     "injected-ui": "vite --mode=injected-ui"
   },
   "dependencies": {
+    "@rrweb/packer": "2.0.0-alpha.20",
+    "@rrweb/record": "2.0.0-alpha.20",
     "attr-accept": "^2.2.2",
     "autoprefixer": "^10.4.16",
     "axios": "^1.6.2",
@@ -27,8 +29,8 @@
     "react-router-dom": "^6.22.0",
     "react-toastify": "^10.0.5",
     "redux": "^5.0.1",
-    "rrweb": "^2.0.0-alpha.16",
-    "rrweb-player": "^2.0.0-alpha.16",
+    "rrweb": "2.0.0-alpha.20",
+    "rrweb-player": "2.0.0-alpha.20",
     "sass": "^1.69.5",
     "typescript": "^5.2.2"
   },

@@ -792,37 +792,48 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rrweb/packer@npm:^2.0.0-alpha.18":
-  version: 2.0.0-alpha.18
-  resolution: "@rrweb/packer@npm:2.0.0-alpha.18"
+"@rrweb/packer@npm:2.0.0-alpha.20, @rrweb/packer@npm:^2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "@rrweb/packer@npm:2.0.0-alpha.20"
   dependencies:
-    "@rrweb/types": "npm:^2.0.0-alpha.18"
+    "@rrweb/types": "npm:^2.0.0-alpha.20"
     fflate: "npm:^0.4.4"
-  checksum: 10c0/52b5e2c4b1d0da0126ac0f48d37e9f9206dfd1b1efe69638c795492905ec35b47c9d76325fc959170eec57d18ac2dc768f395d73d88ad69858629fe1127323c4
+  checksum: 10c0/a5d6b87239bd9a79b27280af081955c6832860bfdb2dbc3d29fd3a0a197df0c8bb8538db2f4144e0ac5bfe100397d7c73f56c296ff9f138352ebe659e9c726ff
   languageName: node
   linkType: hard
 
-"@rrweb/replay@npm:^2.0.0-alpha.18":
-  version: 2.0.0-alpha.18
-  resolution: "@rrweb/replay@npm:2.0.0-alpha.18"
+"@rrweb/record@npm:2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "@rrweb/record@npm:2.0.0-alpha.20"
   dependencies:
-    "@rrweb/types": "npm:^2.0.0-alpha.18"
-    rrweb: "npm:^2.0.0-alpha.18"
-  checksum: 10c0/1f5d4f6e7519dff789408cbe47cb7ed7f759d1706f053ede80d71729349a975def6e0c524992c53431d1b59781e60ac6d6ef20585d30578b172611f92f10a5a6
+    "@rrweb/types": "npm:^2.0.0-alpha.20"
+    "@rrweb/utils": "npm:^2.0.0-alpha.20"
+    rrweb: "npm:^2.0.0-alpha.20"
+  checksum: 10c0/84bab7a416791b18b23e855482bde4cfb2308014955b38ed3d6b4182931d76ee5a8d8bf3e0fc9043acd025f1a72bf71b57304498325ca29bca9bbe5bd23ac82d
   languageName: node
   linkType: hard
 
-"@rrweb/types@npm:^2.0.0-alpha.18":
-  version: 2.0.0-alpha.18
-  resolution: "@rrweb/types@npm:2.0.0-alpha.18"
-  checksum: 10c0/a1adb842f59b782e04576a7e88ffc2e43b8b29460555922e6a15f8ffd4840e554e96c1331653b0a322a3a8f25e73a9ae38ff37d3e60f1da71b6f6c0d001a20e7
+"@rrweb/replay@npm:^2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "@rrweb/replay@npm:2.0.0-alpha.20"
+  dependencies:
+    "@rrweb/types": "npm:^2.0.0-alpha.20"
+    rrweb: "npm:^2.0.0-alpha.20"
+  checksum: 10c0/4ef51ad517890e87a9016ecfcb1cd00343ede9767655ce478bb3fa8d38f302ae8ca82375abaea448a78dedbc45845d50598186f938d616a602ee2880c4b0982e
   languageName: node
   linkType: hard
 
-"@rrweb/utils@npm:^2.0.0-alpha.18":
-  version: 2.0.0-alpha.18
-  resolution: "@rrweb/utils@npm:2.0.0-alpha.18"
-  checksum: 10c0/04a24b838de7294254ead08fbdc39daa9e04a86ed519eba3d6a85d485da56da02aa19cd61d82606c538d324060d6a0fc80fc41813d474e2b57ad9b61e74a137c
+"@rrweb/types@npm:^2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "@rrweb/types@npm:2.0.0-alpha.20"
+  checksum: 10c0/9529bdc4f27a2b868082c245bb28d828c1c777937cb9deffe766c1d524a5d8b4b27428477ca334f69e126d2024d86042b1512dbfd5da8f93c776c13ee012cc9d
+  languageName: node
+  linkType: hard
+
+"@rrweb/utils@npm:^2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "@rrweb/utils@npm:2.0.0-alpha.20"
+  checksum: 10c0/b50c32d9c83769bb9e1b50e825eddd350e26ca56d80fd14bbd32c0b5549895aff46566bcb82cb7b7aad84d61fedef27a6d9f40c288d94812a3bbe261c7f3b459
   languageName: node
   linkType: hard
 
@@ -2220,6 +2231,8 @@ __metadata:
   resolution: "crosscheck-extension@workspace:."
   dependencies:
     "@crxjs/vite-plugin": "npm:^2.0.0-beta.31"
+    "@rrweb/packer": "npm:2.0.0-alpha.20"
+    "@rrweb/record": "npm:2.0.0-alpha.20"
     "@types/chrome": "npm:^0.0.228"
     "@types/react": "npm:^18.0.27"
     "@types/react-dom": "npm:^18.0.10"
@@ -2248,8 +2261,8 @@ __metadata:
     react-router-dom: "npm:^6.22.0"
     react-toastify: "npm:^10.0.5"
     redux: "npm:^5.0.1"
-    rrweb: "npm:^2.0.0-alpha.16"
-    rrweb-player: "npm:^2.0.0-alpha.16"
+    rrweb: "npm:2.0.0-alpha.20"
+    rrweb-player: "npm:2.0.0-alpha.20"
     sass: "npm:^1.69.5"
     style-loader: "npm:^3.3.3"
     ts-loader: "npm:^9.5.1"
@@ -4942,12 +4955,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rrdom@npm:^2.0.0-alpha.18":
-  version: 2.0.0-alpha.18
-  resolution: "rrdom@npm:2.0.0-alpha.18"
+"rrdom@npm:^2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "rrdom@npm:2.0.0-alpha.20"
   dependencies:
-    rrweb-snapshot: "npm:^2.0.0-alpha.18"
-  checksum: 10c0/13770f81a475eff96d50bb74d313965a4e3d5b904b9a27dc43cb33fb92dac040fa5acd602db3a20de5366997a4cf3f55c635a5359e58bd26187ef074c0704fe5
+    rrweb-snapshot: "npm:^2.0.0-alpha.20"
+  checksum: 10c0/c051fb371e1d6101bbd25dfb1b1b42302d533bf8cae99f1e85acd0ed4decc6f9508e6785a7bab6adf26eee66f2de396159a262d4d86fba6dfe9a1473e4b1e74c
   languageName: node
   linkType: hard
 
@@ -4958,39 +4971,39 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rrweb-player@npm:^2.0.0-alpha.16":
-  version: 2.0.0-alpha.18
-  resolution: "rrweb-player@npm:2.0.0-alpha.18"
+"rrweb-player@npm:2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "rrweb-player@npm:2.0.0-alpha.20"
   dependencies:
-    "@rrweb/packer": "npm:^2.0.0-alpha.18"
-    "@rrweb/replay": "npm:^2.0.0-alpha.18"
+    "@rrweb/packer": "npm:^2.0.0-alpha.20"
+    "@rrweb/replay": "npm:^2.0.0-alpha.20"
     "@tsconfig/svelte": "npm:^1.0.0"
-  checksum: 10c0/f903279bd9cacb344afc836739d62fc1f1fa0917efbe10ce65515f84742a6a059578a5daea614052f2f2c48125f9e2ce4e33b88deb360175ab104ac89521fce5
+  checksum: 10c0/502e5d0f518e2c9ff3661abf6d84c1fe98d1e55b32ac6b451d6da88e60dea70fc73a8c81fc9f02814d2fb4e2dd9a11d144b1f2b6ed2e6015d9133be4a00c7d35
   languageName: node
   linkType: hard
 
-"rrweb-snapshot@npm:^2.0.0-alpha.18":
-  version: 2.0.0-alpha.18
-  resolution: "rrweb-snapshot@npm:2.0.0-alpha.18"
+"rrweb-snapshot@npm:^2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "rrweb-snapshot@npm:2.0.0-alpha.20"
   dependencies:
     postcss: "npm:^8.4.38"
-  checksum: 10c0/296996f50f8a9c5f5dad2f92cea8fcc670bf364e094db48592919cab8987cdc19ce2e7b9b20653c63160f924e733a213329e87ff092353d4a5364c0a3a66405c
+  checksum: 10c0/15694fa0e9c1c88e824e6e32c1e9d7caa3933d9582f35efb5f4925346280e9ee74a344c38c57a1e0d19c9a60353d4f531c893a5519f02fb25a0bbf9137f87c64
   languageName: node
   linkType: hard
 
-"rrweb@npm:^2.0.0-alpha.16, rrweb@npm:^2.0.0-alpha.18":
-  version: 2.0.0-alpha.18
-  resolution: "rrweb@npm:2.0.0-alpha.18"
+"rrweb@npm:2.0.0-alpha.20, rrweb@npm:^2.0.0-alpha.20":
+  version: 2.0.0-alpha.20
+  resolution: "rrweb@npm:2.0.0-alpha.20"
   dependencies:
-    "@rrweb/types": "npm:^2.0.0-alpha.18"
-    "@rrweb/utils": "npm:^2.0.0-alpha.18"
+    "@rrweb/types": "npm:^2.0.0-alpha.20"
+    "@rrweb/utils": "npm:^2.0.0-alpha.20"
     "@types/css-font-loading-module": "npm:0.0.7"
     "@xstate/fsm": "npm:^1.4.0"
     base64-arraybuffer: "npm:^1.0.1"
     mitt: "npm:^3.0.0"
-    rrdom: "npm:^2.0.0-alpha.18"
-    rrweb-snapshot: "npm:^2.0.0-alpha.18"
-  checksum: 10c0/8f33a64f4648fbba1621ec4ec383ee909435a0621259cf1b38c88074b8e23c875a7837f7e403d176f8399ad25312f6632c16c0879618a327d4b1797f8c4b37b1
+    rrdom: "npm:^2.0.0-alpha.20"
+    rrweb-snapshot: "npm:^2.0.0-alpha.20"
+  checksum: 10c0/63418b8ea2bce990d98cd5ea8ce9f59e55a357a74201746a03b2355e6f5e55aeacc346f4a4f101516aba9a6d5432016bd888d70c157a381693aa5ecd4cb1ee7b
   languageName: node
   linkType: hard
 
